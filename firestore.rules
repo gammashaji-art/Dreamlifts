@@ -1,0 +1,33 @@
+rules_version = '2';
+// DreamLifts Ops security rules. Paste into Firebase console > Firestore Database > Rules > Publish.
+// Only people on the team list can read anything. Operators can add and edit jobs and customers;
+// everything else (expenses, team, fleet, settings, deleting) is owner-only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function em() { return request.auth.token.email.lower(); }
+    function memberDoc() { return /databases/$(database)/documents/members/$(em()); }
+    function isOwner() {
+      return signedIn() && (em() == 'akashvedha170419@gmail.com'
+        || (exists(memberDoc()) && get(memberDoc()).data.role == 'owner'));
+    }
+    function isMember() { return signedIn() && (isOwner() || exists(memberDoc())); }
+
+    match /members/{email} {
+      allow read: if signedIn() && (email == em() || isOwner());
+      allow write: if isOwner();
+    }
+    match /jobs/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isOwner();
+    }
+    match /customers/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isOwner();
+    }
+    match /{coll}/{id} {
+      allow read: if isMember() && coll != 'members';
+      allow write: if isOwner();
+    }
+  }
+}
