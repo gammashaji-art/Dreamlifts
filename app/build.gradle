@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// The website address the app opens. The GitHub build fills it in automatically (-PappUrl=...).
+def appUrl = project.findProperty('appUrl') ?: 'https://YOUR-GITHUB-NAME.github.io/dreamlifts/'
+
+android {
+    namespace 'com.dreamlifts.ops'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.dreamlifts.ops'
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName '1.0'
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        // A fixed key so each new APK installs over the old one (keeps your login and offline data)
+        dl {
+            storeFile file('dreamlifts.keystore')
+            storePassword 'dreamlifts'
+            keyAlias 'dreamlifts'
+            keyPassword 'dreamlifts'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.dl }
+        debug { signingConfig signingConfigs.dl }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -1,0 +1,202 @@
+package com.dreamlifts.ops;
+
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
+import android.util.Base64;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceError;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+/** Opens DreamLifts Ops (your website + Firebase database) full screen, with GPS, file saving and WhatsApp sharing. */
+public class MainActivity extends Activity {
+    private WebView web;
+    private String geoOrigin;
+    private GeolocationPermissions.Callback geoCallback;
+    private static final int REQ_LOC = 7, REQ_FILE = 8;
+    private ValueCallback<Uri[]> fileCallback;
+    private static final String HOME = BuildConfig.APP_URL;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        // With no signal, open the copy saved on the phone (records then come from the offline database cache)
+        s.setCacheMode(online() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        s.setGeolocationEnabled(true);
+        // Lets "Use my current location" ask Android for GPS permission the first time
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    geoOrigin = origin; geoCallback = callback;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+                }
+            }
+            // Lets "Load data file" (backup restore) open the phone's file picker
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                try { startActivityForResult(params.createIntent(), REQ_FILE); }
+                catch (Exception e) { fileCallback = null; return false; }
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                // Stay inside the app for DreamLifts pages and the Google login pages it uses
+                String host = u.getHost() == null ? "" : u.getHost();
+                if (host.equals(Uri.parse(HOME).getHost()) || host.endsWith(".firebaseapp.com") || host.endsWith(".web.app")) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+            // No internet on first open: show a simple retry page instead of Android's error screen
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                if (req.isForMainFrame()) view.loadUrl("file:///android_asset/offline.html");
+            }
+        });
+        setContentView(web);
+        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        else web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        if (code == REQ_FILE && fileCallback != null) {
+            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCallback = null;
+            return;
+        }
+        super.onActivityResult(code, result, data);
+    }
+
+    private boolean online() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected();
+        } catch (Exception e) { return true; }
+    }
+
+    /** Called by the offline page's "Try again" button. */
+    void retry() { runOnUiThread(() -> { web.getSettings().setCacheMode(online() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK); web.loadUrl(HOME); }); }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == REQ_LOC && geoCallback != null) {
+            boolean ok = false;
+            for (int r : results) if (r == PackageManager.PERMISSION_GRANTED) ok = true;
+            geoCallback.invoke(geoOrigin, ok, false);
+            geoCallback = null;
+        }
+    }
+
+    @Override
+    public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+
+    /** Lets the page save invoices and CSV exports into Downloads, and share invoice images to WhatsApp. */
+    class Bridge {
+        @JavascriptInterface
+        public void retry() { MainActivity.this.retry(); }
+
+        @JavascriptInterface
+        public void saveFile(String filename, String data) {
+            write(filename, data.getBytes(StandardCharsets.UTF_8), true);
+        }
+
+        @JavascriptInterface
+        public void saveBase64(String filename, String b64) {
+            write(filename, Base64.decode(b64, Base64.DEFAULT), true);
+        }
+
+        /** Opens WhatsApp (or WhatsApp Business) with the invoice image attached and the message filled in. */
+        @JavascriptInterface
+        public void shareImage(String b64, String filename, String phoneDigits, String text) {
+            Uri uri = write(filename, Base64.decode(b64, Base64.DEFAULT), false);
+            if (uri == null) { toast("Image saved. Open WhatsApp and attach it from Downloads/DreamLifts."); return; }
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("image/png");
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            i.putExtra(Intent.EXTRA_TEXT, text);
+            if (phoneDigits != null && !phoneDigits.isEmpty()) i.putExtra("jid", phoneDigits + "@s.whatsapp.net");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            boolean wa = installed("com.whatsapp"), biz = installed("com.whatsapp.w4b");
+            runOnUiThread(() -> {
+                try {
+                    if (wa ^ biz) { i.setPackage(wa ? "com.whatsapp" : "com.whatsapp.w4b"); startActivity(i); }
+                    else startActivity(Intent.createChooser(i, "Send invoice"));
+                } catch (Exception e) {
+                    startActivity(Intent.createChooser(i, "Send invoice"));
+                }
+            });
+        }
+
+        private boolean installed(String pkg) {
+            try { getPackageManager().getPackageInfo(pkg, 0); return true; } catch (NameNotFoundException e) { return false; }
+        }
+
+        /** Writes into Downloads/DreamLifts. Returns a shareable content Uri on Android 10+, else null. */
+        private Uri write(String filename, byte[] bytes, boolean announce) {
+            String safe = filename.replaceAll("[^A-Za-z0-9._-]", "_");
+            String mime = safe.endsWith(".csv") ? "text/csv" : safe.endsWith(".html") ? "text/html" : safe.endsWith(".png") ? "image/png" : safe.endsWith(".json") ? "application/json" : "text/plain";
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                    v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/DreamLifts");
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(bytes); }
+                    if (announce) toast("Saved to Downloads/DreamLifts/" + safe);
+                    return uri;
+                } else {
+                    File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    File f = new File(dir, safe);
+                    try (FileOutputStream os = new FileOutputStream(f)) { os.write(bytes); }
+                    if (announce) toast("Saved to " + f.getAbsolutePath());
+                    return null;
+                }
+            } catch (Exception e) {
+                toast("Couldn't save the file: " + e.getMessage());
+                return null;
+            }
+        }
+        private void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show()); }
+    }
+}
