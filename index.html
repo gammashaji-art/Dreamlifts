@@ -554,7 +554,11 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .ttile{background:var(--surface);border-radius:18px;padding:14px 12px;box-shadow:var(--shadow);display:grid;gap:2px;min-width:0}
 .ttile .l{font-size:12px;color:var(--muted);font-weight:600}
 .ttile .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
-.ttile .s{font-size:11.5px;color:var(--muted)}
+.ttile .s{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ttile .s .c{display:block;font-weight:700;color:var(--muted)}.ttile .s .c.up{color:#14804a}.ttile .s .c.dn{color:#b42318}
+.attn .cust{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-weight:700}
+.attn .cust:first-of-type{border-top:0}
+.attn .cust::before{content:"";width:8px;height:8px;border-radius:50%;background:#d92d20;flex:none}
 .dchart{display:block;width:100%;height:auto}
 .dchart .bar{fill:var(--accent)}.dchart .bar.today{fill:var(--fg)}.dchart .bar:hover{opacity:.8}
 .dchart .grid{stroke:var(--line)}.dchart text{fill:var(--muted);font-size:10px;font-family:inherit}
@@ -566,6 +570,12 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .spick .pop .add{color:var(--accent-strong,var(--fg));font-weight:700}
 .spick .pop .none{padding:11px 12px;color:var(--muted);font-size:14px}
 .inccard{display:grid;gap:10px}
+.lead{display:grid;gap:6px;background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow);cursor:pointer}
+.lead .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lead b{font-size:16px}.lead small{color:var(--muted)}
+.lead .acts{display:flex;gap:8px;flex-wrap:wrap}
+.lockmsg{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.lockmsg.paid{background:#e7f6ec;color:#14532d}
 .inccard .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
 .incbar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,var(--line));overflow:hidden}
 .incbar>i{display:block;height:100%;border-radius:6px;background:var(--accent)}
@@ -628,6 +638,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <button type="button" class="navplus writer" id="navPlus" aria-label="Log a job"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <a href="#operators" data-v="operators"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></svg><span class="lf">Operators</span><span class="ls">Team</span></a>
       <a href="#customers" data-v="customers"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l6-4 6 4v13M15 21h6V11l-6-3M7 12h4M7 16h4"/></svg><span class="lf">Customers</span><span class="ls">Clients</span></a>
+      <a href="#leads" data-v="leads" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/></svg><span class="lf">Leads</span><span class="ls">Leads</span></a>
       <a href="#fleet" data-v="fleet"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/></svg><span class="lf">Fleet &amp; settings</span><span class="ls">Fleet</span></a>
     </nav>
   </div>
@@ -715,8 +726,17 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="sechead"><h2>Today</h2></div>
           <div id="mToday"></div>
         </div>
-        <div id="mOffers"></div>
       </div>
+    </section>
+
+    <!-- LEADS: operators add new prospects they meet on site -->
+    <section id="v-leads" data-view="leads" hidden>
+      <div class="sechead">
+        <h2>My leads <span class="note" id="leadCount"></span></h2>
+        <div class="actions"><button class="btn primary writer" id="addLead">+ New lead</button></div>
+      </div>
+      <div class="olist" id="leadList"></div>
+      <p class="note">Met a company that may need a forklift? Add it here with the contact's WhatsApp number and pin their location. DreamLifts follows up.</p>
     </section>
 
     <!-- SERVICE: repair requests, work orders, bookings -->
@@ -814,6 +834,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <button class="btn primary writer" id="addCust">+ Add customer</button>
         </div>
       </div>
+      <div id="leadsBox"></div>
       <div class="opgrid" id="custCards"></div>
       <p class="note">Pin a site while you're standing at it: open the customer, add a site and tap "Use my current location". You or an operator can then open it in Google Maps for directions. You can also pin a site from the job form when you log a job there. Tier uses the month picked at the top.</p>
     </section>
@@ -904,7 +925,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   const EXP_CATS = ["Fuel","Repairs & maintenance","Wages","Accommodation","Medical insurance","Air ticket","Insurance & registration","Transport / recovery","Parking & yard","Visa & labour","Other"];
 
   // ---------- state ----------
-  const S = {orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, canWrite:true, db:null, downloads:null,
+  const S = {leads:[], orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, canWrite:true, db:null, downloads:null,
              view:"dashboard", month:thisMonth(), jobFilter:"month", tierFilter:null, catFilter:null};
 
   // ---------- helpers ----------
@@ -1085,6 +1106,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (S.view==="invoices") renderInvoices();
     if (S.view==="portal") renderPortal();
     if (S.view==="mine") renderMine();
+    if (S.view==="leads") renderLeads();
   }
   // Put the round + button in the middle of whichever menu items this login sees
   function placePlus(){
@@ -1942,6 +1964,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     return el("div",{class:"site"}, el("div",{style:"min-width:0"}, el("div",{style:"font-weight:600",text:x.label||"Site"}), el("div",{class:"sub",text:[x.address, pinText(x)].filter(Boolean).join(" · ")})), links);
   }
   function renderCustList(){
+    renderLeadsBox();
     const q = (S.custQ||"").trim().toLowerCase();
     let list = names("customers").map(n=>({name:n, rec:custRecord(n)||{name:n}, st:custStatsFor(n)}));
     if (q) list = list.filter(c=>[c.name, c.rec.contact, c.rec.phone, c.rec.trn, ...(c.rec.sites||[]).map(x=>`${x.label} ${x.address||""}`)].join(" ").toLowerCase().includes(q));
@@ -2131,12 +2154,24 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const err = el("div",{class:"err",role:"alert"});
     const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save job":"Save changes",disabled:!S.canWrite});
     const actions = el("div",{class:"actions"}, save);
+    // Operators: a saved job (invoice) is locked. Only "Customer has paid" can change, and once paid nothing can.
+    const locked = isOpR() && !isNew;
+    let lockMsg = null;
+    if (locked){
+      for (const k of Object.keys(f)){ if (k==="paid") continue; const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea").forEach(x=>x.disabled=true); }
+      pinBtn.hidden = true;
+      if (j.paid){ f.paid.disabled = true; save.hidden = true;
+        lockMsg = el("div",{class:"lockmsg paid"}, "🔒 Paid. This invoice is locked."); }
+      else { save.disabled = true; save.textContent = "Save payment";
+        f.paid.addEventListener("change", ()=>{ save.disabled = !f.paid.checked || !S.canWrite; });
+        lockMsg = el("div",{class:"lockmsg"}, "🔒 Saved invoice. Only the payment can be updated: tick “Customer has paid”, then Save."); }
+    }
     if (!isNew){
       actions.append(el("button",{class:"btn",type:"button",text:"Send on WhatsApp",onclick:()=>{ close(); openWhatsAppInvoice(j); }}));
       actions.append(el("button",{class:"btn",type:"button",text:"Download invoice",onclick:()=>downloadInvoice(j)}));
       if (S.canWrite && !isOpR()){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job deleted"); }); actions.append(del); }
     }
-    const form = el("form",{style:"display:grid;gap:12px"}, isNew ? null : jobStages(j),
+    const form = el("form",{style:"display:grid;gap:12px"}, isNew ? null : jobStages(j), lockMsg,
       el("div",{class:"grid2"}, field("Date", f.date), field("Forklift", f.machine)),
       field("Customer *", f.customer),
       el("div",{class:"grid2"}, field("Operator *", f.operator), field("Site", f.site)), siteList,
@@ -2149,6 +2184,13 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     );
     form.addEventListener("submit", async e => {
       e.preventDefault();
+      if (locked){
+        if (j.paid || !f.paid.checked) return;
+        save.disabled = true;
+        try { await S.db.collection("jobs").doc(j.id).update({paid:true, paidDate:todayISO(), updatedAt:new Date().toISOString()}); close(); toast("Payment saved. Invoice locked."); }
+        catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
+        return;
+      }
       const cust = f.customer.getValue(), op = f.operator.getValue();
       if (!cust){ err.textContent="Choose a customer, or add a new one."; return; }
       if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
@@ -3142,6 +3184,92 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     $("#pList").replaceChildren(...(rest.length ? rest.map(orderCard) : [el("div",{class:"empty"}, el("strong",{text: live.length ? "No other open requests" : "No open requests"}), "Tap Request repair or Book forklift above.")]));
   }
 
+  // ---------- leads ----------
+  // leads/{id}: {company, contact, phone, loc, notes, by (email), byName, createdAt, status: "new"|"customer"}
+  function leadCard(l, owner){
+    const wa = phoneDigits(l.phone||"");
+    return el("div",{class:"lead",role:"button",tabindex:"0",onclick:e=>{ if (!e.target.closest("a,button")) openLead(l); },onkeydown:e=>{ if (e.key==="Enter") openLead(l); }},
+      el("div",{class:"top"}, el("div",{}, el("b",{text:l.company||"Lead"}), el("small",{style:"display:block",text:[l.contact, fmtDate((l.createdAt||"").slice(0,10)), owner && l.byName ? `by ${l.byName}` : null].filter(Boolean).join(" · ")})),
+        el("span",{class:`pill ${l.status==="customer"?"good":"warn"}`,text:l.status==="customer"?"Customer":"New"})),
+      el("div",{class:"acts"},
+        wa ? el("a",{class:"btn small",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
+        hasPin(l.loc) ? el("a",{class:"btn small",href:navUrl(l.loc),target:"_blank",rel:"noopener",text:"📍 Directions"}) : el("small",{text:"No location pinned"})));
+  }
+  function renderLeads(){
+    const list = S.leads.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    $("#leadCount").textContent = list.length ? `· ${list.length}` : "";
+    $("#leadList").replaceChildren(...(list.length ? list.map(l=>leadCard(l,false)) : [el("div",{class:"empty"}, el("strong",{text:"No leads yet"}), "Tap + New lead when you meet a company that may need a forklift.")]));
+  }
+  // Owner: new leads at the top of Customers
+  function renderLeadsBox(){
+    const host = $("#leadsBox"); if (!host) return;
+    if (ROLE()!=="owner"){ host.replaceChildren(); return; }
+    const fresh = S.leads.filter(l=>l.status!=="customer").sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    host.replaceChildren(...(fresh.length ? [el("div",{style:"display:grid;gap:10px;margin-bottom:18px"},
+      el("div",{class:"sechead"}, el("h3",{text:`New leads from operators · ${fresh.length}`})),
+      ...fresh.map(l=>leadCard(l,true)))] : []));
+  }
+  function openLead(l){
+    const isNew = !l; l = l || {};
+    const owner = ROLE()==="owner";
+    if (!isNew){
+      // view (operators: read only; owner: add as customer / delete)
+      const wa = phoneDigits(l.phone||"");
+      const body = el("div",{style:"display:grid;gap:12px"},
+        el("dl",{class:"facts"}, [["Company", l.company], ["Contact person", l.contact], ["WhatsApp", l.phone], ["Added", `${fmtDate((l.createdAt||"").slice(0,10))}${l.byName?` by ${l.byName}`:""}`], ["Location", hasPin(l.loc) ? pinText(l.loc) : "Not pinned"], ["Notes", l.notes]]
+          .filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+        el("div",{class:"actions"},
+          wa ? el("a",{class:"btn",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
+          hasPin(l.loc) ? el("a",{class:"btn",href:navUrl(l.loc),target:"_blank",rel:"noopener",text:"📍 Directions"}) : null,
+          owner && l.status!=="customer" ? el("button",{type:"button",class:"btn primary",text:"Add as customer",onclick:async()=>{
+            const exists = S.customers.find(c=>(c.name||"").toLowerCase()===(l.company||"").toLowerCase());
+            try {
+              if (!exists) await put("customers", null, {name:l.company, contact:l.contact||"", phone:l.phone||"", notes:l.notes||"", sites: hasPin(l.loc) ? [Object.assign({id:"s"+Date.now().toString(36), label:"Main site"}, l.loc)] : [], fromLead:l.id, createdAt:new Date().toISOString()});
+              await S.db.collection("leads").doc(l.id).update({status:"customer", convertedAt:new Date().toISOString()});
+              close(); toast(exists ? `${l.company} is already a customer. Lead marked done.` : `${l.company} added to Customers`);
+            } catch(ex){ toast(writeErr(ex)); } }}) : null,
+          owner ? (()=>{ const d = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(d, async()=>{ await remove("leads", l.id); close(); toast("Lead deleted"); }); return d; })() : null));
+      const close = sheet(l.company||"Lead", body);
+      return;
+    }
+    const inp = (id, extra) => el("input", Object.assign({id}, extra));
+    const f = {
+      company: inp("l_co", {placeholder:"Company name", required:true, autocomplete:"off"}),
+      contact: inp("l_ct", {placeholder:"Person you spoke to", autocomplete:"off"}),
+      phone: inp("l_ph", {type:"tel", inputmode:"tel", placeholder:"05x xxx xxxx", required:true}),
+      notes: el("textarea",{id:"l_nt",placeholder:"What they need: tonnage, how long, when…"})
+    };
+    let loc = null;
+    const locStat = el("span",{class:"locstat",role:"status",text:"Not pinned"});
+    const pinBtn = el("button",{type:"button",class:"btn small",text:"📍 Pin customer location"});
+    pinBtn.addEventListener("click", async ()=>{
+      pinBtn.disabled = true; pinBtn.textContent = "Getting location…";
+      try { loc = await getHere(); locStat.className = "locstat ok"; locStat.replaceChildren(pinText(loc), " · ", el("a",{href:mapsUrl(loc),target:"_blank",rel:"noopener",text:"Check on map"})); }
+      catch(e){ locStat.className = "locstat bad"; locStat.textContent = locErr(e).replace(" or paste a Google Maps link below.",""); }
+      finally { pinBtn.disabled = false; pinBtn.textContent = loc ? "📍 Pin again" : "📍 Pin customer location"; }
+    });
+    const err = el("div",{class:"err",role:"alert"});
+    const save = el("button",{class:"btn primary",type:"submit",text:"Save lead",disabled:!S.canWrite});
+    const form = el("form",{style:"display:grid;gap:12px"},
+      field("Company name *", f.company), field("Contact person", f.contact), field("WhatsApp number *", f.phone),
+      el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap"}, pinBtn, locStat),
+      el("p",{class:"note",style:"margin:-4px 0 0",text:"Stand at the customer's site when you pin, so the office can find it."}),
+      field("Notes", f.notes), err, el("div",{class:"actions"}, save));
+    form.addEventListener("submit", async e=>{
+      e.preventDefault();
+      const co = f.company.value.trim(), ph = f.phone.value.trim();
+      if (!co){ err.textContent = "Type the company name."; f.company.focus(); return; }
+      if (phoneDigits(ph).length < 9){ err.textContent = "Type the WhatsApp number, e.g. 050 123 4567."; f.phone.focus(); return; }
+      save.disabled = true;
+      try {
+        await put("leads", null, {company:co, contact:f.contact.value.trim(), phone:ph, loc:loc||null, notes:f.notes.value.trim(), status:"new",
+          by:myEmail(), byName: opName() || myName(), createdAt:new Date().toISOString()});
+        close(); toast("Lead saved. DreamLifts will follow up.");
+      } catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
+    });
+    const close = sheet("New lead", form);
+  }
+
   // ---------- operator home ----------
   // Bar per day of the month: job value (before VAT). Today's bar is dark; tap a bar to see its value.
   function dayChart(jobs, ym){
@@ -3215,11 +3343,19 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     const todayVal = todayJobs.reduce((s,j)=>s+jobAmount(j),0);
     const paidToday = mineAll.filter(j=>j.paid && j.paidDate===td);
     const todayPaid = paidToday.reduce((s,j)=>s+withVat(j),0);
-    const tile = (l,v,sub) => el("div",{class:"ttile"}, el("span",{class:"l",text:l}), el("span",{class:"v",text:v}), el("span",{class:"s",text:sub}));
+    // the same day last month (28 Nov -> 28 Oct; 31 Mar -> 28/29 Feb)
+    const [ty,tm,tdd] = td.split("-").map(Number), pm = new Date(ty, tm-2, 1), pDays = new Date(pm.getFullYear(), pm.getMonth()+1, 0).getDate();
+    const prev = `${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,"0")}-${String(Math.min(tdd,pDays)).padStart(2,"0")}`;
+    const pJobs = mineAll.filter(j=>j.date===prev), pVal = pJobs.reduce((s,j)=>s+jobAmount(j),0);
+    const pPaid = mineAll.filter(j=>j.paid && j.paidDate===prev).reduce((s,j)=>s+withVat(j),0);
+    const pLbl = fmtDate(prev);
+    const cmp = (now, then, fmt) => { const d = now-then; return el("span",{class:"c "+(d>0?"up":d<0?"dn":""),text: d===0 ? "same" : `${d>0?"▲":"▼"} ${fmt(Math.abs(d))}`}); };
+    const tile = (l,v,thenTxt,c) => el("div",{class:"ttile"}, el("span",{class:"l",text:l}), el("span",{class:"v",text:v}), el("span",{class:"s"}, `${pLbl}: ${thenTxt} `, c));
+    const n0 = x => aed(x,{bare:true});
     $("#mqa").replaceChildren(
-      tile("Today jobs", String(todayJobs.length), todayJobs.length ? "logged today" : "none yet"),
-      tile("Today value", aed(todayVal,{bare:true}), "AED"),
-      tile("Today paid", aed(todayPaid,{bare:true}), paidToday.length ? `AED · ${paidToday.length} job${paidToday.length===1?"":"s"}` : "AED"));
+      tile("Today jobs", String(todayJobs.length), String(pJobs.length), cmp(todayJobs.length, pJobs.length, String)),
+      tile("Today value", n0(todayVal), n0(pVal), cmp(todayVal, pVal, n0)),
+      tile("Today paid", n0(todayPaid), n0(pPaid), cmp(todayPaid, pPaid, n0)));
     // day by day job value for the month on screen
     $("#mChart").replaceChildren(dayChart(month, S.month));
     // needs attention
@@ -3227,19 +3363,17 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     const row = (j, right, note) => el("div",{class:"row",role:"button",tabindex:"0",onclick:()=>openJob(j),onkeydown:e=>{ if(e.key==="Enter") openJob(j); }},
       el("div",{class:"t"}, el("b",{text:j.customer||"No customer"}), el("small",{text:[fmtDate(j.date), mName(j.machineId), note].filter(Boolean).join(" · ")})), right);
     const cards = [];
-    if (unpaid.length) cards.push(el("div",{class:"card attn"},
-      el("div",{class:"sechead"}, el("h3",{text:"Jobs to collect"}), el("span",{class:"pill warn",text:aed(due)})),
-      ...unpaid.slice(0,6).map(j=>row(j, el("span",{class:"amt",text:aed(withVat(j),{bare:true})}), (d => d<1 ? "today" : `${d} day${d===1?"":"s"} ago`)(daysBetween(j.date||todayISO(), todayISO())))),
-      unpaid.length>6 ? el("button",{type:"button",class:"btn small",text:`See all ${unpaid.length}`,onclick:()=>{ S.jobFilter="unpaid"; goView("jobs"); }}) : null));
-    if (missing.length) cards.push(el("div",{class:"card attn"},
-      el("div",{class:"sechead"}, el("h3",{text:"Fix these jobs"}), el("span",{class:"pill bad",text:String(missing.length)})),
-      ...missing.slice(0,6).map(j=>row(j, el("span",{class:"pill warn",text:"Edit"}), [!num(j.rate)&&"no rate", !j.customer&&"no customer"].filter(Boolean).join(", ")))));
+    // Needs attention: customers with a job unpaid for more than 15 days (names only)
+    const overdue = [...new Set(unpaid.filter(j=>daysBetween(j.date||td, td)>15).map(j=>j.customer||"No customer"))];
+    if (overdue.length) cards.push(el("div",{class:"card attn"},
+      el("div",{class:"sechead"}, el("h3",{text:"Needs attention"}), el("span",{class:"pill bad",text:"Overdue"})),
+      el("p",{class:"note",style:"margin:0 0 4px",text:"Payment overdue more than 15 days. Please remind them."}),
+      ...overdue.map(n=>el("div",{class:"cust",text:n}))));
     $("#mAttn").replaceChildren(...cards);
     // today
     const today = mineAll.filter(j=>j.date===todayISO());
     $("#mToday").replaceChildren(today.length ? el("div",{class:"card attn"}, ...today.map(j=>row(j, el("span",{class:"amt",text:aed(jobAmount(j),{bare:true})}), `${num(j.qty)} ${j.unit||""}`)))
       : el("div",{class:"empty"}, el("strong",{text:"No jobs logged today"}), el("div",{}, el("button",{type:"button",class:"btn primary",text:"+ Log a job",onclick:()=>openJob()}))));
-    const ob = offerBanners(); $("#mOffers").replaceChildren(...(ob?[ob]:[]));
   }
 
   // ---------- offers & posters ----------
@@ -3462,7 +3596,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   // Views this login may open (the standalone app sets DL_ROLE; operators see jobs and customers only)
   function views(){
     const r = window.DL_ROLE;
-    if (r==="operator") return ["mine","jobs"];
+    if (r==="operator") return ["mine","jobs","leads"];
     if (r==="technician") return ["service","machines"];
     if (r==="customer") return ["portal","service","machines","invoices"];
     return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
@@ -3500,6 +3634,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   $("#addOp").addEventListener("click", ()=>openOperator({}));
   $("#addCust").addEventListener("click", ()=>openCustomer(""));
   $("#offersBtn").addEventListener("click", ()=>openOffers());
+  $("#addLead").addEventListener("click", ()=>openLead());
   document.querySelectorAll(".modes button").forEach(b=>b.addEventListener("click", ()=>{ const t = themeLocal(); t.mode = b.dataset.mode; themeSaveLocal(t); applyTheme(); renderLooks(); render(); }));
   const tShift = k => { if (S.tDirty) toast("Unsaved target changes were dropped"); S.tDirty = false; S.tYear = String(Number(S.tYear||S.month.slice(0,4))+k); renderTargets(true); };
   $("#tPrev").addEventListener("click", ()=>tShift(-1));
@@ -3603,7 +3738,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
       db.collection("orders").onSnapshot(onOrders, soft);
       db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
-      db.collection("offers").onSnapshot(onOffers, soft);
+      db.collection("leads").where("by","==",myEmail()).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
       return;
     }
     if (role==="technician"){
@@ -3626,6 +3761,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
     db.collection("offers").onSnapshot(onOffers, soft);
     if (role==="owner") db.collection("members").onSnapshot(s=>{ S.members=toList(s); }, soft);
+    if (role==="owner") db.collection("leads").onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
   })();
 })();
 </script>
