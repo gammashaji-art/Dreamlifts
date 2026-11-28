@@ -1017,7 +1017,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (S._lastView !== S.view){
       S._lastView = S.view;
       if (S._lastView0) window.scrollTo(0,0); S._lastView0 = true;
-      const sec = document.querySelector(`[data-view="${S.view}"]`);
+      const sec = document.querySelector(`main [data-view="${S.view}"]`);
       if (sec){ sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter"); clearTimeout(S._enterT); S._enterT = setTimeout(()=>sec.classList.remove("enter"), 900); }
       S._countFrom = null;
     }
