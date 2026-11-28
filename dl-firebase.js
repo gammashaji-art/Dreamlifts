@@ -5,9 +5,9 @@
   "use strict";
   var CFG = window.DL_FIREBASE || null;
   var OWNER = String(window.DL_OWNER || "").trim().toLowerCase();
-  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","leads","counters","config"];
+  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","leads","counters","jobLog","config"];
   var fs = null, auth = null, me = null;
-  var ROLES = {owner:"Owner", operator:"Operator", technician:"Technician", customer:"Customer"};
+  var ROLES = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician", customer:"Customer"};
   var resolveReady, ready = new Promise(function(r){ resolveReady = r; });
 
   // ---------- small DOM helpers ----------
@@ -238,7 +238,7 @@
     ]));
     if (me.role==="owner"){
       card.appendChild(el("h4", {text:"Team logins"}));
-      card.appendChild(el("p", {"class":"note", text:"Add each person's name, email and role here (the name is what shows when you assign jobs). Tap Edit to change someone. Then they tap “New here? Set up login” on the sign-in screen. Operators see Jobs, Service and Customers. Technicians see the service jobs. Customers see only their own company: requests, bookings, machines and invoices."}));
+      card.appendChild(el("p", {"class":"note", text:"Add each person's name, email and role here (the name is what shows when you assign jobs). Tap Edit to change someone. Then they tap “New here? Set up login” on the sign-in screen. Operators see their own jobs and leads. Supervisors also handle service requests and assign technicians. Technicians see the service jobs. Customers see only their own company: requests, bookings, machines and invoices."}));
       var list = el("div"); card.appendChild(list);
       var unsub = fs.collection("members").onSnapshot(function(s){
         list.innerHTML = "";
@@ -270,7 +270,7 @@
       fs.collection("operators").get().then(function(s){ s.docs.forEach(function(d){ var o = d.data(); if (o.name){ opNames[o.name] = 1; opl.appendChild(el("option", {value:o.name})); if (o.phone) opPhones[o.name.toLowerCase()] = o.phone; } }); }).catch(function(){});
       nm.addEventListener("change", function(){ var p = opPhones[nm.value.trim().toLowerCase()]; if (p && !ph.value) ph.value = p; });
       var em = el("input", {type:"email", placeholder:"name@email.com", "aria-label":"Email", required:""});
-      var rl = el("select", {"aria-label":"Role"}, [el("option", {value:"operator", text:"Operator"}), el("option", {value:"technician", text:"Technician"}), el("option", {value:"customer", text:"Customer"}), el("option", {value:"owner", text:"Owner"})]);
+      var rl = el("select", {"aria-label":"Role"}, [el("option", {value:"operator", text:"Operator"}), el("option", {value:"supervisor", text:"Supervisor"}), el("option", {value:"technician", text:"Technician"}), el("option", {value:"customer", text:"Customer"}), el("option", {value:"owner", text:"Owner"})]);
       var dl = el("datalist", {id:"dlCustList"});
       var co = el("input", {type:"text", placeholder:"Customer company (as in Customers)", "aria-label":"Customer company", list:"dlCustList"}); co.hidden = true;
       rl.addEventListener("change", function(){ co.hidden = rl.value!=="customer"; if (!co.hidden) co.focus(); });
@@ -292,7 +292,7 @@
         var name = nm.value.trim();
         if (!name && rl.value!=="customer"){ toast("Type the person's name. It shows when you assign jobs."); nm.focus(); return; }
         var editing = em.disabled;
-        if (rl.value==="operator" && Object.keys(opNames).length && !opNames[name]){
+        if ((rl.value==="operator" || rl.value==="supervisor") && Object.keys(opNames).length && !opNames[name]){
           if (!f.dataset.warned){ f.dataset.warned = "1"; toast("“" + name + "” isn't in your Team list. Jobs are matched by exact name, so pick it from the list. Tap Save again to keep it anyway."); return; }
         }
         delete f.dataset.warned;

@@ -589,6 +589,32 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .dotlive{width:10px;height:10px;border-radius:50%;background:#3ccf8e;box-shadow:0 0 0 0 rgba(60,207,142,.7);animation:pulse 1.6s infinite;flex:none}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(60,207,142,0)}100%{box-shadow:0 0 0 0 rgba(60,207,142,0)}}
 body:is([data-role="customer"],[data-role="technician"]) .month{display:none}
+#periodSel{display:none;border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-fg);color-scheme:dark;border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px;font-family:inherit}
+#periodSel option{color:#111;background:#fff}
+body[data-role="supervisor"] .month :is(#mPrev,#mNext,#monthSel){display:none}
+body[data-role="supervisor"] #periodSel{display:block}
+body[data-role="supervisor"] .owner-only{display:none !important}
+body:not([data-role="supervisor"]) .sup-only{display:none !important}
+.kpi.click{cursor:pointer}.kpi.click:hover{transform:translateY(-2px)}
+.kpi.click .s::after{content:" ›";font-weight:700}
+.dayrow{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:10px}
+.dayrow .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dayrow .dh b{font-size:15px}
+.dayrow .chips{display:flex;flex-wrap:wrap;gap:6px}
+.dayrow .chip2{font-size:13px;padding:4px 10px;border-radius:14px;background:var(--sunk);color:var(--fg)}
+.dayrow .chip2.ok{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.dayrow .chip2.miss{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:600}
+.lb{display:grid;gap:10px}
+.lb .r{display:grid;grid-template-columns:22px 1fr auto;gap:4px 10px;align-items:center}
+.lb .rk{font-weight:700;color:var(--muted);text-align:center}
+.lb .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .am{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.lb .sub2{grid-column:2/-1;font-size:12px;color:var(--muted)}
+.lb .pbar{grid-column:2/-1}
+.odrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.odrow:last-child{border-bottom:0}
+.odrow .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.hist{display:grid;gap:10px}.hist div{border-left:3px solid var(--line);padding:2px 0 2px 10px}.hist small{color:var(--muted);display:block}
 @media (max-width:899px){
   body[data-view="portal"] main,body[data-view="mine"] main{margin-top:-30px}
   body[data-view="portal"] header.top,body[data-view="mine"] header.top{padding-bottom:30px;border-radius:0 0 28px 28px}
@@ -623,6 +649,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <button class="iconbtn" id="mPrev" aria-label="Previous month">‹</button>
         <input type="month" id="monthSel" aria-label="Month">
         <button class="iconbtn" id="mNext" aria-label="Next month">›</button>
+        <select id="periodSel" aria-label="Period"><option value="today">Today</option><option value="week">This week</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="year">This year</option></select>
       </div>
     </div>
     <div class="hero" id="hero" hidden></div>
@@ -652,22 +679,24 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-dashboard" data-view="dashboard">
       <div style="display:grid;gap:22px">
         <div class="qa writer-ui" id="qa" aria-label="Quick actions"></div>
+        <div class="dayrow" id="dayRow"></div>
         <div class="kpis" id="kpis"></div>
-        <div class="ceo2">
+        <div class="panel sup-only"><div class="sechead"><h2>Operators</h2><span class="note" id="lbNote"></span></div><div id="leaderboard"></div></div>
+        <div class="ceo2 owner-only">
           <div class="panel"><div class="sechead"><h2>Needs your attention</h2><span class="note" id="alertNote"></span></div><div id="alerts"></div></div>
           <div class="panel"><div class="sechead"><h2>Fleet scorecard</h2><span class="note" id="scoreNote"></span></div><div id="score"></div></div>
         </div>
         <div class="ceo2">
-          <div class="panel"><div class="sechead"><h2>Year goal</h2><span class="note" id="goalNote"></span></div><div id="yearGoal"></div></div>
+          <div class="panel owner-only"><div class="sechead"><h2>Year goal</h2><span class="note" id="goalNote"></span></div><div id="yearGoal"></div></div>
           <div class="panel"><div class="sechead"><h2>Top customers</h2><span class="note" id="topNote"></span></div><div id="topCust"></div></div>
         </div>
         <h2 class="divider">Detailed reports</h2>
-        <div>
+        <div class="owner-only">
           <div class="sechead"><h2>Profit &amp; loss</h2><span class="note" id="plNote"></span></div>
           <div class="tbl" id="pl"></div>
           <p class="note" id="plFoot" style="margin:6px 0 0"></p>
         </div>
-        <div>
+        <div class="owner-only">
           <div class="sechead"><h2>Profit per forklift</h2><span class="note" id="targetNote"></span></div>
           <div class="fleet" id="fleetCards"></div>
           <p class="note" id="sharedNote" style="margin:8px 0 0"></p>
@@ -677,7 +706,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             <div class="seg" role="group" aria-label="Months shown"><button id="r6" aria-pressed="true">6 months</button><button id="r12" aria-pressed="false">12 months</button></div>
           </div>
           <div class="chartbox"><div id="trend"></div>
-            <div class="legend"><span style="--c:var(--data)">Revenue</span><span style="--c:var(--muted)">Costs</span><span style="--c:var(--good)">Surplus (green) / loss (red) below each month</span></div>
+            <div class="legend"><span style="--c:var(--data)">Revenue</span><span class="owner-only" style="--c:var(--muted)">Costs</span><span class="owner-only" style="--c:var(--good)">Surplus (green) / loss (red) below each month</span></div>
           </div>
         </div>
         <div>
@@ -690,7 +719,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="tierbox" id="tierBox"></div>
           <div class="tbl" id="custStats"></div>
         </div>
-        <div>
+        <div class="owner-only">
           <div class="sechead"><h2>Operators</h2><span class="note" id="opNote"></span></div>
           <div class="tbl" id="opStats"></div>
         </div>
@@ -732,7 +761,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <!-- LEADS: operators add new prospects they meet on site -->
     <section id="v-leads" data-view="leads" hidden>
       <div class="sechead">
-        <h2>My leads <span class="note" id="leadCount"></span></h2>
+        <h2><span id="leadTitle">My leads</span> <span class="note" id="leadCount"></span></h2>
         <div class="actions"><button class="btn primary writer" id="addLead">+ New lead</button></div>
       </div>
       <div class="olist" id="leadList"></div>
@@ -1082,7 +1111,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       if (sec){ sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter"); clearTimeout(S._enterT); S._enterT = setTimeout(()=>sec.classList.remove("enter"), 900); }
       S._countFrom = null;
     }
-    { const unpaid = S.jobs.filter(j=>!j.paid).length, jl = document.querySelector('nav.tabs a[data-v="jobs"]');
+    { const unpaid = ROLE()==="owner" ? 0 : S.jobs.filter(j=>!j.paid && daysBetween(j.date||todayISO(), todayISO())>15).length, jl = document.querySelector('nav.tabs a[data-v="jobs"]');
       if (jl){ if (unpaid) jl.dataset.badge = unpaid>99?"99+":String(unpaid); else delete jl.dataset.badge; }
       const sl = document.querySelector('nav.tabs a[data-v="service"]'), sb = svcBadge();
       if (sl){ if (sb) sl.dataset.badge = sb>99?"99+":String(sb); else delete sl.dataset.badge;
@@ -1153,11 +1182,150 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       qaBtn("job","Log job", `${monthStats(S.month).jobs.length} this month`, ()=>openJob()),
       qaBtn("cash","Collect", unpaid ? `${aed(owed)} due` : "All paid", toJobs(true), unpaid>0),
       qaBtn("send","Invoices", unsent ? `${unsent} to send` : "All sent", toJobs(true), unsent>0),
-      qaBtn("exp","Expense", `${mExp} this month`, ()=>openExp())
+      ...(isSupR() ? [] : [qaBtn("exp","Expense", `${mExp} this month`, ()=>openExp())])
     );
     $("#qa").hidden = !S.canWrite;
   }
+  // Operators to expect jobs from today: anyone with a job in the last 30 days (owner: also the active Team list)
+  function expectedOps(){
+    const cut = (()=>{ const d = new Date(); d.setDate(d.getDate()-30); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; })();
+    const set = new Set(S.jobs.filter(j=>j.operator && (j.date||"")>=cut).map(j=>j.operator));
+    for (const o of S.operators||[]) if (o.name && opActive(o, thisMonth())) set.add(o.name);
+    return [...set].sort((a,b)=>a.localeCompare(b));
+  }
+  const lateHour = () => new Date().getHours() >= 18;
+  // Today's logging strip + day summary button (owner and supervisor Home)
+  function renderDayRow(){
+    const td = todayISO(), ops = expectedOps();
+    const cnt = n => S.jobs.filter(j=>j.date===td && j.operator===n).length;
+    const miss = ops.filter(n=>!cnt(n));
+    const late = lateHour();
+    const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send day summary" : "Share day summary",onclick:sendDaySummary});
+    $("#dayRow").replaceChildren(
+      el("div",{class:"dh"}, el("b",{text: !ops.length ? "Today's jobs" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `Today's jobs · ${ops.length-miss.length} of ${ops.length} operators logged`}), btn),
+      ops.length ? el("div",{class:"chips"}, ...ops.map(n=>{ const c = cnt(n); return el("span",{class:`chip2 ${c?"ok":late?"miss":""}`,text: c ? `✓ ${n} · ${c}` : `${n} · none yet`}); })) : null);
+  }
+  function daySummaryText(){
+    const td = todayISO(), tj = S.jobs.filter(j=>j.date===td), vat = num(settings().vat);
+    const rev = tj.reduce((s,j)=>s+jobAmount(j),0);
+    const paid = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((s,j)=>s+jobAmount(j)*(1+vat/100),0);
+    const by = {}; for (const j of tj){ const n = j.operator||"No operator"; by[n] = by[n]||{n:0,v:0}; by[n].n++; by[n].v += jobAmount(j); }
+    const miss = expectedOps().filter(n=>!by[n]);
+    const over = receivables().filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0);
+    const L = [`*DreamLifts day summary · ${fmtDate(td)}*`, `Jobs: ${tj.length} · Revenue ${aed(rev)}`, `Payments collected: ${aed(paid)}`];
+    const ops = Object.entries(by).sort((a,b)=>b[1].v-a[1].v);
+    if (ops.length){ L.push("", "*By operator*"); for (const [n,x] of ops) L.push(`${n}: ${x.n} job${x.n===1?"":"s"} · ${aed(x.v)}`); }
+    if (miss.length) L.push("", `No job logged: ${miss.join(", ")}`);
+    L.push("", over.length ? `Overdue 15+ days: ${aed(overAmt)} (${new Set(over.map(r=>r.j.customer)).size} customers)` : "Nothing overdue 15+ days");
+    if (isSupR()) L.push("", `Sent by ${myName()}`);
+    return L.join("\n");
+  }
+  function sendDaySummary(){
+    const txt = encodeURIComponent(daySummaryText()), ph = bizPhone();
+    if (isSupR() && !ph){ toast("Add the company phone in Fleet & settings first"); }
+    window.open(isSupR() && ph ? `https://wa.me/${ph}?text=${txt}` : `https://wa.me/?text=${txt}`, "_blank");
+  }
+  // Overdue customers with a WhatsApp reminder each
+  function openOverdue(days){
+    const list = receivables().filter(r=>r.age>days), by = new Map();
+    for (const r of list){ const n = r.j.customer||"No customer"; const x = by.get(n) || {n, amt:0, age:0, jobs:[]}; x.amt += r.amt; x.age = Math.max(x.age, r.age); x.jobs.push(r.j); by.set(n, x); }
+    const rows = [...by.values()].sort((a,b)=>b.age-a.age || b.amt-a.amt);
+    const biz = settings().name || "DreamLifts";
+    const body = el("div",{},
+      el("p",{class:"note",style:"margin:0 0 6px",text: rows.length ? `${rows.length} customer${rows.length===1?"":"s"} · ${aed(list.reduce((s,r)=>s+r.amt,0))} unpaid for more than ${days} days. Tap Remind to send a polite WhatsApp.` : `Nothing unpaid for more than ${days} days.`}),
+      ...rows.map(x=>{
+        const c = S.customers.find(c=>(c.name||"").toLowerCase()===x.n.toLowerCase()), ph = phoneDigits((c && c.phone)||"");
+        const inv = x.jobs.map(j=>j.invoiceNo).filter(Boolean);
+        const msg = `Dear ${c && c.contact ? c.contact : x.n},\n\nA friendly reminder from ${biz}: ${aed(x.amt)} is pending${inv.length?` for invoice${inv.length>1?"s":""} ${inv.join(", ")}`:""} (oldest ${x.age} days).\n\nPlease arrange the payment at your earliest convenience. Thank you!`;
+        return el("div",{class:"odrow"},
+          el("div",{style:"min-width:0"}, el("b",{text:x.n}), el("div",{class:"sub",text:`${x.jobs.length} job${x.jobs.length===1?"":"s"} · oldest ${x.age} days`})),
+          el("b",{class:"num",style:`color:var(--${x.age>30?"bad":"warn"})`,text:aed(x.amt)}),
+          el("div",{class:"act"},
+            ph ? el("a",{class:"btn small primary",href:`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,target:"_blank",rel:"noopener",text:"Remind on WhatsApp"}) : el("span",{class:"note",text:"No WhatsApp number saved for this customer"}),
+            el("button",{type:"button",class:"btn small",text:"See jobs",onclick:()=>{ close(); S.jobFilter="unpaid"; goView("jobs"); }})));
+      }));
+    const close = sheet(`Overdue ${days}+ days`, body);
+  }
+  function renderLeaderboard(jobs, lbl){
+    const vat = num(settings().vat), by = new Map();
+    for (const j of jobs){ const n = j.operator||"No operator"; const x = by.get(n) || {n, jobs:0, rev:0, unpaid:0}; x.jobs++; x.rev += jobAmount(j); if (!j.paid) x.unpaid += jobAmount(j)*(1+vat/100); by.set(n,x); }
+    const rows = [...by.values()].sort((a,b)=>b.rev-a.rev), top = rows[0] ? rows[0].rev : 0;
+    $("#lbNote").textContent = `${lbl} · by job value`;
+    $("#leaderboard").replaceChildren(rows.length ? el("div",{class:"lb"}, ...rows.map((x,i)=>el("div",{class:"r"},
+        el("span",{class:"rk",text:i<3?["🥇","🥈","🥉"][i]:String(i+1)}), el("span",{class:"nm",text:x.n}), el("span",{class:"am",text:aed(x.rev)}),
+        el("div",{class:"pbar"}, el("i",{style:`width:${top?x.rev/top*100:0}%`})),
+        el("span",{class:"sub2",text:`${x.jobs} job${x.jobs===1?"":"s"}${x.unpaid?` · ${aed(x.unpaid)} to collect`:" · all paid"}`}))))
+      : el("div",{class:"empty",style:"padding:18px 8px"}, el("strong",{text:"No jobs in this period"}), "Pick another period at the top."));
+  }
+  // Supervisor Home: revenue for a quick period, today's numbers, customers. No costs or profit.
+  function periodRange(){
+    const td = todayISO(), p = S.period || "month", m = thisMonth();
+    if (p==="today") return [td, td, "Today"];
+    if (p==="week"){ const d = new Date(); d.setDate(d.getDate() - (d.getDay()+6)%7); return [`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, td, "This week"]; }
+    if (p==="lastmonth"){ const lm = shiftMonth(m,-1); return [lm+"-01", `${lm}-${pad(daysIn(lm))}`, monthName(lm)]; }
+    if (p==="year") return [td.slice(0,4)+"-01-01", td, `This year · ${td.slice(0,4)}`];
+    return [m+"-01", `${m}-${pad(daysIn(m))}`, monthName(m)];
+  }
+  // ---- invoice edit history: who changed what, kept in jobLog (only the owner can read it) ----
+  const LOG_FIELDS = {date:"Date", customer:"Customer", machineId:"Forklift", operator:"Operator", site:"Site", unit:"Billed per", qty:"Quantity", rate:"Rate", paid:"Paid", notes:"Notes"};
+  function logVal(k, v){ if (k==="machineId") return mName(v); if (k==="paid") return v ? "Yes" : "No"; if (k==="date") return v ? fmtDate(v) : "–"; return v==null || v==="" ? "–" : String(v); }
+  async function logJobEdit(before, after){
+    const changes = Object.keys(LOG_FIELDS).filter(k=>String(before[k]??"")!==String(after[k]??"")).map(k=>({f:k, from:logVal(k,before[k]), to:logVal(k,after[k])}));
+    if (!changes.length || !S.db) return;
+    try { await S.db.collection("jobLog").doc().set({jobId:before.id, invoiceNo:before.invoiceNo||"", at:new Date().toISOString(), by:myEmail(), byName:myName(), role:ROLE(), changes}); } catch(e){}
+  }
+  async function openJobHistory(j){
+    const host = el("div",{class:"hist"}, el("p",{class:"note",text:"Loading…"}));
+    sheet(`History · ${j.invoiceNo || j.customer || "Job"}`, host);
+    try {
+      const snap = await S.db.collection("jobLog").where("jobId","==",j.id).get();
+      const rows = snap.docs.map(d=>d.data()).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+      host.replaceChildren(...(rows.length ? rows.map(x=>el("div",{},
+          el("b",{text:`${x.byName||x.by}${x.role && x.role!=="owner" ? ` (${x.role})` : ""}`}), el("small",{text:new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}),
+          ...(x.changes||[]).map(c=>el("div",{class:"sub",style:"border:0;padding:0",text:`${LOG_FIELDS[c.f]||c.f}: ${c.from} → ${c.to}`}))))
+        : [el("p",{class:"note",text:"No changes recorded since it was saved. Edits are tracked from this update onward."})]));
+      if (j.createdAt) host.append(el("div",{}, el("b",{text:"Logged"}), el("small",{text:`${new Date(j.createdAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${j.operator?` · ${j.operator}`:""}`})));
+    } catch(ex){ host.replaceChildren(el("p",{class:"note",text:"Couldn't load the history. Publish the latest Firebase rules, then try again."})); }
+  }
+  function overdueKpi(days, t){ t.classList.add("click"); t.setAttribute("role","button"); t.tabIndex = 0; t.addEventListener("click", ()=>openOverdue(days)); t.addEventListener("keydown", e=>{ if (e.key==="Enter") openOverdue(days); }); return t; }
+  function renderSupDash(){
+    const [a, b, lbl] = periodRange();
+    $("#periodSel").value = S.period || "month";
+    const pj = S.jobs.filter(j=>j.date && j.date>=a && j.date<=b);
+    const sum = xs => xs.reduce((s,j)=>s+jobAmount(j),0);
+    const rev = sum(pj), paid = sum(pj.filter(j=>j.paid)), due = rev - paid;
+    const recv = receivables();
+    $("#hero").replaceChildren(
+      el("div",{}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`Total revenue · ${lbl}`}), el("div",{class:"hv"}, countUp(rev))),
+      el("div",{class:"side"}, el("div",{}, "Paid", el("b",{text:aed(paid,{bare:1})})), el("div",{}, "To collect", el("b",{text:aed(due,{bare:1})})), el("div",{}, "Jobs", el("b",{text:String(pj.length)}))));
+    renderQA(recv);
+    // Today vs the same day last month
+    const td = todayISO(), [ty,tm,tdd] = td.split("-").map(Number), pmd = new Date(ty, tm-2, 1), pDays = new Date(pmd.getFullYear(), pmd.getMonth()+1, 0).getDate();
+    const prev = `${pmd.getFullYear()}-${pad(pmd.getMonth()+1)}-${pad(Math.min(tdd,pDays))}`, pl = fmtDate(prev);
+    const on = d => S.jobs.filter(j=>j.date===d), paidOn = d => S.jobs.filter(j=>j.paid && j.paidDate===d);
+    const dl = (now, then, f) => { if (!now && !then) return null; const d = now-then; return {dir:d>0?"up":d<0?"down":"flat", text: d===0 ? `Same as ${pl}` : `${d>0?"▲ +":"▼ −"}${f(Math.abs(d))} vs ${pl}`}; };
+    const tJ = on(td), pJ = on(prev), tP = paidOn(td), pP = paidOn(prev);
+    const ms = monthStats(thisMonth()), pms = monthStats(shiftMonth(thisMonth(),-1));
+    const over = recv.filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0), dtp = daysToPay();
+    $("#kpis").replaceChildren(
+      kpi("Today jobs", String(tJ.length), dl(tJ.length, pJ.length, String), `${pl}: ${pJ.length}`),
+      kpi("Today revenue", aed(sum(tJ)), dl(sum(tJ), sum(pJ), v=>aed(v)), `${pl}: ${aed(sum(pJ))}`),
+      kpi("Today paid", aed(sum(tP)), dl(sum(tP), sum(pP), v=>aed(v)), `${pl}: ${aed(sum(pP))}`),
+      kpi("Fleet utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(pms), "pt"), `Days on hire, active forklifts · ${monthName(thisMonth(),true)}`),
+      overdueKpi(15, kpi("Overdue 15+ days", aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing overdue", null, over.length?(recv[0].age>30?"bad":"warn"):"good")),
+      kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null));
+    renderDayRow();
+    renderLeaderboard(pj, lbl);
+    renderTopCust(pj, rev);
+    $("#topNote").textContent = (pj.length ? $("#topNote").textContent + " · " : "") + lbl;
+    renderTrend();
+    renderMTD();
+    renderCustomers({jobs: pj});
+    $("#custNote").textContent = `${lbl} · by amount billed`;
+    renderRecv(recv);
+  }
   function renderDash(){
+    if (isSupR()) return renderSupDash();
     const ms = monthStats(S.month);
     const recv = receivables();
     const owed = recv.reduce((s,r)=>s+r.amt,0);
@@ -1183,6 +1351,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             isCur && day < dim ? el("b",{style:`left:${day/dim*100}%`,title:"Where you'd be if profit came in evenly"}) : null)));
       } }
     renderQA(recv);
+    renderDayRow();
     renderCEO(ms, recv, fleetTarget, t);
 
     $("#targetNote").textContent = `Target AED ${t.toLocaleString("en-US")} each · ${monthName(S.month)}`;
@@ -1221,6 +1390,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     renderCustomers(ms);
     renderOps(ms);
 
+    renderRecv(recv);
+  }
+  function renderRecv(recv){
     const rt = $("#recv");
     if (!recv.length){ rt.replaceChildren(el("div",{class:"empty"}, el("strong",{text:"Nothing outstanding"}), "Every logged job is marked paid.")); }
     else {
@@ -1254,6 +1426,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Gross margin":'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/>',
     "Net profit":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
     "Fleet utilisation":'<path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/>',
+    "Today jobs":'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    "Today revenue":'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    "Today paid":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
+    "Overdue 15+ days":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
     "Overdue 30+ days":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
     "Days to get paid":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
   };
@@ -1291,7 +1467,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Gross margin", `${Math.round(gm(ms))}%`, prev.rev?deltaOf(gm(ms), gm(prev), "pt"):null, `Gross profit ${aed(ms.gp)}`, spark(hist.map(gm),{labels:labs,fmt:fmtP,label:"Gross margin, last 6 months"}), ms.gp<0?"bad":null),
       kpi("Net profit", aed(ms.np), deltaOf(ms.np, prev.np), `Target ${aed(fleetTarget)}`, spark(hist.map(h=>h.np),{labels:labs,fmt:fmtA,label:"Net profit, last 6 months"}), ms.np<0?"bad":ms.np>=fleetTarget&&ms.rev?"good":null),
       kpi("Fleet utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(prev), "pt"), "Days on hire, active forklifts", spark(hist.map(fleetUtil),{labels:labs,fmt:fmtP,label:"Fleet utilisation, last 6 months"})),
-      kpi("Overdue 30+ days", aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing overdue", null, over30.length?(recv[0].age>60?"bad":"warn"):"good"),
+      overdueKpi(30, kpi("Overdue 30+ days", aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing overdue", null, over30.length?(recv[0].age>60?"bad":"warn"):"good")),
       kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null)
     );
 
@@ -1317,6 +1493,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       if (end === thisMonth() || end === nextM) A.push({sev: end===thisMonth()?"warn":"good", t:`${owner}: ${it.label||it.category} ends ${monthName(end,true)} ${end.slice(2,4)}`, s:`${aed(it.amount)} last time · renew it so the cost keeps counting`, on:go(view)}); };
     for (const mc of machines()) for (const it of (mc.recurring||[])) renew(mc.name, it, "fleet");
     for (const o of S.operators) if (opActive(o, thisMonth())) for (const it of (o.recurring||[])) renew(o.name, it, "operators");
+    if (lateHour()){ const td = todayISO(), miss = expectedOps().filter(n=>!S.jobs.some(j=>j.date===td && j.operator===n));
+      if (miss.length) A.push({sev:"warn", t:`No job logged today: ${miss.join(", ")}`, s:"It's after 6 PM. Check whether they worked and forgot to log it.", on:()=>$("#dayRow")?.scrollIntoView({behavior:"smooth"})}); }
     const rank = {bad:0, warn:1, good:2};
     A.sort((a,b)=>rank[a.sev]-rank[b.sev]);
     const sevName = {bad:"Urgent", warn:"Watch", good:"Coming up"};
@@ -1354,8 +1532,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         return el("div",{}, el("i",{class:`${c}${m===S.month?" now":""}`,title:x?`${monthName(m)}: ${aed(x.np)} of ${aed(targetFor(m))} target`:`${monthName(m)}: target ${aed(targetFor(m))}`}), monthName(m,true).slice(0,1)); })),
       el("div",{class:"mkey"}, el("span",{style:"--c:var(--good)",text:"Hit target"}), el("span",{style:"--c:var(--warn)",text:"Profit, below target"}), el("span",{style:"--c:var(--bad)",text:"Loss"})));
 
-    // ---- top customers ----
-    const by = new Map(); for (const j of ms.jobs){ const n=j.customer||"No customer"; const r=by.get(n)||{n, rev:0}; r.rev+=jobAmount(j); by.set(n,r); }
+    renderTopCust(ms.jobs, ms.rev);
+  }
+  function renderTopCust(jobs, totalRev){
+    const ms = {rev: totalRev};
+    const by = new Map(); for (const j of jobs){ const n=j.customer||"No customer"; const r=by.get(n)||{n, rev:0}; r.rev+=jobAmount(j); by.set(n,r); }
     const top = [...by.values()].sort((a,b)=>b.rev-a.rev);
     const top3 = top.slice(0,3).reduce((s,r)=>s+r.rev,0);
     $("#topNote").textContent = top.length ? `${top.length} billed · top 3 = ${pct(top3, ms.rev)}%` : "";
@@ -1374,7 +1555,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const months = []; for (let i=n-1;i>=0;i--) months.push(shiftMonth(S.month,-i));
     const st = months.map(m=>monthStats(m));
     const W=n>6?760:640,H=260,L=48,R=10,T=16,B=58;
-    const hi = Math.max(1000, ...st.map(x=>Math.max(x.rev,x.cost)));
+    const sup = isSupR();   // supervisors see revenue only, no costs or profit
+    const hi = Math.max(1000, ...st.map(x=>sup ? x.rev : Math.max(x.rev,x.cost)));
     const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
     const y = v => T + (top-v)/top*(H-T-B);
     const step = (W-L-R)/n, bw = Math.min(26, step*0.32);
@@ -1387,10 +1569,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const chg = prev ? Math.round((r.rev-prev)/prev*100) : null;
       if (cur) s += `<rect x="${L+step*i+2}" y="${T-6}" width="${step-4}" height="${H-T-B+6}" fill="var(--sunk)" rx="4"/>`;
       s += `<rect x="${x-bw-1}" y="${y(r.rev)}" width="${bw}" height="${Math.max(0,y(0)-y(r.rev))}" rx="2" fill="var(--data)" opacity="${o}"><title>${esc(monthName(m))} revenue: ${esc(aed(r.rev))}</title></rect>`;
-      s += `<rect x="${x+1}" y="${y(r.cost)}" width="${bw}" height="${Math.max(0,y(0)-y(r.cost))}" rx="2" fill="var(--muted)" opacity="${o}"><title>${esc(monthName(m))} costs: ${esc(aed(r.cost))}</title></rect>`;
+      if (!sup) s += `<rect x="${x+1}" y="${y(r.cost)}" width="${bw}" height="${Math.max(0,y(0)-y(r.cost))}" rx="2" fill="var(--muted)" opacity="${o}"><title>${esc(monthName(m))} costs: ${esc(aed(r.cost))}</title></rect>`;
       if (r.rev) s += `<text x="${x-bw/2-1}" y="${y(r.rev)-4}" text-anchor="middle" font-size="10" fill="var(--fg)" font-family="IBM Plex Mono, monospace">${esc(k(r.rev))}</text>`;
       s += `<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?600:400}">${esc(monthName(m,true))}</text>`;
-      if (r.rev||r.cost) s += `<text x="${x}" y="${H-B+32}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="${r.surplus<0?"var(--bad)":"var(--good)"}">${esc((r.surplus<0?"−":"")+k(Math.abs(r.surplus)))}</text>`;
+      if (!sup && (r.rev||r.cost)) s += `<text x="${x}" y="${H-B+32}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="${r.surplus<0?"var(--bad)":"var(--good)"}">${esc((r.surplus<0?"−":"")+k(Math.abs(r.surplus)))}</text>`;
       if (chg!=null && r.rev) s += `<text x="${x}" y="${H-B+47}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc((chg>0?"▲":chg<0?"▼":"")+Math.abs(chg)+"%")}</text>`;
     });
     s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
@@ -2108,7 +2290,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       date: el("input",{id:"j_date",type:"date",value:j.date||todayISO(),required:true}),
       customer: isOpR() ? searchPick("j_cust","customers", j.customer, "Type to search customers") : pickList("j_cust","customers", j.customer, "New company name"),
       machine: machineSelect("j_mach", j.machineId),
-      operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:opName()||"(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
+      operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:(!isNew && j.operator) || opName() || "(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
         : pickList("j_op","operators", j.operator, "New operator name"),
       site: el("input",{id:"j_site",value:j.site||"",placeholder:"e.g. Sajaa Ind. Area 3",list:"j_sitelist",autocomplete:"off"}),
       unit: el("select",{id:"j_unit"}, UNITS.map(u=>el("option",{value:u,text:u}))),
@@ -2155,12 +2337,17 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save job":"Save changes",disabled:!S.canWrite});
     const actions = el("div",{class:"actions"}, save);
     // Operators: a saved job (invoice) is locked. Only "Customer has paid" can change, and once paid nothing can.
-    const locked = isOpR() && !isNew;
+    // A supervisor sees every job: their own stay editable, other operators' jobs are view only
+    const ownJob = !isNew && j.operator===opName();
+    const viewOnly = isSupR() && !isNew && !ownJob;
+    const locked = isOpR() && !isNew && !(isSupR() && ownJob);
     let lockMsg = null;
     if (locked){
       for (const k of Object.keys(f)){ if (k==="paid") continue; const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea").forEach(x=>x.disabled=true); }
       pinBtn.hidden = true;
-      if (j.paid){ f.paid.disabled = true; save.hidden = true;
+      if (viewOnly){ f.paid.disabled = true; save.hidden = true;
+        lockMsg = el("div",{class:"lockmsg"}, `👁 View only. This is ${j.operator||"another operator"}'s job.`); }
+      else if (j.paid){ f.paid.disabled = true; save.hidden = true;
         lockMsg = el("div",{class:"lockmsg paid"}, "🔒 Paid. This invoice is locked."); }
       else { save.disabled = true; save.textContent = "Save payment";
         f.paid.addEventListener("change", ()=>{ save.disabled = !f.paid.checked || !S.canWrite; });
@@ -2169,6 +2356,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (!isNew){
       actions.append(el("button",{class:"btn",type:"button",text:"Send on WhatsApp",onclick:()=>{ close(); openWhatsAppInvoice(j); }}));
       actions.append(el("button",{class:"btn",type:"button",text:"Download invoice",onclick:()=>downloadInvoice(j)}));
+      if (ROLE()==="owner") actions.append(el("button",{class:"btn",type:"button",text:"History",onclick:()=>openJobHistory(j)}));
       if (S.canWrite && !isOpR()){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job deleted"); }); actions.append(del); }
     }
     const form = el("form",{style:"display:grid;gap:12px"}, isNew ? null : jobStages(j), lockMsg,
@@ -2185,9 +2373,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     form.addEventListener("submit", async e => {
       e.preventDefault();
       if (locked){
-        if (j.paid || !f.paid.checked) return;
+        if (viewOnly || j.paid || !f.paid.checked) return;
         save.disabled = true;
-        try { await S.db.collection("jobs").doc(j.id).update({paid:true, paidDate:todayISO(), updatedAt:new Date().toISOString()}); close(); toast("Payment saved. Invoice locked."); }
+        try { await S.db.collection("jobs").doc(j.id).update({paid:true, paidDate:todayISO(), updatedAt:new Date().toISOString()}); close(); toast("Payment saved. Invoice locked."); logJobEdit(j, Object.assign({}, j, {paid:true})); }
         catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
         return;
       }
@@ -2223,6 +2411,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           siteMsg = hit ? " · site location updated" : " · site saved to customer";
         }
         const id = await put("jobs", isNew?null:j.id, data); close(); toast((isNew?"Job saved":"Job updated")+siteMsg);
+        if (!isNew) logJobEdit(j, data);
         // GPS still searching when saved: add the location to the job as soon as it arrives
         if (isNew && !autoLoc && autoP) autoP.then(x=>{ if (x && S.db) S.db.collection("jobs").doc(id).update({logLoc:x}).catch(()=>{}); }); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
@@ -2247,11 +2436,13 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     f.spread.addEventListener("change", updSpread); f.amount.addEventListener("input", updSpread);
     if (isNew) f.category.sel.addEventListener("change", () => { const c=f.category.getValue(); if (c==="Visa & labour") { f.spread.value="24"; updSpread(); } else if (["Insurance & registration","Medical insurance","Air ticket"].includes(c)) { f.spread.value="12"; updSpread(); } });
     updSpread();
-    const opField = field("For operator (optional)", f.operator);
+    const opField = isSupR() ? null : field("For operator (optional)", f.operator);
+    const expRO = isSupR() && !isNew && e.createdBy!==myEmail();
     const err = el("div",{class:"err",role:"alert"});
     const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save expense":"Save changes",disabled:!S.canWrite});
     const actions = el("div",{class:"actions"}, save);
-    if (!isNew && S.canWrite){ const del=el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("expenses", e.id); close(); toast("Expense deleted"); }); actions.append(del); }
+    if (expRO){ save.hidden = true; for (const k of Object.keys(f)){ const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea").forEach(x=>x.disabled=true); } }
+    if (!isNew && S.canWrite && !expRO){ const del=el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("expenses", e.id); close(); toast("Expense deleted"); }); actions.append(del); }
     const form = el("form",{style:"display:grid;gap:12px"},
       el("div",{class:"grid2"}, field("Date", f.date), field("Amount (AED)", f.amount)),
       el("div",{class:"grid2"}, field("Category", f.category), field("Charge to", f.machine)),
@@ -2259,12 +2450,14 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       field("Note", f.note), err, actions);
     form.addEventListener("submit", async ev => {
       ev.preventDefault();
+      if (expRO) return;
       if (!(num(f.amount.value)>0)){ err.textContent="Enter an amount above zero."; return; }
       const opName = f.operator.getValue();
       const catName = f.category.getValue();
       if (!catName){ err.textContent="Type a name for the new expense type."; return; }
       const data = {date:f.date.value, machineId:f.machine.value, category:catName, amount:num(f.amount.value), note:f.note.value.trim(),
-        operator: opName, spread: num(f.spread.value)||1, updatedAt:new Date().toISOString()};
+        operator: isSupR() ? (e.operator||"") : opName, spread: num(f.spread.value)||1, updatedAt:new Date().toISOString()};
+      if (isNew) data.createdBy = myEmail(); else if (e.createdBy) data.createdBy = e.createdBy;
       save.disabled = true;
       try {
         if (f.operator.isNew()) await addName("operators", data.operator);
@@ -2679,10 +2872,12 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   // SERVICE: repair requests, work orders, forklift bookings, customer portal
   // =====================================================================
   const ROLE = () => window.DL_ROLE || "owner";
-  const isStaffR = () => ["owner","operator"].includes(ROLE());
+  const isStaffR = () => ["owner","operator","supervisor"].includes(ROLE());
   const isTechR = () => ROLE()==="technician";
   const isCustR = () => ROLE()==="customer";
-  const isOpR = () => ROLE()==="operator";
+  const isSupR = () => ROLE()==="supervisor";
+  // Operators and supervisors log only their own jobs, with the invoice lock
+  const isOpR = () => ROLE()==="operator" || isSupR();
   const opName = () => String(window.DL_NAME||"").trim();
   const myCompany = () => window.DL_CUSTOMER || "";
   const myEmail = () => (window.DL_AUTH && window.DL_AUTH.email) || "";
@@ -2906,7 +3101,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
         out.push(el("div",{class:"assign"}, field("Technician", sel), as));
         if (!techList().length) out.push(el("p",{class:"note",text:"No technicians yet. Add one under Account (tap the logo) › Team logins: their name, email and the role Technician."}));
       }
-      if (o.type==="hire" && o.status==="requested"){
+      if (o.type==="hire" && o.status==="requested" && !isOpR()){
         const mach = machineSelect("o_mach", null), rate = el("input",{type:"number",min:"0",step:"1",inputmode:"decimal",placeholder:"AED"});
         const ok = el("button",{type:"button",class:"btn primary",text:"Confirm & create job"});
         ok.addEventListener("click", async ()=>{
@@ -2942,7 +3137,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       }
     }
     // Owner: turn a fixed repair into an invoice
-    if (isStaffR() && o.type==="repair" && o.status==="done" && !o.jobId){
+    if (isStaffR() && !isOpR() && o.type==="repair" && o.status==="done" && !o.jobId){
       const charge = el("input",{type:"number",min:"0",step:"1",inputmode:"decimal",placeholder:"AED",value:o.charge??""});
       const mk = el("button",{type:"button",class:"btn primary",text:"Create invoice"});
       mk.addEventListener("click", async()=>{
@@ -3198,7 +3393,8 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   function renderLeads(){
     const list = S.leads.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
     $("#leadCount").textContent = list.length ? `· ${list.length}` : "";
-    $("#leadList").replaceChildren(...(list.length ? list.map(l=>leadCard(l,false)) : [el("div",{class:"empty"}, el("strong",{text:"No leads yet"}), "Tap + New lead when you meet a company that may need a forklift.")]));
+    $("#leadTitle").textContent = isSupR() ? "Team leads" : "My leads";
+    $("#leadList").replaceChildren(...(list.length ? list.map(l=>leadCard(l,isSupR())) : [el("div",{class:"empty"}, el("strong",{text:"No leads yet"}), "Tap + New lead when you meet a company that may need a forklift.")]));
   }
   // Owner: new leads at the top of Customers
   function renderLeadsBox(){
@@ -3597,6 +3793,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   function views(){
     const r = window.DL_ROLE;
     if (r==="operator") return ["mine","jobs","leads"];
+    if (r==="supervisor") return ["dashboard","jobs","customers","leads"];
     if (r==="technician") return ["service","machines"];
     if (r==="customer") return ["portal","service","machines","invoices"];
     return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
@@ -3628,6 +3825,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   $("#hdrBack").addEventListener("click", ()=>goView(homeView()));
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
     if (h && h!==homeView() && views().includes(h)) { try { history.replaceState(null,"","#"+homeView()); history.pushState({dlTab:1},"","#"+h); } catch(_){} } }
+  $("#periodSel").addEventListener("change", e=>{ S.period = e.target.value; S.month = S.period==="lastmonth" ? shiftMonth(thisMonth(),-1) : thisMonth(); render(); });
   $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.month=e.target.value; render();} });
   $("#mPrev").addEventListener("click", ()=>{S.month=shiftMonth(S.month,-1);render();});
   $("#mNext").addEventListener("click", ()=>{S.month=shiftMonth(S.month,1);render();});
@@ -3727,18 +3925,19 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
       return;
     }
-    if (role==="operator"){
+    if (role==="operator" || role==="supervisor"){
       // An operator only loads their own jobs (matched by the name set in Team logins); no costs, salaries or other operators
       S.loaded.expenses = true;
       const me = opName();
-      if (me) db.collection("jobs").where("operator","==",me).onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache) S.loaded.jobs=true; ok(); render(); }, fail);
+      if (role==="supervisor") db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache) S.loaded.jobs=true; ok(); render(); }, fail);
+      else if (me) db.collection("jobs").where("operator","==",me).onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache) S.loaded.jobs=true; ok(); render(); }, fail);
       else { S.loaded.jobs = true; ok(); }
       db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); render(); }, soft);
       db.collection("machines").onSnapshot(s=>{ S.machines=toList(s); render(); }, soft);
       db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
       db.collection("orders").onSnapshot(onOrders, soft);
       db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
-      db.collection("leads").where("by","==",myEmail()).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
+      (role==="supervisor" ? db.collection("leads") : db.collection("leads").where("by","==",myEmail())).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
       return;
     }
     if (role==="technician"){
