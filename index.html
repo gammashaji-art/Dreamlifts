@@ -115,6 +115,10 @@ header.top{position:relative;z-index:5;background:var(--hdr);color:var(--hdr-fg)
 @media (min-width:900px){header.top{position:sticky;top:calc(-1 * var(--hero-h,0px) + env(safe-area-inset-top,0px))}}
 .bar{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.hdrback{flex:none;width:40px;height:40px;display:grid;place-items:center;margin-right:-4px;border:0;border-radius:50%;background:color-mix(in srgb,var(--hdr-fg) 12%,transparent);color:var(--hdr-fg);cursor:pointer;padding:0}
+.hdrback[hidden]{display:none}
+.hdrback svg{width:22px;height:22px}
+@media (max-width:899px){.hdrback:not([hidden]) + .brand .mark{display:none}}
 .mark img{display:block;width:100%;height:100%;object-fit:contain}
 .mark{width:34px;height:34px;border-radius:10px;background:#fff;padding:2px;flex:none;display:flex;align-items:center;justify-content:center}
 .brand h1{font-size:19px;line-height:1.1}
@@ -294,6 +298,11 @@ tbody tr.click:hover{background:var(--sunk)}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:12px 12px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
 @media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:12px}}
 .sheet h2{font-size:24px}
+.shhd{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:6px;margin:-18px -18px 0;padding:12px 18px 8px 8px;background:var(--surface)}
+.shhd h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.shback{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;padding:0}
+.shback:hover,.shback:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent)}
+.shback svg{width:24px;height:24px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:420px){.grid2{grid-template-columns:1fr}}
 .field{display:grid;gap:4px;min-width:0}
@@ -574,7 +583,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 <header class="top">
   <div class="wrap">
     <div class="bar">
-      <div class="brand"><div class="mark" aria-hidden="true"><img src="data:image/png;base64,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" alt="" width="30" height="30"><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-gold" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#f5ab00"/><path d="M30 20V80H80" fill="none" stroke="#0b1f3a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 22H47A21 21 0 0 1 47 64H30" fill="none" stroke="#0b1f3a" stroke-width="10"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-safety" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#ff6a13"/><path d="M36 32L50 20L64 32" fill="none" stroke="#16181d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="40" width="40" height="22" rx="3" fill="#16181d"/><path d="M20 72H80M28 72V82M72 72V82" stroke="#16181d" stroke-width="8" stroke-linecap="round"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-petrol" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#c6f135"/><path d="M32 22V74H80" fill="none" stroke="#073b3f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 60V28M48 40L60 28L72 40" fill="none" stroke="#073b3f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-corp" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#2f6bff"/><path d="M26 20V80" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="34" y="62" width="44" height="12" rx="4" fill="#fff"/><rect x="34" y="44" width="34" height="12" rx="4" fill="#fff" opacity=".8"/><rect x="34" y="26" width="24" height="12" rx="4" fill="#fff" opacity=".6"/></svg></div><div><h1>DreamLifts Ops</h1><small>Sajaa · Forklift rental</small></div></div>
+      <button type="button" class="hdrback" id="hdrBack" aria-label="Back to Home" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="brand"><div class="mark" aria-hidden="true"><img src="data:image/png;base64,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" alt="" width="30" height="30"><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-gold" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#f5ab00"/><path d="M30 20V80H80" fill="none" stroke="#0b1f3a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 22H47A21 21 0 0 1 47 64H30" fill="none" stroke="#0b1f3a" stroke-width="10"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-safety" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#ff6a13"/><path d="M36 32L50 20L64 32" fill="none" stroke="#16181d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="40" width="40" height="22" rx="3" fill="#16181d"/><path d="M20 72H80M28 72V82M72 72V82" stroke="#16181d" stroke-width="8" stroke-linecap="round"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-petrol" viewBox="0 0 108 108"><defs><linearGradient id="lgpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E6267"/><stop offset="1" stop-color="#05292C"/></linearGradient></defs><rect x="2" y="2" width="104" height="104" rx="27" fill="url(#lgpg)" stroke="#ffffff" stroke-opacity=".28" stroke-width="4"/><g transform="translate(54 54) scale(.92) translate(-54 -54)"><g transform="translate(-0.5 0)"><path d="M30 28 h18 a26 26 0 0 1 0 52 h-18z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/><path d="M44 42 V66 H62" fill="none" stroke="#C6F135" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 50 l12 -14 M70 35 h9 v9" fill="none" stroke="#C6F135" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-corp" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#2f6bff"/><path d="M26 20V80" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="34" y="62" width="44" height="12" rx="4" fill="#fff"/><rect x="34" y="44" width="34" height="12" rx="4" fill="#fff" opacity=".8"/><rect x="34" y="26" width="24" height="12" rx="4" fill="#fff" opacity=".6"/></svg></div><div><h1>DreamLifts Ops</h1><small>Sajaa · Forklift rental</small></div></div>
       <div class="month">
         <button class="iconbtn" id="mPrev" aria-label="Previous month">‹</button>
         <input type="month" id="monthSel" aria-label="Month">
@@ -1002,9 +1012,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   function render(){
     document.body.dataset.view = S.view;
     document.body.dataset.role = window.DL_ROLE || "owner";
+    { const hb = $("#hdrBack"); if (hb) hb.hidden = S.view === views()[0]; }
     placePlus();
     if (S._lastView !== S.view){
       S._lastView = S.view;
+      if (S._lastView0) window.scrollTo(0,0); S._lastView0 = true;
       const sec = document.querySelector(`[data-view="${S.view}"]`);
       if (sec){ sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter"); clearTimeout(S._enterT); S._enterT = setTimeout(()=>sec.classList.remove("enter"), 900); }
       S._countFrom = null;
@@ -1073,7 +1085,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
     const unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
     const mExp = S.expenses.filter(e=>(e.date||"").slice(0,7)===S.month).length;
-    const toJobs = unpaidOnly => () => { if (unpaidOnly) S.jobFilter = "unpaid"; location.hash = "#jobs"; };
+    const toJobs = unpaidOnly => () => { if (unpaidOnly) S.jobFilter = "unpaid"; goView("jobs"); };
     $("#qa").replaceChildren(
       qaBtn("job","Log job", `${monthStats(S.month).jobs.length} this month`, ()=>openJob()),
       qaBtn("cash","Collect", unpaid ? `${aed(owed)} due` : "All paid", toJobs(true), unpaid>0),
@@ -1222,7 +1234,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 
     // ---- alerts ----
     const A = [];
-    const go = (view, extra) => () => { if (extra) extra(); location.hash = view; };
+    const go = (view, extra) => () => { if (extra) extra(); goView(String(view).replace("#","")); };
     const curMonth = S.month===thisMonth(), day = Number(todayISO().slice(8));
     for (const p of ms.per){
       if (p.mc.active===false) continue;
@@ -1590,16 +1602,33 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
 
   // ---------- sheets ----------
+  // Each open sheet owns one browser-history step, so the phone's back button / swipe closes it
+  // instead of leaving the app. Closing from code leaves that step "stale"; popstate skips stale steps.
+  let curSheet = null, onDummy = false;
+  const isDummy = st => !!(st && st.dlSheet);
   function sheet(title, body, onClose){
     const host = $("#sheetHost");
-    const close = () => { host.replaceChildren(); document.removeEventListener("keydown", onKey); onClose && onClose(); };
-    const onKey = e => { if (e.key==="Escape") close(); };
+    if (curSheet) curSheet.drop();
+    const drop = () => { if (curSheet===me) curSheet = null; host.replaceChildren(); document.removeEventListener("keydown", onKey); };
+    const close = () => { if (curSheet!==me) return; drop(); onClose && onClose(); };
+    const userClose = () => { if (onDummy && curSheet===me) history.back(); else close(); };
+    const me = { drop, close };
+    const onKey = e => { if (e.key==="Escape") userClose(); };
     document.addEventListener("keydown", onKey);
-    const sc = el("div",{class:"scrim",onclick:e=>{if(e.target===sc) close();}}, el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":title}, el("h2",{text:title}), body));
+    const back = el("button",{type:"button",class:"shback","aria-label":"Back",onclick:userClose});
+    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    const sc = el("div",{class:"scrim",onclick:e=>{if(e.target===sc) userClose();}}, el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":title}, el("div",{class:"shhd"}, back, el("h2",{text:title})), body));
     host.replaceChildren(sc);
-    setTimeout(()=>sc.querySelector("input,select,textarea")?.focus(),30);
+    curSheet = me;
+    if (!onDummy) { try { history.pushState({dlSheet:1}, ""); onDummy = true; } catch(_){} }
+    setTimeout(()=>sc.querySelector(".sheet input,.sheet select,.sheet textarea")?.focus(),30);
     return close;
   }
+  window.addEventListener("popstate", e => {
+    const wasDummy = onDummy; onDummy = isDummy(e.state);
+    if (curSheet) curSheet.close();
+    else if (onDummy || wasDummy) history.back();
+  });
   function field(label, input){return el("label",{class:"field"}, el("span",{class:"label",text:label}), input);}
   function machineSelect(id, value, withShared){
     const s = el("select",{id});
@@ -2201,7 +2230,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         el("span",{class:"amt",text:aed(e.amount,{bare:1})})));
       const oneTot = mine.reduce((s,e)=>s+num(e.amount),0);
       const incTot = ms.exps.filter(e=>e.incAuto && e.operator===o.name).reduce((s,e)=>s+e.amount,0);
-      if (incTot) one.prepend(el("div",{class:"items"}, el("button",{type:"button",onclick:()=>{location.hash="dashboard";}}, el("span",{class:"lbl"}, "Incentive", el("small",{text:"Calculated from paid jobs · counted automatically"})), el("span",{class:"amt",text:aed(incTot,{bare:1})}))));
+      if (incTot) one.prepend(el("div",{class:"items"}, el("button",{type:"button",onclick:()=>{goView("dashboard");}}, el("span",{class:"lbl"}, "Incentive", el("small",{text:"Calculated from paid jobs · counted automatically"})), el("span",{class:"amt",text:aed(incTot,{bare:1})}))));
       if (incTot && !mine.length) one.querySelector(".sub")?.remove();
       return el("article",{class:`opcard${act?"":" left"}`},
         el("div",{class:"oh"}, el("div",{}, el("h3",{text:o.name}), el("div",{class:"sub",text:`Total ${monthName(m,true)}: ${aed(fixed+oneTot+incTot)}`})), el("span",{class:`pill ${status[0]}`,text:status[1]})),
@@ -2551,6 +2580,9 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   const myCompany = () => window.DL_CUSTOMER || "";
   const myEmail = () => (window.DL_AUTH && window.DL_AUTH.email) || "";
   const personName = e => { const p = String(e||"").split("@")[0].replace(/[._-]+/g," ").trim(); return p ? p.replace(/\b\w/g,c=>c.toUpperCase()) : "Someone"; };
+  // Real names: Team logins name -> name saved on the job -> my own login name -> tidy version of the email
+  const myName = () => window.DL_NAME || (S.members||[]).find(m=>m.id===myEmail())?.name || personName(myEmail());
+  const techName = (email, o) => (S.members||[]).find(m=>m.id===email)?.name || (o && o.tech===email && o.techName) || (email===myEmail() && window.DL_NAME) || personName(email);
   const FAILURES = ["Mechanical","Hydraulic","Electrical","Engine","Tyres","Battery / charging","Brakes","Forks / mast","Other"];
   const PRIORITIES = ["Low","Medium","High","Urgent"];
   const SIZES = ["2.5 ton","3 ton","5 ton","7 ton","10 ton","Not sure"];
@@ -2660,7 +2692,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
           el("span",{class:"sub",text:` · ${e.km.toFixed(1)} km${e.road?" by road":""} · updated ${ago(tech.at)}${stale?" (may be out of date)":""}`}));
       });
     } else if (!site) line.textContent = "No site pin on this request, so the travel time can't be worked out.";
-    else if (o.status==="assigned") line.textContent = `${personName(o.tech)} is assigned. You'll see them on the map once they set off.`;
+    else if (o.status==="assigned") line.textContent = `${techName(o.tech,o)} is assigned. You'll see them on the map once they set off.`;
     if (site || tech){
       loadLeaflet().then(L => {
         if (!mapEl.isConnected) return;
@@ -2732,7 +2764,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
         o.type==="repair" ? ["Problem", [o.failure, o.priority && `${o.priority} priority`].filter(Boolean).join(" · ")] : ["Dates", `${fmtDate(o.start)}${o.days?` · ${o.days} ${o.unit||"Day"}${num(o.days)===1?"":"s"}`:""}`],
         o.failedAt ? ["Stopped at", fmtDT(o.failedAt)] : null, o.dueAt ? ["Needed by", fmtDT(o.dueAt)] : null,
         ["Site", o.site || "—"], ["Contact", [o.contact, o.phone].filter(Boolean).join(" · ") || "—"],
-        o.tech ? ["Technician", personName(o.tech)] : null,
+        o.tech ? ["Technician", techName(o.tech,o)] : null,
         o.description ? ["Details", o.description] : null,
         o.workDone ? ["Work done", o.workDone] : null,
         (o.parts||"") ? ["Parts used", o.parts] : null,
@@ -2759,13 +2791,13 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     const out = [];
     if (isStaffR()){
       if (o.type==="repair" && isOpen(o)){
-        const sel = el("select",{id:"o_tech"}, el("option",{value:"",text:"Not assigned"}), techList().map(t=>el("option",{value:t.id,text:personName(t.id)+" · "+t.id})), el("option",{value:myEmail(),text:"Me ("+myEmail()+")"}));
+        const sel = el("select",{id:"o_tech"}, el("option",{value:"",text:"Not assigned"}), techList().filter(t=>t.id!==myEmail()).map(t=>el("option",{value:t.id,text:techName(t.id)})), el("option",{value:myEmail(),text:"Me ("+myName()+")"}));
         sel.value = o.tech||"";
         const as = el("button",{type:"button",class:"btn primary",text:o.tech?"Change technician":"Assign"});
-        as.addEventListener("click", async ()=>{ if (!sel.value){ toast("Choose a technician"); return; } await setStatus(o, o.status==="requested"?"assigned":o.status, {tech:sel.value}); repaint();
+        as.addEventListener("click", async ()=>{ if (!sel.value){ toast("Choose a technician"); return; } await setStatus(o, o.status==="requested"?"assigned":o.status, {tech:sel.value, techName: sel.value===myEmail() ? myName() : techName(sel.value)}); repaint();
           const t = techList().find(x=>x.id===sel.value); if (t && t.phone) window.open(`https://wa.me/${t.phone.replace(/\D/g,"")}?text=${encodeURIComponent(`New job ${o.no}: ${orderTitle(o)} at ${o.customer}${o.site?", "+o.site:""}. Open DreamLifts to see it.`)}`,"_blank"); });
         out.push(el("div",{class:"assign"}, field("Technician", sel), as));
-        if (!techList().length) out.push(el("p",{class:"note",text:"No technicians yet. Add one under Account (tap the logo) › Team logins, with the role Technician."}));
+        if (!techList().length) out.push(el("p",{class:"note",text:"No technicians yet. Add one under Account (tap the logo) › Team logins: their name, email and the role Technician."}));
       }
       if (o.type==="hire" && o.status==="requested"){
         const mach = machineSelect("o_mach", null), rate = el("input",{type:"number",min:"0",step:"1",inputmode:"decimal",placeholder:"AED"});
@@ -2856,7 +2888,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       size: sel("o_size", SIZES, "3 ton"), start: el("input",{id:"o_start",type:"date",value:todayISO()}),
       days: el("input",{id:"o_days",type:"number",min:"1",step:"1",value:"1",inputmode:"numeric"}), unit: sel("o_unit", ["Day","Week","Month"], "Day"),
       site: el("input",{id:"o_site",placeholder:"e.g. Warehouse 12, Sajaa"}),
-      contact: el("input",{id:"o_contact",placeholder:"Name at site",value: isCustR() ? personName(myEmail()) : ""}),
+      contact: el("input",{id:"o_contact",placeholder:"Name at site",value: isCustR() ? (window.DL_NAME || personName(myEmail())) : ""}),
       phone: el("input",{id:"o_phone",type:"tel",inputmode:"tel",placeholder:"05x xxx xxxx"}),
       desc: el("textarea",{id:"o_desc",placeholder: hire ? "Job details, load, hours, anything we should know" : "What happened? Noises, leaks, error codes…"})
     };
@@ -2923,7 +2955,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     const b = el("button",{type:"button",class:"ocard",onclick:()=>openOrder(o)});
     b.append(ico(o.type==="hire"?"truck":"wrench", "oi "+(o.type==="hire"?"hire":"rep")),
       el("span",{class:"ob"}, el("b",{text:orderTitle(o)}),
-        el("span",{class:"sub",text:[isCustR()?null:o.customer, o.site, o.tech&&!isTechR()?`🔧 ${personName(o.tech)}`:null].filter(Boolean).join(" · ")||" "}),
+        el("span",{class:"sub",text:[isCustR()?null:o.customer, o.site, o.tech&&!isTechR()?`🔧 ${techName(o.tech,o)}`:null].filter(Boolean).join(" · ")||" "}),
         el("span",{class:"sub",text:`${o.no||""} · ${ago(o.updatedAt||o.createdAt)}`})),
       el("span",{class:"oe"}, el("span",{class:`pill ${stTone(o)}`,text:stLabel(o)}), o.priority && o.type==="repair" && isOpen(o) ? el("span",{class:"sub "+(/High|Urgent/.test(o.priority)?"hot":""),text:o.priority}) : null));
     return b;
@@ -3029,8 +3061,8 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     qa.replaceChildren(
       qaBtn("job","Request repair", "Breakdown or service", ()=>openOrder(null,"repair"), false),
       qaBtn("send","Book forklift", "2.5 – 10 ton", ()=>openOrder(null,"hire"), false),
-      qaBtn("exp","Invoices", due ? `${aed(due)} due` : "All paid", ()=>{ location.hash="#invoices"; }, due>0),
-      qaBtn("cash","Machines", `${S.equipment.length} registered`, ()=>{ location.hash="#machines"; }, false));
+      qaBtn("exp","Invoices", due ? `${aed(due)} due` : "All paid", ()=>{ goView("invoices"); }, due>0),
+      qaBtn("cash","Machines", `${S.equipment.length} registered`, ()=>{ goView("machines"); }, false));
     const ob = offerBanners(); $("#pOffers").replaceChildren(...(ob?[ob]:[]));
     const act = $("#pActive");
     const live = open.filter(o=>o.type==="repair" && ["assigned","on_the_way","working"].includes(o.status));
@@ -3271,7 +3303,32 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
   }
   function route(){ const h=(location.hash||"").slice(1), v=views(); S.view = v.includes(h)?h:v[0]; render(); }
-  window.addEventListener("hashchange", route);
+  // History is kept flat: Home, then at most one screen on top (plus a step for an open popup).
+  // So the phone's back button goes popup -> screen -> Home -> leaves the app.
+  const homeView = () => views()[0];
+  const tabState = () => !!(history.state && history.state.dlTab);
+  function goView(v){
+    const home = homeView(); v = views().includes(v) ? v : home;
+    if (curSheet) curSheet.close();
+    if (v===home){ if (tabState()) history.back(); else if (S.view!==home) location.replace("#"+home); return; }
+    if (v===S.view && !onDummy) return;
+    if (tabState() || onDummy) location.replace("#"+v);
+    else { location.hash = v; }
+  }
+  window.dlGoHome = () => goView(homeView());
+  window.addEventListener("hashchange", () => {
+    onDummy = isDummy(history.state);
+    const h=(location.hash||"").slice(1);
+    if (!history.state && h && h!==homeView() && views().includes(h)) { try { history.replaceState({dlTab:1}, ""); } catch(_){} }
+    route();
+  });
+  document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
+    if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
+    e.preventDefault(); goView(a.dataset.v);
+  }));
+  $("#hdrBack").addEventListener("click", ()=>goView(homeView()));
+  { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
+    if (h && h!==homeView() && views().includes(h)) { try { history.replaceState(null,"","#"+homeView()); history.pushState({dlTab:1},"","#"+h); } catch(_){} } }
   $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.month=e.target.value; render();} });
   $("#mPrev").addEventListener("click", ()=>{S.month=shiftMonth(S.month,-1);render();});
   $("#mNext").addEventListener("click", ()=>{S.month=shiftMonth(S.month,1);render();});

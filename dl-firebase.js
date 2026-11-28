@@ -40,6 +40,9 @@
     "#dlAcct .who{color:var(--muted,#5b6775);font-size:14px;word-break:break-all}",
     "#dlAcct .row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#e3e6ea);font-size:14px}",
     "#dlAcct .row span.e{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}",
+    "#dlAcct .row span.e .pill{display:inline-block;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}",
+    "#dlAcct .row span.e b{display:block;font-size:15px}#dlAcct .row span.e small{display:block;color:var(--muted,#5b6775);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}",
+    "#dlAcct .row span.e i{font-style:normal;color:#c0392b;font-weight:600}",
     "#dlAcct .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--accent-soft,#fff5d6);color:var(--accent-ink,#012553)}",
     "#dlAcct input,#dlAcct select{font:inherit;font-size:15px;padding:9px;border-radius:9px;border:1px solid var(--line,#cfd5dc);background:var(--bg,#fff);color:var(--fg,#0d1b2a);min-width:0}",
     "#dlAcct form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#dlAcct form input{flex:1 1 180px}",
@@ -217,7 +220,7 @@
     var card = el("div", {"class":"card", role:"dialog", "aria-modal":"true", "aria-label":"Account"});
     var sheet = el("div", {id:"dlAcct", onclick:function(e){ if (e.target===sheet) closeAcct(); }}, [card]);
     card.appendChild(el("h3", {text:"Account"}));
-    card.appendChild(el("div", {"class":"who", text: me.email + " · " + ROLES[me.role] + (me.customer ? " · " + me.customer : "")}));
+    card.appendChild(el("div", {"class":"who", text: (me.name ? me.name + " · " : "") + me.email + " · " + ROLES[me.role] + (me.customer ? " · " + me.customer : "")}));
     card.appendChild(el("div", {"class":"btns"}, [
       el("button", {type:"button", text:"Sign out", onclick:function(){ auth.signOut().then(function(){ location.reload(); }); }}),
       el("button", {type:"button", text:"Change password", onclick:function(){ auth.sendPasswordResetEmail(me.email).then(function(){ toast("Password link sent to " + me.email); }, function(e){ toast(authErr(e)); }); }}),
@@ -225,36 +228,65 @@
     ]));
     if (me.role==="owner"){
       card.appendChild(el("h4", {text:"Team logins"}));
-      card.appendChild(el("p", {"class":"note", text:"Add someone's email and role here, then they tap “New here? Set up login” on the sign-in screen. Operators see Jobs, Service and Customers. Technicians see the service jobs. Customers see only their own company: requests, bookings, machines and invoices."}));
+      card.appendChild(el("p", {"class":"note", text:"Add each person's name, email and role here (the name is what shows when you assign jobs). Tap Edit to change someone. Then they tap “New here? Set up login” on the sign-in screen. Operators see Jobs, Service and Customers. Technicians see the service jobs. Customers see only their own company: requests, bookings, machines and invoices."}));
       var list = el("div"); card.appendChild(list);
       var unsub = fs.collection("members").onSnapshot(function(s){
         list.innerHTML = "";
-        list.appendChild(el("div", {"class":"row"}, [el("span", {"class":"e", text: me.email}), el("span", {"class":"pill", text:"Owner (you)"})]));
+        var mine = null; s.docs.forEach(function(d){ if (d.id===me.email) mine = d; });
+        var mx = el("button", {"class":"x", type:"button", text:"Edit"});
+        mx.addEventListener("click", function(){ fill(me.email, mine ? mine.data() : {role:"owner", name:me.name}); });
+        list.appendChild(el("div", {"class":"row"}, [who(me.email, (mine && mine.data().name) || me.name, false, "Owner (you)"), mx]));
         s.docs.forEach(function(d){
           if (d.id===me.email) return;
           var dd = d.data(), r = (ROLES[dd.role] || "Operator") + (dd.role==="customer" && dd.customer ? " · " + dd.customer : "");
+          var ed = el("button", {"class":"x", type:"button", text:"Edit"});
+          ed.addEventListener("click", function(){ fill(d.id, dd); });
           var x = el("button", {"class":"x", type:"button", text:"Remove"});
           x.addEventListener("click", function(){
             if (!x.dataset.armed){ x.dataset.armed="1"; x.textContent="Tap again"; setTimeout(function(){ delete x.dataset.armed; x.textContent="Remove"; }, 3000); return; }
             fs.collection("members").doc(d.id)["delete"]().then(function(){ toast("Removed " + d.id); }, function(){ toast("Couldn't remove."); });
           });
-          list.appendChild(el("div", {"class":"row"}, [el("span", {"class":"e", text:d.id}), el("span", {"class":"pill", text:r}), x]));
+          list.appendChild(el("div", {"class":"row"}, [who(d.id, dd.name, dd.role!=="customer", r), ed, x]));
         });
       }, function(){ list.textContent = "Couldn't load the team list."; });
+      function who(email, name, need, role){
+        var sp = el("span", {"class":"e"});
+        if (name) sp.appendChild(el("b", {text:name})); else if (need) sp.appendChild(el("i", {text:"No name yet · tap Edit"}));
+        sp.appendChild(el("small", {text:email})); sp.appendChild(el("span", {"class":"pill", text:role})); return sp;
+      }
+      var nm = el("input", {type:"text", placeholder:"Full name (e.g. Rajeev)", "aria-label":"Name", list:"dlOpList", autocomplete:"off"});
+      var ph = el("input", {type:"tel", placeholder:"WhatsApp number (optional)", "aria-label":"WhatsApp number"});
+      var opl = el("datalist", {id:"dlOpList"}), opPhones = {};
+      fs.collection("operators").get().then(function(s){ s.docs.forEach(function(d){ var o = d.data(); if (o.name){ opl.appendChild(el("option", {value:o.name})); if (o.phone) opPhones[o.name.toLowerCase()] = o.phone; } }); }).catch(function(){});
+      nm.addEventListener("change", function(){ var p = opPhones[nm.value.trim().toLowerCase()]; if (p && !ph.value) ph.value = p; });
       var em = el("input", {type:"email", placeholder:"name@email.com", "aria-label":"Email", required:""});
       var rl = el("select", {"aria-label":"Role"}, [el("option", {value:"operator", text:"Operator"}), el("option", {value:"technician", text:"Technician"}), el("option", {value:"customer", text:"Customer"}), el("option", {value:"owner", text:"Owner"})]);
       var dl = el("datalist", {id:"dlCustList"});
       var co = el("input", {type:"text", placeholder:"Customer company (as in Customers)", "aria-label":"Customer company", list:"dlCustList"}); co.hidden = true;
       rl.addEventListener("change", function(){ co.hidden = rl.value!=="customer"; if (!co.hidden) co.focus(); });
       fs.collection("customers").get().then(function(s){ s.docs.forEach(function(d){ var n = d.data().name; if (n) dl.appendChild(el("option", {value:n})); }); }).catch(function(){});
-      var f = el("form", null, [em, rl, co, dl, el("button", {"class":"pri", type:"submit", text:"Add"})]);
+      var addB = el("button", {"class":"pri", type:"submit", text:"Add"});
+      var cancelB = el("button", {type:"button", text:"Cancel", hidden:""});
+      var f = el("form", null, [nm, em, ph, rl, co, dl, opl, addB, cancelB]);
+      function reset(){ f.reset(); em.disabled = false; co.hidden = true; addB.textContent = "Add"; cancelB.hidden = true; }
+      cancelB.addEventListener("click", reset);
+      function fill(email, d){
+        d = d || {}; em.value = email; em.disabled = true; nm.value = d.name || ""; ph.value = d.phone || "";
+        rl.value = d.role || "operator"; co.value = d.customer || ""; co.hidden = rl.value!=="customer";
+        addB.textContent = "Save"; cancelB.hidden = false; f.scrollIntoView({block:"center", behavior:"smooth"}); nm.focus();
+      }
       f.addEventListener("submit", function(ev){
         ev.preventDefault();
         var e = em.value.trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ toast("Enter a full email address."); return; }
-        var rec = {role:rl.value, addedAt:new Date().toISOString(), addedBy:me.email};
+        var name = nm.value.trim();
+        if (!name && rl.value!=="customer"){ toast("Type the person's name. It shows when you assign jobs."); nm.focus(); return; }
+        var editing = em.disabled;
+        var rec = {role:rl.value, name:name, phone:ph.value.trim()};
+        if (!editing){ rec.addedAt = new Date().toISOString(); rec.addedBy = me.email; }
         if (rl.value==="customer"){ rec.customer = co.value.trim(); if (!rec.customer){ toast("Type the customer's company name, exactly as in Customers."); return; } }
-        fs.collection("members").doc(e).set(rec).then(function(){ em.value=""; co.value=""; toast("Added " + e); }, function(){ toast("Couldn't add. Check your connection."); });
+        if (editing && e===me.email) rec.role = "owner";
+        fs.collection("members").doc(e).set(rec, {merge:true}).then(function(){ toast((editing ? "Saved " : "Added ") + (name || e)); if (e===me.email){ me.name = name; window.DL_NAME = name; } reset(); }, function(){ toast("Couldn't add. Check your connection."); });
       });
       card.appendChild(f);
 
@@ -327,6 +359,7 @@
         me = {email:String(u.email).toLowerCase(), role:role, uid:u.uid, customer:info.customer||"", name:info.name||""};
         window.DL_ROLE = role;
         window.DL_CUSTOMER = me.customer;
+        window.DL_NAME = me.name;
         window.DL_AUTH = {email:me.email, role:role, customer:me.customer, name:me.name, open:openAcct, signOut:function(){ return auth.signOut(); }};
         hideScreen();
         var b = document.querySelector(".brand");
