@@ -550,6 +550,21 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .pcard{display:grid;gap:12px;padding:16px;border-radius:20px;background:var(--surface);box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 24px -10px rgba(14,42,71,.14)}
 .pcard .sechead{margin:0}.pcard h3{font-size:16px}
 .hero .hvname{font-size:28px!important}
+.qa.today3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ttile{background:var(--surface);border-radius:18px;padding:14px 12px;box-shadow:var(--shadow);display:grid;gap:2px;min-width:0}
+.ttile .l{font-size:12px;color:var(--muted);font-weight:600}
+.ttile .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+.ttile .s{font-size:11.5px;color:var(--muted)}
+.dchart{display:block;width:100%;height:auto}
+.dchart .bar{fill:var(--accent)}.dchart .bar.today{fill:var(--fg)}.dchart .bar:hover{opacity:.8}
+.dchart .grid{stroke:var(--line)}.dchart text{fill:var(--muted);font-size:10px;font-family:inherit}
+.dchart .peak{fill:var(--fg);font-weight:700}
+.spick{position:relative;display:grid}
+.spick .pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.3);max-height:260px;overflow:auto;padding:4px}
+.spick .pop button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:11px 12px;border-radius:9px;cursor:pointer}
+.spick .pop button:hover,.spick .pop button.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.spick .pop .add{color:var(--accent-strong,var(--fg));font-weight:700}
+.spick .pop .none{padding:11px 12px;color:var(--muted);font-size:14px}
 .inccard{display:grid;gap:10px}
 .inccard .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
 .incbar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,var(--line));overflow:hidden}
@@ -693,8 +708,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-mine" data-view="mine" hidden>
       <div style="display:grid;gap:22px">
         <div id="mNoName" hidden></div>
-        <div class="qa" id="mqa" aria-label="Quick actions"></div>
-        <div id="mInc"></div>
+        <div class="qa today3" id="mqa" aria-label="Today"></div>
+        <div id="mChart"></div>
         <div id="mAttn" style="display:grid;gap:14px"></div>
         <div>
           <div class="sechead"><h2>Today</h2></div>
@@ -2068,7 +2083,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const isNew = !j; j = j || {date:todayISO(), unit:"Day", qty:1, machineId:machines().find(m=>m.active!==false)?.id};
     const f = {
       date: el("input",{id:"j_date",type:"date",value:j.date||todayISO(),required:true}),
-      customer: pickList("j_cust","customers", j.customer, "New company name"),
+      customer: isOpR() ? searchPick("j_cust","customers", j.customer, "Type to search customers") : pickList("j_cust","customers", j.customer, "New company name"),
       machine: machineSelect("j_mach", j.machineId),
       operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:opName()||"(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
         : pickList("j_op","operators", j.operator, "New operator name"),
@@ -3128,6 +3143,57 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   }
 
   // ---------- operator home ----------
+  // Bar per day of the month: job value (before VAT). Today's bar is dark; tap a bar to see its value.
+  function dayChart(jobs, ym){
+    const [y,mo] = ym.split("-").map(Number), days = new Date(y, mo, 0).getDate(), td = todayISO();
+    const v = Array(days).fill(0); for (const j of jobs){ const d = Number((j.date||"").slice(8,10)); if (d>=1 && d<=days) v[d-1] += jobAmount(j); }
+    const mx = Math.max(...v), top = mx>0 ? (()=>{ const p = Math.pow(10, Math.floor(Math.log10(mx))); const t = Math.ceil(mx/p)*p; return [3,7,9].includes(t/p) ? t+p : t; })() : 100;
+    const W = 340, H = 170, L = 34, R = 6, T = 14, B = 26, cw = (W-L-R)/days, bw = Math.max(3, Math.min(14, cw*0.62)), y0 = H-B;
+    const NS = "http://www.w3.org/2000/svg", mk = (t,a) => { const n = document.createElementNS(NS,t); for (const k in a) n.setAttribute(k,a[k]); return n; };
+    const svg = mk("svg",{viewBox:`0 0 ${W} ${H}`,class:"dchart",role:"img","aria-label":`Job value by day, ${monthName(ym)}`});
+    for (const f of [0,.5,1]){ const yy = y0 - (H-B-T)*f; svg.append(mk("line",{x1:L,x2:W-R,y1:yy,y2:yy,class:"grid"}));
+      const t = mk("text",{x:L-6,y:yy+3.5,"text-anchor":"end"}); t.textContent = top*f>=1000 ? (top*f/1000).toLocaleString("en-US",{maximumFractionDigits:1})+"k" : String(Math.round(top*f)); svg.append(t); }
+    const peak = v.indexOf(mx);
+    v.forEach((val,i)=>{
+      const x = L + i*cw + (cw-bw)/2, ds = `${ym}-${String(i+1).padStart(2,"0")}`;
+      if (val>0){ const h = Math.max(2, (H-B-T)*val/top);
+        const r = mk("path",{d:`M${x},${y0}v${-(h-3)}q0,-3 3,-3h${bw-6}q3,0 3,3v${h-3}z`, class:"bar"+(ds===td?" today":"")});
+        const tt = mk("title",{}); tt.textContent = `${fmtDate(ds)}: ${aed(val)}`; r.append(tt); svg.append(r); }
+      if ([0,7,14,21,days-1].includes(i)){ const t = mk("text",{x:L+i*cw+cw/2,y:H-8,"text-anchor":"middle"}); t.textContent = String(i+1); svg.append(t); }
+    });
+    const total = v.reduce((a,b)=>a+b,0), worked = v.filter(Boolean).length;
+    return el("div",{class:"card"},
+      el("div",{class:"sechead"}, el("h3",{text:"Job value, day by day"}), el("span",{class:"pill",text:monthName(ym,true)})),
+      svg,
+      el("p",{class:"note",style:"margin:4px 0 0",text: mx>0 ? `Best day: ${fmtDate(`${ym}-${String(peak+1).padStart(2,"0")}`)} · ${aed(mx)}. ${worked} day${worked===1?"":"s"} worked, ${aed(total)} in total.` : "No jobs logged this month yet."}));
+  }
+  // Customer box that pops up matching names as you type (operators: names only, no customer details)
+  function searchPick(id, kind, value, placeholder){
+    const input = el("input",{id,value:value||"",placeholder,autocomplete:"off",role:"combobox","aria-autocomplete":"list","aria-expanded":"false"});
+    const pop = el("div",{class:"pop",role:"listbox",hidden:true});
+    const wrap = el("div",{class:"spick"}, input, pop);
+    const all = () => names(kind);
+    const canon = v => { const t = v.trim().toLowerCase(); return all().find(n=>n.toLowerCase()===t) || v.trim(); };
+    let last = input.value;
+    const fire = () => { const v = canon(input.value); if (v!==input.value) input.value = v; if (v!==last){ last = v; input.dispatchEvent(new Event("change")); } };
+    const pick = n => { input.value = n; close(); fire(); };
+    const close = () => { pop.hidden = true; input.setAttribute("aria-expanded","false"); };
+    const show = () => {
+      const q = input.value.trim().toLowerCase(), list = all().filter(n=>!q || n.toLowerCase().includes(q)).slice(0,30);
+      const kids = list.map(n=>el("button",{type:"button",role:"option",text:n,onmousedown:e=>e.preventDefault(),onclick:()=>pick(n)}));
+      if (q && !all().some(n=>n.toLowerCase()===q)) kids.push(el("button",{type:"button",class:"add",text:`+ New customer “${input.value.trim()}”`,onmousedown:e=>e.preventDefault(),onclick:()=>pick(input.value.trim())}));
+      if (!kids.length) kids.push(el("div",{class:"none",text:"No customers yet. Type a name."}));
+      pop.replaceChildren(...kids); pop.hidden = false; input.setAttribute("aria-expanded","true");
+    };
+    input.addEventListener("focus", show);
+    input.addEventListener("input", show);
+    input.addEventListener("blur", ()=>setTimeout(()=>{ close(); fire(); }, 120));
+    input.addEventListener("keydown", e=>{ if (e.key==="Escape" && !pop.hidden){ e.stopPropagation(); close(); } if (e.key==="Enter" && !pop.hidden){ e.preventDefault(); const b = pop.querySelector("button"); if (b) b.click(); } });
+    wrap.getValue = () => canon(input.value);
+    wrap.isNew = () => { const v = canon(input.value); return !!v && !all().includes(v); };
+    wrap.sel = input;
+    return wrap;
+  }
   function renderMine(){
     const me = opName(), vat = num(settings().vat), st = settings();
     const mineAll = S.jobs.filter(j=>!me || j.operator===me);
@@ -3143,28 +3209,19 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       el("div",{class:"side"}, el("div",{}, "Jobs", el("b",{text:String(month.length)})), el("div",{}, "Job value", el("b",{text:aed(value,{bare:true})})), el("div",{}, "To collect", el("b",{text:aed(due,{bare:true})}))));
     $("#mNoName").hidden = !!me;
     if (!me) $("#mNoName").replaceChildren(el("div",{class:"banner"}, el("strong",{text:"Your name isn't linked yet. "}), "Ask DreamLifts to add your name under Account › Team logins, spelled the same as in the Team list. Then your jobs show here."));
-    const tel = bizPhone();
+    // today
+    const td = todayISO(), vatOf = j => jobAmount(j);
+    const todayJobs = mineAll.filter(j=>j.date===td);
+    const todayVal = todayJobs.reduce((s,j)=>s+jobAmount(j),0);
+    const paidToday = mineAll.filter(j=>j.paid && j.paidDate===td);
+    const todayPaid = paidToday.reduce((s,j)=>s+withVat(j),0);
+    const tile = (l,v,sub) => el("div",{class:"ttile"}, el("span",{class:"l",text:l}), el("span",{class:"v",text:v}), el("span",{class:"s",text:sub}));
     $("#mqa").replaceChildren(
-      qaBtn("job","Log job", `${month.length} this month`, ()=>openJob(), false),
-      qaBtn("cash","To collect", unpaid.length ? `${unpaid.length} unpaid` : "All paid", ()=>{ S.jobFilter="unpaid"; goView("jobs"); }, unpaid.length>0),
-      qaBtn("exp","Breakdown", "Report a repair", ()=>openOrder(null,"repair"), false),
-      qaBtn("send","Office", tel ? "WhatsApp" : "Phone not set", ()=>{ if (tel) window.open(`https://wa.me/${tel}?text=${encodeURIComponent(`Hi, this is ${me||"your operator"}.`)}`,"_blank"); else toast("The office phone isn't set yet"); }, false));
-    // incentive
-    const base = num(st.incBase), rate = num(st.incRate);
-    const paid = month.filter(j=>j.paid).reduce((s,j)=>s+jobAmount(j),0);
-    const pend = month.filter(j=>!j.paid).reduce((s,j)=>s+jobAmount(j),0);
-    const inc = Math.max(0, paid-base)*rate/100;
-    if (rate>0 && me){
-      const pct = base>0 ? Math.min(100, paid/base*100) : 100;
-      const msg = inc>0 ? `Every AED 100 more paid work adds AED ${(rate).toLocaleString("en-US")} to your incentive.`
-        : `${aed(base-paid)} more paid work to start earning ${rate}% incentive.`;
-      $("#mInc").replaceChildren(el("div",{class:"card inccard"},
-        el("div",{class:"sechead"}, el("h3",{text:"My incentive"}), el("span",{class:`pill ${inc>0?"good":"warn"}`,text:monthName(S.month,true)})),
-        el("div",{class:"big",text:aed(inc)}),
-        el("div",{class:"incbar",role:"img","aria-label":`${Math.round(pct)}% of the way to incentive`}, el("i",{style:`width:${pct}%`})),
-        el("div",{class:"incrow"}, el("span",{text:`Paid ${aed(paid)}`}), el("span",{text:`Starts above ${aed(base)}`})),
-        el("p",{class:"note",style:"margin:0",text: msg + (pend>0 ? ` ${aed(pend)} of this month's work is waiting for payment.` : "")})));
-    } else $("#mInc").replaceChildren();
+      tile("Today jobs", String(todayJobs.length), todayJobs.length ? "logged today" : "none yet"),
+      tile("Today value", aed(todayVal,{bare:true}), "AED"),
+      tile("Today paid", aed(todayPaid,{bare:true}), paidToday.length ? `AED · ${paidToday.length} job${paidToday.length===1?"":"s"}` : "AED"));
+    // day by day job value for the month on screen
+    $("#mChart").replaceChildren(dayChart(month, S.month));
     // needs attention
     const missing = month.filter(j=>!num(j.rate) || !j.customer);
     const row = (j, right, note) => el("div",{class:"row",role:"button",tabindex:"0",onclick:()=>openJob(j),onkeydown:e=>{ if(e.key==="Enter") openJob(j); }},
@@ -3405,7 +3462,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   // Views this login may open (the standalone app sets DL_ROLE; operators see jobs and customers only)
   function views(){
     const r = window.DL_ROLE;
-    if (r==="operator") return ["mine","jobs","service","customers"];
+    if (r==="operator") return ["mine","jobs"];
     if (r==="technician") return ["service","machines"];
     if (r==="customer") return ["portal","service","machines","invoices"];
     return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
