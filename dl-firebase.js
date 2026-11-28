@@ -5,8 +5,9 @@
   "use strict";
   var CFG = window.DL_FIREBASE || null;
   var OWNER = String(window.DL_OWNER || "").trim().toLowerCase();
-  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","config"];
+  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","config"];
   var fs = null, auth = null, me = null;
+  var ROLES = {owner:"Owner", operator:"Operator", technician:"Technician", customer:"Customer"};
   var resolveReady, ready = new Promise(function(r){ resolveReady = r; });
 
   // ---------- small DOM helpers ----------
@@ -56,7 +57,11 @@
     t = el("div", {id:"dlToast", role:"status", text:msg}); document.body.appendChild(t);
     setTimeout(function(){ t.remove(); }, 4000);
   }
-  function logoSrc(){ var i = document.querySelector(".mark img"); return i ? i.src : ""; }
+  function logoSrc(){
+    var pal = document.documentElement.dataset.pal, svg = pal && document.querySelector(".mark .lg-" + pal);
+    if (svg) return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.outerHTML);
+    var i = document.querySelector(".mark img"); return i ? i.src : "";
+  }
 
   // ---------- login screen ----------
   var box;
@@ -90,8 +95,8 @@
   function loginForm(mode, note){
     // mode: "in" (sign in) | "new" (operator creates a password) | "reset"
     screen(function(c){
-      c.appendChild(el("h2", {text: mode==="new" ? "Set up your login" : mode==="reset" ? "Reset password" : "DreamLifts Ops"}));
-      c.appendChild(el("p", {"class":"sub", text: mode==="new" ? "Use the email the owner added for you." : mode==="reset" ? "We'll email you a link to choose a new password." : "Sign in to continue"}));
+      c.appendChild(el("h2", {text: mode==="new" ? "Set up your login" : mode==="reset" ? "Reset password" : "DreamLifts"}));
+      c.appendChild(el("p", {"class":"sub", text: mode==="new" ? "Use the email DreamLifts added for you." : mode==="reset" ? "We'll email you a link to choose a new password." : "Sign in to continue"}));
       var f = el("form", {novalidate:""});
       var em = el("input", {type:"email", autocomplete:"username", inputmode:"email", required:"", id:"dlEm"});
       f.appendChild(el("label", {"for":"dlEm", text:"Email"})); f.appendChild(em);
@@ -118,7 +123,7 @@
       var links = el("div", {"class":"links"});
       if (mode==="in"){
         links.appendChild(el("button", {type:"button", text:"Forgot password?", onclick:function(){ loginForm("reset"); }}));
-        links.appendChild(el("button", {type:"button", text:"New operator? Set up login", onclick:function(){ loginForm("new"); }}));
+        links.appendChild(el("button", {type:"button", text:"New here? Set up login", onclick:function(){ loginForm("new"); }}));
       } else links.appendChild(el("button", {type:"button", text:"Back to sign in", onclick:function(){ loginForm("in"); }}));
       c.appendChild(links);
       setTimeout(function(){ try{ em.focus(); }catch(_){} }, 50);
@@ -126,16 +131,21 @@
   }
 
   // ---------- who is signed in ----------
+  // Returns {role, customer, name} or null. Roles: owner, operator, technician, customer (a customer login is tied to one company).
   function roleFor(user){
     var email = String(user.email||"").toLowerCase();
-    if (OWNER && email===OWNER) return Promise.resolve("owner");
-    var key = "dl_role_" + email;
+    if (OWNER && email===OWNER) return Promise.resolve({role:"owner"});
+    var key = "dl_role2_" + email;
     return fs.collection("members").doc(email).get().then(function(s){
-      var r = s.exists ? (s.data().role==="owner" ? "owner" : "operator") : null;
-      try{ if (r) localStorage.setItem(key, r); else localStorage.removeItem(key); }catch(_){}
+      var r = null;
+      if (s.exists){
+        var d = s.data(); r = {role: ROLES[d.role] ? d.role : "operator", customer: d.customer || "", name: d.name || ""};
+        if (r.role==="customer" && !r.customer) r = null;
+      }
+      try{ if (r) localStorage.setItem(key, JSON.stringify(r)); else localStorage.removeItem(key); }catch(_){}
       return r;
     }).catch(function(e){
-      var r = null; try{ r = localStorage.getItem(key); }catch(_){}
+      var r = null; try{ r = JSON.parse(localStorage.getItem(key)||"null"); }catch(_){}
       if (r) return r;
       if (e && e.code==="permission-denied") return null;
       throw e;
@@ -158,18 +168,24 @@
       update: function(d){ return settle(ref.update(d)); },
       "delete": function(){ return settle(ref["delete"]()); },
       get: function(){ return ref.get(); },
-      onSnapshot: function(a, b){ return ref.onSnapshot({includeMetadataChanges:false}, a, b); }
+      onSnapshot: function(a, b){ return ref.onSnapshot({includeMetadataChanges:true}, a, b); }
+    };
+  }
+  function wrapQuery(q){
+    return {
+      where: function(f, op, v){ return wrapQuery(q.where(f, op, v)); },
+      get: function(){ return q.get(); },
+      // includeMetadataChanges: also tell the app when the phone's saved copy is confirmed by the server,
+      // even if nothing changed (otherwise "records can't be reached" never clears)
+      onSnapshot: function(a, b){ return q.onSnapshot({includeMetadataChanges:true}, a, b); }
     };
   }
   function adapter(){
     return {
       collection: function(c){
-        var col = fs.collection(c);
-        return {
-          doc: function(id){ return wrapRef(id ? col.doc(id) : col.doc()); },
-          get: function(){ return col.get(); },
-          onSnapshot: function(a, b){ return col.onSnapshot(a, b); }
-        };
+        var col = fs.collection(c), w = wrapQuery(col);
+        w.doc = function(id){ return wrapRef(id ? col.doc(id) : col.doc()); };
+        return w;
       },
       doc: function(path){ return wrapRef(fs.doc(path)); }
     };
@@ -201,7 +217,7 @@
     var card = el("div", {"class":"card", role:"dialog", "aria-modal":"true", "aria-label":"Account"});
     var sheet = el("div", {id:"dlAcct", onclick:function(e){ if (e.target===sheet) closeAcct(); }}, [card]);
     card.appendChild(el("h3", {text:"Account"}));
-    card.appendChild(el("div", {"class":"who", text: me.email + " · " + (me.role==="owner" ? "Owner" : "Operator")}));
+    card.appendChild(el("div", {"class":"who", text: me.email + " · " + ROLES[me.role] + (me.customer ? " · " + me.customer : "")}));
     card.appendChild(el("div", {"class":"btns"}, [
       el("button", {type:"button", text:"Sign out", onclick:function(){ auth.signOut().then(function(){ location.reload(); }); }}),
       el("button", {type:"button", text:"Change password", onclick:function(){ auth.sendPasswordResetEmail(me.email).then(function(){ toast("Password link sent to " + me.email); }, function(e){ toast(authErr(e)); }); }}),
@@ -209,14 +225,14 @@
     ]));
     if (me.role==="owner"){
       card.appendChild(el("h4", {text:"Team logins"}));
-      card.appendChild(el("p", {"class":"note", text:"Add an operator's email here, then they tap “New operator? Set up login” on the sign-in screen. Operators see Jobs and Customers only."}));
+      card.appendChild(el("p", {"class":"note", text:"Add someone's email and role here, then they tap “New here? Set up login” on the sign-in screen. Operators see Jobs, Service and Customers. Technicians see the service jobs. Customers see only their own company: requests, bookings, machines and invoices."}));
       var list = el("div"); card.appendChild(list);
       var unsub = fs.collection("members").onSnapshot(function(s){
         list.innerHTML = "";
         list.appendChild(el("div", {"class":"row"}, [el("span", {"class":"e", text: me.email}), el("span", {"class":"pill", text:"Owner (you)"})]));
         s.docs.forEach(function(d){
           if (d.id===me.email) return;
-          var r = d.data().role==="owner" ? "Owner" : "Operator";
+          var dd = d.data(), r = (ROLES[dd.role] || "Operator") + (dd.role==="customer" && dd.customer ? " · " + dd.customer : "");
           var x = el("button", {"class":"x", type:"button", text:"Remove"});
           x.addEventListener("click", function(){
             if (!x.dataset.armed){ x.dataset.armed="1"; x.textContent="Tap again"; setTimeout(function(){ delete x.dataset.armed; x.textContent="Remove"; }, 3000); return; }
@@ -225,14 +241,20 @@
           list.appendChild(el("div", {"class":"row"}, [el("span", {"class":"e", text:d.id}), el("span", {"class":"pill", text:r}), x]));
         });
       }, function(){ list.textContent = "Couldn't load the team list."; });
-      var em = el("input", {type:"email", placeholder:"operator@email.com", "aria-label":"Email", required:""});
-      var rl = el("select", {"aria-label":"Role"}, [el("option", {value:"operator", text:"Operator"}), el("option", {value:"owner", text:"Owner"})]);
-      var f = el("form", null, [em, rl, el("button", {"class":"pri", type:"submit", text:"Add"})]);
+      var em = el("input", {type:"email", placeholder:"name@email.com", "aria-label":"Email", required:""});
+      var rl = el("select", {"aria-label":"Role"}, [el("option", {value:"operator", text:"Operator"}), el("option", {value:"technician", text:"Technician"}), el("option", {value:"customer", text:"Customer"}), el("option", {value:"owner", text:"Owner"})]);
+      var dl = el("datalist", {id:"dlCustList"});
+      var co = el("input", {type:"text", placeholder:"Customer company (as in Customers)", "aria-label":"Customer company", list:"dlCustList"}); co.hidden = true;
+      rl.addEventListener("change", function(){ co.hidden = rl.value!=="customer"; if (!co.hidden) co.focus(); });
+      fs.collection("customers").get().then(function(s){ s.docs.forEach(function(d){ var n = d.data().name; if (n) dl.appendChild(el("option", {value:n})); }); }).catch(function(){});
+      var f = el("form", null, [em, rl, co, dl, el("button", {"class":"pri", type:"submit", text:"Add"})]);
       f.addEventListener("submit", function(ev){
         ev.preventDefault();
         var e = em.value.trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ toast("Enter a full email address."); return; }
-        fs.collection("members").doc(e).set({role:rl.value, addedAt:new Date().toISOString(), addedBy:me.email}).then(function(){ em.value=""; toast("Added " + e); }, function(){ toast("Couldn't add. Check your connection."); });
+        var rec = {role:rl.value, addedAt:new Date().toISOString(), addedBy:me.email};
+        if (rl.value==="customer"){ rec.customer = co.value.trim(); if (!rec.customer){ toast("Type the customer's company name, exactly as in Customers."); return; } }
+        fs.collection("members").doc(e).set(rec).then(function(){ em.value=""; co.value=""; toast("Added " + e); }, function(){ toast("Couldn't add. Check your connection."); });
       });
       card.appendChild(f);
 
@@ -294,16 +316,18 @@
       if (!u){ if (started){ location.reload(); return; } loginForm("in"); return; }
       if (started) return;
       waiting("Signing in…");
-      roleFor(u).then(function(role){
+      roleFor(u).then(function(info){
+        var role = info && info.role;
         if (!role){
           auth.signOut();
-          loginForm("in", (u.email||"This email") + " isn't on the DreamLifts team list. Ask the owner to add it under Account > Team logins, then sign in again.");
+          loginForm("in", (u.email||"This email") + " isn't set up on DreamLifts yet. Ask DreamLifts to add it, then sign in again.");
           return;
         }
         started = true;
-        me = {email:String(u.email).toLowerCase(), role:role, uid:u.uid};
+        me = {email:String(u.email).toLowerCase(), role:role, uid:u.uid, customer:info.customer||"", name:info.name||""};
         window.DL_ROLE = role;
-        window.DL_AUTH = {email:me.email, role:role, open:openAcct, signOut:function(){ return auth.signOut(); }};
+        window.DL_CUSTOMER = me.customer;
+        window.DL_AUTH = {email:me.email, role:role, customer:me.customer, name:me.name, open:openAcct, signOut:function(){ return auth.signOut(); }};
         hideScreen();
         var b = document.querySelector(".brand");
         if (b){ b.setAttribute("role","button"); b.setAttribute("tabindex","0"); b.setAttribute("title","Account: " + me.email); b.addEventListener("click", openAcct); b.addEventListener("keydown", function(e){ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); openAcct(); } }); }
