@@ -190,7 +190,17 @@
         w.doc = function(id){ return wrapRef(id ? col.doc(id) : col.doc()); };
         return w;
       },
-      doc: function(path){ return wrapRef(fs.doc(path)); }
+      doc: function(path){ return wrapRef(fs.doc(path)); },
+      // Safely hands out the next number from a shared counter doc (used for invoice numbers)
+      nextCounter: function(path, atLeast){
+        var ref = fs.doc(path);
+        return fs.runTransaction(function(t){
+          return t.get(ref).then(function(d){
+            var cur = d.exists ? Number(d.data().n) || 0 : 0, nx = Math.max(cur, Number(atLeast) || 0) + 1;
+            t.set(ref, {n:nx, at:new Date().toISOString()}); return nx;
+          });
+        });
+      }
     };
   }
 
@@ -256,8 +266,8 @@
       }
       var nm = el("input", {type:"text", placeholder:"Full name (e.g. Rajeev)", "aria-label":"Name", list:"dlOpList", autocomplete:"off"});
       var ph = el("input", {type:"tel", placeholder:"WhatsApp number (optional)", "aria-label":"WhatsApp number"});
-      var opl = el("datalist", {id:"dlOpList"}), opPhones = {};
-      fs.collection("operators").get().then(function(s){ s.docs.forEach(function(d){ var o = d.data(); if (o.name){ opl.appendChild(el("option", {value:o.name})); if (o.phone) opPhones[o.name.toLowerCase()] = o.phone; } }); }).catch(function(){});
+      var opl = el("datalist", {id:"dlOpList"}), opPhones = {}, opNames = {};
+      fs.collection("operators").get().then(function(s){ s.docs.forEach(function(d){ var o = d.data(); if (o.name){ opNames[o.name] = 1; opl.appendChild(el("option", {value:o.name})); if (o.phone) opPhones[o.name.toLowerCase()] = o.phone; } }); }).catch(function(){});
       nm.addEventListener("change", function(){ var p = opPhones[nm.value.trim().toLowerCase()]; if (p && !ph.value) ph.value = p; });
       var em = el("input", {type:"email", placeholder:"name@email.com", "aria-label":"Email", required:""});
       var rl = el("select", {"aria-label":"Role"}, [el("option", {value:"operator", text:"Operator"}), el("option", {value:"technician", text:"Technician"}), el("option", {value:"customer", text:"Customer"}), el("option", {value:"owner", text:"Owner"})]);
@@ -282,6 +292,10 @@
         var name = nm.value.trim();
         if (!name && rl.value!=="customer"){ toast("Type the person's name. It shows when you assign jobs."); nm.focus(); return; }
         var editing = em.disabled;
+        if (rl.value==="operator" && Object.keys(opNames).length && !opNames[name]){
+          if (!f.dataset.warned){ f.dataset.warned = "1"; toast("“" + name + "” isn't in your Team list. Jobs are matched by exact name, so pick it from the list. Tap Save again to keep it anyway."); return; }
+        }
+        delete f.dataset.warned;
         var rec = {role:rl.value, name:name, phone:ph.value.trim()};
         if (!editing){ rec.addedAt = new Date().toISOString(); rec.addedBy = me.email; }
         if (rl.value==="customer"){ rec.customer = co.value.trim(); if (!rec.customer){ toast("Type the customer's company name, exactly as in Customers."); return; } }

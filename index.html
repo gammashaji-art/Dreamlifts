@@ -465,8 +465,8 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
   header.top{border-radius:0 0 28px 28px;padding-bottom:30px;z-index:auto;isolation:auto}
   header.top::before{z-index:0}
   header.top>.wrap{position:relative}
-  body:not([data-view="dashboard"]):not([data-view="portal"]) header.top{padding-bottom:6px;border-radius:0 0 22px 22px}
-  body:not([data-view="dashboard"]):not([data-view="portal"]) main{margin-top:0}
+  body:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top{padding-bottom:6px;border-radius:0 0 22px 22px}
+  body:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) main{margin-top:0}
   header.top::before{width:300px;height:300px;right:-110px;top:-150px}
   main{margin-top:-30px;position:relative;z-index:6}
   .hero{padding-bottom:6px}
@@ -550,14 +550,23 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .pcard{display:grid;gap:12px;padding:16px;border-radius:20px;background:var(--surface);box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 24px -10px rgba(14,42,71,.14)}
 .pcard .sechead{margin:0}.pcard h3{font-size:16px}
 .hero .hvname{font-size:28px!important}
+.inccard{display:grid;gap:10px}
+.inccard .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.incbar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,var(--line));overflow:hidden}
+.incbar>i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.incrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.attn .row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.attn .row:first-of-type{border-top:0}
+.attn .row .t{flex:1;min-width:0}.attn .row .t b{display:block}.attn .row .t small{color:var(--muted)}
+.attn .row .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #liveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:60;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:999px;background:#0e1116;color:#fff;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
 #liveBar .btn{background:#fff;color:#0e1116;border:0}
 .dotlive{width:10px;height:10px;border-radius:50%;background:#3ccf8e;box-shadow:0 0 0 0 rgba(60,207,142,.7);animation:pulse 1.6s infinite;flex:none}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(60,207,142,0)}100%{box-shadow:0 0 0 0 rgba(60,207,142,0)}}
 body:is([data-role="customer"],[data-role="technician"]) .month{display:none}
 @media (max-width:899px){
-  body[data-view="portal"] main{margin-top:-30px}
-  body[data-view="portal"] header.top{padding-bottom:30px;border-radius:0 0 28px 28px}
+  body[data-view="portal"] main,body[data-view="mine"] main{margin-top:-30px}
+  body[data-view="portal"] header.top,body[data-view="mine"] header.top{padding-bottom:30px;border-radius:0 0 28px 28px}
   nav.tabs a .ls{font-size:10.5px;white-space:nowrap}
   .assign{grid-template-columns:1fr}
 }
@@ -595,6 +604,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <nav class="tabs" aria-label="Sections">
       <a href="#dashboard" data-v="dashboard"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lf">Dashboard</span><span class="ls">Home</span></a>
       <a href="#portal" data-v="portal" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lf">Home</span><span class="ls">Home</span></a>
+      <a href="#mine" data-v="mine" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lf">Home</span><span class="ls">Home</span></a>
       <a href="#jobs" data-v="jobs"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="lf">Jobs &amp; invoices</span><span class="ls">Jobs</span></a>
       <a href="#expenses" data-v="expenses"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6"/></svg><span class="lf">Expenses</span><span class="ls">Costs</span></a>
       <a href="#service" data-v="service"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="lf">Service</span><span class="ls">Service</span></a>
@@ -676,6 +686,21 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="sechead"><h2>Open requests</h2></div>
           <div class="olist" id="pList"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- OPERATOR HOME: my month, incentive, what needs doing -->
+    <section id="v-mine" data-view="mine" hidden>
+      <div style="display:grid;gap:22px">
+        <div id="mNoName" hidden></div>
+        <div class="qa" id="mqa" aria-label="Quick actions"></div>
+        <div id="mInc"></div>
+        <div id="mAttn" style="display:grid;gap:14px"></div>
+        <div>
+          <div class="sechead"><h2>Today</h2></div>
+          <div id="mToday"></div>
+        </div>
+        <div id="mOffers"></div>
       </div>
     </section>
 
@@ -1028,7 +1053,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         const lbl = isCustR() ? "Requests" : isTechR() ? "My jobs" : "Service"; sl.querySelector(".lf").textContent = lbl; sl.querySelector(".ls").textContent = lbl; }
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", S.view==="expenses" ? "Log an expense" : "Log a job"); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
-    $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal");
+    $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !views().includes(a.dataset.v); if (a.dataset.v===S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
@@ -1044,6 +1069,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (S.view==="machines") renderMachines();
     if (S.view==="invoices") renderInvoices();
     if (S.view==="portal") renderPortal();
+    if (S.view==="mine") renderMine();
   }
   // Put the round + button in the middle of whichever menu items this login sees
   function placePlus(){
@@ -2044,7 +2070,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       date: el("input",{id:"j_date",type:"date",value:j.date||todayISO(),required:true}),
       customer: pickList("j_cust","customers", j.customer, "New company name"),
       machine: machineSelect("j_mach", j.machineId),
-      operator: pickList("j_op","operators", j.operator, "New operator name"),
+      operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:opName()||"(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
+        : pickList("j_op","operators", j.operator, "New operator name"),
       site: el("input",{id:"j_site",value:j.site||"",placeholder:"e.g. Sajaa Ind. Area 3",list:"j_sitelist",autocomplete:"off"}),
       unit: el("select",{id:"j_unit"}, UNITS.map(u=>el("option",{value:u,text:u}))),
       qty: el("input",{id:"j_qty",type:"number",min:"0",step:"0.5",value:j.qty??1,inputmode:"decimal"}),
@@ -2092,12 +2119,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (!isNew){
       actions.append(el("button",{class:"btn",type:"button",text:"Send on WhatsApp",onclick:()=>{ close(); openWhatsAppInvoice(j); }}));
       actions.append(el("button",{class:"btn",type:"button",text:"Download invoice",onclick:()=>downloadInvoice(j)}));
-      if (S.canWrite){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job deleted"); }); actions.append(del); }
+      if (S.canWrite && !isOpR()){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job deleted"); }); actions.append(del); }
     }
     const form = el("form",{style:"display:grid;gap:12px"}, isNew ? null : jobStages(j),
       el("div",{class:"grid2"}, field("Date", f.date), field("Forklift", f.machine)),
-      field("Customer", f.customer),
-      el("div",{class:"grid2"}, field("Operator", f.operator), field("Site", f.site)), siteList,
+      field("Customer *", f.customer),
+      el("div",{class:"grid2"}, field("Operator *", f.operator), field("Site", f.site)), siteList,
       el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:-4px"}, pinBtn, locStat), logged,
       el("div",{class:"grid2"}, field("Billed per", f.unit), field("Quantity", f.qty)),
       field("Rate per unit (AED)", f.rate),
@@ -2109,6 +2136,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       e.preventDefault();
       const cust = f.customer.getValue(), op = f.operator.getValue();
       if (!cust){ err.textContent="Choose a customer, or add a new one."; return; }
+      if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
       if (!(num(f.qty.value)>0) || !(num(f.rate.value)>0)){ err.textContent="Quantity and rate must both be more than zero."; return; }
       const data = Object.assign({}, isNew?{}:j, {
         date:f.date.value, customer:cust, machineId:f.machine.value, operator:op, site:f.site.value.trim(),
@@ -2393,14 +2421,34 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   async function remove(coll, id){ if (!S.db) return; try{ await S.db.collection(coll).doc(id).delete(); } catch(ex){ toast(writeErr(ex)); } }
 
   // ---------- invoice + CSV ----------
+  // Invoice numbers come from one shared counter (counters/invoice), so the owner and every operator
+  // get unique numbers even though operators only see their own jobs.
+  const localInvMax = () => Math.max(0, ...S.jobs.map(x=>x.invoiceNo).filter(Boolean).map(s=>parseInt(String(s).split("-").pop(),10)).filter(n=>isFinite(n)));
+  async function nextInvoiceNo(){
+    const lm = localInvMax();
+    if (!S.db || !S.db.nextCounter){ if (!isOpR()) return lm+1; toast("Couldn't get an invoice number. Reload the app and try again."); return 0; }
+    try {
+      return await S.db.nextCounter("counters/invoice", lm);
+    } catch(ex){
+      if (!isOpR()) return lm+1;   // owner sees every job, so the local count is safe
+      toast("Couldn't get an invoice number. Check your connection, or ask DreamLifts to publish the latest Firebase rules.");
+      return 0;
+    }
+  }
+  // Owner: keep the shared counter at least as high as the highest invoice already issued
+  async function syncInvCounter(){
+    if (S._invSynced || isOpR() || ROLE()!=="owner" || !S.db || !S.canWrite) return; S._invSynced = true;
+    const lm = localInvMax(); if (!lm) return;
+    try { const ref = S.db.doc("counters/invoice"), d = await ref.get(); if (!d.exists || num(d.data().n) < lm) await ref.set({n:lm, at:new Date().toISOString()}); } catch(_){}
+  }
   // Gives the job an invoice number (DL-2026-0001…) the first time an invoice is made
   async function ensureInvoice(j){
     const st = settings();
     let inv = j.invoiceNo, invDate = j.invoiceDate;
     if (!inv){
       const yr = (j.date||todayISO()).slice(0,4);
-      const nums = S.jobs.map(x=>x.invoiceNo).filter(Boolean).map(s=>parseInt(String(s).split("-").pop(),10)).filter(n=>isFinite(n));
-      inv = `${st.prefix||"DL"}-${yr}-${String((nums.length?Math.max(...nums):0)+1).padStart(4,"0")}`;
+      const n = await nextInvoiceNo(); if (!n) return null;
+      inv = `${st.prefix||"DL"}-${yr}-${String(n).padStart(4,"0")}`;
       invDate = todayISO();
       if (S.db && S.canWrite){ try { await S.db.collection("jobs").doc(j.id).update({invoiceNo:inv, invoiceDate:invDate}); } catch(ex){ toast(writeErr(ex)); return null; } }
       j.invoiceNo = inv; j.invoiceDate = invDate;
@@ -2577,6 +2625,8 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   const isStaffR = () => ["owner","operator"].includes(ROLE());
   const isTechR = () => ROLE()==="technician";
   const isCustR = () => ROLE()==="customer";
+  const isOpR = () => ROLE()==="operator";
+  const opName = () => String(window.DL_NAME||"").trim();
   const myCompany = () => window.DL_CUSTOMER || "";
   const myEmail = () => (window.DL_AUTH && window.DL_AUTH.email) || "";
   const personName = e => { const p = String(e||"").split("@")[0].replace(/[._-]+/g," ").trim(); return p ? p.replace(/\b\w/g,c=>c.toUpperCase()) : "Someone"; };
@@ -3077,6 +3127,64 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     $("#pList").replaceChildren(...(rest.length ? rest.map(orderCard) : [el("div",{class:"empty"}, el("strong",{text: live.length ? "No other open requests" : "No open requests"}), "Tap Request repair or Book forklift above.")]));
   }
 
+  // ---------- operator home ----------
+  function renderMine(){
+    const me = opName(), vat = num(settings().vat), st = settings();
+    const mineAll = S.jobs.filter(j=>!me || j.operator===me);
+    const month = mineAll.filter(j=>(j.date||"").startsWith(S.month));
+    const withVat = j => jobAmount(j)*(1+vat/100);
+    const value = month.reduce((s,j)=>s+jobAmount(j),0);
+    const unpaid = mineAll.filter(j=>!j.paid).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+    const due = unpaid.reduce((s,j)=>s+withVat(j),0);
+    const units = {}; for (const j of month){ const u = j.unit||"Day"; units[u] = (units[u]||0) + num(j.qty); }
+    const worked = Object.entries(units).map(([u,q])=>`${q} ${u.toLowerCase()}${q===1?"":"s"}`).join(" · ") || "Nothing yet";
+    $("#hero").replaceChildren(
+      el("div",{}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`My work · ${monthName(S.month)}`}), el("div",{class:"hv hvname",text:me||"Operator"})),
+      el("div",{class:"side"}, el("div",{}, "Jobs", el("b",{text:String(month.length)})), el("div",{}, "Job value", el("b",{text:aed(value,{bare:true})})), el("div",{}, "To collect", el("b",{text:aed(due,{bare:true})}))));
+    $("#mNoName").hidden = !!me;
+    if (!me) $("#mNoName").replaceChildren(el("div",{class:"banner"}, el("strong",{text:"Your name isn't linked yet. "}), "Ask DreamLifts to add your name under Account › Team logins, spelled the same as in the Team list. Then your jobs show here."));
+    const tel = bizPhone();
+    $("#mqa").replaceChildren(
+      qaBtn("job","Log job", `${month.length} this month`, ()=>openJob(), false),
+      qaBtn("cash","To collect", unpaid.length ? `${unpaid.length} unpaid` : "All paid", ()=>{ S.jobFilter="unpaid"; goView("jobs"); }, unpaid.length>0),
+      qaBtn("exp","Breakdown", "Report a repair", ()=>openOrder(null,"repair"), false),
+      qaBtn("send","Office", tel ? "WhatsApp" : "Phone not set", ()=>{ if (tel) window.open(`https://wa.me/${tel}?text=${encodeURIComponent(`Hi, this is ${me||"your operator"}.`)}`,"_blank"); else toast("The office phone isn't set yet"); }, false));
+    // incentive
+    const base = num(st.incBase), rate = num(st.incRate);
+    const paid = month.filter(j=>j.paid).reduce((s,j)=>s+jobAmount(j),0);
+    const pend = month.filter(j=>!j.paid).reduce((s,j)=>s+jobAmount(j),0);
+    const inc = Math.max(0, paid-base)*rate/100;
+    if (rate>0 && me){
+      const pct = base>0 ? Math.min(100, paid/base*100) : 100;
+      const msg = inc>0 ? `Every AED 100 more paid work adds AED ${(rate).toLocaleString("en-US")} to your incentive.`
+        : `${aed(base-paid)} more paid work to start earning ${rate}% incentive.`;
+      $("#mInc").replaceChildren(el("div",{class:"card inccard"},
+        el("div",{class:"sechead"}, el("h3",{text:"My incentive"}), el("span",{class:`pill ${inc>0?"good":"warn"}`,text:monthName(S.month,true)})),
+        el("div",{class:"big",text:aed(inc)}),
+        el("div",{class:"incbar",role:"img","aria-label":`${Math.round(pct)}% of the way to incentive`}, el("i",{style:`width:${pct}%`})),
+        el("div",{class:"incrow"}, el("span",{text:`Paid ${aed(paid)}`}), el("span",{text:`Starts above ${aed(base)}`})),
+        el("p",{class:"note",style:"margin:0",text: msg + (pend>0 ? ` ${aed(pend)} of this month's work is waiting for payment.` : "")})));
+    } else $("#mInc").replaceChildren();
+    // needs attention
+    const missing = month.filter(j=>!num(j.rate) || !j.customer);
+    const row = (j, right, note) => el("div",{class:"row",role:"button",tabindex:"0",onclick:()=>openJob(j),onkeydown:e=>{ if(e.key==="Enter") openJob(j); }},
+      el("div",{class:"t"}, el("b",{text:j.customer||"No customer"}), el("small",{text:[fmtDate(j.date), mName(j.machineId), note].filter(Boolean).join(" · ")})), right);
+    const cards = [];
+    if (unpaid.length) cards.push(el("div",{class:"card attn"},
+      el("div",{class:"sechead"}, el("h3",{text:"Jobs to collect"}), el("span",{class:"pill warn",text:aed(due)})),
+      ...unpaid.slice(0,6).map(j=>row(j, el("span",{class:"amt",text:aed(withVat(j),{bare:true})}), (d => d<1 ? "today" : `${d} day${d===1?"":"s"} ago`)(daysBetween(j.date||todayISO(), todayISO())))),
+      unpaid.length>6 ? el("button",{type:"button",class:"btn small",text:`See all ${unpaid.length}`,onclick:()=>{ S.jobFilter="unpaid"; goView("jobs"); }}) : null));
+    if (missing.length) cards.push(el("div",{class:"card attn"},
+      el("div",{class:"sechead"}, el("h3",{text:"Fix these jobs"}), el("span",{class:"pill bad",text:String(missing.length)})),
+      ...missing.slice(0,6).map(j=>row(j, el("span",{class:"pill warn",text:"Edit"}), [!num(j.rate)&&"no rate", !j.customer&&"no customer"].filter(Boolean).join(", ")))));
+    $("#mAttn").replaceChildren(...cards);
+    // today
+    const today = mineAll.filter(j=>j.date===todayISO());
+    $("#mToday").replaceChildren(today.length ? el("div",{class:"card attn"}, ...today.map(j=>row(j, el("span",{class:"amt",text:aed(jobAmount(j),{bare:true})}), `${num(j.qty)} ${j.unit||""}`)))
+      : el("div",{class:"empty"}, el("strong",{text:"No jobs logged today"}), el("div",{}, el("button",{type:"button",class:"btn primary",text:"+ Log a job",onclick:()=>openJob()}))));
+    const ob = offerBanners(); $("#mOffers").replaceChildren(...(ob?[ob]:[]));
+  }
+
   // ---------- offers & posters ----------
   // offers/{id}: {title, text, image (JPEG data URL), cta: "hire"|"repair"|"chat", until: "YYYY-MM-DD", active, createdAt, sentTo:{customerName: iso}}
   const CTA = {hire:"Book forklift", repair:"Request repair", chat:"Ask on WhatsApp"};
@@ -3297,7 +3405,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   // Views this login may open (the standalone app sets DL_ROLE; operators see jobs and customers only)
   function views(){
     const r = window.DL_ROLE;
-    if (r==="operator") return ["jobs","service","customers"];
+    if (r==="operator") return ["mine","jobs","service","customers"];
     if (r==="technician") return ["service","machines"];
     if (r==="customer") return ["portal","service","machines","invoices"];
     return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
@@ -3427,6 +3535,20 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
       return;
     }
+    if (role==="operator"){
+      // An operator only loads their own jobs (matched by the name set in Team logins); no costs, salaries or other operators
+      S.loaded.expenses = true;
+      const me = opName();
+      if (me) db.collection("jobs").where("operator","==",me).onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache) S.loaded.jobs=true; ok(); render(); }, fail);
+      else { S.loaded.jobs = true; ok(); }
+      db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); render(); }, soft);
+      db.collection("machines").onSnapshot(s=>{ S.machines=toList(s); render(); }, soft);
+      db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
+      db.collection("orders").onSnapshot(onOrders, soft);
+      db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
+      db.collection("offers").onSnapshot(onOffers, soft);
+      return;
+    }
     if (role==="technician"){
       S.loaded.jobs = S.loaded.expenses = true; ok();
       db.collection("orders").onSnapshot(onOrders, fail);
@@ -3436,7 +3558,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
       return;
     }
-    db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache) S.loaded.jobs=true; ok(); render(); }, fail);
+    db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache){ S.loaded.jobs=true; syncInvCounter(); } ok(); render(); }, fail);
     db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, fail);
     db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); render(); }, fail);
     db.collection("expenseTypes").onSnapshot(s=>{ S.expenseTypes=toList(s); render(); }, fail);

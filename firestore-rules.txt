@@ -1,0 +1,90 @@
+rules_version = '2';
+// DreamLifts security rules. Paste into Firebase console > Firestore Database > Rules > Publish.
+// Roles come from members/{email}.role: owner, operator, technician, customer.
+// A customer login is tied to one company (members/{email}.customer) and only ever sees that company's records.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function em() { return request.auth.token.email.lower(); }
+    function memberDoc() { return /databases/$(database)/documents/members/$(em()); }
+    function isSuper() { return signedIn() && em() == 'akashvedha170419@gmail.com'; }
+    function hasMember() { return signedIn() && exists(memberDoc()); }
+    function role() { return get(memberDoc()).data.role; }
+    function isOwner() { return isSuper() || (hasMember() && role() == 'owner'); }
+    // owner + operator: run the business
+    function isStaff() { return isOwner() || (hasMember() && (role() == 'operator' || !('role' in get(memberDoc()).data))); }
+    // operator login: tied to one name (members/{email}.name), the same name used as "operator" on jobs
+    function isOp() { return hasMember() && (role() == 'operator' || !('role' in get(memberDoc()).data)); }
+    function myName() { return get(memberDoc()).data.get('name', ''); }
+    function ownJob(op) { return isOp() && myName() != '' && op == myName(); }
+    function isTech() { return hasMember() && role() == 'technician'; }
+    function isCust() { return hasMember() && role() == 'customer'; }
+    function myCompany() { return get(memberDoc()).data.customer; }
+    function ownCompany(c) { return isCust() && c == myCompany(); }
+
+    match /members/{email} {
+      allow read: if signedIn() && (email == em() || isOwner());
+      allow write: if isOwner();
+    }
+    // Jobs = rentals and invoices. The owner sees all. An operator sees and logs only jobs under their own name.
+    // Customers can read only their own company's jobs.
+    match /jobs/{id} {
+      allow read: if isOwner() || ownJob(resource.data.operator) || ownCompany(resource.data.customer);
+      allow create: if isOwner() || ownJob(request.resource.data.operator);
+      allow update: if isOwner() || (ownJob(resource.data.operator) && ownJob(request.resource.data.operator));
+      allow delete: if isOwner();
+    }
+    // Shared invoice number counter, so every login issues unique invoice numbers
+    match /counters/{id} {
+      allow read, write: if isStaff();
+    }
+    match /customers/{id} {
+      allow read: if isStaff() || isTech() || ownCompany(resource.data.name);
+      allow create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+    // Service requests, work orders and forklift bookings
+    match /orders/{id} {
+      allow read: if isStaff() || isTech() || ownCompany(resource.data.customer);
+      allow create: if isStaff() || isTech() || ownCompany(request.resource.data.customer);
+      allow update: if isStaff() || isTech()
+        || (ownCompany(resource.data.customer) && request.resource.data.customer == resource.data.customer);
+      allow delete: if isOwner();
+      match /photos/{pid} {
+        allow read: if isStaff() || isTech() || ownCompany(get(/databases/$(database)/documents/orders/$(id)).data.customer);
+        allow create: if isStaff() || isTech() || ownCompany(get(/databases/$(database)/documents/orders/$(id)).data.customer);
+        allow delete: if isOwner();
+      }
+    }
+    // Machines that belong to customers (the equipment you maintain for them)
+    match /equipment/{id} {
+      allow read: if isStaff() || isTech() || ownCompany(resource.data.customer);
+      allow create: if isStaff() || ownCompany(request.resource.data.customer);
+      allow update: if isStaff() || isTech()
+        || (ownCompany(resource.data.customer) && request.resource.data.customer == resource.data.customer);
+      allow delete: if isOwner() || ownCompany(resource.data.customer);
+    }
+    // Offers and posters: every login can see them, owner and operators make them
+    match /offers/{id} {
+      allow read: if isStaff() || isTech() || isCust();
+      allow create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+    // Business settings: everyone signed in can read (company name, phone, invoice details)
+    match /config/{id} {
+      allow read: if isStaff() || isTech() || isCust();
+      allow write: if isOwner();
+    }
+    // Your own forklifts: technicians need them to log repairs
+    match /machines/{id} {
+      allow read: if isStaff() || isTech();
+      allow write: if isOwner();
+    }
+    // Everything else (expenses, operators, expense types): owner reads and writes.
+    // Operators can't see expenses or the operators list (salaries); other collections stay readable to them.
+    match /{coll}/{id} {
+      allow read: if isOwner() || (isStaff() && !(coll in ['members', 'expenses', 'operators']));
+      allow write: if isOwner();
+    }
+  }
+}
