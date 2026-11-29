@@ -1181,7 +1181,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   function greeting(){
     const h = new Date().getHours(), d = new Date();
     const g = h<5 ? "Good evening" : h<12 ? "Good morning" : h<17 ? "Good afternoon" : "Good evening";
-    return `${g} · ${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}`;
+    let n = ""; try { n = String(myName()||"").trim().split(/\s+/)[0]; } catch(e){}
+    return `${g}${n?`, ${n}`:""} · ${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}`;
   }
   // Big number that rolls up to its value when the dashboard opens (instant on later updates)
   function countUp(v){
@@ -1236,7 +1237,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send day summary" : "Share day summary",onclick:sendDaySummary});
     $("#dayRow").replaceChildren(
       el("div",{class:"dh"}, el("b",{text: !ops.length ? "Today's jobs" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `Today's jobs · ${ops.length-miss.length} of ${ops.length} operators logged`}), btn),
-      ops.length ? el("div",{class:"chips"}, ...ops.map(n=>{ const c = cnt(n); return el("span",{class:`chip2 ${c?"ok":late?"miss":""}`,text: c ? `✓ ${n} · ${c}` : `${n} · none yet`}); })) : null);
+      ...(ops.length ? [el("div",{class:"chips"}, ...ops.map(n=>{ const c = cnt(n); return el("span",{class:`chip2 ${c?"ok":late?"miss":""}`,text: c ? `✓ ${n} · ${c}` : `${n} · none yet`}); }))] : []));
   }
   function daySummaryText(){
     const td = todayISO(), tj = S.jobs.filter(j=>j.date===td), vat = num(settings().vat);
