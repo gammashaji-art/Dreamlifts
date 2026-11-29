@@ -715,6 +715,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <div class="ceo2">
           <div class="panel owner-only"><div class="sechead"><h2>Year goal</h2><span class="note" id="goalNote"></span></div><div id="yearGoal"></div></div>
           <div class="panel"><div class="sechead"><h2>Top customers</h2><span class="note" id="topNote"></span></div><div id="topCust"></div></div>
+          <div class="panel sup-only"><div class="sechead"><h2>Expenses by category</h2><span class="note" id="expCatNote"></span></div><div id="expCat"></div></div>
         </div>
         <h2 class="divider">Detailed reports</h2>
         <div class="owner-only">
@@ -1450,6 +1451,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const tJ = on(td), pJ = on(prev), tP = paidOn(td), pP = paidOn(prev);
     const ms = monthStats(thisMonth()), pms = monthStats(shiftMonth(thisMonth(),-1));
     const over = recv.filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0), dtp = daysToPay();
+    const expOn = d => S.expenses.filter(e=>e.date===d), expSum = xs => xs.reduce((s,e)=>s+num(e.amount),0);
+    const pe = S.expenses.filter(e=>e.date && e.date>=a && e.date<=b);
     $("#kpis").replaceChildren(
       kpi("Today jobs", String(tJ.length), dl(tJ.length, pJ.length, String), `${pl}: ${pJ.length}`),
       kpi("Today revenue", aed(sum(tJ)), dl(sum(tJ), sum(pJ), v=>aed(v)), `${pl}: ${aed(sum(pJ))}`),
@@ -1457,9 +1460,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Fleet utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(pms), "pt"), `Days on hire, active forklifts · ${monthName(thisMonth(),true)}`),
       overdueKpi(15, kpi("Overdue 15+ days", aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing overdue", null, over.length?(recv[0].age>30?"bad":"warn"):"good")),
       kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null),
-      lostKpi());
+      lostKpi(),
+      kpi("Today expense", aed(expSum(expOn(td))), (x=>x && Object.assign(x,{dir:x.dir==="up"?"down":x.dir==="down"?"up":x.dir}))(dl(expSum(expOn(td)), expSum(expOn(prev)), v=>aed(v))), `${pl}: ${aed(expSum(expOn(prev)))}`),
+      kpi("Total expense", aed(expSum(pe)), null, `${pe.length} entr${pe.length===1?"y":"ies"} · ${lbl}`));
     renderDayRow();
     renderLeaderboard(pj, lbl);
+    renderExpCat(pe, lbl);
     renderTopCust(pj, rev);
     $("#topNote").textContent = (pj.length ? $("#topNote").textContent + " · " : "") + lbl;
     renderTrend();
@@ -1576,6 +1582,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Today paid":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
     "Overdue 15+ days":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
     "Overdue 30+ days":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+    "Today expense":'<path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6"/>',
+    "Total expense":'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',
     "Days to get paid":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
   };
   function kpi(label, value, delta, sub, sparkSvg, tone){
@@ -1679,6 +1687,18 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       el("div",{class:"mkey"}, el("span",{style:"--c:var(--good)",text:"Hit target"}), el("span",{style:"--c:var(--warn)",text:"Profit, below target"}), el("span",{style:"--c:var(--bad)",text:"Loss"})));
 
     renderTopCust(ms.jobs, ms.rev);
+  }
+  // Supervisor: logged expenses in the chosen period, grouped by category (same look as Top customers)
+  function renderExpCat(list, lbl){
+    const by = new Map(); for (const e of list){ const c = e.category||"Other"; const r = by.get(c)||{c, amt:0, n:0}; r.amt += num(e.amount); r.n++; by.set(c, r); }
+    const rows = [...by.values()].sort((a,b)=>b.amt-a.amt), total = rows.reduce((s,r)=>s+r.amt,0);
+    $("#expCatNote").textContent = rows.length ? `${aed(total)} · ${lbl}` : lbl;
+    $("#expCat").replaceChildren(...(rows.length ? rows.map(r=>
+      el("button",{type:"button",class:"tc",onclick:()=>{ S.catFilter = r.c; goView("expenses"); }},
+        el("span",{style:"min-width:0;display:flex;gap:8px;align-items:center"}, el("strong",{text:r.c,style:"overflow:hidden;text-overflow:ellipsis;white-space:nowrap"}), el("span",{class:"sub",text:`${r.n} entr${r.n===1?"y":"ies"}`})),
+        el("span",{class:"num",style:"text-align:right"}, aed(r.amt,{bare:1}), el("span",{class:"sub",text:` · ${pct(r.amt,total)}%`})),
+        el("div",{class:"pbar"}, el("i",{style:`width:${rows[0].amt?r.amt/rows[0].amt*100:0}%`}))))
+      : [el("div",{class:"empty",style:"padding:18px 8px"}, el("strong",{text:"No expenses in this period"}), "Log fuel, repairs and other costs from the Expenses tab.")]));
   }
   function renderTopCust(jobs, totalRev){
     const ms = {rev: totalRev};
@@ -1973,7 +1993,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 
   // Expenses by category for the month (spread yearly costs counted at their monthly share)
   function renderCats(){
-    const byCat = m => { const o = {}; for (const e of monthStats(m).exps){ const c=e.category||"Other"; o[c]=(o[c]||0)+num(e.amount); } return o; };
+    // Supervisor: only expenses actually logged (no salaries, depreciation or fixed forklift costs)
+    const byCat = m => { const o = {}; for (const e of (isSupR() ? S.expenses.filter(e=>(e.date||"").startsWith(m)) : monthStats(m).exps)){ const c=e.category||"Other"; o[c]=(o[c]||0)+num(e.amount); } return o; };
     const cur = byCat(S.month), prev = byCat(shiftMonth(S.month,-1));
     const cats = [...new Set([...Object.keys(cur), ...Object.keys(prev)])].sort((a,b)=>(cur[b]||0)-(cur[a]||0) || (prev[b]||0)-(prev[a]||0));
     const total = Object.values(cur).reduce((s,v)=>s+v,0), ptotal = Object.values(prev).reduce((s,v)=>s+v,0);
@@ -2063,11 +2084,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     else if (onDummy || wasDummy) history.back();
   });
   function field(label, input){return el("label",{class:"field"}, el("span",{class:"label",text:label}), input);}
-  function machineSelect(id, value, withShared){
+  function machineSelect(id, value, withShared, pick){
     const s = el("select",{id});
+    if (pick) s.append(el("option",{value:"",text:"Select forklift",disabled:true,selected:true}));
     if (withShared) s.append(el("option",{value:"shared",text:"Shared (split across fleet)"}));
     for (const m of machines()) if (m.active!==false || m.id===value) s.append(el("option",{value:m.id,text:`${m.name} ${m.capacity||""}`.trim()}));
-    if (value) s.value = value;
+    if (value) s.value = value; else if (pick) s.value = "";
     return s;
   }
   function names(kind){
@@ -2256,6 +2278,17 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     wrap.isNew = () => sel.value==="__new" && !!input.value.trim();
     wrap.sel = sel;
     return wrap;
+  }
+  // Owner only: any company that appears on a job but isn't in the customer list gets added,
+  // so operators (who only see the saved list) can pick it when logging a job
+  const _custAdding = new Set();
+  function syncCustomers(){
+    if (ROLE()!=="owner" || !S.loaded.jobs || !S._custLoaded || !S.canWrite) return;
+    const have = new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()));
+    for (const n of new Set(S.jobs.map(j=>(j.customer||"").trim()).filter(Boolean))){
+      const k = n.toLowerCase(); if (have.has(k) || _custAdding.has(k)) continue;
+      _custAdding.add(k); put("customers", null, {name:n}).catch(()=>_custAdding.delete(k));
+    }
   }
   async function addName(kind, name){
     name = (name||"").trim(); if (!name) return;
@@ -2490,11 +2523,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     }));
   }
   function openJob(j){
-    const isNew = !j; j = j || {date:todayISO(), unit:"Day", qty:1, machineId:machines().find(m=>m.active!==false)?.id};
+    const isNew = !j; j = j || {date:todayISO(), unit:"Trip", qty:1, machineId:""};
     const f = {
       date: el("input",{id:"j_date",type:"date",value:j.date||todayISO(),required:true}),
       customer: isOpR() ? searchPick("j_cust","customers", j.customer, "Type to search customers") : pickList("j_cust","customers", j.customer, "New company name"),
-      machine: machineSelect("j_mach", j.machineId),
+      machine: machineSelect("j_mach", j.machineId, false, isNew),
       operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:(!isNew && j.operator) || opName() || "(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
         : pickList("j_op","operators", j.operator, "New operator name"),
       site: el("input",{id:"j_site",value:j.site||"",placeholder:"e.g. Sajaa Ind. Area 3",list:"j_sitelist",autocomplete:"off"}),
@@ -2504,7 +2537,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       paid: el("input",{id:"j_paid",type:"checkbox"}),
       notes: el("textarea",{id:"j_notes",placeholder:"PO number, load details, anything to remember"}),
     };
-    f.unit.value = j.unit||"Day"; f.paid.checked = !!j.paid; f.notes.value = j.notes||"";
+    f.unit.value = j.unit||"Trip"; f.paid.checked = !!j.paid; f.notes.value = j.notes||"";
     // Site suggestions come from the customer's saved sites; a fresh GPS pin is kept on the job and saved to the customer
     let loc = hasPin(j.loc) ? Object.assign({}, j.loc) : null, freshPin = false;
     const siteList = el("datalist",{id:"j_sitelist"});
@@ -2587,6 +2620,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const cust = f.customer.getValue(), op = f.operator.getValue();
       if (!cust){ err.textContent="Choose a customer, or add a new one."; return; }
       if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
+      if (isNew && !f.machine.value){ err.textContent="Select the forklift used for this job."; f.machine.focus(); return; }
       if (!(num(f.qty.value)>0) || !(num(f.rate.value)>0)){ err.textContent="Quantity and rate must both be more than zero."; return; }
       const data = Object.assign({}, isNew?{}:j, {
         date:f.date.value, customer:cust, machineId:f.machine.value, operator:op, site:f.site.value.trim(),
@@ -2666,7 +2700,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       save.disabled = true;
       try {
         if (f.operator.isNew()) await addName("operators", data.operator);
-        if (f.category.isNew()) await addName("expenseTypes", catName);
+        if (f.category.isNew() && !isSupR()) await addName("expenseTypes", catName);
         await put("expenses", isNew?null:e.id, data); close(); toast(isNew?"Expense saved":"Expense updated"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
@@ -3998,7 +4032,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   function views(){
     const r = window.DL_ROLE;
     if (r==="operator") return ["mine","jobs","leads"];
-    if (r==="supervisor") return ["dashboard","jobs","customers","leads"];
+    if (r==="supervisor") return ["dashboard","jobs","expenses","customers","leads"];
     if (r==="technician") return ["service","machines"];
     if (r==="customer") return ["portal","service","machines","invoices"];
     return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
@@ -4155,7 +4189,10 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("orders").onSnapshot(onOrders, soft);
       db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
       (role==="supervisor" ? db.collection("leads") : db.collection("leads").where("by","==",myEmail())).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
-      if (role==="supervisor") subStaff(db);
+      if (role==="supervisor"){ subStaff(db);
+        S.loaded.expenses = false;
+        db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, soft);
+        db.collection("expenseTypes").onSnapshot(s=>{ S.expenseTypes=toList(s); render(); }, soft); }
       subTasks(db, false);
       return;
     }
@@ -4169,9 +4206,9 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       subTasks(db, false);
       return;
     }
-    db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache){ S.loaded.jobs=true; syncInvCounter(); } ok(); render(); }, fail);
+    db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache){ S.loaded.jobs=true; syncInvCounter(); syncCustomers(); } ok(); render(); }, fail);
     db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, fail);
-    db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); render(); }, fail);
+    db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); if(!s.metadata.fromCache){ S._custLoaded=true; syncCustomers(); } render(); }, fail);
     db.collection("expenseTypes").onSnapshot(s=>{ S.expenseTypes=toList(s); render(); }, fail);
     db.collection("operators").onSnapshot(s=>{ S.operators=toList(s); render(); }, fail);
     db.collection("machines").onSnapshot(s=>{ S.machines=toList(s); render(); }, fail);
