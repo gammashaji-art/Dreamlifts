@@ -5,7 +5,7 @@
   "use strict";
   var CFG = window.DL_FIREBASE || null;
   var OWNER = String(window.DL_OWNER || "").trim().toLowerCase();
-  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","leads","counters","jobLog","config"];
+  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","leads","counters","jobLog","tasks","config"];
   var fs = null, auth = null, me = null;
   var ROLES = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician", customer:"Customer"};
   var resolveReady, ready = new Promise(function(r){ resolveReady = r; });

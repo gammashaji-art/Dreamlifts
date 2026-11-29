@@ -614,6 +614,31 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .odrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .odrow:last-child{border-bottom:0}
 .odrow .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.tasksHost:empty{display:none}
+.tasks{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:4px}
+.tasks .th{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.tasks .th h3{margin:0;font-size:17px}
+.tasks .grp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.task{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.task:last-child{border-bottom:0}
+.task .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:14px}
+.task.done .ck{background:var(--good);border-color:var(--good)}
+.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.task .tt{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.task .ts{grid-column:2/-1;font-size:12.5px;color:var(--muted)}
+.task .ts .late{color:var(--bad);font-weight:600}
+.task .pri{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.tasks .more{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:8px 0 0;cursor:pointer;text-align:left}
+.prisel{display:flex;gap:8px}.prisel label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font-weight:600}
+.prisel input{accent-color:var(--accent)}.prisel label:has(input:checked){border-color:var(--fg)}
+.lost{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.lost:last-child{border-bottom:0}
+.lost .nm{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.lost .am{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.lost .sub{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.lost .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.lostsum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:14px}
+.lostsum b{color:var(--bad)}
 .hist{display:grid;gap:10px}.hist div{border-left:3px solid var(--line);padding:2px 0 2px 10px}.hist small{color:var(--muted);display:block}
 @media (max-width:899px){
   body[data-view="portal"] main,body[data-view="mine"] main{margin-top:-30px}
@@ -679,6 +704,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-dashboard" data-view="dashboard">
       <div style="display:grid;gap:22px">
         <div class="qa writer-ui" id="qa" aria-label="Quick actions"></div>
+        <div class="tasksHost"></div>
         <div class="dayrow" id="dayRow"></div>
         <div class="kpis" id="kpis"></div>
         <div class="panel sup-only"><div class="sechead"><h2>Operators</h2><span class="note" id="lbNote"></span></div><div id="leaderboard"></div></div>
@@ -719,6 +745,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="tierbox" id="tierBox"></div>
           <div class="tbl" id="custStats"></div>
         </div>
+
         <div class="owner-only">
           <div class="sechead"><h2>Operators</h2><span class="note" id="opNote"></span></div>
           <div class="tbl" id="opStats"></div>
@@ -749,6 +776,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <div style="display:grid;gap:22px">
         <div id="mNoName" hidden></div>
         <div class="qa today3" id="mqa" aria-label="Today"></div>
+        <div class="tasksHost"></div>
         <div id="mChart"></div>
         <div id="mAttn" style="display:grid;gap:14px"></div>
         <div>
@@ -770,6 +798,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 
     <!-- SERVICE: repair requests, work orders, bookings -->
     <section id="v-service" data-view="service" hidden>
+      <div class="tasksHost" style="margin-bottom:18px"></div>
       <div class="sechead">
         <h2 id="svcTitle">Service <span class="note" id="svcCount"></span></h2>
         <div class="actions">
@@ -954,7 +983,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   const EXP_CATS = ["Fuel","Repairs & maintenance","Wages","Accommodation","Medical insurance","Air ticket","Insurance & registration","Transport / recovery","Parking & yard","Visa & labour","Other"];
 
   // ---------- state ----------
-  const S = {leads:[], orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, canWrite:true, db:null, downloads:null,
+  const S = {tasks:[], leads:[], orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, canWrite:true, db:null, downloads:null,
              view:"dashboard", month:thisMonth(), jobFilter:"month", tierFilter:null, catFilter:null};
 
   // ---------- helpers ----------
@@ -1068,10 +1097,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       return {mc, rev, direct, fixed, alloc, sal, dCost, oCost, gp, np, cost:direct+alloc, surplus:rev-direct-alloc, jobs:mj.length, days, monthly, util, denom};
     });
     const svcRev = jobs.filter(j=>j.machineId==="service").reduce((s,j)=>s+jobAmount(j),0); // repair work billed to customers
-    const rev = per.reduce((s,p)=>s+p.rev,0) + svcRev;
+    const otherRev = jobs.filter(j=>!j.machineId).reduce((s,j)=>s+jobAmount(j),0); // jobs with no forklift picked (e.g. imported history)
+    const rev = per.reduce((s,p)=>s+p.rev,0) + svcRev + otherRev;
     const cost = exps.reduce((s,e)=>s+num(e.amount),0);
     const dCost = exps.filter(isDirect).reduce((s,e)=>s+num(e.amount),0), oCost = cost - dCost;
-    return {per, svcRev, rev, cost, dCost, oCost, gp:rev-dCost, np:rev-cost, surplus:rev-cost, jobs, exps, shared, sharePer, salaries, salPer, active};
+    return {per, svcRev, otherRev, rev, cost, dCost, oCost, gp:rev-dCost, np:rev-cost, surplus:rev-cost, jobs, exps, shared, sharePer, salaries, salPer, active};
   }
   function monthDiff(a, b){ const [y1,m1]=a.split("-").map(Number), [y2,m2]=b.split("-").map(Number); return (y2-y1)*12 + (m2-m1); }
   function spreadOf(e){ const n = Math.round(num(e.spread)); return n>1 ? n : 1; }
@@ -1116,6 +1146,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const sl = document.querySelector('nav.tabs a[data-v="service"]'), sb = svcBadge();
       if (sl){ if (sb) sl.dataset.badge = sb>99?"99+":String(sb); else delete sl.dataset.badge;
         const lbl = isCustR() ? "Requests" : isTechR() ? "My jobs" : "Service"; sl.querySelector(".lf").textContent = lbl; sl.querySelector(".ls").textContent = lbl; }
+      { const hl = document.querySelector(`nav.tabs a[data-v="${views()[0]}"]`), tb = taskBadge() + (views()[0]==="service" ? svcBadge() : 0);
+        if (hl){ if (tb) hl.dataset.badge = tb>99?"99+":String(tb); else delete hl.dataset.badge; } }
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", S.view==="expenses" ? "Log an expense" : "Log a job"); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
@@ -1136,6 +1168,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (S.view==="portal") renderPortal();
     if (S.view==="mine") renderMine();
     if (S.view==="leads") renderLeads();
+    renderTasks();
   }
   // Put the round + button in the middle of whichever menu items this login sees
   function placePlus(){
@@ -1266,6 +1299,115 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (p==="year") return [td.slice(0,4)+"-01-01", td, `This year · ${td.slice(0,4)}`];
     return [m+"-01", `${m}-${pad(daysIn(m))}`, monthName(m)];
   }
+  // ---------- Tasks: owner and supervisor give tasks to staff; everyone keeps their own to-dos ----
+  const canAssign = () => ROLE()==="owner" || isSupR();
+  function staffList(){
+    const me = myEmail(), seen = new Set([me]), out = [{id:me, name:`Me (${myName()})`}];
+    for (const m of S.members||[]) if (m.id && !seen.has(m.id) && m.role!=="customer"){ seen.add(m.id); out.push({id:m.id, name:m.name || personName(m.id), role:m.role}); }
+    return out.sort((a,b)=> a.id===me ? -1 : b.id===me ? 1 : a.name.localeCompare(b.name));
+  }
+  const whoName = e => e===myEmail() ? "you" : ((S.members||[]).find(m=>m.id===e)?.name || personName(e));
+  function dueOf(t){ return t.due ? new Date(t.due + (t.due.length===10 ? "T23:59" : "")) : null; }
+  function dueText(t){
+    const d = dueOf(t); if (!d) return null;
+    const tm = t.due.length>10 ? d.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit",hour12:true}) : "";
+    const day = t.due.slice(0,10), td = todayISO();
+    const tmr = (()=>{ const x = new Date(); x.setDate(x.getDate()+1); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; })();
+    const dl = day===td ? "Today" : day===tmr ? "Tomorrow" : fmtDate(day);
+    return (tm ? `${dl}, ${tm}` : dl);
+  }
+  const isLate = t => t.status!=="done" && dueOf(t) && dueOf(t) < new Date();
+  function taskBadge(){ const me = myEmail(); return (S.tasks||[]).filter(t=>t.status!=="done" && t.assignee===me && (t.by!==me || isLate(t))).length; }
+  function sortTasks(a,b){ const pa = a.priority==="urgent"?0:1, pb = b.priority==="urgent"?0:1; const da = dueOf(a), db = dueOf(b);
+    if (isLate(a)!==isLate(b)) return isLate(a)?-1:1; if (pa!==pb) return pa-pb; if (da && db) return da-db; if (da||db) return da?-1:1; return String(b.createdAt).localeCompare(String(a.createdAt)); }
+  async function setTaskDone(t, done){
+    try { await S.db.collection("tasks").doc(t.id).update(done ? {status:"done", doneAt:new Date().toISOString(), doneBy:myEmail(), updatedAt:new Date().toISOString()} : {status:"open", doneAt:"", doneBy:"", updatedAt:new Date().toISOString()});
+      toast(done ? "Task done ✓" : "Task reopened"); } catch(ex){ toast(writeErr(ex)); }
+  }
+  function taskRow(t, showWho){
+    const me = myEmail(), done = t.status==="done";
+    const meta = [];
+    const dt = dueText(t); if (dt) meta.push(el("span",{class:isLate(t)?"late":null,text: isLate(t) ? `Overdue · ${dt}` : `Due ${dt}`}));
+    if (showWho) meta.push(`For ${whoName(t.assignee)}`);
+    else if (t.by && t.by!==me) meta.push(`From ${t.byName || whoName(t.by)}`);
+    if (done && t.doneAt) meta.push(`Done ${fmtDate(t.doneAt.slice(0,10))}`);
+    const parts = meta.flatMap((m,i)=> i ? [" · ", m] : [m]);
+    const ck = el("button",{type:"button",class:"ck","aria-label":done?"Mark not done":"Mark done",text:done?"✓":"",onclick:e=>{ e.stopPropagation(); setTaskDone(t, !done); }});
+    if (t.assignee!==me && t.by!==me && ROLE()!=="owner") ck.disabled = true;
+    return el("div",{class:`task${done?" done":""}`,role:"button",tabindex:"0",onclick:()=>openTask(t),onkeydown:e=>{ if (e.key==="Enter") openTask(t); }},
+      ck, el("span",{class:"tt",text:t.title||"Task"}), t.priority==="urgent" && !done ? el("span",{class:"pri",text:"Urgent"}) : el("span"),
+      parts.length ? el("span",{class:"ts"}, ...parts) : null);
+  }
+  function renderTasks(){
+    const hosts = document.querySelectorAll(".tasksHost"), home = views()[0];
+    hosts.forEach(h=>{ if (h.closest("[data-view]")?.dataset.view!==S.view || S.view!==home) h.replaceChildren(); });
+    if (S.view!==home || isCustR()) return;
+    const host = document.querySelector(`main [data-view="${home}"] .tasksHost`); if (!host) return;
+    const me = myEmail(), all = S.tasks||[];
+    const mine = all.filter(t=>t.assignee===me && t.status!=="done").sort(sortTasks);
+    const given = all.filter(t=>t.assignee!==me && t.status!=="done" && (t.by===me || ROLE()==="owner")).sort(sortTasks);
+    const weekAgo = new Date(Date.now()-7*864e5).toISOString();
+    const done = all.filter(t=>t.status==="done" && (t.doneAt||"")>=weekAgo && (t.assignee===me || t.by===me || ROLE()==="owner")).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
+    const add = el("button",{type:"button",class:"btn small primary",text:"+ Task",onclick:()=>openTask(null)});
+    const box = el("div",{class:"tasks"},
+      el("div",{class:"th"}, el("h3",{text: mine.length ? `My tasks · ${mine.length}` : "My tasks"}), add));
+    if (mine.length) box.append(...mine.map(t=>taskRow(t,false)));
+    else box.append(el("div",{class:"note",style:"padding:4px 0",text: given.length ? "Nothing for you right now." : canAssign() ? "No tasks. Tap + Task to give one to your team or note one for yourself." : "No tasks. Tap + Task to note a to-do."}));
+    if (given.length){ box.append(el("div",{class:"grp",text: ROLE()==="owner" ? `Team tasks · ${given.length}` : `Given by you · ${given.length}`}), ...given.map(t=>taskRow(t,true))); }
+    if (done.length){
+      const list = el("div",{hidden:true}, ...done.slice(0,15).map(t=>taskRow(t, t.assignee!==me)));
+      const tg = el("button",{type:"button",class:"more",text:`Done this week · ${done.length} ›`,onclick:()=>{ list.hidden = !list.hidden; tg.textContent = list.hidden ? `Done this week · ${done.length} ›` : "Hide done"; }});
+      box.append(tg, list);
+    }
+    host.replaceChildren(box);
+  }
+  function openTask(t){
+    const isNew = !t; t = t || {};
+    const me = myEmail(), owner = ROLE()==="owner", mineToEdit = isNew || owner || t.by===me;
+    const f = {
+      title: el("input",{id:"t_title",placeholder:"What needs doing? e.g. Collect cheque from Classic Metals",required:true,autocomplete:"off",value:t.title||""}),
+      notes: el("textarea",{id:"t_notes",placeholder:"Details (optional)",text:t.notes||""}),
+      date: el("input",{id:"t_date",type:"date",value:(t.due||"").slice(0,10)}),
+      time: el("input",{id:"t_time",type:"time",value:(t.due||"").slice(11,16)}),
+      who: el("select",{id:"t_who"}, ...staffList().map(x=>el("option",{value:x.id,text:x.role && x.role!=="operator" ? `${x.name} · ${x.role}` : x.name})))
+    };
+    f.notes.value = t.notes||"";
+    f.who.value = t.assignee || me;
+    const pri = el("div",{class:"prisel",role:"radiogroup","aria-label":"Priority"},
+      ...[["normal","Normal"],["urgent","🔴 Urgent"]].map(([v,l])=>el("label",{}, el("input",{type:"radio",name:"t_pri",value:v,checked:(t.priority||"normal")===v}), l)));
+    const save = el("button",{type:"submit",class:"btn primary",text:isNew?"Save task":"Save changes"});
+    const form = el("form",{class:"form",novalidate:true},
+      field("Task *", f.title),
+      canAssign() ? field("Assign to", f.who) : null,
+      el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"}, field("Due date", f.date), field("Time (optional)", f.time)),
+      el("div",{}, el("div",{class:"lbl",style:"font-size:13px;font-weight:600;margin-bottom:6px",text:"Priority"}), pri),
+      mineToEdit || t.notes ? field("Notes", f.notes) : null,
+      !isNew ? el("p",{class:"note",text:[t.by ? `Given by ${t.by===me?"you":(t.byName||whoName(t.by))}` : null, t.createdAt ? fmtDate(t.createdAt.slice(0,10)) : null, t.status==="done" && t.doneAt ? `done ${fmtDate(t.doneAt.slice(0,10))}` : null].filter(Boolean).join(" · ")}) : null,
+      el("div",{class:"actions"}, mineToEdit ? save : null,
+        !isNew && (t.assignee===me || mineToEdit) ? el("button",{type:"button",class:"btn",text:t.status==="done"?"Reopen":"✓ Mark done",onclick:async()=>{ await setTaskDone(t, t.status!=="done"); close(); }}) : null,
+        !isNew && mineToEdit ? (()=>{ const d = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(d, async()=>{ await remove("tasks", t.id); close(); toast("Task deleted"); }); return d; })() : null));
+    if (!mineToEdit) [f.title,f.notes,f.date,f.time,f.who,...pri.querySelectorAll("input")].forEach(x=>x.disabled=true);
+    form.addEventListener("submit", async ev=>{
+      ev.preventDefault();
+      if (!mineToEdit) return;
+      const title = f.title.value.trim();
+      if (!title){ f.title.focus(); toast("Write what needs doing"); return; }
+      if (f.time.value && !f.date.value){ f.date.focus(); toast("Pick a due date for that time"); return; }
+      const who = canAssign() ? f.who.value : (t.assignee || me);
+      const whoM = staffList().find(x=>x.id===who);
+      const data = {title, notes:f.notes.value.trim(), due: f.date.value ? f.date.value + (f.time.value ? "T"+f.time.value : "") : "",
+        priority: pri.querySelector("input:checked")?.value || "normal", assignee: who, assigneeName: who===me ? myName() : (whoM ? whoM.name : ""),
+        updatedAt: new Date().toISOString()};
+      if (isNew) Object.assign(data, {status:"open", by:me, byName:myName(), createdAt:new Date().toISOString()});
+      try {
+        if (isNew) await S.db.collection("tasks").doc().set(data); else await S.db.collection("tasks").doc(t.id).update(data);
+        close(); toast(isNew ? (who===me ? "Task saved" : `Task given to ${data.assigneeName||whoName(who)}`) : "Task updated");
+      } catch(ex){ toast(writeErr(ex)); }
+    });
+    const close = sheet(isNew ? "New task" : (mineToEdit ? "Edit task" : "Task"), form);
+    if (isNew) setTimeout(()=>f.title.focus(), 250);
+  }
+
   // ---- invoice edit history: who changed what, kept in jobLog (only the owner can read it) ----
   const LOG_FIELDS = {date:"Date", customer:"Customer", machineId:"Forklift", operator:"Operator", site:"Site", unit:"Billed per", qty:"Quantity", rate:"Rate", paid:"Paid", notes:"Notes"};
   function logVal(k, v){ if (k==="machineId") return mName(v); if (k==="paid") return v ? "Yes" : "No"; if (k==="date") return v ? fmtDate(v) : "–"; return v==null || v==="" ? "–" : String(v); }
@@ -1313,7 +1455,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Today paid", aed(sum(tP)), dl(sum(tP), sum(pP), v=>aed(v)), `${pl}: ${aed(sum(pP))}`),
       kpi("Fleet utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(pms), "pt"), `Days on hire, active forklifts · ${monthName(thisMonth(),true)}`),
       overdueKpi(15, kpi("Overdue 15+ days", aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing overdue", null, over.length?(recv[0].age>30?"bad":"warn"):"good")),
-      kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null));
+      kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null),
+      lostKpi());
     renderDayRow();
     renderLeaderboard(pj, lbl);
     renderTopCust(pj, rev);
@@ -1426,6 +1569,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Gross margin":'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/>',
     "Net profit":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
     "Fleet utilisation":'<path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/>',
+    "Lost customers":'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8l5 5M21 8l-5 5"/>',
     "Today jobs":'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     "Today revenue":'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
     "Today paid":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
@@ -1468,7 +1612,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Net profit", aed(ms.np), deltaOf(ms.np, prev.np), `Target ${aed(fleetTarget)}`, spark(hist.map(h=>h.np),{labels:labs,fmt:fmtA,label:"Net profit, last 6 months"}), ms.np<0?"bad":ms.np>=fleetTarget&&ms.rev?"good":null),
       kpi("Fleet utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(prev), "pt"), "Days on hire, active forklifts", spark(hist.map(fleetUtil),{labels:labs,fmt:fmtP,label:"Fleet utilisation, last 6 months"})),
       overdueKpi(30, kpi("Overdue 30+ days", aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing overdue", null, over30.length?(recv[0].age>60?"bad":"warn"):"good")),
-      kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null)
+      kpi("Days to get paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null),
+      lostKpi()
     );
 
     // ---- alerts ----
@@ -1632,6 +1777,48 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     {key:"bronze",  name:"Bronze",  min:0,    range:"0–499"},
   ];
   function tierFor(rev){ return TIERS.find(t=>rev>=t.min) || TIERS[TIERS.length-1]; }
+  // Customers billed last month who have no job this month (or none yet, while the month is running)
+  function lostData(){
+    const m = S.month, pm = shiftMonth(m,-1), cur = m===thisMonth();
+    const lc = x => (x||"").trim().toLowerCase();
+    const inM = new Set(S.jobs.filter(j=>(j.date||"").startsWith(m)).map(j=>lc(j.customer)));
+    const by = new Map();
+    for (const j of S.jobs){ if (!(j.date||"").startsWith(pm) || !j.customer) continue; const k = lc(j.customer); if (inM.has(k)) continue;
+      const x = by.get(k) || {name:j.customer, rev:0, jobs:0}; x.rev += jobAmount(j); x.jobs++; by.set(k,x); }
+    const lastJob = k => S.jobs.filter(j=>lc(j.customer)===k && j.date).map(j=>j.date).sort().pop();
+    const rows = [...by.entries()].map(([k,x])=>Object.assign(x,{last:lastJob(k)})).sort((a,b)=>b.rev-a.rev);
+    const billed = new Set(S.jobs.filter(j=>(j.date||"").startsWith(pm) && j.customer).map(j=>lc(j.customer))).size;
+    return {m, pm, cur, rows, billed, total: rows.reduce((s,x)=>s+x.rev,0)};
+  }
+  function lostKpi(){
+    const d = lostData();
+    const t = kpi("Lost customers", String(d.rows.length), null,
+      d.billed ? (d.rows.length ? `${aed(d.total)} billed in ${monthName(d.pm,true)} · ${d.cur?"not back yet":"didn't return"}` : `All ${d.billed} from ${monthName(d.pm,true)} came back`) : `No customers billed in ${monthName(d.pm,true)}`,
+      null, d.rows.length ? (d.billed && d.rows.length/d.billed > 0.3 ? "bad" : "warn") : "good");
+    t.classList.add("click"); t.setAttribute("role","button"); t.tabIndex = 0;
+    t.addEventListener("click", openLost); t.addEventListener("keydown", e=>{ if (e.key==="Enter") openLost(); });
+    return t;
+  }
+  function openLost(){
+    const d = lostData(), biz = settings().name || "DreamLifts";
+    const row = x => {
+      const c = custRecord(x.name) || {name:x.name}, ph = phoneDigits(c.phone||"");
+      const days = x.last ? daysBetween(x.last, todayISO()) : null;
+      const msg = `Hi ${c.contact || x.name},\n\nThank you for working with ${biz} in ${monthName(d.pm)}. If you need a forklift or any service this month, just reply here and we'll be at your site quickly.\n\nThank you!`;
+      return el("div",{class:"lost"},
+        el("span",{class:"nm",text:x.name}), el("span",{class:"am",text:aed(x.rev)}),
+        el("span",{class:"sub",text:`${x.jobs} job${x.jobs===1?"":"s"} in ${monthName(d.pm,true)}${x.last ? ` · last job ${fmtDate(x.last)} (${days} day${days===1?"":"s"} ago)` : ""}${c.phone ? "" : " · no phone saved"}`}),
+        el("div",{class:"act"}, ...[
+          ph ? el("a",{class:"btn small primary",href:`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
+          c.phone ? el("a",{class:"btn small",href:`tel:${c.phone.replace(/[^\d+]/g,"")}`,text:"Call"}) : null,
+          el("button",{type:"button",class:"btn small",text:"Open",onclick:()=>{ close(); openCustomer(x.name); }})].filter(Boolean)));
+    };
+    const body = el("div",{}, ...[
+      el("p",{class:"note",style:"margin:0 0 8px",text:`Billed in ${monthName(d.pm)}, ${d.cur ? "no job yet in" : "nothing in"} ${monthName(d.m)}. Biggest first.`}),
+      d.rows.length ? el("div",{class:"lostsum"}, el("span",{}, `${d.rows.length} of ${d.billed} customer${d.billed===1?"":"s"} not back`), el("span",{}, `${monthName(d.pm,true)} value `, el("b",{text:aed(d.total)}))) : null,
+      ...(d.rows.length ? d.rows.map(row) : [el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text: d.billed ? "Every customer came back" : `No customers billed in ${monthName(d.pm)}`}))])].filter(Boolean));
+    const close = sheet("Lost customers", body);
+  }
   function renderCustomers(ms){
     const vat = num(settings().vat);
     const map = new Map();
@@ -2138,7 +2325,24 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const out = [];
     if (c.phone){ out.push(el("a",{class:"btn small",href:`tel:${c.phone.replace(/[^\d+]/g,"")}`,text:"Call"})); out.push(el("a",{class:"btn small",href:`https://wa.me/${phoneDigits(c.phone)}`,target:"_blank",rel:"noopener",text:"WhatsApp"})); }
     if (c.email) out.push(el("a",{class:"btn small",href:`mailto:${c.email}`,text:"Email"}));
+    if (c.name && (ROLE()==="owner" || isSupR())) out.push(el("button",{type:"button",class:"btn small",text:"📲 Invite to app",onclick:e=>{ e.stopPropagation(); inviteToApp(c); }}));
     return out;
+  }
+  // WhatsApp invite with the app link, the customer's login email and how to add it to the home screen
+  const APP_URL = "https://gammashaji-art.github.io/Dreamlifts/";
+  function inviteToApp(c){
+    const ph = phoneDigits(c.phone||"");
+    if (!ph){ toast(`Add a WhatsApp number for ${c.name} first`); return; }
+    const logins = (S.members||[]).filter(m=>m.role==="customer" && (m.customer||"").toLowerCase()===(c.name||"").toLowerCase()).map(m=>m.id);
+    const biz = settings().name || "DreamLifts";
+    const msg = [`Hi ${c.contact || c.name},`, "",
+      `${biz} now has an app for ${c.name}:`, "• Book forklift hire", "• Request repairs and servicing", "• Track your forklift on the way", "• See and download your invoices", "",
+      `Open: ${settings().appUrl || APP_URL}`,
+      logins.length ? `Tap "New here? Set up login" and use this email: ${logins[0]}` : `Tap "New here? Set up login" with the email we have for you${c.email ? ` (${c.email})` : ""}.`,
+      "", "Then add it to your home screen:", "Android: ⋮ menu → Add to Home screen", "iPhone: Share → Add to Home Screen", "", "Thank you!"].join("\n");
+    const send = () => { window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, "_blank"); try { S.db.collection("customers").doc(c.id).update({invitedAt:new Date().toISOString()}); } catch(e){} };
+    if (ROLE()==="owner" && !logins.length) toastAction(`${c.name} has no app login yet. Add one in Team logins (tap the logo) so they can sign up.`, "Send anyway", send);
+    else send();
   }
   function siteRow(x){
     const links = el("div",{class:"links"});
@@ -3915,6 +4119,18 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       if (S._openOrder && !isTechR() && !document.activeElement?.closest?.(".sheet")) S._openOrder();
       if (live.orderId) renderLiveBar(); };
     const soft = () => {}; // a collection this login may not read: ignore quietly
+    // Tasks: the owner loads all; everyone else loads tasks given to them and tasks they gave
+    function subTasks(db, all){
+      if (all){ db.collection("tasks").onSnapshot(s=>{ S.tasks=toList(s); render(); }, soft); return; }
+      const parts = {to:[], by:[]}, merge = () => { const m = new Map(); for (const t of [...parts.to, ...parts.by]) m.set(t.id, t); S.tasks = [...m.values()]; render(); };
+      db.collection("tasks").where("assignee","==",myEmail()).onSnapshot(s=>{ parts.to = toList(s); merge(); }, soft);
+      db.collection("tasks").where("by","==",myEmail()).onSnapshot(s=>{ parts.by = toList(s); merge(); }, soft);
+    }
+    // Supervisor: staff logins (names only) so tasks can be assigned
+    function subStaff(db){
+      const parts = {};
+      for (const rl of ["operator","technician","supervisor"]) db.collection("members").where("role","==",rl).onSnapshot(s=>{ parts[rl] = toList(s); S.members = [].concat(...Object.values(parts)); render(); }, soft);
+    }
     const onOffers = s => { S.offers = toList(s); render(); if (S._offersPaint) S._offersPaint(); };
     if (role==="customer"){
       S.loaded.expenses = true;
@@ -3938,6 +4154,8 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("orders").onSnapshot(onOrders, soft);
       db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
       (role==="supervisor" ? db.collection("leads") : db.collection("leads").where("by","==",myEmail())).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
+      if (role==="supervisor") subStaff(db);
+      subTasks(db, false);
       return;
     }
     if (role==="technician"){
@@ -3947,6 +4165,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("machines").onSnapshot(s=>{ S.machines=toList(s); render(); }, soft);
       db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); render(); }, soft);
       db.doc("config/settings").onSnapshot(s=>{ S.settings = s.exists ? s.data() : null; applyTheme(); render(); }, soft);
+      subTasks(db, false);
       return;
     }
     db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache){ S.loaded.jobs=true; syncInvCounter(); } ok(); render(); }, fail);
@@ -3961,6 +4180,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     db.collection("offers").onSnapshot(onOffers, soft);
     if (role==="owner") db.collection("members").onSnapshot(s=>{ S.members=toList(s); }, soft);
     if (role==="owner") db.collection("leads").onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
+    subTasks(db, role==="owner");
   })();
 })();
 </script>
