@@ -301,6 +301,10 @@ tbody tr.click:hover{background:var(--sunk)}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(10,14,18,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:12px 12px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.memoLd{display:flex;flex-direction:column;align-items:center;gap:14px;padding:48px 0 64px}
+.memoSpin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line,#dde3e8);border-top-color:var(--accent,#0f6b6b);animation:memoSpin .8s linear infinite}
+@keyframes memoSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.memoSpin{animation-duration:2.4s}}
 @media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:12px}}
 .sheet h2{font-size:24px}
 .shhd{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:6px;margin:-18px -18px 0;padding:12px 18px 8px 8px;background:var(--surface)}
@@ -858,7 +862,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         </div>
       </div>
       <div class="tbl" id="jobsTbl"></div>
-      <p class="note">Tap a job to edit it, mark it paid, send its invoice on WhatsApp or download it.</p>
+      <p class="note">Tap a job to edit it, mark it paid, send its cash memo on WhatsApp or download it.</p>
     </section>
 
     <!-- EXPENSES -->
@@ -1974,7 +1978,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const total = list.reduce((s,j)=>s+jobAmount(j),0);
     $("#jobsCount").textContent = `· ${list.length} · ${aed(total)}`;
     const host = $("#jobsTbl");
-    if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:S.jobFilter==="unpaid"?"No unpaid jobs":"No jobs logged for this month"}), "Each job records the customer, forklift, hours or days, and rate. Its invoice comes from here.")); return; }
+    if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:S.jobFilter==="unpaid"?"No unpaid jobs":"No jobs logged for this month"}), "Each job records the customer, forklift, hours or days, and rate. Its cash memo comes from here.")); return; }
     const tb = el("tbody");
     for (const j of list){
       tb.append(el("tr",{class:"click",onclick:()=>openJob(j)},
@@ -2562,7 +2566,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const fmt = d => { try { return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"}); } catch(_){ return ""; } };
     const steps = [
       ["Logged", j.date ? fmt(j.date) : "", true],
-      ["Invoiced", j.invoiceNo || "", !!j.invoiceNo || !!j.invoiceSentAt || !!j.paid],
+      ["Memo", j.invoiceNo || "", !!j.invoiceNo || !!j.invoiceSentAt || !!j.paid],
       ["Sent", j.invoiceSentAt ? fmt(j.invoiceSentAt) : "", !!j.invoiceSentAt || !!j.paid],
       ["Paid", j.paid ? "Done" : "", !!j.paid]
     ];
@@ -2644,7 +2648,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     }
     if (!isNew){
       actions.append(el("button",{class:"btn",type:"button",text:"Send on WhatsApp",onclick:()=>{ close(); openWhatsAppInvoice(j); }}));
-      actions.append(el("button",{class:"btn",type:"button",text:"Download invoice",onclick:()=>downloadInvoice(j)}));
+      prewarmMemo(j);
+      actions.append(el("button",{class:"btn",type:"button",text:"Download cash memo",onclick:()=>downloadInvoice(j)}));
       if (ROLE()==="owner") actions.append(el("button",{class:"btn",type:"button",text:"History",onclick:()=>openJobHistory(j)}));
       if (S.canWrite && !isOpR()){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job deleted"); }); actions.append(del); }
     }
@@ -2994,7 +2999,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const n = await nextInvoiceNo(); if (!n) return null;
       inv = `${st.prefix||"DL"}-${yr}-${String(n).padStart(4,"0")}`;
       invDate = todayISO();
-      if (S.db && S.canWrite){ try { await S.db.collection("jobs").doc(j.id).update({invoiceNo:inv, invoiceDate:invDate}); } catch(ex){ toast(writeErr(ex)); return null; } }
+      // Saved in the background: the phone keeps it and sends it to Firebase, no need to wait for the server
+      if (S.db && S.canWrite){ try { S.db.collection("jobs").doc(j.id).update({invoiceNo:inv, invoiceDate:invDate}).catch(ex=>toast(writeErr(ex))); } catch(ex){ toast(writeErr(ex)); return null; } }
       j.invoiceNo = inv; j.invoiceDate = invDate;
     }
     return {inv, invDate};
@@ -3021,7 +3027,7 @@ ${vat?`<tr><td colspan="3" class="r">VAT ${esc(vat)}%</td><td class="r">${money(
 <tr class="tot"><td colspan="3" class="r">Total due</td><td class="r">AED ${money(total)}</td></tr></tbody></table>
 ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
 <p style="margin-top:28px;font-weight:700;color:${palColors().accent}">Thank you for trusting ${esc(st.name||"DreamLifts")}.</p><p class="muted" style="margin-top:4px">We lift your business, every single day.</p></body></html>`;
-    await saveFile(`${inv}.html`, html, "Invoice");
+    await saveFile(`${inv}.html`, html, "Cash memo");
   }
 
   // ---------- invoice on WhatsApp ----------
@@ -3031,17 +3037,32 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   }
   function unitText(j){ const q=num(j.qty), u=(j.unit||"").toLowerCase(); return `${q} ${u}${q===1?"":"s"}`; }
   // Draws the invoice as a PNG, which opens instantly in WhatsApp on any phone
+  let _logoImg = null;
+  const logoImg = () => _logoImg || (_logoImg = new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=e=>{ _logoImg=null; rej(e); }; i.src=LOGO_ICON; }));
+  // Ready-made memo images, so a second tap (or a job opened earlier) sends instantly
+  const _memoCache = new Map();
+  function memoKey(j, inv, invDate){ const st=settings(); return JSON.stringify([inv, invDate, j.customer, j.date, j.machineId, j.operator, j.site, j.unit, j.qty, j.rate, j.notes, st.name, st.address, st.phone, st.bank, st.vat, st.trn, mName(j.machineId), palColors().accent]); }
+  function memoPNG(j, inv, invDate){
+    const k = memoKey(j, inv, invDate);
+    if (!_memoCache.has(k)){ if (_memoCache.size > 20) _memoCache.clear(); const pr = invoicePNG(j, inv, invDate); pr.catch(()=>_memoCache.delete(k)); _memoCache.set(k, pr); }
+    return _memoCache.get(k);
+  }
+  function prewarmMemo(j){
+    if (!j || !j.invoiceNo || !j.invoiceDate) return;
+    const go = () => { try { memoPNG(j, j.invoiceNo, j.invoiceDate).catch(()=>{}); } catch(_){} };
+    (window.requestIdleCallback ? requestIdleCallback(go, {timeout:1500}) : setTimeout(go, 400));
+  }
   async function invoicePNG(j, inv, invDate){
     try { await document.fonts?.ready; } catch(_){}
     const {st, sub, vat, vatAmt, total, money} = invoiceFigures(j);
     const W = 800, SC = 2, FF = `"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-    const cv = document.createElement("canvas"); cv.width = W*SC; cv.height = 2400*SC;
+    const cv = document.createElement("canvas"); cv.width = W*SC; const HMAX = 1000 + Math.ceil(String(j.notes||"").length/40)*18 + String(settings().bank||"").split("\n").length*40 + String(settings().bank||"").length; cv.height = HMAX*SC;
     const c = cv.getContext("2d"); c.scale(SC, SC);
     const PC = palColors(), NAVY=PC.hdr, TEAL=PC.accent, MUTED="#5b6b7c", LINE="#e3e9ef";
     const font = (w, px) => c.font = `${w} ${px}px ${FF}`;
     const text = (t, x, y, o={}) => { font(o.w||400, o.px||14); c.fillStyle = o.c||NAVY; c.textAlign = o.a||"left"; c.fillText(String(t??""), x, y); };
     const wrap = (t, maxW, w, px) => { font(w, px); const out=[]; for (const para of String(t||"").split("\n")){ let line=""; for (const word of para.split(/\s+/)){ const tr = line ? line+" "+word : word; if (c.measureText(tr).width > maxW && line){ out.push(line); line = word; } else line = tr; } out.push(line); } return out; };
-    c.fillStyle = "#fff"; c.fillRect(0,0,W,2400);
+    c.fillStyle = "#fff"; c.fillRect(0,0,W,HMAX);
     // header band
     const hdrLines = [st.address, st.phone, st.trn?`TRN ${st.trn}`:""].filter(Boolean);
     const hH = Math.max(128, 100 + hdrLines.length*18);
@@ -3049,7 +3070,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     c.fillStyle = "#ffffff"; c.fillRect(0,0,W,hH);
     { const g = c.createLinearGradient(0,0,W,0); g.addColorStop(0, NAVY); g.addColorStop(.55, TEAL); g.addColorStop(1, PC.hl); c.fillStyle = g; c.fillRect(0,hH,W,8); }
     { const LX = 40, LY = 28, LS = 72;
-      try { const im = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=LOGO_ICON; }); c.save(); c.beginPath(); (c.roundRect ? c.roundRect(LX, LY, LS, LS, 18) : c.rect(LX, LY, LS, LS)); c.clip(); c.drawImage(im, LX, LY, LS, LS); c.restore(); } catch(_){} }
+      try { const im = await logoImg(); c.save(); c.beginPath(); (c.roundRect ? c.roundRect(LX, LY, LS, LS, 18) : c.rect(LX, LY, LS, LS)); c.clip(); c.drawImage(im, LX, LY, LS, LS); c.restore(); } catch(_){} }
     text(st.name||"DreamLifts", 128, 64, {w:800, px:30, c:NAVY});
     hdrLines.forEach((l,i)=>text(l, 128, 90+i*18, {px:13, c:MUTED}));
     text(vat?"TAX INVOICE":"CASH MEMO", W-40, 58, {w:800, px:24, c:NAVY, a:"right"});
@@ -3107,14 +3128,18 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   }
   function blobToB64(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(b); }); }
   async function openWhatsAppInvoice(j){
-    const got = await ensureInvoice(j); if (!got) return;
+    // Show something straight away; the memo number and image follow in a moment
+    const closeLd = sheet(j.invoiceNo ? `Send ${j.invoiceNo} on WhatsApp` : "Preparing cash memo…", el("div",{class:"memoLd"}, el("div",{class:"memoSpin"}), el("p",{class:"note",text:"Preparing the cash memo…"})));
+    const ld = curSheet;
+    const got = await ensureInvoice(j); if (!got){ if (curSheet===ld) closeLd(); return; }
     const {inv, invDate} = got;
-    let png; try { png = await invoicePNG(j, inv, invDate); } catch(ex){ toast("Couldn't draw the invoice image."); return; }
+    let png; try { png = await memoPNG(j, inv, invDate); } catch(ex){ if (curSheet===ld) closeLd(); toast("Couldn't draw the cash memo image."); return; }
+    if (curSheet !== ld) return;   // closed while it was preparing
     const fname = `${inv}.png`, file = (()=>{ try { return new File([png], fname, {type:"image/png"}); } catch(_){ return null; } })();
     const cr = custRecord(j.customer);
     const phone = el("input",{id:"wa_phone",type:"tel",inputmode:"tel",value:cr?.phone||"",placeholder:"Customer's WhatsApp number, e.g. 050 123 4567"});
     const msg = el("textarea",{id:"wa_msg",style:"min-height:180px"}); msg.value = waMessage(j, inv, invDate);
-    const img = el("img",{src:URL.createObjectURL(png),alt:`Invoice ${inv} preview`,style:"width:100%;border-radius:12px;box-shadow:var(--shadow);display:block"});
+    const img = el("img",{src:URL.createObjectURL(png),alt:`Cash memo ${inv} preview`,style:"width:100%;border-radius:12px;box-shadow:var(--shadow);display:block"});
     const hint = el("p",{class:"note",style:"margin:0"});
     const canAndroid = !!(window.AndroidBridge && window.AndroidBridge.shareImage);
     const canShare = !canAndroid && !!(file && navigator.canShare && (()=>{ try { return navigator.canShare({files:[file]}); } catch(_){ return false; } })());
@@ -3131,15 +3156,15 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       } catch(_){}
     };
     chat.addEventListener("click", afterSend);
-    const share = el("button",{class:"btn primary",type:"button",text:"Send invoice image on WhatsApp",hidden:!(canAndroid||canShare)});
+    const share = el("button",{class:"btn primary",type:"button",text:"Send cash memo on WhatsApp",hidden:!(canAndroid||canShare)});
     share.addEventListener("click", async () => {
       if (canAndroid){ window.AndroidBridge.shareImage(await blobToB64(png), fname, digits(), msg.value); afterSend(); return; }
-      try { await navigator.share({files:[file], text:msg.value, title:`Invoice ${inv}`}); afterSend(); }
+      try { await navigator.share({files:[file], text:msg.value, title:`Cash memo ${inv}`}); afterSend(); }
       catch(ex){ if (ex && ex.name==="AbortError") return; hint.textContent = "Sharing isn't allowed here. Save the image, then open the chat and attach it with 📎."; share.hidden = true; }
     });
-    const saveImg = el("button",{class:"btn",type:"button",text:"Save invoice image",onclick:()=>saveFile(fname, png, "Invoice image")});
+    const saveImg = el("button",{class:"btn",type:"button",text:"Save cash memo image",onclick:()=>saveFile(fname, png, "Cash memo image")});
     hint.textContent = (canAndroid||canShare)
-      ? "\"Send invoice image\" opens WhatsApp with the invoice attached and the message ready. Pick the customer's chat if it asks."
+      ? "\"Send cash memo\" opens WhatsApp with the cash memo attached and the message ready. Pick the customer's chat if it asks."
       : "Here you can't attach files to WhatsApp directly. Save the image, tap \"Open WhatsApp chat\" (the message is ready), then attach the image with 📎.";
     const body = el("div",{style:"display:grid;gap:12px"}, img,
       field("WhatsApp number", phone), field("Message", msg), hint,
@@ -3447,7 +3472,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     }
     if (o.jobId && !isTechR()){
       const j = S.jobs.find(x=>x.id===o.jobId);
-      if (j) out.push(el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"Download invoice",onclick:()=>downloadInvoice(j)}), isStaffR() ? el("button",{type:"button",class:"btn",text:"Open job",onclick:()=>{ close(); openJob(j); }}) : null, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"})));
+      if (j) out.push(el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"Download cash memo",onclick:()=>downloadInvoice(j)}), isStaffR() ? el("button",{type:"button",class:"btn",text:"Open job",onclick:()=>{ close(); openJob(j); }}) : null, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"})));
     }
     // Customer can cancel while nobody has started
     if (isCustR() && o.status==="requested"){
