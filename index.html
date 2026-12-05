@@ -573,6 +573,46 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .dchart .grid{stroke:var(--line)}.dchart text{fill:var(--muted);font-size:10px;font-family:inherit}
 .dchart .peak{fill:var(--fg);font-weight:700}
 .spick{position:relative;display:grid}
+.pk-hide{display:none!important}
+.pkchips,.pkcards{padding-top:14px}
+.pkchips{display:flex;flex-wrap:wrap;gap:8px}
+.pkchip{min-height:46px;padding:0 18px;border-radius:23px;border:1.5px solid color-mix(in srgb,var(--muted) 38%,var(--line));background:var(--surface);color:var(--fg);font:600 15px var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pkchip[aria-checked="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
+.pkchip.add{border-style:dashed;color:var(--accent-strong)}
+.pkcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pkcard{min-height:92px;text-align:left;padding:12px;border-radius:16px;border:2px solid color-mix(in srgb,var(--muted) 30%,var(--line));background:var(--surface);color:var(--fg);font:600 15px var(--f-body);cursor:pointer;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.pkcard b{font-size:14px;font-weight:800;color:var(--accent-strong)}
+.pkcard span{font-weight:700;font-size:16px;line-height:1.25}
+.pkcard small{font-size:13px;color:var(--muted);font-weight:500}
+.pkcard[aria-checked="true"]{background:var(--hdr);border-color:var(--hl);color:#fff}
+.pkcard[aria-checked="true"] b{color:var(--hl)}.pkcard[aria-checked="true"] small{color:var(--hdr-muted)}
+.pkchip:disabled,.pkcard:disabled,.pkbtn:disabled{opacity:.55;cursor:not-allowed}
+.pkbtn{width:100%;min-height:54px;box-sizing:border-box;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--muted) 38%,var(--line));background:var(--surface);color:var(--fg);font:500 16px var(--f-body);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer}
+.pkbtn.empty{color:var(--muted)}
+.pkbtn svg{flex:0 0 20px;color:var(--muted)}
+#periodBtn{display:none;border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-fg);border-radius:18px;padding:6px 12px;font:600 14px var(--f-body);min-height:36px;align-items:center;gap:6px;cursor:pointer}
+body[data-role="supervisor"] #periodBtn{display:inline-flex}
+.pkov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;color:var(--fg);font-family:var(--f-body)}
+.pkhd{background:var(--hdr);color:var(--hdr-fg);display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 12px}
+.pkhd button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pkhd h2{margin:0;font-size:20px;font-weight:800}
+.pksearch{padding:12px 14px 6px;background:var(--bg)}
+.pksearch label{display:flex;align-items:center;gap:10px;height:54px;box-sizing:border-box;border:2px solid var(--hl);box-shadow:0 0 0 4px color-mix(in srgb,var(--hl) 30%,transparent);border-radius:16px;background:var(--surface);padding:0 14px}
+.pksearch input{flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;font:600 17px var(--f-body);color:var(--fg);padding:0!important;min-height:0!important;box-shadow:none!important}
+.pklist{flex:1;overflow-y:auto;padding:6px 40px 16px 14px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.pkgrp{font-weight:800;font-size:14px;color:var(--accent-strong);padding:12px 4px 2px;letter-spacing:.04em}
+.pkrow{min-height:60px;box-sizing:border-box;padding:8px 14px;border-radius:16px;border:0;background:var(--surface);color:var(--fg);font:600 17px var(--f-body);display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;width:100%}
+.pkrow[aria-checked="true"]{background:var(--accent-soft);font-weight:800}
+.pkrow .av{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.pkrow[aria-checked="true"] .av{background:var(--hdr);color:var(--hl)}
+.pkrow .tx{flex:1;min-width:0;line-height:1.3}
+.pkrow mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 1px}
+.pkidx{position:absolute;right:4px;top:150px;bottom:100px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;font:700 11px var(--f-body);color:var(--accent-strong)}
+.pkidx button{border:0;background:transparent;color:inherit;font:inherit;width:28px;min-height:18px;padding:0;cursor:pointer}
+.pkfoot{padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.pkadd{width:100%;min-height:54px;border:2px dashed var(--accent-strong);border-radius:16px;background:transparent;color:var(--accent-strong);font:700 16px var(--f-body);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.pknone{padding:30px 10px;text-align:center;color:var(--muted)}
+
 .spick .pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.3);max-height:260px;overflow:auto;padding:4px}
 .spick .pop button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:11px 12px;border-radius:9px;cursor:pointer}
 .spick .pop button:hover,.spick .pop button.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -994,7 +1034,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     {id:"m3", name:"Toyota", capacity:"3 ton", active:true, order:3},
   ];
   const DEFAULT_SETTINGS = {name:"DreamLifts", phone:"", address:"Sajaa Industrial Area, Sharjah, UAE", trn:"", vat:0, target:3000, prefix:"DL", bank:"", incBase:3000, incRate:10};
-  const UNITS = ["Hour","Day","Week","Month","Trip"];
+  const UNITS = ["Trip","Hour","Day","Week","Month"];
   const EXP_CATS = ["Fuel","Repairs & maintenance","Wages","Accommodation","Medical insurance","Air ticket","Insurance & registration","Transport / recovery","Parking & yard","Visa & labour","Other"];
 
   // ---------- state ----------
@@ -1990,7 +2030,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         el("td",{}, el("div",{text:j.customer||"No customer"}), el("div",{class:"sub",text:[mName(j.machineId), j.operator, j.site].filter(Boolean).join(" · ")})),
         el("td",{class:"num",text:`${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`}),
         el("td",{class:"r num",text:aed(jobAmount(j)*(1+vat/100),{bare:1})}),
-        el("td",{class:"r"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}), j.invoiceNo?el("div",{class:"sub num",text:j.invoiceNo}):null, j.invoiceSentAt?el("div",{class:"sub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null)
+        el("td",{class:"r"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}), j.invoiceNo?el("div",{class:"sub num",text:j.invoiceNo}):null, j.invoiceSentAt?el("div",{class:"sub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null, locCheck(j)?.far?el("div",{class:"sub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not at site"}):null)
       ));
     }
     host.replaceChildren(el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Date"}), el("th",{text:"Customer"}), el("th",{text:"Work"}), el("th",{class:"r",text:"AED"}), el("th",{class:"r",text:"Status"}))), tb));
@@ -2090,6 +2130,117 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   // instead of leaving the app. Closing from code leaves that step "stale"; popstate skips stale steps.
   let curSheet = null, onDummy = false;
   const isDummy = st => !!(st && st.dlSheet);
+
+  /* ===== Pickers: chips and forklift cards for short lists, a full-screen search list for long ones ===== */
+  const PK_SVG = {
+    search:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    check:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>',
+    chev:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    back:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+  };
+  const _pkValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value");
+  function pkOpts(sel){ return [...sel.options].filter(o=>o.value!=="" && !o.disabled).map(o=>({value:o.value,text:o.text,isNew:o.value==="__new"})); }
+  function pkInitials(n){ const w = String(n).trim().split(/\s+/); return ((w[0]||"?")[0] + (w.length>1 ? w[1][0] : (w[0]||"")[1]||"")).toUpperCase(); }
+  function pkLabel(sel){ return sel.closest("label")?.querySelector(".label")?.textContent?.replace(/\s*\*$/,"") || sel.getAttribute("aria-label") || "Choose"; }
+  function enhanceSelects(root){ (root||document).querySelectorAll("select:not([data-native])").forEach(enhanceSelect); }
+  function enhanceSelect(sel){
+    if (!sel || sel._pk || !sel.parentNode) return; sel._pk = true;
+    const compact = sel.hasAttribute("data-compact");
+    const isMach = /(^|_)mach$/.test(sel.id||"");
+    const holder = el("div",{class:"pkhold"}); sel.after(holder); sel.classList.add("pk-hide");
+    Object.defineProperty(sel,"value",{configurable:true, get(){ return _pkValue.get.call(sel); }, set(v){ _pkValue.set.call(sel,v); draw(); }});
+    const choose = v => { if (sel.disabled) return; _pkValue.set.call(sel,v); sel.dispatchEvent(new Event("change",{bubbles:true})); draw(); };
+    function draw(){
+      const opts = pkOpts(sel), cur = _pkValue.get.call(sel);
+      const placeholder = [...sel.options].find(o=>o.value==="" || o.disabled)?.text || "Choose…";
+      const longest = Math.max(0, ...opts.map(o=>o.text.length));
+      let node;
+      if (compact){
+        const o = opts.find(o=>o.value===cur);
+        node = el("button",{type:"button",id:(sel.id==="periodSel"?"periodBtn":sel.id+"Btn"),class:"pkcompact","aria-haspopup":"dialog","aria-label":pkLabel(sel)}, el("span",{text:o?o.text:placeholder}));
+        node.insertAdjacentHTML("beforeend", PK_SVG.chev); node.onclick = () => openPicker(sel);
+        node.removeAttribute("class");
+      } else if (isMach && opts.length<=6){
+        node = el("div",{class:"pkcards",role:"radiogroup","aria-label":pkLabel(sel)}, ...opts.map(o=>{
+          const parts = o.text.split(" · "), shared = o.value==="shared", m = machines().find(x=>x.id===o.value);
+          const b = el("button",{type:"button",class:"pkcard",role:"radio","aria-checked":String(o.value===cur),disabled:sel.disabled,onclick:()=>choose(o.value)},
+            parts.length>1 ? el("b",{text:parts[0]}) : null,
+            el("span",{text:shared?"Shared":(m&&m.name)||parts[1]||parts[0]}),
+            shared ? el("small",{text:"Split across fleet"}) : (m&&m.capacity ? el("small",{text:String(m.capacity)}) : null));
+          return b; }));
+      } else if (opts.length<=6 && longest<=26){
+        node = el("div",{class:"pkchips",role:"radiogroup","aria-label":pkLabel(sel)}, ...opts.map(o=>
+          el("button",{type:"button",class:"pkchip"+(o.isNew?" add":""),role:"radio","aria-checked":String(o.value===cur),disabled:sel.disabled,onclick:()=>choose(o.value),text:o.isNew?"+ Add new":o.text})));
+      } else {
+        const o = opts.find(o=>o.value===cur);
+        node = el("button",{type:"button",class:"pkbtn"+(o?"":" empty"),disabled:sel.disabled,"aria-haspopup":"dialog","aria-label":pkLabel(sel)}, el("span",{text:o?o.text:placeholder}));
+        node.insertAdjacentHTML("beforeend", PK_SVG.chev); node.onclick = () => openPicker(sel);
+      }
+      holder.replaceChildren(node);
+    }
+    new MutationObserver(draw).observe(sel,{childList:true});
+    draw();
+  }
+  let _pkOpen = false, _pkSkip = false, _pkClose = null;
+  function openPicker(sel){
+    if (_pkOpen || sel.disabled) return; _pkOpen = true;
+    const title = pkLabel(sel), opts = pkOpts(sel), real = opts.filter(o=>!o.isNew), addOpt = opts.find(o=>o.isNew);
+    const person = /_(cust|op)$/.test(sel.id||"");
+    let recent = [];
+    if (/_cust$/.test(sel.id||"")){
+      const seen = new Set(); for (const j of [...S.jobs].sort((a,b)=>(b.date||"").localeCompare(a.date||""))){ const n=(j.customer||"").trim(); if (n && !seen.has(n) && real.some(o=>o.value===n)){ seen.add(n); recent.push(n); if (recent.length>=3) break; } }
+    }
+    const cur = _pkValue.get.call(sel);
+    const back = el("button",{type:"button","aria-label":"Back"}); back.innerHTML = PK_SVG.back;
+    const input = el("input",{type:"search",placeholder:"Search "+title.toLowerCase(),autocomplete:"off","aria-label":"Search "+title.toLowerCase()});
+    const sbox = el("label",{}, el("span"), input);
+    sbox.firstChild.innerHTML = PK_SVG.search;
+    const list = el("div",{class:"pklist",role:"listbox","aria-label":title});
+    const idx = el("div",{class:"pkidx",hidden:true});
+    const addBtn = addOpt ? el("button",{type:"button",class:"pkadd"}) : null;
+    const foot = addBtn ? el("div",{class:"pkfoot"}, addBtn) : null;
+    const ov = el("div",{class:"pkov",role:"dialog","aria-modal":"true","aria-label":title}, el("div",{class:"pkhd"}, back, el("h2",{text:title})),
+      real.length>6 ? el("div",{class:"pksearch"}, sbox) : null, list, idx, foot);
+    const esc = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const mark = (t,q) => { if (!q) return esc(t); const i = t.toLowerCase().indexOf(q); return i<0 ? esc(t) : esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length)); };
+    const rowEl = (o,q) => { const b = el("button",{type:"button",class:"pkrow",role:"option","aria-checked":String(o.value===cur),onclick:()=>pick(o.value)});
+      if (person) b.append(el("span",{class:"av",text:pkInitials(o.text)}));
+      const tx = el("span",{class:"tx"}); tx.innerHTML = mark(o.text,q); b.append(tx);
+      if (o.value===cur) b.insertAdjacentHTML("beforeend", PK_SVG.check); return b; };
+    function pick(v){ finish(); sel.value = v; sel.dispatchEvent(new Event("change",{bubbles:true})); }
+    function draw(){
+      const q = input.value.trim().toLowerCase();
+      const found = real.filter(o=>!q || o.text.toLowerCase().includes(q));
+      const kids = [];
+      const grouped = !q && real.length>=15;
+      if (!q && recent.length && real.length>=8){
+        kids.push(el("div",{class:"pkgrp",text:"RECENT"}));
+        for (const n of recent){ const o = real.find(x=>x.value===n); if (o) kids.push(rowEl(o,"")); }
+      }
+      let letters = [];
+      if (grouped){
+        let last = "";
+        for (const o of found){ const L = (o.text[0]||"#").toUpperCase(); if (L!==last){ last = L; letters.push(L); const g = el("div",{class:"pkgrp",text:L}); g.dataset.l = L; kids.push(g); } kids.push(rowEl(o,"")); }
+      } else for (const o of found) kids.push(rowEl(o,q));
+      if (!found.length) kids.push(el("div",{class:"pknone",text:q?"No match. Add it as new below.":"Nothing to choose yet."}));
+      list.replaceChildren(...kids);
+      idx.hidden = !(grouped && letters.length>=8);
+      idx.replaceChildren(...letters.map(L=>el("button",{type:"button","aria-label":"Jump to "+L,text:L,onclick:()=>list.querySelector('[data-l="'+L+'"]')?.scrollIntoView({block:"start"})})));
+      if (addBtn){ addBtn.innerHTML = PK_SVG.plus; addBtn.append(el("span",{text:q ? "Add “"+input.value.trim()+"” as new" : "Add new"})); }
+    }
+    function finish(fromPop){ if (!_pkOpen) return; _pkOpen = false; _pkClose = null; ov.remove(); document.removeEventListener("keydown",onKey); if (!fromPop){ _pkSkip = true; try{ history.back(); }catch(_){ _pkSkip=false; } } }
+    const onKey = e => { if (e.key==="Escape"){ e.stopPropagation(); finish(); } };
+    back.onclick = () => finish();
+    input.addEventListener("input", draw);
+    if (addBtn) addBtn.onclick = () => { const typed = input.value.trim(); finish(); sel.value = "__new"; sel.dispatchEvent(new Event("change",{bubbles:true})); const ni = document.getElementById(sel.id+"_new"); if (ni && typed){ ni.value = typed; ni.dispatchEvent(new Event("input",{bubbles:true})); } };
+    document.addEventListener("keydown", onKey);
+    document.body.append(ov);
+    try { history.pushState({dlPick:1}, ""); } catch(_){}
+    _pkClose = () => finish(true);
+    draw();
+    setTimeout(()=>{ const c = list.querySelector('[aria-checked="true"]'); if (c && !input.value) c.scrollIntoView({block:"center"}); }, 30);
+  }
   function sheet(title, body, onClose){
     const host = $("#sheetHost");
     if (curSheet) curSheet.drop();
@@ -2103,12 +2254,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
     const sc = el("div",{class:"scrim",onclick:e=>{if(e.target===sc) userClose();}}, el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":title}, el("div",{class:"shhd"}, back, el("h2",{text:title})), body));
     host.replaceChildren(sc);
+    try { enhanceSelects(sc); new MutationObserver(()=>enhanceSelects(sc)).observe(sc,{childList:true,subtree:true}); } catch(_){}
     curSheet = me;
     if (!onDummy) { try { history.pushState({dlSheet:1}, ""); onDummy = true; } catch(_){} }
     setTimeout(()=>sc.querySelector(".sheet input,.sheet select,.sheet textarea")?.focus(),30);
     return close;
   }
   window.addEventListener("popstate", e => {
+    if (_pkSkip){ _pkSkip = false; return; }
+    if (_pkOpen && _pkClose){ _pkClose(); return; }
     const wasDummy = onDummy; onDummy = isDummy(e.state);
     if (curSheet) curSheet.close();
     else if (onDummy || wasDummy) history.back();
@@ -2362,6 +2516,18 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   function hasPin(x){ return x && x.lat!=null && x.lng!=null; }
   function mapsUrl(x){ return hasPin(x) ? `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}` : (x && /^https:\/\//.test(x.url||"") ? x.url : ""); }
   function navUrl(x){ return hasPin(x) ? `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}` : mapsUrl(x); }
+  function distM(a,b){ const R=6371000, r=Math.PI/180, dLa=(b.lat-a.lat)*r, dLn=(b.lng-a.lng)*r;
+    const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLn/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))); }
+  // Owner only: was the job logged / the memo made within 50 m of the customer's registered location?
+  const AT_SITE_M = 50;
+  function locCheck(j){
+    if (ROLE()!=="owner") return null;
+    const sites = custSites(j.customer).filter(hasPin);
+    const refs = [["Job logged", j.logLoc], ["Cash memo made", j.invoiceLoc]].filter(([,x])=>hasPin(x));
+    if (!sites.length || !refs.length) return null;
+    const rows = refs.map(([what,x])=>{ const d = Math.min(...sites.map(t=>distM(x,t))); return {what, d, far:d>AT_SITE_M, acc:x.acc}; });
+    return {rows, far: rows.some(r=>r.far)};
+  }
   function pinText(x){
     if (hasPin(x)) return `Pinned${x.acc?` ±${x.acc} m`:""}${x.at?` · ${new Date(x.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:""}`;
     if (x && x.url) return "Map link saved";
@@ -2454,6 +2620,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     host.replaceChildren(...list.map(({name, rec, st})=>{
       const t = st.month ? tierFor(st.month) : null;
       const sites = rec.sites||[];
+      const hasC = !!((rec.phone||"").trim() || (rec.email||"").trim());
+      const hasL = sites.some(x=>mapsUrl(x));
       const card = el("div",{class:"opcard"},
         el("div",{class:"oh"},
           el("div",{style:"min-width:0"}, el("h3",{text:name}), el("div",{class:"sub",text:[rec.contact, rec.phone].filter(Boolean).join(" · ") || "No contact saved"})),
@@ -2462,6 +2630,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           el("div",{class:"tot",style:"border:0;margin:0;padding:2px 6px;font-weight:400"}, el("span",{text:`Billed in ${monthName(S.month,true)}`}), el("span",{class:"num",text:aed(st.month)})),
           el("div",{class:"tot",style:"border:0;margin:0;padding:2px 6px;font-weight:400"}, el("span",{text:"Unpaid"}), el("span",{class:"num",style:st.unpaid?"color:var(--warn);font-weight:600":null,text:st.unpaid?aed(st.unpaid):"–"})),
           el("div",{class:"tot",style:"border:0;margin:0;padding:2px 6px;font-weight:400"}, el("span",{text:"All jobs"}), el("span",{class:"num",text:`${st.jobs.length} · ${aed(st.total)}`}))),
+        el("div",{class:"cstat",style:"display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px"},
+          ...[["📞", hasC, hasC?"Contact saved":"No contact"], ["📍", hasL, hasL?"Location saved":"No location"]].map(([ic,ok,txt])=>
+            el("span",{class:"pill "+(ok?"good":"warn"),style:"font-weight:600",text:`${ic} ${ok?"✓":"✗"} ${txt}`}))),
         sites.length ? el("h4",{text:`Sites · ${sites.length}`}) : null,
         sites.length ? el("div",{}, ...sites.map(siteRow)) : null,
         el("div",{class:"actions"}, el("div",{class:"contact"}, ...contactLinks(rec)), el("button",{class:"btn small",type:"button",text:"Open",onclick:()=>openCustomer(name)})));
@@ -2585,14 +2756,14 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const isNew = !j; j = j || {date:todayISO(), unit:"Trip", qty:1, machineId:""};
     const f = {
       date: el("input",{id:"j_date",type:"date",value:j.date||todayISO(),required:true}),
-      customer: isOpR() ? searchPick("j_cust","customers", j.customer, "Type to search customers") : pickList("j_cust","customers", j.customer, "New company name"),
+      customer: pickList("j_cust","customers", j.customer, "New company name"),
       machine: machineSelect("j_mach", j.machineId, false, isNew),
       operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:(!isNew && j.operator) || opName() || "(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
         : pickList("j_op","operators", j.operator, "New operator name"),
       site: el("input",{id:"j_site",value:j.site||"",placeholder:"e.g. Sajaa Ind. Area 3",list:"j_sitelist",autocomplete:"off"}),
       unit: el("select",{id:"j_unit"}, UNITS.map(u=>el("option",{value:u,text:u}))),
-      qty: el("input",{id:"j_qty",type:"number",min:"0",step:"0.5",value:j.qty??1,inputmode:"decimal"}),
-      rate: el("input",{id:"j_rate",type:"number",min:"0",step:"1",value:j.rate??"",placeholder:"AED",inputmode:"decimal"}),
+      qty: el("input",{id:"j_qty",type:"number",min:"0",step:"0.5",value:j.qty??1,placeholder:"1",inputmode:"decimal"}),
+      rate: el("input",{id:"j_rate",type:"number",min:"0",step:"1",value:j.rate??"",placeholder:"0",inputmode:"decimal"}),
       paid: el("input",{id:"j_paid",type:"checkbox"}),
       notes: el("textarea",{id:"j_notes",placeholder:"PO number, load details, anything to remember"}),
     };
@@ -2614,19 +2785,22 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       finally { pinBtn.disabled=false; pinBtn.textContent="📍 Pin my location"; }
     });
     f.site.addEventListener("input", showLoc);
-    f.customer.sel.addEventListener("change", ()=>{ fillSites(); showLoc(); });
+    // Choosing a customer fills Site from their registered location; no registered location = leave Site as it is
+    let siteTyped = !!(j.site||"").trim(), autoSite = "";
+    f.site.addEventListener("input", ()=>{ siteTyped = f.site.value.trim()!=="" && f.site.value!==autoSite; });
+    const autoFillSite = () => { const t = custSites(f.customer.getValue()).filter(x=>mapsUrl(x))[0];
+      if (t && !siteTyped){ autoSite = t.label || t.address || ""; if (autoSite) f.site.value = autoSite; }
+      else if (!t && !siteTyped && autoSite){ f.site.value = ""; autoSite = ""; } };
+    f.customer.sel.addEventListener("change", ()=>{ fillSites(); autoFillSite(); showLoc(); });
+    if (isNew) autoFillSite();
     showLoc();
     // Every new job quietly records where it was logged from (separate from the site pin), so you can check it later
     let autoLoc = null;
     const autoP = isNew ? getHere().then(x=>(autoLoc=x)).catch(()=>null) : null;
-    const logged = !isNew && hasPin(j.logLoc) ? el("div",{class:"locstat ok",style:"margin-top:-6px"}, "Logged from here: "+pinText(j.logLoc).replace(/^Pinned /,"")+" · ",
-      el("a",{href:mapsUrl(j.logLoc),target:"_blank",rel:"noopener",text:"Open map"})) : null;
-    // suggest last rate for this customer + machine
-    f.customer.sel.addEventListener("change", () => {
-      if (f.rate.value) return;
-      const prev = S.jobs.filter(x=>x.customer===f.customer.getValue()).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
-      if (prev){ f.rate.value = prev.rate; f.unit.value = prev.unit||f.unit.value; upd(); }
-    });
+    const chk = !isNew ? locCheck(j) : null;
+    const logged = ROLE()==="owner" && !isNew && (hasPin(j.logLoc)||hasPin(j.invoiceLoc)) ? el("div",{class:"locstat "+(chk&&chk.far?"bad":"ok"),style:"margin-top:-6px;display:block"},
+      ...[["Job logged",j.logLoc],["Cash memo made",j.invoiceLoc]].filter(([,x])=>hasPin(x)).flatMap(([w,x],i)=>[i?el("br"):null, `${w}: ${pinText(x).replace(/^Pinned /,"")} · `, el("a",{href:mapsUrl(x),target:"_blank",rel:"noopener",text:"Open map"})]),
+      chk ? el("div",{style:"font-weight:600;margin-top:4px",text: chk.far ? "⚠ "+chk.rows.filter(r=>r.far).map(r=>`${r.what} ${r.d>=1000?(r.d/1000).toFixed(1)+" km":r.d+" m"} from the customer's registered location`).join("; ") : `✓ Within ${AT_SITE_M} m of the customer's location`}) : null) : null;
     const calcV = el("span",{class:"num"}); const vat=num(settings().vat);
     const upd = () => { const a=num(f.qty.value)*num(f.rate.value); calcV.textContent = aed(a)+(vat?` + ${vat}% VAT`:""); };
     [f.qty,f.rate].forEach(i=>i.addEventListener("input",upd)); upd();
@@ -3006,6 +3180,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       // Saved in the background: the phone keeps it and sends it to Firebase, no need to wait for the server
       if (S.db && S.canWrite){ try { S.db.collection("jobs").doc(j.id).update({invoiceNo:inv, invoiceDate:invDate}).catch(ex=>toast(writeErr(ex))); } catch(ex){ toast(writeErr(ex)); return null; } }
       j.invoiceNo = inv; j.invoiceDate = invDate;
+      // Quietly stamp where the memo was made (background, never delays sending); only the owner can see it
+      if (S.db && S.canWrite && !hasPin(j.invoiceLoc)) getHere().then(x=>{ j.invoiceLoc = x; S.db.collection("jobs").doc(j.id).update({invoiceLoc:x}).catch(()=>{}); }).catch(()=>{});
     }
     return {inv, invDate};
   }
@@ -4152,6 +4328,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   $("#hdrBack").addEventListener("click", ()=>goView(homeView()));
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
     if (h && h!==homeView() && views().includes(h)) { try { history.replaceState(null,"","#"+homeView()); history.pushState({dlTab:1},"","#"+h); } catch(_){} } }
+  try { $("#periodSel").setAttribute("data-compact",""); enhanceSelect($("#periodSel")); } catch(_){}
   $("#periodSel").addEventListener("change", e=>{ S.period = e.target.value; S.month = S.period==="lastmonth" ? shiftMonth(thisMonth(),-1) : thisMonth(); render(); });
   $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.month=e.target.value; render();} });
   $("#mPrev").addEventListener("click", ()=>{S.month=shiftMonth(S.month,-1);render();});
