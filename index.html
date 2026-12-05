@@ -954,6 +954,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             </div>
             <label class="field"><span class="label">Address</span><input id="s_addr"></label>
             <div class="grid2">
+              <label class="field"><span class="label">Registered company (forklifts registered under)</span><input id="s_legal" placeholder="e.g. ABC Transport LLC"></label>
+              <label class="field"><span class="label">Trade licence no.</span><input id="s_lic"></label>
+            </div>
+            <div class="grid2">
               <label class="field"><span class="label">TRN (if VAT registered)</span><input id="s_trn"></label>
               <label class="field"><span class="label">VAT % on invoices</span><input id="s_vat" type="number" min="0" step="0.5"></label>
             </div>
@@ -1602,7 +1606,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Gross margin":'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/>',
     "Net profit":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
     "Fleet utilisation":'<path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/>',
-    "Lost customers":'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8l5 5M21 8l-5 5"/>',
+    "Not ordered this month":'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8l5 5M21 8l-5 5"/>',
     "Today jobs":'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     "Today revenue":'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
     "Today paid":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
@@ -1839,7 +1843,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
   function lostKpi(){
     const d = lostData();
-    const t = kpi("Lost customers", String(d.rows.length), null,
+    const t = kpi("Not ordered this month", String(d.rows.length), null,
       d.billed ? (d.rows.length ? `${aed(d.total)} billed in ${monthName(d.pm,true)} · ${d.cur?"not back yet":"didn't return"}` : `All ${d.billed} from ${monthName(d.pm,true)} came back`) : `No customers billed in ${monthName(d.pm,true)}`,
       null, d.rows.length ? (d.billed && d.rows.length/d.billed > 0.3 ? "bad" : "warn") : "good");
     t.classList.add("click"); t.setAttribute("role","button"); t.tabIndex = 0;
@@ -1864,7 +1868,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       el("p",{class:"note",style:"margin:0 0 8px",text:`Billed in ${monthName(d.pm)}, ${d.cur ? "no job yet in" : "nothing in"} ${monthName(d.m)}. Biggest first.`}),
       d.rows.length ? el("div",{class:"lostsum"}, el("span",{}, `${d.rows.length} of ${d.billed} customer${d.billed===1?"":"s"} not back`), el("span",{}, `${monthName(d.pm,true)} value `, el("b",{text:aed(d.total)}))) : null,
       ...(d.rows.length ? d.rows.map(row) : [el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text: d.billed ? "Every customer came back" : `No customers billed in ${monthName(d.pm)}`}))])].filter(Boolean));
-    const close = sheet("Lost customers", body);
+    const close = sheet("Not ordered this month", body);
   }
   function renderCustomers(ms){
     const vat = num(settings().vat);
@@ -2076,7 +2080,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     renderLooks();
     const st = settings();
     if (document.activeElement?.closest?.("#setForm")) return;
-    $("#s_name").value=st.name; $("#s_phone").value=st.phone; $("#s_addr").value=st.address; $("#s_trn").value=st.trn;
+    $("#s_name").value=st.name; $("#s_phone").value=st.phone; $("#s_addr").value=st.address; $("#s_trn").value=st.trn; $("#s_legal").value=st.legalName||""; $("#s_lic").value=st.licence||"";
     $("#s_vat").value=st.vat; $("#s_target").value=st.target; $("#s_prefix").value=st.prefix; $("#s_bank").value=st.bank;
     $("#s_incBase").value=st.incBase; $("#s_incRate").value=st.incRate;
   }
@@ -3018,7 +3022,7 @@ h1{margin:0;font-size:28px;letter-spacing:.02em}.muted{color:#5d6670}table{width
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5d6670;border-bottom:1px solid #ccc;padding:8px}
 td{padding:10px 8px;border-bottom:1px solid #eee}.r{text-align:right}.tot td{font-weight:bold;border-top:2px solid #1d2329;border-bottom:0}
 .box{margin-top:28px;padding:12px;background:#f3f4f2;white-space:pre-wrap}@media print{body{margin:0}}</style></head><body>
-<div class="hd"><div><img src="${LOGO_FULL}" alt="${esc(st.name||"DreamLifts")}" style="height:70px;width:70px;border-radius:16px;display:block;margin-bottom:8px"><h1 style="font-size:18px">${esc(st.name||"DreamLifts")}</h1><div class="muted">${esc(st.address)}</div>${st.phone?`<div class="muted">${esc(st.phone)}</div>`:""}${st.trn?`<div class="muted">TRN ${esc(st.trn)}</div>`:""}</div>
+<div class="hd"><div><img src="${LOGO_FULL}" alt="${esc(st.name||"DreamLifts")}" style="height:70px;width:70px;border-radius:16px;display:block;margin-bottom:8px"><h1 style="font-size:18px">${esc(st.name||"DreamLifts")}</h1>${st.legalName?`<div style="font-weight:700;color:${palColors().accent}">Operated by ${esc(st.legalName)}</div>`:""}<div class="muted">${esc(st.address)}</div>${st.phone?`<div class="muted">${esc(st.phone)}</div>`:""}${st.licence?`<div class="muted">Trade Licence ${esc(st.licence)}</div>`:""}${st.trn?`<div class="muted">TRN ${esc(st.trn)}</div>`:""}</div>
 <div style="text-align:right"><h1>${vat?"TAX INVOICE":"CASH MEMO"}</h1><div><b>${esc(inv)}</b></div><div class="muted">Date: ${esc(invDate)}</div></div></div>
 <p style="margin-top:20px"><span class="muted">Bill to</span><br><b>${esc(j.customer)}</b>${j.site?`<br>${esc(j.site)}`:""}</p>
 <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate (AED)</th><th class="r">Amount (AED)</th></tr></thead><tbody>
@@ -3026,7 +3030,7 @@ td{padding:10px 8px;border-bottom:1px solid #eee}.r{text-align:right}.tot td{fon
 ${vat?`<tr><td colspan="3" class="r">VAT ${esc(vat)}%</td><td class="r">${money(vatAmt)}</td></tr>`:""}
 <tr class="tot"><td colspan="3" class="r">Total due</td><td class="r">AED ${money(total)}</td></tr></tbody></table>
 ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
-<p style="margin-top:28px;font-weight:700;color:${palColors().accent}">Thank you for trusting ${esc(st.name||"DreamLifts")}.</p><p class="muted" style="margin-top:4px">We lift your business, every single day.</p></body></html>`;
+<p style="margin-top:28px;font-weight:700;color:${palColors().accent}">Thank you for trusting us.</p><p class="muted" style="margin-top:4px">We lift your business, every single day.</p></body></html>`;
     await saveFile(`${inv}.html`, html, "Cash memo");
   }
 
@@ -3041,7 +3045,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   const logoImg = () => _logoImg || (_logoImg = new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=e=>{ _logoImg=null; rej(e); }; i.src=LOGO_ICON; }));
   // Ready-made memo images, so a second tap (or a job opened earlier) sends instantly
   const _memoCache = new Map();
-  function memoKey(j, inv, invDate){ const st=settings(); return JSON.stringify([inv, invDate, j.customer, j.date, j.machineId, j.operator, j.site, j.unit, j.qty, j.rate, j.notes, st.name, st.address, st.phone, st.bank, st.vat, st.trn, mName(j.machineId), palColors().accent]); }
+  function memoKey(j, inv, invDate){ const st=settings(); return JSON.stringify([inv, invDate, j.customer, j.date, j.machineId, j.operator, j.site, j.unit, j.qty, j.rate, j.notes, st.name, st.legalName, st.licence, st.address, st.phone, st.bank, st.vat, st.trn, mName(j.machineId), palColors().accent]); }
   function memoPNG(j, inv, invDate){
     const k = memoKey(j, inv, invDate);
     if (!_memoCache.has(k)){ if (_memoCache.size > 20) _memoCache.clear(); const pr = invoicePNG(j, inv, invDate); pr.catch(()=>_memoCache.delete(k)); _memoCache.set(k, pr); }
@@ -3064,7 +3068,8 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     const wrap = (t, maxW, w, px) => { font(w, px); const out=[]; for (const para of String(t||"").split("\n")){ let line=""; for (const word of para.split(/\s+/)){ const tr = line ? line+" "+word : word; if (c.measureText(tr).width > maxW && line){ out.push(line); line = word; } else line = tr; } out.push(line); } return out; };
     c.fillStyle = "#fff"; c.fillRect(0,0,W,HMAX);
     // header band
-    const hdrLines = [st.address, st.phone, st.trn?`TRN ${st.trn}`:""].filter(Boolean);
+    const legal = st.legalName ? `Operated by ${st.legalName}` : "";
+    const hdrLines = [legal, st.address, st.phone, [st.licence?`Trade Licence ${st.licence}`:"", st.trn?`TRN ${st.trn}`:""].filter(Boolean).join("  ·  ")].filter(Boolean);
     const hH = Math.max(128, 100 + hdrLines.length*18);
     // Light header so the dark logo tile stands out; brand bar underneath
     c.fillStyle = "#ffffff"; c.fillRect(0,0,W,hH);
@@ -3072,7 +3077,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
     { const LX = 40, LY = 28, LS = 72;
       try { const im = await logoImg(); c.save(); c.beginPath(); (c.roundRect ? c.roundRect(LX, LY, LS, LS, 18) : c.rect(LX, LY, LS, LS)); c.clip(); c.drawImage(im, LX, LY, LS, LS); c.restore(); } catch(_){} }
     text(st.name||"DreamLifts", 128, 64, {w:800, px:30, c:NAVY});
-    hdrLines.forEach((l,i)=>text(l, 128, 90+i*18, {px:13, c:MUTED}));
+    hdrLines.forEach((l,i)=>text(l, 128, 90+i*18, l===legal ? {w:700, px:13, c:TEAL} : {px:13, c:MUTED}));
     text(vat?"TAX INVOICE":"CASH MEMO", W-40, 58, {w:800, px:24, c:NAVY, a:"right"});
     text(inv, W-40, 86, {w:700, px:16, c:TEAL, a:"right"});
     text(`Date ${fmtDate(invDate)} ${invDate.slice(0,4)}`, W-40, 108, {px:13, c:MUTED, a:"right"});
@@ -3109,7 +3114,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
       bl.forEach((l,i)=>text(l, 60, y+54+i*20, {px:14}));
       y += bh + 30;
     }
-    text(`Thank you for trusting ${st.name||"DreamLifts"}.`, 40, y+10, {w:700, px:15, c:TEAL});
+    text("Thank you for trusting us.", 40, y+10, {w:700, px:15, c:TEAL});
     text("We lift your business, every single day.", 40, y+32, {px:13, c:MUTED}); y += 62;
     const out = document.createElement("canvas"); out.width = W*SC; out.height = Math.ceil(y)*SC;
     out.getContext("2d").drawImage(cv, 0, 0);
@@ -4210,7 +4215,7 @@ ${st.bank?`<div class="box"><b>Payment details</b>\n${esc(st.bank)}</div>`:""}
   }
   $("#setForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const data = {name:$("#s_name").value.trim(), phone:$("#s_phone").value.trim(), address:$("#s_addr").value.trim(), trn:$("#s_trn").value.trim(),
+    const data = {name:$("#s_name").value.trim(), phone:$("#s_phone").value.trim(), address:$("#s_addr").value.trim(), trn:$("#s_trn").value.trim(), legalName:$("#s_legal").value.trim(), licence:$("#s_lic").value.trim(),
       vat:num($("#s_vat").value), target:num($("#s_target").value)||3000, prefix:$("#s_prefix").value.trim()||"DL", bank:$("#s_bank").value,
       incBase:num($("#s_incBase").value), incRate:num($("#s_incRate").value)};
     try { await put("config", "settings", Object.assign({}, S.settings||{}, data)); document.activeElement?.blur?.(); toast("Details saved"); } catch(ex){ toast(writeErr(ex)); }
