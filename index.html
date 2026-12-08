@@ -142,6 +142,19 @@ nav.tabs a[hidden]{display:none!important}
 .hero .hv{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
 .hero .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;margin-left:8px;vertical-align:6px}
 .hero .chip.up{background:rgba(111,220,170,.18);color:#8ee6bd}.hero .chip.down{background:rgba(255,138,128,.18);color:#ffb3ab}
+#v-dashboard:not(.tasks-open) .tasksHost{display:none}
+.glance{font-size:20px;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{min-height:128px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:5px;text-align:left;color:var(--fg);font:inherit;cursor:pointer}
+.tile .th{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.tile .ti{width:34px;height:34px;border-radius:11px;background:var(--hdr);color:var(--hdr-fg);display:flex;align-items:center;justify-content:center;flex:none}
+.tile .tv{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .ts{font-size:12px;color:var(--muted);font-weight:500}.tile.bad .tv{color:var(--bad)}
+.dlist{margin-top:10px}.dl-h,.dl-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.dl-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);justify-content:space-between;padding-top:2px}
+.dl-r .n{flex:1;min-width:0;font-weight:600}.dl-r .c{font-size:12px;color:var(--muted)}.dl-r .v{min-width:64px;text-align:right;font-weight:700}
+.dl-r.miss .n,.dl-r.miss .c{color:var(--bad)}.dl-r.tot{border-bottom:0;background:var(--accent-soft);margin:6px -8px 0;padding:10px 8px;border-radius:10px}.dl-r.tot .v{font-size:16px}
+.hero .tri{display:flex;gap:10px;margin-top:10px}.hero .tri>div{flex:1;min-width:0;white-space:nowrap;font-size:12px;color:var(--hdr-muted)}.hero .tri b{display:block;margin-top:2px;color:var(--hdr-fg);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hero .side{display:flex;gap:18px;font-size:13px;color:var(--hdr-muted)}
 .hero .side b{display:block;color:var(--hdr-fg);font-size:16px;font-variant-numeric:tabular-nums}
 
@@ -786,8 +799,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-dashboard" data-view="dashboard">
       <div style="display:grid;gap:22px">
         <div class="qa writer-ui" id="qa" aria-label="Quick actions"></div>
-        <div class="tasksHost"></div>
+        <div class="owner-only"><h2 class="glance" id="glanceH"></h2><div class="tiles" id="tiles"></div></div>
         <div class="dayrow" id="dayRow"></div>
+        <div class="tasksHost"></div>
         <div class="kpis" id="kpis"></div>
         <div class="panel sup-only"><div class="sechead"><h2>Operators</h2><span class="note" id="lbNote"></span></div><div id="leaderboard"></div></div>
         <div class="ceo2 owner-only">
@@ -1333,15 +1347,48 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
   const lateHour = () => new Date().getHours() >= 18;
   // Today's logging strip + day summary button (owner and supervisor Home)
+  // Same-size tiles for the chosen month
+  function renderTiles(ms, recv){
+    const m = S.month, vat = num(settings().vat), lbl = monthName(m);
+    $("#glanceH").textContent = `${monthName(m,true)} ${m.slice(0,4)} at a glance`;
+    const coll = S.jobs.filter(j=>j.paid && (j.paidDate||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+vat/100),0);
+    const od = recv.filter(r=>r.age>15), odAmt = od.reduce((x,r)=>x+r.amt,0), odCust = new Set(od.map(r=>r.j.customer)).size;
+    const lost = lostData().rows.length, util = Math.round(fleetUtil(ms));
+    const dash = document.querySelector("#v-dashboard"), me = myEmail();
+    const openT = (S.tasks||[]).filter(t=>t.status!=="done" && (t.assignee===me || t.by===me || ROLE()==="owner")), lateT = openT.filter(isLate).length;
+    const T = [
+      ["Total jobs", String(ms.jobs.length), "this month", "M4 7h16M4 12h16M4 17h10", ()=>{ S.jobFilter="month"; goView("jobs"); }],
+      ["Total revenue", aed(ms.rev,{bare:1}), `AED · ${monthName(m,true)}`, "M3 17l6-6 4 4 8-8", ()=>goView("jobs")],
+      ["Total collection", aed(coll,{bare:1}), "AED received", "M12 3v18M7 8c0-2 2-3 5-3s5 1 5 3-2 3-5 3-5 1-5 3 2 3 5 3 5-1 5-3", ()=>goView("jobs")],
+      ["Costs", aed(ms.cost,{bare:1}), "AED · direct + overheads", "M4 8h16v11H4zM8 8V5h8v3", ()=>goView("expenses")],
+      ["Fleet utilization", `${util}%`, `days worked, ${ms.active.length} forklift${ms.active.length===1?"":"s"}`, "M5 20V5M5 20h15M9 16v-5M13 16V8M17 16v-8", ()=>goView("fleet")],
+      ["Overdue", aed(odAmt,{bare:1}), odAmt ? `AED · ${odCust} customer${odCust===1?"":"s"} 15+ days` : "Nothing overdue 15+ days", "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18", ()=>{ S.jobFilter="unpaid"; goView("jobs"); }, odAmt>0],
+      ["Not ordered", String(lost), "customers this month", "M8 12h8M12 8v8M12 21a9 9 0 100-18 9 9 0 000 18", openLost],
+      ["Tasks", String(openT.length), lateT ? `${lateT} overdue · tap to ${dash.classList.contains("tasks-open")?"hide":"open"}` : `open · tap to ${dash.classList.contains("tasks-open")?"hide":"open"}`, "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9",
+        ()=>{ dash.classList.toggle("tasks-open"); render(); if (dash.classList.contains("tasks-open")) setTimeout(()=>document.querySelector("#v-dashboard .tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}),50); }, lateT>0],
+    ];
+    $("#tiles").replaceChildren(...T.map(([n,v,sub,ic,fn,bad])=>{
+      const i = el("span",{class:"ti"}); i.innerHTML = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg>`;
+      return el("button",{type:"button",class:"tile"+(bad?" bad":""),onclick:fn}, el("span",{class:"th"}, i, el("span",{text:n})), el("span",{class:"tv",text:v}), el("span",{class:"ts",text:sub}));
+    }));
+  }
   function renderDayRow(){
     const td = todayISO(), ops = expectedOps();
     const cnt = n => S.jobs.filter(j=>j.date===td && j.operator===n).length;
     const miss = ops.filter(n=>!cnt(n));
     const late = lateHour();
+    const todayRev = S.jobs.filter(j=>j.date===td).reduce((x,j)=>x+jobAmount(j),0), monthRev = S.jobs.filter(j=>(j.date||"").startsWith(S.month)).reduce((x,j)=>x+jobAmount(j),0);
+    const revOf = n => S.jobs.filter(j=>j.date===td && j.operator===n).reduce((x,j)=>x+jobAmount(j),0);
+    const names2 = [...new Set([...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])];
     const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send day summary" : "Share day summary",onclick:sendDaySummary});
     $("#dayRow").replaceChildren(
       el("div",{class:"dh"}, el("b",{text: !ops.length ? "Today's jobs" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `Today's jobs · ${ops.length-miss.length} of ${ops.length} operators logged`}), btn),
-      ...(ops.length ? [el("div",{class:"chips"}, ...ops.map(n=>{ const c = cnt(n); return el("span",{class:`chip2 ${c?"ok":late?"miss":""}`,text: c ? `✓ ${n} · ${c}` : `${n} · none yet`}); }))] : []));
+      el("div",{class:"dlist"},
+        el("div",{class:"dl-h"}, el("span",{text:"Operator"}), el("span",{text:"Today's revenue"})),
+        ...names2.map(n=>{ const c = cnt(n), v = revOf(n);
+          return el("div",{class:`dl-r ${c?"ok":late?"miss":""}`}, el("span",{class:"n",text:(c?"✓ ":"")+n}), el("span",{class:"c",text:c?`${c} job${c===1?"":"s"}`:"none yet"}), el("span",{class:"v num",text:c?aed(v,{bare:1}):"–"})); }),
+        el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Today total"}), el("span",{class:"c",text:`${S.jobs.filter(j=>j.date===td).length} job${S.jobs.filter(j=>j.date===td).length===1?"":"s"}`}), el("span",{class:"v num",text:aed(todayRev,{bare:1})}))),
+      el("div",{style:"margin-top:10px"}, el("div",{class:"sub",text:`Total revenue · ${monthName(S.month)}`}), el("b",{class:"num",style:"font-size:18px",text:aed(monthRev)})));
   }
   function daySummaryText(){
     const td = todayISO(), tj = S.jobs.filter(j=>j.date===td), vat = num(settings().vat);
@@ -1585,25 +1632,19 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const fleetTarget = targetFor(S.month), t = ms.active.length ? fleetTarget/ms.active.length : fleetTarget;
     const yr = S.month.slice(0,4);
     let ytd = 0; for (let k=1;k<=Number(S.month.slice(5));k++){ ytd += monthStats(`${yr}-${pad(k)}`).surplus; }
-    { const prevNp = monthStats(shiftMonth(S.month,-1)).np, ch = prevNp ? Math.round((ms.np-prevNp)/Math.abs(prevNp)*100) : null;
-      const hero = $("#hero");
-      hero.replaceChildren(
-        el("div",{}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`Net profit · ${monthName(S.month)}`}),
-          el("div",{class:"hv"}, countUp(ms.np), ch==null||!ms.rev ? null : el("span",{class:`chip ${ch>=0?"up":"down"}`,text:`${ch>=0?"+":"−"}${Math.abs(ch)}% vs ${monthName(shiftMonth(S.month,-1),true)}`}))),
-        el("div",{class:"side"}, el("div",{}, "Revenue", el("b",{text:aed(ms.rev,{bare:1})})), el("div",{}, "NP margin", el("b",{text:`${pct(ms.np,ms.rev)}%`})), el("div",{}, "To collect", el("b",{text:aed(owed,{bare:1})}))));
-      if (fleetTarget > 0){
-        const fr = Math.max(0, Math.min(1, ms.np/fleetTarget));
-        const isCur = S.month===thisMonth(), day = Number(todayISO().slice(8)), dim = daysIn(S.month);
-        // Pace: revenue so far stretched to the full month; costs are already counted for the whole month
-        const paceNp = isCur && day < dim && ms.rev ? ms.rev/day*dim - ms.cost : null;
-        hero.append(el("div",{class:"goal"},
-          el("div",{style:"display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"},
-            el("span",{text:`${Math.round(ms.np/fleetTarget*100)}% of the ${aed(fleetTarget)} ${monthName(S.month,true)} target${savedTarget(S.month)==null?` (${aed(t)} × ${ms.active.length} forklifts)`:` · ${aed(t)} per forklift`}`}),
-            paceNp==null ? null : el("span",{text:`Day ${day} of ${dim} · at this pace ≈ ${aed(paceNp)}`})),
-          el("div",{class:"pbar",role:"img","aria-label":`Net profit ${aed(ms.np)} of target ${aed(fleetTarget)}`}, el("i",{style:`width:${fr*100}%`}),
-            isCur && day < dim ? el("b",{style:`left:${day/dim*100}%`,title:"Where you'd be if profit came in evenly"}) : null)));
-      } }
+    { // Header: today's numbers (net profit lives in the cards below)
+      const td = todayISO(), vat = num(settings().vat), tj = S.jobs.filter(j=>j.date===td);
+      const trev = tj.reduce((x,j)=>x+jobAmount(j),0);
+      const coll = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((x,j)=>x+jobAmount(j)*(1+vat/100),0);
+      $("#hero").replaceChildren(
+        el("div",{style:"width:100%"}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`Today · ${fmtDate(td)}`}),
+          el("div",{class:"tri"},
+            el("div",{}, "Today's jobs", el("b",{text:String(tj.length)})),
+            el("div",{}, "Today's revenue", el("b",{text:aed(trev,{bare:1})})),
+            el("div",{}, "Today's collection", el("b",{text:aed(coll,{bare:1})})))));
+    }
     renderQA(recv);
+    renderTiles(ms, recv);
     renderDayRow();
     renderCEO(ms, recv, fleetTarget, t);
 
