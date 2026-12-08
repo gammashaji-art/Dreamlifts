@@ -143,6 +143,7 @@ nav.tabs a[hidden]{display:none!important}
 .hero .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;margin-left:8px;vertical-align:6px}
 .hero .chip.up{background:rgba(111,220,170,.18);color:#8ee6bd}.hero .chip.down{background:rgba(255,138,128,.18);color:#ffb3ab}
 #v-dashboard:not(.tasks-open) .tasksHost{display:none}
+body[data-role="owner"] .gone-owner{display:none}
 .glance{font-size:20px;margin:0 0 10px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{min-height:128px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:5px;text-align:left;color:var(--fg);font:inherit;cursor:pointer}
@@ -151,7 +152,13 @@ nav.tabs a[hidden]{display:none!important}
 .tile .tv{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
 .tile .ts{font-size:12px;color:var(--muted);font-weight:500}.tile.bad .tv{color:var(--bad)}
 .dlist{margin-top:10px}.dl-h,.dl-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.dl-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);justify-content:space-between;padding-top:2px}
+.dl-h,.dl-r{display:grid;grid-template-columns:minmax(0,1.6fr) 32px .9fr 32px .9fr;column-gap:8px;align-items:center}.dl-h span:not(:first-child),.dl-r .num{text-align:right}
+.dl-h.g{border-bottom:0;padding-bottom:0}.dl-h.g .grp:nth-child(2){grid-column:2/4}.dl-h.g .grp:nth-child(3){grid-column:4/6}
+.dl-h.g .grp{text-align:center!important;color:var(--accent-strong);border-bottom:2px solid var(--accent);padding-bottom:3px}
+.dl-h{letter-spacing:0!important;white-space:nowrap}
+.dl-r .n{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk{width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.rk.r1{background:#f6c945;color:#4a3300}.rk.r2{background:#d5dbe0;color:#2b3640}.rk.r3{background:#e3b184;color:#4a2a0c}.dl-r .n{font-size:13px}.dl-r .num{font-size:13px;font-weight:600}
+.dl-h{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);justify-content:space-between;padding-top:2px}
 .dl-r .n{flex:1;min-width:0;font-weight:600}.dl-r .c{font-size:12px;color:var(--muted)}.dl-r .v{min-width:64px;text-align:right;font-weight:700}
 .dl-r.miss .n,.dl-r.miss .c{color:var(--bad)}.dl-r.tot{border-bottom:0;background:var(--accent-soft);margin:6px -8px 0;padding:10px 8px;border-radius:10px}.dl-r.tot .v{font-size:16px}
 .hero .tri{display:flex;gap:10px;margin-top:10px}.hero .tri>div{flex:1;min-width:0;white-space:nowrap;font-size:12px;color:var(--hdr-muted)}.hero .tri b{display:block;margin-top:2px;color:var(--hdr-fg);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -169,7 +176,7 @@ main section,main section>div,main section>div>div{min-width:0}
 @media (min-width:1400px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .kpi{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px 12px;display:grid;gap:2px;min-width:0;align-content:start}
 .kpi .l{font-size:12px;color:var(--muted);font-weight:600}
-.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .v .cur{font-size:12px;font-weight:700;opacity:.7;letter-spacing:0}.kpi .v{white-space:nowrap;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
 .kpi .d{font-size:12px;font-weight:700}
 .kpi .d.up{color:var(--good)}.kpi .d.down{color:var(--bad)}.kpi .d.flat{color:var(--muted)}
 .kpi .s{font-size:12px;color:var(--muted)}
@@ -470,7 +477,7 @@ header.top{background:linear-gradient(160deg,rgba(255,255,255,.06),transparent 4
 .kpi .l{display:flex;align-items:center;gap:8px}
 .kpi .ki{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;flex:none;background:var(--accent-soft);color:var(--accent-strong)}
 .kpi .ki svg{width:16px;height:16px}
-.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .qa[hidden]{display:none}
 .qab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 6px 12px;border-radius:20px;background:var(--surface);
   box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 24px -10px rgba(14,42,71,.14);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:transform .15s ease,box-shadow .15s ease;min-width:0}
@@ -799,32 +806,31 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-dashboard" data-view="dashboard">
       <div style="display:grid;gap:22px">
         <div class="qa writer-ui" id="qa" aria-label="Quick actions"></div>
-        <div class="owner-only"><h2 class="glance" id="glanceH"></h2><div class="tiles" id="tiles"></div></div>
-        <div class="dayrow" id="dayRow"></div>
+                <div class="dayrow" id="dayRow"></div>
         <div class="tasksHost"></div>
         <div class="kpis" id="kpis"></div>
         <div class="panel sup-only"><div class="sechead"><h2>Operators</h2><span class="note" id="lbNote"></span></div><div id="leaderboard"></div></div>
         <div class="ceo2 owner-only">
-          <div class="panel"><div class="sechead"><h2>Needs your attention</h2><span class="note" id="alertNote"></span></div><div id="alerts"></div></div>
+          <div class="panel" style="display:none"><div class="sechead"><h2>Needs your attention</h2><span class="note" id="alertNote"></span></div><div id="alerts"></div></div>
           <div class="panel"><div class="sechead"><h2>Fleet scorecard</h2><span class="note" id="scoreNote"></span></div><div id="score"></div></div>
         </div>
         <div class="ceo2">
-          <div class="panel owner-only"><div class="sechead"><h2>Year goal</h2><span class="note" id="goalNote"></span></div><div id="yearGoal"></div></div>
-          <div class="panel"><div class="sechead"><h2>Top customers</h2><span class="note" id="topNote"></span></div><div id="topCust"></div></div>
+          <div class="panel owner-only" style="display:none"><div class="sechead"><h2>Year goal</h2><span class="note" id="goalNote"></span></div><div id="yearGoal"></div></div>
+          <div class="panel gone-owner"><div class="sechead"><h2>Top customers</h2><span class="note" id="topNote"></span></div><div id="topCust"></div></div>
           <div class="panel sup-only"><div class="sechead"><h2>Expenses by category</h2><span class="note" id="expCatNote"></span></div><div id="expCat"></div></div>
         </div>
         <h2 class="divider">Detailed reports</h2>
-        <div class="owner-only" data-acc="pl">
+        <div class="owner-only" data-acc="pl" style="order:3">
           <div class="sechead"><h2>Profit &amp; loss</h2><span class="note" id="plNote"></span></div>
           <div id="pl"></div>
           <p class="note" id="plFoot" style="margin:6px 0 0"></p>
         </div>
-        <div class="owner-only" data-acc="perfk">
+        <div class="owner-only gone-owner" data-acc="perfk">
           <div class="sechead"><h2>Profit per forklift</h2><span class="note" id="targetNote"></span></div>
           <div class="fleet" id="fleetCards"></div>
           <p class="note" id="sharedNote" style="margin:8px 0 0"></p>
         </div>
-        <div data-acc="trend">
+        <div class="gone-owner" data-acc="trend">
           <div class="sechead"><h2>Month by month</h2>
             <div class="seg" role="group" aria-label="Months shown"><button id="r6" aria-pressed="true">6 months</button><button id="r12" aria-pressed="false">12 months</button></div>
           </div>
@@ -832,22 +838,22 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             <div class="legend"><span style="--c:var(--data)">Revenue</span><span class="owner-only" style="--c:var(--muted)">Costs</span><span class="owner-only" style="--c:var(--good)">Surplus (green) / loss (red) below each month</span></div>
           </div>
         </div>
-        <div data-acc="mtd">
+        <div data-acc="mtd" style="order:1">
           <div class="sechead"><h2>Same day, earlier months</h2><span class="note" id="mtdNote"></span></div>
           <div class="mtdcards" id="mtdCards"></div>
           <div class="chartbox"><div id="mtd"></div><div class="legend" id="mtdLegend"></div></div>
         </div>
-        <div data-acc="cust">
+        <div data-acc="cust" style="order:2">
           <div class="sechead"><h2>Customers</h2><span class="note" id="custNote"></span></div>
           <div class="tierbox" id="tierBox"></div>
           <div class="tbl" id="custStats"></div>
         </div>
 
-        <div class="owner-only" data-acc="ops">
+        <div class="owner-only gone-owner" data-acc="ops">
           <div class="sechead"><h2>Operators</h2><span class="note" id="opNote"></span></div>
           <div class="tbl" id="opStats"></div>
         </div>
-        <div data-acc="recv">
+        <div data-acc="recv" style="order:4">
           <div class="sechead"><h2>Money owed to you</h2><span class="note">All months, oldest first</span></div>
           <div class="tbl" id="recv"></div>
         </div>
@@ -1296,10 +1302,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (after && plus.previousElementSibling !== after) after.after(plus);
   }
 
-  function greeting(){
+  function greeting(noDate){
     const h = new Date().getHours(), d = new Date();
     const g = h<5 ? "Good evening" : h<12 ? "Good morning" : h<17 ? "Good afternoon" : "Good evening";
     let n = ""; try { n = String(myName()||"").trim().split(/\s+/)[0]; } catch(e){}
+    if (noDate) return `${g}${n?`, ${n}`:""}`;
     return `${g}${n?`, ${n}`:""} · ${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}`;
   }
   // Big number that rolls up to its value when the dashboard opens (instant on later updates)
@@ -1317,7 +1324,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     job:'<path d="M12 5v14M5 12h14"/>',
     cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/>',
     send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
-    exp:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'
+    exp:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    task:'<path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9"/>'
   };
   function qaBtn(key, label, sub, onclick, hot){
     const b = el("button",{type:"button",class:"qab"+(hot?" hot":""),onclick});
@@ -1329,12 +1337,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
     const unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
     const mExp = S.expenses.filter(e=>(e.date||"").slice(0,7)===S.month).length;
+    const me = myEmail(), openT = (S.tasks||[]).filter(t=>t.status!=="done" && (t.assignee===me || t.by===me || ROLE()==="owner")), nTask = openT.length, nLate = openT.filter(isLate).length;
+    const toggleTasks = () => { const d = document.querySelector("#v-dashboard"); d.classList.toggle("tasks-open"); if (d.classList.contains("tasks-open")) setTimeout(()=>document.querySelector("#v-dashboard .tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}),50); };
     const toJobs = unpaidOnly => () => { if (unpaidOnly) S.jobFilter = "unpaid"; goView("jobs"); };
     $("#qa").replaceChildren(
-      qaBtn("job","Log job", `${monthStats(S.month).jobs.length} this month`, ()=>openJob()),
+      qaBtn("job","Log job", `${monthStats(S.month).jobs.length} jobs`, ()=>openJob()),
       qaBtn("cash","Collect", unpaid ? `${aed(owed)} due` : "All paid", toJobs(true), unpaid>0),
       qaBtn("send","Invoices", unsent ? `${unsent} to send` : "All sent", toJobs(true), unsent>0),
-      ...(isSupR() ? [] : [qaBtn("exp","Expense", `${mExp} this month`, ()=>openExp())])
+      ...(isSupR() ? [] : [qaBtn("exp","Expense", `${mExp} logged`, ()=>openExp())]),
+      qaBtn("task","Tasks", `${nTask} open`, toggleTasks, nLate>0)
     );
     $("#qa").hidden = !S.canWrite;
   }
@@ -1347,48 +1358,27 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
   const lateHour = () => new Date().getHours() >= 18;
   // Today's logging strip + day summary button (owner and supervisor Home)
-  // Same-size tiles for the chosen month
-  function renderTiles(ms, recv){
-    const m = S.month, vat = num(settings().vat), lbl = monthName(m);
-    $("#glanceH").textContent = `${monthName(m,true)} ${m.slice(0,4)} at a glance`;
-    const coll = S.jobs.filter(j=>j.paid && (j.paidDate||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+vat/100),0);
-    const od = recv.filter(r=>r.age>15), odAmt = od.reduce((x,r)=>x+r.amt,0), odCust = new Set(od.map(r=>r.j.customer)).size;
-    const lost = lostData().rows.length, util = Math.round(fleetUtil(ms));
-    const dash = document.querySelector("#v-dashboard"), me = myEmail();
-    const openT = (S.tasks||[]).filter(t=>t.status!=="done" && (t.assignee===me || t.by===me || ROLE()==="owner")), lateT = openT.filter(isLate).length;
-    const T = [
-      ["Total jobs", String(ms.jobs.length), "this month", "M4 7h16M4 12h16M4 17h10", ()=>{ S.jobFilter="month"; goView("jobs"); }],
-      ["Total revenue", aed(ms.rev,{bare:1}), `AED · ${monthName(m,true)}`, "M3 17l6-6 4 4 8-8", ()=>goView("jobs")],
-      ["Total collection", aed(coll,{bare:1}), "AED received", "M12 3v18M7 8c0-2 2-3 5-3s5 1 5 3-2 3-5 3-5 1-5 3 2 3 5 3 5-1 5-3", ()=>goView("jobs")],
-      ["Costs", aed(ms.cost,{bare:1}), "AED · direct + overheads", "M4 8h16v11H4zM8 8V5h8v3", ()=>goView("expenses")],
-      ["Fleet utilization", `${util}%`, `days worked, ${ms.active.length} forklift${ms.active.length===1?"":"s"}`, "M5 20V5M5 20h15M9 16v-5M13 16V8M17 16v-8", ()=>goView("fleet")],
-      ["Overdue", aed(odAmt,{bare:1}), odAmt ? `AED · ${odCust} customer${odCust===1?"":"s"} 15+ days` : "Nothing overdue 15+ days", "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18", ()=>{ S.jobFilter="unpaid"; goView("jobs"); }, odAmt>0],
-      ["Not ordered", String(lost), "customers this month", "M8 12h8M12 8v8M12 21a9 9 0 100-18 9 9 0 000 18", openLost],
-      ["Tasks", String(openT.length), lateT ? `${lateT} overdue · tap to ${dash.classList.contains("tasks-open")?"hide":"open"}` : `open · tap to ${dash.classList.contains("tasks-open")?"hide":"open"}`, "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9",
-        ()=>{ dash.classList.toggle("tasks-open"); render(); if (dash.classList.contains("tasks-open")) setTimeout(()=>document.querySelector("#v-dashboard .tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}),50); }, lateT>0],
-    ];
-    $("#tiles").replaceChildren(...T.map(([n,v,sub,ic,fn,bad])=>{
-      const i = el("span",{class:"ti"}); i.innerHTML = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg>`;
-      return el("button",{type:"button",class:"tile"+(bad?" bad":""),onclick:fn}, el("span",{class:"th"}, i, el("span",{text:n})), el("span",{class:"tv",text:v}), el("span",{class:"ts",text:sub}));
-    }));
-  }
   function renderDayRow(){
     const td = todayISO(), ops = expectedOps();
     const cnt = n => S.jobs.filter(j=>j.date===td && j.operator===n).length;
     const miss = ops.filter(n=>!cnt(n));
     const late = lateHour();
     const todayRev = S.jobs.filter(j=>j.date===td).reduce((x,j)=>x+jobAmount(j),0), monthRev = S.jobs.filter(j=>(j.date||"").startsWith(S.month)).reduce((x,j)=>x+jobAmount(j),0);
+    const mJobs = n => S.jobs.filter(j=>(j.date||"").startsWith(S.month) && j.operator===n);
     const revOf = n => S.jobs.filter(j=>j.date===td && j.operator===n).reduce((x,j)=>x+jobAmount(j),0);
-    const names2 = [...new Set([...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])];
+    const monthRevOf = n => mJobs(n).reduce((x,j)=>x+jobAmount(j),0);
+    const names2 = [...new Set([...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])].sort((a,b)=>monthRevOf(b)-monthRevOf(a) || a.localeCompare(b));
     const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send day summary" : "Share day summary",onclick:sendDaySummary});
     $("#dayRow").replaceChildren(
-      el("div",{class:"dh"}, el("b",{text: !ops.length ? "Today's jobs" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `Today's jobs · ${ops.length-miss.length} of ${ops.length} operators logged`}), btn),
+      el("div",{class:"dh"}, el("b",{text:"Leader board"}), btn),
+      el("div",{class:"sub",style:miss.length&&late?"color:var(--bad);font-weight:600":null,text: !ops.length ? "No operators yet" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `${ops.length-miss.length} of ${ops.length} operators logged today · ranked by ${monthName(S.month,true)} revenue`}),
       el("div",{class:"dlist"},
-        el("div",{class:"dl-h"}, el("span",{text:"Operator"}), el("span",{text:"Today's revenue"})),
-        ...names2.map(n=>{ const c = cnt(n), v = revOf(n);
-          return el("div",{class:`dl-r ${c?"ok":late?"miss":""}`}, el("span",{class:"n",text:(c?"✓ ":"")+n}), el("span",{class:"c",text:c?`${c} job${c===1?"":"s"}`:"none yet"}), el("span",{class:"v num",text:c?aed(v,{bare:1}):"–"})); }),
-        el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Today total"}), el("span",{class:"c",text:`${S.jobs.filter(j=>j.date===td).length} job${S.jobs.filter(j=>j.date===td).length===1?"":"s"}`}), el("span",{class:"v num",text:aed(todayRev,{bare:1})}))),
-      el("div",{style:"margin-top:10px"}, el("div",{class:"sub",text:`Total revenue · ${monthName(S.month)}`}), el("b",{class:"num",style:"font-size:18px",text:aed(monthRev)})));
+        el("div",{class:"dl-h g"}, el("span",{}), el("span",{class:"grp",text:"Today"}), el("span",{class:"grp",text:"Total"})),
+        el("div",{class:"dl-h"}, el("span",{text:"Operator"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"})),
+        ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
+          return el("div",{class:`dl-r ${c?"ok":late?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&monthRevOf(n)>0?i+1:0}`,text:String(i+1)}), n), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})})); }),
+        el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Total"}), el("span",{class:"num",text:String(S.jobs.filter(j=>j.date===td).length)}), el("span",{class:"num",text:aed(todayRev,{bare:1})}), el("span",{class:"num",text:String(S.jobs.filter(j=>(j.date||"").startsWith(S.month)).length)}), el("span",{class:"num",text:aed(monthRev,{bare:1})}))),
+      el("div",{class:"sub",style:"margin-top:8px",text:`Total = ${monthName(S.month)}`}));
   }
   function daySummaryText(){
     const td = todayISO(), tj = S.jobs.filter(j=>j.date===td), vat = num(settings().vat);
@@ -1637,18 +1627,17 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const trev = tj.reduce((x,j)=>x+jobAmount(j),0);
       const coll = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((x,j)=>x+jobAmount(j)*(1+vat/100),0);
       $("#hero").replaceChildren(
-        el("div",{style:"width:100%"}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`Today · ${fmtDate(td)}`}),
+        el("div",{style:"width:100%"}, el("div",{class:"greet",text:greeting(true)}), el("div",{class:"hl",text:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+new Date().toLocaleDateString("en-GB",{weekday:"long"})}),
           el("div",{class:"tri"},
             el("div",{}, "Today's jobs", el("b",{text:String(tj.length)})),
             el("div",{}, "Today's revenue", el("b",{text:aed(trev,{bare:1})})),
             el("div",{}, "Today's collection", el("b",{text:aed(coll,{bare:1})})))));
     }
     renderQA(recv);
-    renderTiles(ms, recv);
     renderDayRow();
     renderCEO(ms, recv, fleetTarget, t);
 
-    $("#targetNote").textContent = `Target AED ${t.toLocaleString("en-US")} each · ${monthName(S.month)}`;
+    $("#targetNote").textContent = `Target ${aed(t)} each · ${monthName(S.month)}`;
     const cards = $("#fleetCards"); cards.replaceChildren();
     for (const p of ms.per){
       if (p.mc.active===false && !p.jobs && !p.direct) continue;
@@ -1720,6 +1709,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Gross margin":'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/>',
     "Net profit":'<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.7 7 7s2.2 3.2 5 3.7 5 1.6 5 3.8-2.2 3.5-5 3.5-5-1.1-5-3"/>',
     "Fleet utilisation":'<path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/>',
+    "Total collection":'<path d="M12 3v18M7 8c0-2 2-3 5-3s5 1 5 3-2 3-5 3-5 1-5 3 2 3 5 3 5-1 5-3"/>',
     "Not ordered this month":'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8l5 5M21 8l-5 5"/>',
     "Today jobs":'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     "Today revenue":'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
@@ -1732,7 +1722,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   };
   function kpi(label, value, delta, sub, sparkSvg, tone){
     const ic = KPI_ICONS[label] ? (()=>{ const i = el("span",{class:"ki"}); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KPI_ICONS[label]}</svg>`; return i; })() : null;
-    const t = el("div",{class:"kpi"}, el("div",{class:"l"}, ic, label), el("div",{class:"v",text:value,style:tone?`color:var(--${tone})`:null}));
+    const t = el("div",{class:"kpi"}, el("div",{class:"l"}, ic, label), (()=>{ const v = el("div",{class:"v",style:tone?`color:var(--${tone})`:null}); const m = String(value).match(/^(−)?AED\s(.+)$/);
+        if (m) v.append((m[1]||"")+m[2]+" ", el("span",{class:"cur",text:"AED"})); else v.textContent = value; return v; })());
     if (delta) t.append(el("div",{class:`d ${delta.dir}`,text:delta.text}));
     if (sub) t.append(el("div",{class:"s",text:sub}));
     if (sparkSvg){ const w = el("div"); w.innerHTML = sparkSvg; t.append(w); }
@@ -1758,9 +1749,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const gm = st => st.rev ? st.gp/st.rev*100 : 0;
     const over30 = recv.filter(r=>r.age>30), over30Amt = over30.reduce((s,r)=>s+r.amt,0);
     const dtp = daysToPay();
+    const collOf = m => S.jobs.filter(j=>j.paid && (j.paidDate||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
     const fmtA = v=>aed(v), fmtP = v=>`${Math.round(v)}%`;
     $("#kpis").replaceChildren(
       kpi("Revenue", aed(ms.rev), deltaOf(ms.rev, prev.rev), `${ms.jobs.length} job${ms.jobs.length===1?"":"s"}`, spark(hist.map(h=>h.rev),{labels:labs,fmt:fmtA,label:"Revenue, last 6 months"})),
+      kpi("Total collection", aed(collOf(months[5])), collOf(months[4]) ? deltaOf(collOf(months[5]), collOf(months[4])) : null, `Received in ${monthName(S.month,true)}`, spark(months.map(collOf),{labels:labs,fmt:fmtA,label:"Collection, last 6 months"})),
       kpi("Gross margin", `${Math.round(gm(ms))}%`, prev.rev?deltaOf(gm(ms), gm(prev), "pt"):null, `Gross profit ${aed(ms.gp)}`, spark(hist.map(gm),{labels:labs,fmt:fmtP,label:"Gross margin, last 6 months"}), ms.gp<0?"bad":null),
       kpi("Net profit", aed(ms.np), deltaOf(ms.np, prev.np), `Target ${aed(fleetTarget)}`, spark(hist.map(h=>h.np),{labels:labs,fmt:fmtA,label:"Net profit, last 6 months"}), ms.np<0?"bad":ms.np>=fleetTarget&&ms.rev?"good":null),
       kpi("Fleet utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(prev), "pt"), "Days on hire, active forklifts", spark(hist.map(fleetUtil),{labels:labs,fmt:fmtP,label:"Fleet utilisation, last 6 months"})),
