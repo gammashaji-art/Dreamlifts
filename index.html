@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796842048">
+<meta name="dl-build" content="1796856101">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -871,6 +871,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .cl-main{flex:1;min-width:0}.cl-nm{font-weight:800;font-size:16px;overflow-wrap:anywhere;line-height:1.25}.cl-sub{color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}.cl-flags{color:var(--warn);font-size:11.5px;font-weight:700;margin-top:2px}
 .cl-amt{text-align:right;flex:none}.cl-amt b{display:block;font-size:15px}.cl-amt small{display:block;color:var(--muted);font-size:11.5px}.cl-amt .cl-due{color:var(--bad);font-weight:700}
 .cl-call{flex:none;min-height:44px;min-width:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font-weight:700;text-decoration:none;font-size:13px}
+.cmp-backbar{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:var(--shadow)}.cmp-backbar .cmp-ic{transform:rotate(180deg)}
 .cmp-ic{display:inline-flex;flex:none;width:18px;height:18px}.cmp-ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cmp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.cmp-find{flex:1 1 150px;min-width:0}.cmp-find input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;padding:0 12px}
 .cmp-add{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;cursor:pointer}.cmp-add:disabled{opacity:.5}
@@ -881,9 +882,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .cmp-list{display:block}.cmp-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
 .cmp-head{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
 .cmp-av{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px}
-.cmp-mid{flex:1;min-width:0;display:grid;gap:5px}.cmp-nm{font-weight:800;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.cmp-nm .kyc{color:#16815d}
+.cmp-mid{flex:1;min-width:0;display:grid;gap:5px}.cmp-nm{font-weight:800;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.cmp-nm .kyc{color:#16815d}.cmp-code{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}.cmp-idrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmp-st{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#e7ecef;color:#3f4b55}.cmp-st.active{background:#dff3ea;color:#0b5a43}.cmp-st.new{background:#e4ecf8;color:#24498a}.cmp-st.slowing,.cmp-st.hold{background:#fdeedd;color:#8a5200}.cmp-st.inactive,.cmp-st.nonactive{background:#eceff1;color:#5b6670}.cmp-st.blocked{background:#fde6e6;color:#8a2c2c}.cmp-st.prospect{background:#e7e4f6;color:#4a3c8a}
 .cmp-sts{display:flex;gap:12px}.cmp-sts .on{color:#16815d}.cmp-sts .off{color:#bec6cb}
-.cmp-fig{flex:none;text-align:right;display:grid;gap:2px}.cmp-fig small{font-size:11.5px;color:var(--muted)}.cmp-fig small.zero{color:#9ca3af}.cmp-amt{font-size:13.5px;color:var(--fg)}.cmp-amt.zero{color:#9ca3af}
+.cmp-fig{flex:none;text-align:right;display:grid;gap:2px}.cmp-fig small{font-size:11.5px;color:var(--muted)}.cmp-fig .cmp-cr{color:var(--accent-strong,var(--muted));font-weight:700}.cmp-fig small.zero{color:#9ca3af}.cmp-amt{font-size:13.5px;color:var(--fg)}.cmp-amt.zero{color:#9ca3af}
 .cmp-head>.cmp-ic:last-child{color:var(--muted);transition:transform .15s}.cmp-card.open .cmp-head>.cmp-ic:last-child{transform:rotate(180deg)}
 .cmp-body{padding:4px 12px 14px;display:grid;gap:10px;border-top:1px solid var(--line)}
 .cmp-sec{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.cmp-sec h4{margin:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.cmp-pen{min-width:44px;min-height:44px;border:0;background:none;color:#16815d;cursor:pointer;display:grid;place-items:center}
@@ -1000,7 +1002,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             <div class="legend"><span style="--c:var(--data)">Revenue</span><span class="owner-only" style="--c:var(--muted)">Costs</span><span class="owner-only" style="--c:var(--good)">Surplus (green) / loss (red) below each month</span></div>
           </div>
         </div>
-        <div class="owner-only" data-rep="1" style="order:0;margin:0 0 12px"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">PDF</small></span><span class="repgo">Create PDF</span></button></div>
+        <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">PDF</small></span><span class="repgo">Create PDF</span></button></div>
         <div data-acc="jobsmo" style="order:1">
           <div class="sechead"><h2 id="jobsH">Jobs Per Month</h2>
             <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button></div>
@@ -1114,6 +1116,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 
     <!-- JOBS -->
     <section id="v-jobs" data-view="jobs" hidden>
+      <div id="jobsBack" hidden></div>
       <div class="sechead">
         <h2>Jobs <span class="note" id="jobsCount"></span></h2>
         <div class="actions">
@@ -1137,12 +1140,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <button class="btn primary writer" id="addExp">+ Log Expense</button>
         </div>
       </div>
+      <div data-acc="expdet">
+      <div class="sechead"><h2>Expense Details</h2></div>
       <div class="catbox" id="catBox"></div>
       <p class="banner" id="carryNote" hidden style="margin:0 0 10px;background:var(--accent-soft);color:var(--fg)"></p>
       <label class="jsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="expQ" type="search" placeholder="Search Category, Note Or Forklift" autocomplete="off"></label>
       <div id="expTbl"></div>
       <p class="note">Yearly bills such as insurance, registration, visas or the licence: set "Counts Over" to 12 months so each month carries its fair share instead of one month showing a big loss.</p>
       <p class="note">Costs that belong to no single machine (office, visa, phone) go under "Shared" and are split equally across active forklifts.</p>
+      </div>
     </section>
 
     <!-- OPERATORS -->
@@ -1151,9 +1157,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <h2>Operators <span class="note" id="opsCount"></span></h2>
         <div class="actions"><button class="btn primary writer" id="addOp">+ Add Operator</button></div>
       </div>
+      <div data-acc="empdet">
+      <div class="sechead"><h2>Employee Details</h2></div>
       <div class="opsum" id="opSum"></div>
       <div class="opgrid" id="opCards"></div>
       <p class="note">Salary and recurring costs are added automatically every month and split equally across active forklifts. Costs paid less often (yearly insurance, a two-year visa, an air ticket every two years) are spread evenly over the months they cover. Use "+ One-off" for overtime, advances, fines or anything that happens once.</p>
+      </div>
     </section>
 
     <!-- CUSTOMERS -->
@@ -1175,31 +1184,35 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <!-- FLEET -->
     <section id="v-fleet" data-view="fleet" hidden>
       <div style="display:grid;gap:22px">
-        <div>
-          <div class="sechead"><h2>Fleet</h2><button class="btn primary writer" id="addMachine">+ Add Forklift</button></div>
+        <div data-acc="fleetdet">
+          <div class="sechead"><h2>Fleet Details</h2><button class="btn primary writer" id="addMachine">+ Add Forklift</button></div>
           <div class="opgrid" id="machTbl"></div>
           <p class="note">Recurring vehicle costs are charged to that forklift automatically every month, so don't also log them as expenses. Enter the full amount paid and the months it covers. Your plan says no new forklift before Q1 2028; mark a machine inactive instead of deleting it so its history stays.</p>
         </div>
         <div class="lists2">
-          <div>
+          <div data-acc="exptypes">
             <div class="sechead"><h2>Expense Types</h2></div>
             <form class="addrow writer-form" id="typeAdd"><input id="typeNew" placeholder="e.g. Tyres, Battery, Crane hire" aria-label="New Expense Type"><button class="btn primary writer" type="submit">Add</button></form>
             <div class="tbl" id="typeTbl"></div>
           </div>
         </div>
         <p class="note" style="margin:-10px 0 0">Direct costs come off revenue to give gross profit; overheads then give net profit. Tap Direct / Overhead to switch a type. Anything spent on an operator always counts as direct. Your own expense types appear in every expense and recurring-cost dropdown. Removing a type only takes it off the dropdown; past entries keep it. Operators and customers have their own tabs.</p>
-        <div id="looks">
+        <div id="looks" style="display:grid;gap:22px">
+         <div data-acc="colours">
           <div class="sechead"><h2>Colours</h2><span class="note">Tap to try. Applies straight away.</span></div>
           <div id="dayPals" style="margin-bottom:12px"></div>
           <div class="pals" id="pals" role="group" aria-label="Colour Theme"></div>
           <div class="modes" role="group" aria-label="Light Or Dark">
             <button type="button" data-mode="auto">Auto</button><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button>
           </div>
-          <div class="sechead" style="margin-top:18px"><h2>Font</h2><span class="note">Tap to try.</span></div>
+         </div>
+         <div data-acc="fonts">
+          <div class="sechead"><h2>Font</h2><span class="note">Tap to try.</span></div>
           <div class="fonts" id="fonts" role="group" aria-label="Font"></div>
           <p class="note">Only you (the admin) can change colours and font. Each change asks whether it is for everyone or only your phone. Everyone else always sees Gulf Petrol with Poppins unless you choose Everyone. Light/Dark is per device.</p>
+         </div>
         </div>
-        <div id="targets">
+        <div id="targets" data-acc="targets">
           <div class="sechead"><h2>Monthly Targets</h2>
             <div class="month" style="background:var(--surface);border-radius:999px;box-shadow:var(--shadow)">
               <button class="iconbtn" type="button" id="tPrev" aria-label="Previous Year" style="color:var(--fg)">‹</button>
@@ -1210,8 +1223,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="panel" id="tgtBox"></div>
           <p class="note">Net profit target for the whole fleet, month by month. The 12 months add up to the year goal on the dashboard. Leave a month empty to use the default (target per forklift × active forklifts). Plan lower targets for slow months like Ramadan or summer rather than pretending every month is the same.</p>
         </div>
-        <div>
-          <div class="sechead"><h2>Business &amp; invoice details</h2></div>
+        <div data-acc="bizdet">
+          <div class="sechead"><h2>Business &amp; Invoice Details</h2></div>
           <form class="setgrid" id="setForm">
             <div class="grid2">
               <label class="field"><span class="label">Business Name</span><input id="s_name"></label>
@@ -1431,6 +1444,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     placePlus();
     if (S._lastView !== S.view){
       S._lastView = S.view;
+      if (S._prevJobs && S.view!=="jobs" && S.jobsFrom){ S.jobsFrom = null; S.jobQ = ""; const q = $("#jobQ"); if (q) q.value = ""; }
+      S._prevJobs = S.view==="jobs";
+      { const jb = $("#jobsBack"); if (jb){ if (S.view==="jobs" && S.jobsFrom){ jb.hidden = false; jb.replaceChildren(el("button",{type:"button",class:"cmp-backbar",onclick:()=>history.back()}, cIc("right",16), `Back To ${S.jobsFrom.name}`)); } else jb.hidden = true; } }
       if (S.view==="customers"){ if (cmp.keep) cmp.keep=false; else cmpReset(); }
       if (S._lastView0) window.scrollTo(0,0); S._lastView0 = true;
       const sec = document.querySelector(`main [data-view="${S.view}"]`);
@@ -2868,10 +2884,35 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     name = (name||"").trim(); if (!name) return;
     if (S[kind].some(x=>x.name.toLowerCase()===name.toLowerCase())) return;
     if (kind==="expenseTypes" && [...EXP_CATS, ...REC_CATS].some(n=>n.toLowerCase()===name.toLowerCase())) return;
-    await put(kind, null, {name});
+    return await put(kind, null, {name});
   }
 
   // ---------- customers ----------
+  const fmtCustCode = n => "DL-C" + String(n).padStart(4,"0");
+  const custNum = c => { const m = /(\d+)$/.exec(String(c.code||"")); return m ? parseInt(m[1],10) : NaN; };
+  async function nextCustCode(){
+    const lm = Math.max(0, ...S.customers.map(custNum).filter(n=>Number.isFinite(n)));
+    if (S.db && S.db.nextCounter){ try { return fmtCustCode(await S.db.nextCounter("counters/customer", lm)); } catch(_){} }
+    return fmtCustCode(lm+1);
+  }
+  // Owner: gives every older company its ID, and links every older job to its company (once per session)
+  let _idSyncing = false;
+  async function syncCustIds(){
+    if (_idSyncing || ROLE()!=="owner" || !S.canWrite || !S.db || !S.loaded.jobs || !S._custLoaded) return;
+    const oldFmt = S.customers.filter(c=>c.code && !/^DL-C\d{4,}$/.test(c.code) && Number.isFinite(custNum(c)));
+    const noCode = S.customers.filter(c=>!c.code);
+    const byName = new Map(S.customers.map(c=>[String(c.name||"").trim().toLowerCase(), c]));
+    const noLink = S.jobs.filter(j=>!j.customerId && j.customer && byName.has(String(j.customer).trim().toLowerCase()));
+    if (!noCode.length && !noLink.length && !oldFmt.length) return;
+    _idSyncing = true;
+    try {
+      for (const c of oldFmt){ const code = fmtCustCode(custNum(c)); await S.db.collection("customers").doc(c.id).update({code}); c.code = code; }
+      noCode.sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")) || String(a.name||"").localeCompare(String(b.name||"")));
+      for (const c of noCode){ const code = await nextCustCode(); await S.db.collection("customers").doc(c.id).update({code}); c.code = code; }
+      for (let i=0;i<noLink.length;i+=15) await Promise.all(noLink.slice(i,i+15).map(j=>S.db.collection("jobs").doc(j.id).update({customerId:byName.get(String(j.customer).trim().toLowerCase()).id})));
+    } catch(_){ /* tries again next time the app opens */ }
+    _idSyncing = false;
+  }
   function custRecord(name){ const lc=(name||"").trim().toLowerCase(); return lc ? S.customers.find(c=>(c.name||"").toLowerCase()===lc) : null; }
   function custSites(name){ return (custRecord(name)?.sites)||[]; }
   function hasPin(x){ return x && x.lat!=null && x.lng!=null; }
@@ -3585,6 +3626,9 @@ function followupTransition(status,action){
     return {from:first(shiftMonth(cur,-n)), to:lastDay(prev)};
   }
   const cmpKey = n => String(n||"").trim().toLowerCase();
+  // Company status: Active or Non Active only, changed by hand. Every company counts as Active unless it is set to Non Active.
+  const CMP_STATUS = {active:"Active", nonactive:"Non Active"};
+  const cmpStatus = rec => { const key = rec && rec.status==="nonactive" ? "nonactive" : "active"; return {key, label:CMP_STATUS[key]}; };
   function cmpInfo(name){
     const rec = custRecord(name) || {name};
     const cts = ciActive(rec), prim = cts.find(c=>c.primary) || cts[0] || {};
@@ -3594,15 +3638,17 @@ function followupTransition(status,action){
     const sites = rec.sites||[], pinSite = sites.find(x=>mapsUrl(x));
     const addr = (rec.address||"").trim() || (sites.find(x=>(x.address||"").trim())||{}).address || "";
     const hasLoc = !!(pinSite || (addr||"").trim());
-    return {name, rec, id: rec.id || ("name:"+cmpKey(name)), person, phone, wa, pinSite, addr:(addr||"").trim(), hasLoc,
+    const credit = Number.isFinite(Number(rec.creditDays)) && rec.creditDays !== null && rec.creditDays !== "" && rec.creditDays !== undefined ? Number(rec.creditDays) : 20;
+    const cid = rec.id || ("name:"+cmpKey(name));
+    return {name, rec, code:(rec.code||""), id: cid, status: cmpStatus(rec), person, phone, wa, pinSite, addr:(addr||"").trim(), hasLoc, credit,
       email:(rec.email||prim.email||"").trim(), trn:(rec.trn||"").trim(), kyc: !!(name.trim() && person && phone && hasLoc)};
   }
   function cmpData(){
     const {from, to} = cmpRange(cmp.period);
-    const byCust = new Map();
-    for (const j of S.jobs){ const d = j.date||""; if (d < from || d > to) continue; const k = cmpKey(j.customer); if (!k) continue; (byCust.get(k) || byCust.set(k,[]).get(k)).push(j); }
+    const byCust = new Map(), known = new Set(S.customers.map(c=>c.id));
+    for (const j of S.jobs){ const d = j.date||""; if (d < from || d > to) continue; if (!cmpKey(j.customer) && !j.customerId) continue; const k = (j.customerId && known.has(j.customerId)) ? j.customerId : "name:"+cmpKey(j.customer); (byCust.get(k) || byCust.set(k,[]).get(k)).push(j); }
     return names("customers").map(n => {
-      const c = cmpInfo(n), js = byCust.get(cmpKey(n)) || [];
+      const c = cmpInfo(n), js = byCust.get(c.id) || [];
       c.jobs = js.length; c.billed = js.reduce((s,j)=>s+jobAmount(j),0); c.due = js.filter(j=>!j.paid).reduce((s,j)=>s+jobAmount(j),0); return c;
     });
   }
@@ -3630,13 +3676,13 @@ function followupTransition(status,action){
     }}, el("span",{text:perLabel}), cIc("chev",14)), menu);
     { const acts = document.querySelector("#v-customers .sechead .actions"); if (acts){ const old = acts.querySelector(".cmp-per"); if (old) old.remove(); acts.prepend(perBtn); } }
     const add = el("button",{type:"button",class:"cmp-add writer",disabled:!S.canWrite,onclick:()=>openCustomer(""),text:"+ Add"});
-    const all = cmpData(), nK = all.filter(c=>c.kyc).length, nZ = all.filter(c=>!c.jobs).length;
+    const all = cmpData(), nK = all.filter(c=>c.kyc).length, nZ = all.filter(c=>!c.jobs).length, nA = all.filter(c=>c.status.key==="nonactive").length;
     const chip = (v,l,n) => el("button",{type:"button",class:"cmp-chip","aria-pressed":cmp.filter===v?"true":"false",onclick:()=>{ cmp.filter=v; cmp.open=null; cmpRenderTop(); }}, l, " · "+n);
     const sortSel = el("select",{"aria-label":"Sort Companies",class:"cmp-sort",onchange:e=>{ cmp.sort=e.target.value; cmpRenderList(); }}, ...[["revenue","Highest revenue"],["jobs","Highest jobs"],["name","Name A–Z"]].map(([v,l])=>el("option",{value:v,text:l,selected:cmp.sort===v})));
     sortSel.setAttribute("data-native","");
     host.replaceChildren(
       el("div",{class:"cmp-bar"}, el("div",{class:"cmp-find"}, cmp.search), add),
-      el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ)),
+      el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Non Active",nA)),
       el("div",{class:"cmp-meta"}, el("span",{id:"cmpCount"}), sortSel));
     { const ob = $("#offersBtn"), list = $("#custCards"); if (ob && list && ob.nextElementSibling !== null && ob.previousElementSibling !== list){ ob.classList.add("cmp-offers"); list.after(ob); } }
     cmpRenderList(all);
@@ -3646,9 +3692,9 @@ function followupTransition(status,action){
     cards.classList.remove("opgrid"); cards.classList.add("cmp-list");
     all = all || cmpData();
     const q = cmp.q.trim().toLowerCase(), qd = q.replace(/\D/g,"");
-    let rows = all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : true);
+    let rows = all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : true);
     if (q) rows = rows.filter(c => {
-      const people = [c.name, c.person, ...(c.rec.contacts||[]).map(x=>x.name), c.rec.contact].filter(Boolean).join(" ").toLowerCase();
+      const people = [c.name, c.code, c.status.label, c.person, ...(c.rec.contacts||[]).map(x=>x.name), c.rec.contact].filter(Boolean).join(" ").toLowerCase();
       if (people.includes(q)) return true;
       const phones = [c.phone, c.rec.phone, ...(c.rec.contacts||[]).flatMap(x=>[x.phone,x.whatsapp])].filter(Boolean).map(p=>String(p).replace(/\D/g,""));
       return qd.length>=3 && phones.some(p=>p.includes(qd) || (qd.startsWith("0") && p.endsWith(qd.slice(1))));
@@ -3670,6 +3716,7 @@ function followupTransition(status,action){
     const head = el("button",{type:"button",class:"cmp-head","aria-expanded":open?"true":"false","aria-label":`${c.name}. ${open?"Collapse":"Expand"}`,onclick:toggle},
       cmpAvatar(c, open),
       el("span",{class:"cmp-mid"}, el("span",{class:"cmp-nm"}, c.name, c.kyc ? cIc("check",16) : null, ),
+        el("span",{class:"cmp-idrow"}, c.code ? el("small",{class:"cmp-code",text:c.code}) : null, el("span",{class:"cmp-st "+c.status.key,text:c.status.label})),
         el("span",{class:"cmp-sts"}, st(!!c.person,"person","Contact person"), st(!!c.phone,"phone","Mobile"), st(c.hasLoc,"pin","Location"))),
       el("span",{class:"cmp-fig"}, el("small",{class:c.jobs?"":"zero",text:`${c.jobs} ${c.jobs===1?"Job":"Jobs"}`}), money),
       cIc("chev",18));
@@ -3687,7 +3734,7 @@ function followupTransition(status,action){
     const tile = (cls, label, val) => el("div",{class:"cmp-tile "+cls}, el("small",{text:label}), el("b",{text:val}));
     return el("div",{class:"cmp-body"},
       el("div",{class:"cmp-sec"}, el("h4",{text:"Company Information"}), S.canWrite ? el("button",{type:"button",class:"cmp-pen","aria-label":`Edit ${c.name}`,onclick:()=>openCustomer(c.name)}, cIc("pen",18)) : null),
-      row("person","Contact person",c.person), row("phone","Mobile number",c.phone), row("pin","Location",locText), row("mail","Email",c.email), row("doc","TRN",c.trn),
+      row("person","Contact person",c.person), row("phone","Mobile number",c.phone), row("pin","Location",locText), row("mail","Email",c.email), row("doc","TRN",c.trn), row("hist","Credit days",`${c.credit} Days`), row("doc","Company ID",c.code), row("hist","Status",c.status.label),
       el("div",{class:"cmp-acts"}, act("phone","Call",c.phone?`tel:${c.phone}`:""), act("wa","WhatsApp",c.wa?`https://wa.me/${phoneDigits(c.wa)}`:""), act("nav","Navigate",nav)),
       el("div",{class:"cmp-sec"}, el("h4",{text:`Account Summary · ${per}`})),
       el("div",{class:"cmp-tiles"}, tile("n","Jobs",String(c.jobs)), tile("g","Billed · AED",aed(c.billed,{bare:1})), tile("a","Due · AED",aed(c.due,{bare:1}))),
@@ -3698,7 +3745,10 @@ function followupTransition(status,action){
   function cmpHistory(c){
     S.jobQ = c.name; const q = $("#jobQ"); if (q) q.value = c.name;
     if (cmp.period==="this") S.month = cmpToday().slice(0,7); else if (cmp.period==="last") S.month = shiftMonth(cmpToday().slice(0,7),-1);
-    cmp.keep = true; setTimeout(()=>goView("jobs"), 0);
+    cmp.keep = true; S.jobsFrom = {name:c.name};
+    if (curSheet) curSheet.close();
+    // A normal step forward, so the phone's Back button returns to this company. (A sheet closed earlier leaves one spare history entry; reuse it.)
+    if (onDummy){ onDummy = false; location.replace("#jobs"); } else location.hash = "jobs";
   }
   function renderCustListLegacy(){ renderLeadsBox(); cmpRenderTop(); }
   function openCustomer(name){
@@ -3709,42 +3759,35 @@ function followupTransition(status,action){
       name: inp("c_name", rec.name, {required:true, placeholder:"Company Name"}),
       email: inp("c_email", rec.email, {type:"email", placeholder:"accounts@company.com"}),
       trn: inp("c_trn", rec.trn, {placeholder:"15 digits, optional", inputmode:"numeric"}),
+      credit: inp("c_credit", rec.creditDays==null ? 20 : rec.creditDays, {type:"number", inputmode:"numeric", min:"0", max:"365", step:"1"}),
+      status: (() => { const s = el("select",{id:"c_status","aria-label":"Status"}, el("option",{value:"active",text:"Active"}), el("option",{value:"nonactive",text:"Non Active"})); s.value = rec.status==="nonactive" ? "nonactive" : "active"; s.setAttribute("data-native",""); return s; })(),
       address: inp("c_addr", rec.address, {placeholder:"Office / Billing Address"}),
       notes: el("textarea",{id:"c_notes",placeholder:"Payment habits, gate pass, who signs the timesheet…"}),
     };
     f.notes.value = rec.notes||"";
     let sites = (rec.sites||[]).map(x=>Object.assign({}, x));
-    // Contacts: every person you deal with, each with their own mobile, WhatsApp and email.
+    // Contact person: just a name and a mobile. Any extra contacts already saved on this company are kept untouched.
     let cts = ciContacts(rec).map(c => Object.assign({}, c, {id: c.legacy ? ciId() : c.id, legacy:undefined}));
-    if (!cts.length) cts.push({id:ciId(), name:"", role:"Purchasing", phone:"", whatsapp:"", email:"", primary:true, active:true});
+    let prim = cts.find(c=>c.primary && c.active!==false) || cts.find(c=>c.active!==false);
+    if (!prim){ prim = {id:ciId(), name:"", role:"Purchasing", phone:"", whatsapp:"", email:"", primary:true, active:true}; cts.unshift(prim); }
+    const oldPhone = prim.phone || "";
     const ctHost = el("div",{style:"display:grid;gap:10px"});
-    const ROLES = ["Purchasing","Accounts","Operations","Management","Site Contact","Other"];
     function drawContacts(){
-      ctHost.replaceChildren(...cts.map((c,i) => {
-        const nm = el("input",{value:c.name||"",placeholder:"Full Name","aria-label":"Contact Name",oninput:e=>{ c.name=e.target.value; }});
-        const role = el("select",{"aria-label":"Role","data-compact":"",onchange:e=>{ c.role=e.target.value; }}, ...ROLES.concat(ROLES.includes(c.role)||!c.role?[]:[c.role]).map(r=>el("option",{value:r,text:r,selected:(c.role||"Purchasing")===r})));
-        const ph = el("input",{type:"tel",inputmode:"tel",value:c.phone||"",placeholder:"05x xxx xxxx","aria-label":"Mobile",oninput:e=>{ c.phone=e.target.value; }});
-        const wa = el("input",{type:"tel",inputmode:"tel",value:c.whatsapp||"",placeholder:"Same As Mobile If Empty","aria-label":"WhatsApp",oninput:e=>{ c.whatsapp=e.target.value; }});
-        const em = el("input",{type:"email",value:c.email||"",placeholder:"name@company.com","aria-label":"Email",oninput:e=>{ c.email=e.target.value; }});
-        const pr = el("input",{type:"radio",name:"cf_primary",checked:!!c.primary,onchange:()=>{ cts.forEach(x=>x.primary=false); c.primary=true; }});
-        const rm = cts.length>1 ? el("button",{type:"button",class:"btn small",text:"Remove",onclick:()=>{ cts.splice(i,1); if (!cts.some(x=>x.primary)) cts[0].primary=true; drawContacts(); }}) : null;
-        return el("div",{class:"cf-ct"}, el("div",{class:"top"}, el("b",{text:`Contact ${i+1}`}), rm),
-          field("Name", nm), el("div",{class:"grid2"}, field("Role", role), field("Mobile", ph)), el("div",{class:"grid2"}, field("WhatsApp", wa), field("Email", em)),
-          el("label",{class:"check"}, pr, "Primary Contact"));
-      }), el("div",{}, el("button",{type:"button",class:"btn",text:"+ Add Another Contact",onclick:()=>{ cts.push({id:ciId(), name:"", role:"Purchasing", phone:"", whatsapp:"", email:"", primary:false, active:true}); drawContacts(); }})));
+      const nm = el("input",{id:"c_person",value:prim.name||"",placeholder:"Contact Person Name","aria-label":"Contact Person",autocomplete:"off",oninput:e=>{ prim.name = e.target.value; }});
+      const ph = el("input",{id:"c_mobile",type:"tel",inputmode:"tel",value:prim.phone||"",placeholder:"05x xxx xxxx","aria-label":"Mobile Number",oninput:e=>{ prim.phone = e.target.value; }});
+      const others = cts.filter(c=>c!==prim && c.active!==false).length;
+      ctHost.replaceChildren(el("div",{class:"grid2"}, field("Contact Person", nm), field("Mobile Number", ph)),
+        others ? el("p",{class:"note",style:"margin:0",text:`${others} more contact${others===1?"":"s"} saved on this company stay as they are.`}) : null);
     }
     function collectContacts(){
-      const out = [];
-      for (const c of cts){
-        const any = (c.name||"").trim() || (c.phone||"").trim() || (c.whatsapp||"").trim() || (c.email||"").trim();
-        if (!any) continue;
-        if (!(c.name||"").trim()){ err.textContent = "Every contact needs a name."; return null; }
-        const ph = normPhone(c.phone), wa = (c.whatsapp||"").trim() ? normPhone(c.whatsapp) : ph;
-        if (ph === null || wa === null){ err.textContent = `${c.name.trim()}: that number doesn't look right. Use 05x xxx xxxx or +country code.`; return null; }
-        if ((c.email||"").trim() && !/^\S+@\S+\.\S+$/.test(c.email.trim())){ err.textContent = `${c.name.trim()}: that email doesn't look right.`; return null; }
-        out.push(Object.assign({}, c, {name:c.name.trim(), role:c.role||"Purchasing", phone:ph||"", whatsapp:wa||"", email:(c.email||"").trim(), active:c.active!==false}));
-      }
-      if (out.length && !out.some(c=>c.primary && c.active!==false)) out[0].primary = true;
+      const name = (prim.name||"").trim(), raw = (prim.phone||"").trim();
+      if (raw && !name){ err.textContent = "Enter the contact person's name."; return null; }
+      const ph = raw ? normPhone(raw) : "";
+      if (ph === null){ err.textContent = "That mobile number doesn't look right. Use 05x xxx xxxx or +country code."; return null; }
+      prim.name = name; prim.phone = ph || "";
+      if (!prim.whatsapp || prim.whatsapp === oldPhone) prim.whatsapp = ph || "";
+      const out = cts.filter(c => c!==prim || name || ph).map(c => Object.assign({}, c));
+      if (out.length && !out.some(c=>c.primary && c.active!==false)){ const first = out.find(c=>c.active!==false) || out[0]; first.primary = true; }
       let seen = false; out.forEach(c => { if (c.primary){ if (seen) c.primary=false; seen = true; } });
       return out;
     }
@@ -3766,15 +3809,18 @@ function followupTransition(status,action){
         if (same && !dupAck){ dupAck = true; dupErr(`${same.name} already uses this mobile number. Save again to keep both.`, same.name); return false; } }
       const oldName = rec.name;
       const cc = collectContacts(); if (!cc) return false;
+      const crRaw = String(f.credit.value).trim(), cr = crRaw==="" ? 20 : Number(crRaw);
+      if (!Number.isInteger(cr) || cr < 0 || cr > 365){ err.textContent = "Credit days must be a whole number from 0 to 365."; return false; }
       const prim = cc.find(c=>c.primary && c.active!==false) || cc.find(c=>c.active!==false);
-      const data = Object.assign({}, rec, {name:nm, contacts:cc, contact:prim?prim.name:"", phone:prim?prim.phone:"", email:f.email.value.trim(), trn:f.trn.value.trim(), address:f.address.value.trim(), notes:f.notes.value.trim(), sites, updatedAt:new Date().toISOString()});
+      const data = Object.assign({}, rec, {name:nm, contacts:cc, contact:prim?prim.name:"", phone:prim?prim.phone:"", email:f.email.value.trim(), trn:f.trn.value.trim(), creditDays:cr, status:f.status.value, address:f.address.value.trim(), notes:f.notes.value.trim(), sites, updatedAt:new Date().toISOString()});
       delete data.id;
       try {
         const id = await put("customers", rec.id||null, data);
         rec = Object.assign({id}, data);
         let moved = 0;
         if (oldName && oldName !== nm){
-          for (const j of S.jobs.filter(j=>j.customer===oldName)){ const d=Object.assign({}, j, {customer:nm}); delete d.id; await put("jobs", j.id, d); moved++; }
+          for (const j of S.jobs.filter(j=>j.customer===oldName || (id && j.customerId===id))){ const d=Object.assign({}, j, {customer:nm, customerId:id}); delete d.id; await put("jobs", j.id, d); moved++; }
+          for (const m of (S.members||[]).filter(m=>m.role==="customer" && m.customer===oldName)){ try { await S.db.collection("members").doc(m.id).update({customer:nm}); } catch(_){} }
         }
         err.textContent = ""; toast(msg || (moved ? `Saved · renamed on ${moved} job${moved===1?"":"s"}` : "Company Saved"));
         return true;
@@ -3829,8 +3875,8 @@ function followupTransition(status,action){
     const sec = (n, title, sub, ...kids) => el("section",{class:"cf-sec"}, el("h3",{}, el("b",{text:String(n)}), title), sub?el("p",{class:"sub",text:sub}):null, ...kids);
     drawContacts();
     const form = el("form",{style:"display:grid;gap:12px"},
-      sec(1, "Company", "Name as it should appear on invoices.", field("Company Name", f.name), el("div",{class:"grid2"}, field("TRN", f.trn), field("Company Email", f.email)), field("Billing Address", f.address)),
-      sec(2, "Contacts", "Everyone you deal with. Mark one as primary.", ctHost),
+      sec(1, "Company", "Name as it should appear on invoices.", el("div",{class:"sub",style:"font-weight:700"},"Company ID: "+(rec.code||"Given when you save")), field("Company Name", f.name), el("div",{class:"grid2"}, field("TRN", f.trn), field("Credit Days", f.credit)), field("Status", f.status), field("Company Email", f.email), field("Billing Address", f.address)),
+      sec(2, "Contact Person", "Who you deal with at this company.", ctHost),
       sec(3, "Sites & Locations", "Where the forklift works. Pin each site with GPS while you are there.", sitesHost),
       sec(4, "Notes", "Payment habits, gate pass, who signs the timesheet.", f.notes),
       err, actions,
@@ -4020,7 +4066,7 @@ function followupTransition(status,action){
       delete data.id;
       save.disabled = true;
       try {
-        if (f.customer.isNew() && !(freshPin && loc)) await addName("customers", cust);
+        if (f.customer.isNew() && !(freshPin && loc)){ const nid = await addName("customers", cust); if (nid) data.customerId = nid; }
         if (f.operator.isNew()) await addName("operators", op);
         let siteMsg = "";
         if (freshPin && loc){
@@ -4305,6 +4351,11 @@ function followupTransition(status,action){
   const addCreated = (box, r) => { const c = createdLine(r); if (c) box.append(c); };
   async function put(coll, id, data){
     if (!S.db) throw {code:"none"};
+    // Every company gets one permanent ID (C-0001…). An existing company keeps the ID it already has.
+    if (coll==="customers" && data && !data.code){ const ex = id && S.customers.find(c=>c.id===id); data = Object.assign({}, data, {code:(ex && ex.code) || await nextCustCode()}); }
+    // A job remembers which company it belongs to by that company's record, so renaming a company never splits its history.
+    // Only on create, or by the owner: operators may only update a few fields of a saved job.
+    if (coll==="jobs" && data && data.customer && !data.customerId && (!id || ROLE()==="owner")){ const cr = custRecord(data.customer); if (cr) data = Object.assign({}, data, {customerId:cr.id}); }
     if (!id && STAMPED.includes(coll) && data && !data.createdAt) data = Object.assign({}, data, {createdAt:new Date().toISOString(), createdBy:data.createdBy||myEmail(), createdByName:myName()});
     const ref = id ? S.db.collection(coll).doc(id) : S.db.collection(coll).doc();
     try { await ref.set(data); }
@@ -5479,7 +5530,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (curSheet) curSheet.close();
     if (v===home){ if (tabState()) history.back(); else if (S.view!==home) location.replace("#"+home); return; }
     if (v===S.view && !onDummy) return;
-    if (tabState() || onDummy) location.replace("#"+v);
+    // A sheet closed by code leaves one spare history entry. Overwrite it, and clear the flag first so the Back handler doesn't also step back.
+    if (tabState() || onDummy){ onDummy = false; location.replace("#"+v); }
     else { location.hash = v; }
   }
   window.dlGoHome = () => goView(homeView());
@@ -5493,7 +5545,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
     e.preventDefault(); goView(a.dataset.v);
   }));
-  $("#hdrBack").addEventListener("click", ()=>goView(homeView()));
+  $("#hdrBack").addEventListener("click", ()=>{ if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
     if (h && h!==homeView() && views().includes(h)) { try { history.replaceState(null,"","#"+homeView()); history.pushState({dlTab:1},"","#"+h); } catch(_){} } }
   try { $("#periodSel").setAttribute("data-compact",""); enhanceSelect($("#periodSel")); } catch(_){}
@@ -5927,9 +5979,9 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       subTasks(db, false);
       return;
     }
-    db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache){ S.loaded.jobs=true; syncInvCounter(); syncCustomers(); } ok(); render(); }, fail);
+    db.collection("jobs").onSnapshot(s=>{ S.jobs=toList(s); if(!s.metadata.fromCache){ S.loaded.jobs=true; syncInvCounter(); syncCustomers(); syncCustIds(); } ok(); render(); }, fail);
     db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, fail);
-    db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); if(!s.metadata.fromCache){ S._custLoaded=true; syncCustomers(); } render(); }, fail);
+    db.collection("customers").onSnapshot(s=>{ S.customers=toList(s); if(!s.metadata.fromCache){ S._custLoaded=true; syncCustomers(); syncCustIds(); } render(); }, fail);
     db.collection("expenseTypes").onSnapshot(s=>{ S.expenseTypes=toList(s); render(); }, fail);
     db.collection("operators").onSnapshot(s=>{ S.operators=toList(s); render(); }, fail);
     db.collection("machines").onSnapshot(s=>{ S.machines=toList(s); if(!s.metadata.fromCache) syncMachineCodes(); render(); }, fail);
