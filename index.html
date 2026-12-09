@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796816871">
+<meta name="dl-build" content="1796820921">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -835,6 +835,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mpk .cact{display:flex;gap:8px;margin-top:12px}
 .mpk .cb{flex:1;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:99px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
 .mpk .cb.p{background:#c6f135;color:#0d3b44;border-color:#c6f135}
+.createdby{margin:16px 0 4px;text-align:center;font-size:11px;color:var(--muted);opacity:.75}
 .refdot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8a02e;border:2px solid var(--hdr)}
 .refdot[hidden]{display:none}
 #refBtn.spin svg{animation:refspin .8s linear infinite}
@@ -1631,6 +1632,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         close(); toast(isNew ? (who===me ? "Task Saved" : `Task Given To ${data.assigneeName||whoName(who)}`) : "Task Updated");
       } catch(ex){ toast(writeErr(ex)); }
     });
+    addCreated(form, isNew?null:t);
     const close = sheet(isNew ? "New Task" : (mineToEdit ? "Edit Task" : "Task"), form);
     if (isNew) setTimeout(()=>f.title.focus(), 250);
   }
@@ -2975,6 +2977,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       (rec.name && st.jobs.length) ? el("h3",{style:"margin:8px 0 0;font-size:16px",text:"Recent Jobs"}) : null,
       (rec.name && st.jobs.length) ? hist : null);
     form.addEventListener("submit", async e => { e.preventDefault(); save.disabled=true; if (await saveAll()) close(); else save.disabled=false; });
+    addCreated(form, isNew?null:rec);
     const close = sheet(isNew ? "New Customer" : rec.name, form);
   }
 
@@ -3178,6 +3181,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         if (isNew && !autoLoc && autoP) autoP.then(x=>{ if (x && S.db) S.db.collection("jobs").doc(id).update({logLoc:x}).catch(()=>{}); }); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
+    addCreated(form, isNew?null:j);
     const close = sheet(isNew?"Log A Job":"Job Details", form);
   }
 
@@ -3227,6 +3231,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         await put("expenses", isNew?null:e.id, data); close(); toast(isNew?"Expense Saved":"Expense Updated"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
+    addCreated(form, isNew?null:e);
     const close = sheet(isNew?"Log An Expense":"Expense Details", form);
   }
 
@@ -3378,6 +3383,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       try { await put("operators", isNew?null:o.id, data); close(); toast("Operator Saved"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
+    addCreated(form, isNew?null:o);
     const close = sheet(isNew?"Add An Operator":"Edit Operator", form);
   }
 
@@ -3414,6 +3420,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         await put("machines", id, data); close(); toast("Fleet Updated");
       } catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
+    addCreated(form, isNew?null:m);
     const close = sheet(isNew?"Add A Forklift":"Edit Forklift", form);
   }
 
@@ -3427,8 +3434,18 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks"];
+  function createdLine(r){
+    if (!r) return null;
+    const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
+    if (!nm && !at) return null;
+    let when = ""; if (at){ const d = new Date(at); if (!isNaN(d)) when = d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) + ", " + d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }
+    return el("div",{class:"createdby",text:["Created By " + (nm || "Unknown"), when].filter(Boolean).join(" · ")});
+  }
+  const addCreated = (box, r) => { const c = createdLine(r); if (c) box.append(c); };
   async function put(coll, id, data){
     if (!S.db) throw {code:"none"};
+    if (!id && STAMPED.includes(coll) && data && !data.createdAt) data = Object.assign({}, data, {createdAt:new Date().toISOString(), createdBy:data.createdBy||myEmail(), createdByName:myName()});
     const ref = id ? S.db.collection(coll).doc(id) : S.db.collection(coll).doc();
     try { await ref.set(data); }
     catch(ex){ if (ex && ex.code==="unavailable"){ await new Promise(r=>setTimeout(r,600+Math.random()*600)); await ref.set(data); } else throw ex; }
@@ -4109,6 +4126,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       delete data.id; if (isNew){ data.createdAt = data.updatedAt; data.createdBy = myEmail(); }
       try { if (custSel && custSel.isNew()) await addName("customers", c); await put("equipment", isNew?null:e.id, data); close(); toast(isNew?"Machine Added":"Saved"); } catch(ex){ err.textContent = writeErr(ex); }
     });
+    addCreated(form, isNew?null:e);
     const close = sheet(isNew ? "Add A Machine" : (e.name||"Machine"), form);
   }
   function renderMachines(){
@@ -4217,7 +4235,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
               close(); toast(exists ? `${l.company} is already a customer. Lead marked done.` : `${l.company} added to Customers`);
             } catch(ex){ toast(writeErr(ex)); } }}) : null,
           owner ? (()=>{ const d = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(d, async()=>{ await remove("leads", l.id); close(); toast("Lead Deleted"); }); return d; })() : null));
-      const close = sheet(l.company||"Lead", body);
+      addCreated(body, l);
+    const close = sheet(l.company||"Lead", body);
       return;
     }
     const inp = (id, extra) => el("input", Object.assign({id}, extra));
