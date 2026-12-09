@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796811965">
+<meta name="dl-build" content="1796814658">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -821,6 +821,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mpk .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mpk .mc{border:0;text-align:center;padding:14px 0;border-radius:14px;font-size:14px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-family:inherit}
 .mpk .mc.on{background:#c6f135;color:#0d3b44;font-weight:700}
+.repcard{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:14px;background:var(--hdr);color:#fff;text-align:left;cursor:pointer;font-family:inherit}
+.repic{width:42px;height:42px;border-radius:12px;background:var(--hl);color:var(--hdr);display:grid;place-items:center;flex:none}
+.rept{flex:1;min-width:0;display:flex;flex-direction:column}.rept b{font-size:15px}.rept small{font-size:12px;opacity:.75}
+.repgo{background:var(--hl);color:var(--hdr);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.repcard:disabled{opacity:.6}
 .refdot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8a02e;border:2px solid var(--hdr)}
 .refdot[hidden]{display:none}
 #refBtn.spin svg{animation:refspin .8s linear infinite}
@@ -900,6 +905,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             <div class="legend"><span style="--c:var(--data)">Revenue</span><span class="owner-only" style="--c:var(--muted)">Costs</span><span class="owner-only" style="--c:var(--good)">Surplus (green) / loss (red) below each month</span></div>
           </div>
         </div>
+        <div class="owner-only" data-rep="1" style="order:0;margin:0 0 12px"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">PDF</small></span><span class="repgo">Create PDF</span></button></div>
         <div data-acc="jobsmo" style="order:1">
           <div class="sechead"><h2 id="jobsH">Jobs Per Month</h2>
             <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button></div>
@@ -1955,6 +1961,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     $("#trend").innerHTML = s;
     $("#r6").setAttribute("aria-pressed", n===6); $("#r12").setAttribute("aria-pressed", n===12);
     renderJobsTrend();
+    { const rs=$("#repSub"); if (rs && !$("#repBtn").disabled) rs.textContent = monthName(S.month)+" · PDF"; }
   }
 
   function renderJobsTrend(){
@@ -4573,8 +4580,238 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       btn.addEventListener("click", ()=>{ const o = !box.classList.contains("open"); set(o); st[key]=o; try { localStorage.setItem("dl_acc", JSON.stringify(st)); } catch(e){} });
     });
   })();
+  (function(){ const b=$("#repBtn"); if(!b) return; b.addEventListener("click", async ()=>{ b.disabled=true; const sub=$("#repSub"); const old=sub.textContent; sub.textContent="Creating..."; try{ await window.dlMakeReport(S.month); } finally { b.disabled=false; sub.textContent=old; } }); })();
   $("#periodSel").addEventListener("change", e=>{ S.period = e.target.value; S.month = S.period==="lastmonth" ? shiftMonth(thisMonth(),-1) : thisMonth(); render(); });
   $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.month=e.target.value; render();} });
+
+  // =====================================================================
+  // FULL ANALYSIS REPORT (PDF, built in the app; no outside libraries)
+  // =====================================================================
+  (function(){
+    const PW=595.28, PH=841.89, MG=40, CW=PW-MG*2;
+    const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+    let C={dark:"#0d3b44",lime:"#c6f135",limeSoft:"#eef9c9",grey:"#f1f5f6",line:"#d3dcde",text:"#16303a",muted:"#6a7f85",good:"#2f7d32",bad:"#b3261e",warn:"#b26a00"};
+    const asc = s => String(s==null?"":s).replace(/[–—−]/g,"-").replace(/[·•]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e]/g,"");
+    const pe = s => asc(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+    const tw = (s,z,b) => { let w=0; for (const ch of asc(s)){ const c=ch.charCodeAt(0); w+=HW[c-32]||556; } return w*z/1000*(b?1.06:1); };
+    const rgb = h => { const n=parseInt(h.slice(1),16); return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(" "); };
+    const f0 = n => Math.round(Number(n)||0).toLocaleString("en-US");
+    const money = n => (n<0?"-":"")+"AED "+f0(Math.abs(n));
+    const pctOf = (a,b) => b ? Math.round(a/b*100) : 0;
+    const chg = (a,b) => b ? Math.round((a-b)/Math.abs(b)*100) : null;
+    const chgTxt = (a,b,w) => { const c=chg(a,b); return c==null ? "no comparison with "+w : (c>=0?"up ":"down ")+Math.abs(c)+"% on "+w; };
+
+    function Doc(title,logo,co){
+      this.pages=[]; this.cur=null; this.y=0; this.title=title; this.logo=logo; this.co=co||"DreamLifts";
+      this.newPage=()=>{ this.cur=[]; this.pages.push(this.cur); this.y=MG+30; this.header(); };
+      this.header=()=>{ this.rect(0,0,PW,22,{fill:C.dark}); this.rect(0,22,PW,3,{fill:C.lime});
+        if (this.logo){ this.img(MG,3,16,16); } this.text(MG+(this.logo?22:0),15,this.co,{size:10,bold:1,color:"#ffffff"}); this.text(PW-MG,15,this.title,{size:9,color:"#ffffff",align:"r"}); };
+      this.rect=(x,yt,w,h,o)=>{ o=o||{}; let s=""; if (o.fill) s+=rgb(o.fill)+" rg "; if (o.stroke) s+=rgb(o.stroke)+" RG "+(o.lw||0.6)+" w ";
+        s+=`${x.toFixed(2)} ${(PH-yt-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${o.fill&&o.stroke?"B":o.fill?"f":"S"}\n`; this.cur.push(s); };
+      this.line=(x1,y1,x2,y2,col,lw)=>{ this.cur.push(`${rgb(col||C.line)} RG ${lw||0.6} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S\n`); };
+      this.img=(x,yt,w,h)=>{ this.cur.push(`q ${w} 0 0 ${h} ${x.toFixed(2)} ${(PH-yt-h).toFixed(2)} cm /Im1 Do Q\n`); };
+      this.poly=(pts,col,lw)=>{ let s=`${rgb(col)} RG ${lw||1.6} w 1 j 1 J `; pts.forEach((p,i)=>{ s+=`${p[0].toFixed(2)} ${(PH-p[1]).toFixed(2)} ${i?"l":"m"} `; }); this.cur.push(s+"S\n"); };
+      this.dot=(cx,cy,r,fill,stroke)=>{ const k=0.5523*r, X=cx, Y=PH-cy; let s=`${rgb(fill)} rg ${rgb(stroke)} RG 1.4 w ${X+r} ${Y} m ${X+r} ${Y+k} ${X+k} ${Y+r} ${X} ${Y+r} c ${X-k} ${Y+r} ${X-r} ${Y+k} ${X-r} ${Y} c ${X-r} ${Y-k} ${X-k} ${Y-r} ${X} ${Y-r} c ${X+k} ${Y-r} ${X+r} ${Y-k} ${X+r} ${Y} c B\n`; this.cur.push(s); };
+      this.text=(x,yb,s,o)=>{ o=o||{}; const z=o.size||10; s=asc(s); let px=x; const w=tw(s,z,o.bold); if (o.align==="r") px=x-w; else if (o.align==="c") px=x-w/2;
+        this.cur.push(`BT ${rgb(o.color||C.text)} rg /${o.bold?"F2":"F1"} ${z} Tf ${px.toFixed(2)} ${(PH-yb).toFixed(2)} Td (${pe(s)}) Tj ET\n`); };
+      this.wrap=(s,w,z,b)=>{ const out=[]; String(s).split("\n").forEach(par=>{ let line=""; par.split(/\s+/).forEach(wd=>{ const t=line?line+" "+wd:wd; if (tw(t,z,b)>w && line){ out.push(line); line=wd; } else line=t; }); out.push(line); }); return out; };
+      this.need=h=>{ if (this.y+h>PH-46) this.newPage(); };
+      this.para=(s,x,w,o)=>{ o=o||{}; const z=o.size||10, lh=z*1.45, ls=this.wrap(s,w,z,o.bold); ls.forEach((l,i)=>{ this.need(lh); this.text(x,this.y+z,l,{size:z,bold:o.bold,color:o.color}); this.y+=lh; }); };
+      this.save=()=>{
+        const n=this.pages.length, objs=[]; const add=s=>{ objs.push(s); return objs.length; };
+        add("<< /Type /Catalog /Pages 2 0 R >>"); add(""); const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+        let imId=0; if (this.logo){ const bs=this.logo.bytes; let bin=""; for (let i=0;i<bs.length;i+=8192) bin+=String.fromCharCode.apply(null,bs.subarray(i,i+8192)); imId=add(`<< /Type /XObject /Subtype /Image /Width ${this.logo.w} /Height ${this.logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`); }
+        const kids=[]; this.pages.forEach((p,i)=>{ const body=p.join("")+`BT ${rgb(C.muted)} rg /F1 8 Tf ${(PW/2-14).toFixed(2)} 22 Td (Page ${i+1} of ${n}) Tj ET\n`+`BT ${rgb(C.muted)} rg /F1 8 Tf ${MG} 22 Td (${pe(this.co+" - "+this.title)}) Tj ET\n`;
+          const cid=add(`<< /Length ${body.length} >>\nstream\n${body}endstream`); const pid=add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${imId?` /XObject << /Im1 ${imId} 0 R >>`:""} >> /Contents ${cid} 0 R >>`); kids.push(pid+" 0 R"); });
+        objs[1]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${n} >>`;
+        let out="%PDF-1.4\n", offs=[]; objs.forEach((o,i)=>{ offs.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`; });
+        const xr=out.length; out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+        const u=new Uint8Array(out.length); for (let i=0;i<out.length;i++) u[i]=out.charCodeAt(i)&255; return new Blob([u],{type:"application/pdf"});
+      };
+      this.newPage();
+    }
+
+    // ---- building blocks ----
+    function head(d,num,title){ d.need(70); d.y+=10; d.rect(MG,d.y,5,20,{fill:C.lime}); d.text(MG+12,d.y+15,num+". "+title,{size:15,bold:1,color:C.dark}); d.y+=30; }
+    function box(d,label,paras,fill,labCol){ const w=CW-20, items=Array.isArray(paras)?paras:[paras]; let lines=[]; items.forEach(p=>{ d.wrap(p,w-(Array.isArray(paras)&&paras.length>1?10:0),9.5).forEach((l,i)=>lines.push({l,b:i===0&&Array.isArray(paras)&&paras.length>1})); });
+      const h=26+lines.length*13.5; d.need(h+8); d.rect(MG,d.y,CW,h,{fill}); d.text(MG+10,d.y+16,label,{size:9.5,bold:1,color:labCol||C.dark});
+      let yy=d.y+31; lines.forEach(o=>{ if (o.b) d.text(MG+10,yy,"-",{size:9.5,bold:1,color:C.dark}); d.text(MG+10+(Array.isArray(paras)&&paras.length>1?10:0),yy,o.l,{size:9.5}); yy+=13.5; }); d.y+=h+10; }
+    function tiles(d,arr){ const n=arr.length, per=3, w=(CW-(per-1)*8)/per, h=52; for (let i=0;i<n;i+=per){ d.need(h+8); arr.slice(i,i+per).forEach((t,j)=>{ const x=MG+j*(w+8); d.rect(x,d.y,w,h,{fill:C.grey}); d.text(x+9,d.y+14,t.l,{size:8.5,color:C.muted}); d.text(x+9,d.y+33,t.v,{size:14,bold:1,color:t.c||C.dark}); if (t.s) d.text(x+9,d.y+46,t.s,{size:8,color:t.sc||C.muted}); }); d.y+=h+8; } }
+    function table(d,cols,rows,o){ o=o||{}; const rh=19; d.need(Math.min(rows.length+1,16)*rh+10); let x=MG; const xs=cols.map(c=>{ const p=x; x+=c.w*CW; return p; });
+      const hdr=()=>{ d.rect(MG,d.y,CW,rh,{fill:C.dark}); cols.forEach((c,i)=>{ const w=c.w*CW; d.text(c.a==="r"?xs[i]+w-6:xs[i]+6,d.y+13,c.h,{size:8.5,bold:1,color:"#ffffff",align:c.a==="r"?"r":"l"}); }); d.y+=rh; };
+      hdr(); rows.forEach((r,ri)=>{ if (d.y+rh>PH-46){ d.newPage(); hdr(); } if (ri%2) d.rect(MG,d.y,CW,rh,{fill:"#f7f9fa"});
+        cols.forEach((c,i)=>{ const w=c.w*CW; let v=r[i], col=C.text, bold=0; if (v&&typeof v==="object"){ col=v.c||col; bold=v.b; v=v.t; } v=String(v==null?"":v); while (v.length>3 && tw(v,9,bold)>w-10) v=v.slice(0,-1);
+          d.text(c.a==="r"?xs[i]+w-6:xs[i]+6,d.y+13,v,{size:9,color:col,bold,align:c.a==="r"?"r":"l"}); });
+        d.line(MG,d.y+rh,MG+CW,d.y+rh,C.line,0.4); d.y+=rh; }); d.y+=8; }
+    function lineChart(d,labels,vals,o){ o=o||{}; const h=o.h||110, w=o.w||CW, x0=MG+(o.dx||0)+34, x1=MG+(o.dx||0)+w-10, yT=d.y+16, yB=d.y+h-18; const mx=Math.max(1,...vals), top=niceUp(mx), st=(x1-x0)/vals.length; d.text(MG+(o.dx||0),d.y+8,o.title||"",{size:9,bold:1,color:C.dark});
+      for (let k=0;k<=3;k++){ const v=top*k/3, yy=yB-(yB-yT)*k/3; d.line(x0,yy,x1,yy,C.line,0.4); d.text(x0-5,yy+3,f0(v),{size:7.5,color:C.muted,align:"r"}); }
+      const pts=vals.map((v,i)=>[x0+st*i+st/2,yB-(yB-yT)*v/top]); d.poly(pts,C.dark,1.8);
+      pts.forEach((p,i)=>{ const last=i===vals.length-1; d.dot(p[0],p[1],last?4:3,last?C.lime:"#ffffff",C.dark); d.text(p[0],p[1]-7,f0(vals[i]),{size:7.5,bold:1,align:"c"}); d.text(p[0],yB+11,labels[i],{size:8,color:C.muted,align:"c",bold:last}); }); }
+    function barChart(d,labels,vals,o){ o=o||{}; const h=o.h||110, w=o.w||CW, x0=MG+(o.dx||0)+34, x1=MG+(o.dx||0)+w-10, yT=d.y+16, yB=d.y+h-18; const mx=Math.max(1,...vals), top=niceUp(mx), st=(x1-x0)/vals.length, bw=Math.min(30,st*0.6); d.text(MG+(o.dx||0),d.y+8,o.title||"",{size:9,bold:1,color:C.dark});
+      for (let k=0;k<=3;k++){ const v=top*k/3, yy=yB-(yB-yT)*k/3; d.line(x0,yy,x1,yy,C.line,0.4); d.text(x0-5,yy+3,f0(v),{size:7.5,color:C.muted,align:"r"}); }
+      vals.forEach((v,i)=>{ const last=i===vals.length-1, bh=(yB-yT)*v/top, cx=x0+st*i+st/2; d.rect(cx-bw/2,yB-bh,bw,Math.max(bh,0.8),{fill:last?C.lime:C.dark,stroke:last?C.dark:null}); d.text(cx,yB-bh-4,f0(v),{size:7.5,bold:1,align:"c"}); d.text(cx,yB+11,labels[i],{size:8,color:C.muted,align:"c",bold:last}); }); }
+    function hbars(d,rows,fmt){ d.need(rows.length*18+8); const lw=150, bx=MG+lw, bw=CW-lw-70; const mx=Math.max(1,...rows.map(r=>r[1])); rows.forEach(r=>{ d.need(18); d.text(MG,d.y+11,r[0],{size:9}); d.rect(bx,d.y+3,bw,9,{fill:C.grey}); d.rect(bx,d.y+3,Math.max(1,bw*r[1]/mx),9,{fill:r[2]||C.dark}); d.text(bx+bw+6,d.y+11,fmt?fmt(r[1]):f0(r[1]),{size:9,bold:1}); d.y+=18; }); d.y+=6; }
+    function niceUp(v){ if (v<=4) return 4; const mag=Math.pow(10,Math.floor(Math.log10(v))); const s=[1,2,2.5,3,4,5,6,8,10].map(k=>k*mag).find(k=>k>=v); return Math.ceil(s/3)*3; }
+    function pad2(n){ return String(n).padStart(2,"0"); }
+
+    // ---- the report ----
+    function mix(h,t){ const n=parseInt(h.slice(1),16), c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*t)); return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join(""); }
+    function loadLogo(){ return new Promise(res=>{ try{ const im=new Image(); im.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=240; cv.height=240; const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,240,240); const k=Math.min(220/im.width,220/im.height); x.drawImage(im,(240-im.width*k)/2,(240-im.height*k)/2,im.width*k,im.height*k); const b64=cv.toDataURL("image/jpeg",0.92).split(",")[1], bin=atob(b64), u=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); res({bytes:u,w:240,h:240}); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=LOGO_FULL; }catch(e){ res(null); } }); }
+    function buildReport(m,logo){
+      const pal=palColors(), st=settings(); C=Object.assign({},C,{dark:pal.hdr||"#0d3b44",lime:pal.hl||"#c6f135",limeSoft:mix(pal.hl||"#c6f135",0.8),grey:mix(pal.hdr||"#0d3b44",0.94)});
+      const ms=monthStats(m), prevM=shiftMonth(m,-1), pms=monthStats(prevM), name=monthName(m), pname=monthName(prevM);
+      const cur=m===thisMonth(), dayN=cur?Number(todayISO().slice(8)):daysIn(m), dim=daysIn(m), partial=cur&&dayN<dim;
+      const mj=S.jobs.filter(j=>(j.date||"").startsWith(m)), rev=ms.rev, cost=ms.cost, np=rev-cost, margin=rev?Math.round(np/rev*100):0;
+      const paidAmt=mj.filter(j=>j.paid).reduce((s,j)=>s+jobAmount(j),0), unpaidM=rev-paidAmt, recv=receivables(), owedAll=recv.reduce((s,r)=>s+r.amt,0);
+      const fleetT=targetFor(m), nAct=ms.active.length||1, tEach=fleetT/nAct;
+      const d=new Doc("Full Analysis Report - "+name,logo,st.name||"DreamLifts");
+      const tips=[]; const tip=(p,sec,t)=>tips.push({p,sec,t});
+
+      // cover block
+      d.rect(MG,d.y,CW,118,{fill:C.dark}); d.rect(MG,d.y+118,CW,4,{fill:C.lime});
+      if (logo){ d.rect(MG+14,d.y+14,90,90,{fill:"#ffffff"}); d.img(MG+16,d.y+16,86,86); }
+      const tx=MG+(logo?122:18);
+      d.text(tx,d.y+30,(st.name||"DreamLifts").toUpperCase(),{size:10,bold:1,color:C.lime}); d.text(tx,d.y+56,"Full Analysis Report",{size:23,bold:1,color:"#ffffff"});
+      d.text(tx,d.y+80,name,{size:17,bold:1,color:C.lime}); d.text(tx,d.y+99,"360 Degree View"+(partial?"  |  Month in progress, day "+dayN+" of "+dim:""),{size:9.5,color:"#cfe0e3"}); d.y+=134;
+      { const co=[st.legalName?"Operated by "+st.legalName:"",st.address||"",st.phone?"Phone: "+st.phone:"",st.licence?"Trade Licence: "+st.licence:"",st.trn?"TRN: "+st.trn:""].filter(Boolean);
+        d.rect(MG,d.y,CW,38,{fill:C.grey}); const l1=co.slice(0,2).join("   |   "), l2=co.slice(2).concat(["Prepared on "+fmtDate(todayISO())]).join("   |   "); d.text(MG+10,d.y+15,l1,{size:9}); d.text(MG+10,d.y+29,l2,{size:9,color:C.muted}); d.y+=50; }
+      if (partial) box(d,"Please Note",["This month is not finished yet. Revenue only covers "+dayN+" of "+dim+" days, but costs such as salaries and fixed costs are charged for the full month. Profit will look lower than it really is until the month ends. For a fair judgement, read this report again after month end."],C.limeSoft);
+
+      // 1 summary
+      head(d,1,"Month Summary");
+      tiles(d,[
+        {l:"Revenue",v:money(rev),s:chgTxt(rev,pms.rev,pname),sc:rev>=pms.rev?C.good:C.bad},
+        {l:"Total Jobs",v:String(mj.length),s:chgTxt(mj.length,pms.jobs.length,pname),sc:mj.length>=pms.jobs.length?C.good:C.bad},
+        {l:"Collected From "+monthName(m,true)+" Jobs",v:money(paidAmt),s:pctOf(paidAmt,rev)+"% of revenue"},
+        {l:"Unpaid For The Month",v:money(unpaidM),c:unpaidM>0?C.warn:C.good,s:"Total owed (all months): "+money(owedAll)},
+        {l:"Total Costs",v:money(cost),s:chgTxt(cost,pms.cost,pname)},
+        {l:"Net Profit",v:money(np),c:np<0?C.bad:C.good,s:"Margin "+margin+"%  |  Target "+money(fleetT)} ]);
+      box(d,"What This Shows",[name+": "+mj.length+" jobs were done and AED "+f0(rev)+" was billed, "+chgTxt(rev,pms.rev,pname)+". Of this, AED "+f0(paidAmt)+" ("+pctOf(paidAmt,rev)+"%) is paid and AED "+f0(unpaidM)+" is still unpaid. Costs were AED "+f0(cost)+" so the month shows a "+(np>=0?"profit":"loss")+" of AED "+f0(Math.abs(np))+(rev?" ("+margin+"% of revenue)":"")+(ms.svcRev?". Repair and service work brought in AED "+f0(ms.svcRev)+".":".")],C.grey);
+      { const g=[]; if (np<0&&partial){ g.push("Do not worry yet about the loss: only "+dayN+" days of revenue are in, while full-month costs are already counted."); tip("Medium",1,"Check profit again at month end, because this month is still in progress."); }
+        else if (np<0){ g.push("The month made a loss. Revenue did not cover costs. Review rates and the biggest cost lines in section 7."); tip("High",1,"Month made a loss of AED "+f0(-np)+". Review hire rates and the biggest costs."); }
+        else if (np<fleetT){ g.push("Profit is positive but AED "+f0(fleetT-np)+" below the target of AED "+f0(fleetT)+". Look for extra hire days or a small rate increase."); tip("Medium",1,"Profit is AED "+f0(fleetT-np)+" below the monthly target."); }
+        else { g.push("Target met. Keep the same routine and protect this level next month."); tip("Good",1,"Profit target was met this month."); }
+        if (unpaidM>0) g.push("AED "+f0(unpaidM)+" of this month's work is unpaid. Collect it early, before it becomes old debt.");
+        if (pms.rev&&chg(rev,pms.rev)<-15&&!partial) g.push("Revenue fell by more than 15% against last month. Find out which customers hired less.");
+        box(d,"Guidance",g,C.limeSoft); }
+
+      // 2 trend
+      head(d,2,"Six Month Trend");
+      const ms6=[]; for (let i=5;i>=0;i--) ms6.push(shiftMonth(m,-i)); const st6=ms6.map(x=>monthStats(x)), labs=ms6.map(x=>monthName(x,true));
+      const dd=Math.min(dayN,28), sameD=ms6.map(x=>S.jobs.filter(j=>{ const q=j.date||""; return q.startsWith(x)&&Number(q.slice(8,10))<=dayN; }).length);
+      d.need(130); lineChart(d,labs,st6.map(s=>s.rev),{title:"Revenue (AED)",w:CW/2-6,h:120}); lineChart(d,labs,st6.map(s=>s.jobs.length),{title:"Jobs Each Month",w:CW/2-6,h:120,dx:CW/2+6}); d.y+=128;
+      table(d,[{h:"Month",w:.19},{h:"Jobs",w:.13,a:"r"},{h:"Jobs 1st-"+dayN+"th",w:.16,a:"r"},{h:"Revenue",w:.18,a:"r"},{h:"Costs",w:.17,a:"r"},{h:"Net Profit",w:.17,a:"r"}],
+        ms6.map((x,i)=>[{t:monthName(x,true),b:x===m},st6[i].jobs.length,sameD[i],money(st6[i].rev),money(st6[i].cost),{t:money(st6[i].rev-st6[i].cost),c:(st6[i].rev-st6[i].cost)<0?C.bad:C.good}]));
+      { const full=ms6.map((x,i)=>({x,r:st6[i].rev,j:st6[i].jobs.length})).filter(o=>o.r>0), best=full.slice().sort((a,b)=>b.r-a.r)[0], low=full.filter(o=>o.x!==m||!partial).sort((a,b)=>a.r-b.r)[0];
+        const sd=sameD[5], sdp=sameD[4];
+        box(d,"What This Shows",[best?("The strongest month in this period was "+monthName(best.x)+" with AED "+f0(best.r)+" and "+best.j+" jobs."+(low&&low.x!==best.x?" The weakest was "+monthName(low.x)+" with AED "+f0(low.r)+".":"")):"There is not enough job history to compare months yet.","Same-day view: by the "+dayN+"th, "+name+" has "+sd+" jobs, compared with "+sdp+" jobs by the same day of "+pname+" ("+(sdp?chgTxt(sd,sdp,pname):"no jobs recorded then")+"). This is the fairest way to compare a month that is still running."],C.grey);
+        const g=[]; if (sdp&&sd<sdp*0.8){ g.push("This month is running more than 20% behind the same days of last month. Call your regular customers this week."); tip("Medium",2,"Jobs are more than 20% behind the same days last month."); }
+        else if (sdp&&sd>=sdp){ g.push("This month is running at or above last month's pace. Keep your regular customers happy and ask them for forward bookings."); tip("Good",2,"Job pace is at or above last month."); }
+        g.push("Look at your quietest month and plan for it: offer monthly contracts or discounts for long hire so forklifts are not idle in slow periods.","Use this table at the start of every month. If revenue falls two months in a row, act early."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 3 fleet
+      head(d,3,"Fleet Performance");
+      const per=ms.per.filter(p=>p.mc.active!==false||p.jobs), utilAvg=per.length?Math.round(per.reduce((s,p)=>s+p.util,0)/per.length*100):0;
+      table(d,[{h:"Forklift",w:.25},{h:"Jobs",w:.08,a:"r"},{h:"Days",w:.09,a:"r"},{h:"On Hire",w:.1,a:"r"},{h:"Revenue",w:.16,a:"r"},{h:"Cost",w:.16,a:"r"},{h:"Net Profit",w:.16,a:"r"}],
+        per.map(p=>[mLabel(p.mc),p.jobs,p.monthly?"Month":p.days+"/"+p.denom,Math.round(p.util*100)+"%",money(p.rev),money(p.cost),{t:money(p.np),c:p.np<0?C.bad:C.good,b:1}]));
+      hbars(d,per.map(p=>[mLabel(p.mc).slice(0,28),Math.round(p.util*100),p.util<.5?C.warn:C.dark]),v=>v+"% on hire");
+      { const bestP=per.slice().sort((a,b)=>b.np-a.np)[0], lowP=per.slice().sort((a,b)=>a.util-b.util)[0], revDay=per.reduce((s,p)=>s+p.days,0)?rev/per.reduce((s,p)=>s+p.days,0):0;
+        box(d,"What This Shows",["On Hire % is the number of days a forklift had at least one job, divided by the days in the period (a monthly contract counts as 100%). The fleet average is "+utilAvg+"%. "+(bestP?("Best net result: "+mLabel(bestP.mc)+" ("+money(bestP.np)+"). "):"")+(lowP&&per.length>1?("Least used: "+mLabel(lowP.mc)+" at "+Math.round(lowP.util*100)+"%. "):"")+"Each forklift-day with a job earned about AED "+f0(revDay)+" on average."],C.grey);
+        const g=[]; const lossy=per.filter(p=>p.np<0);
+        if (utilAvg>=80&&!lossy.length){ g.push("Fleet is busy and profitable. If this holds for 2 to 3 months, or you are turning work away, consider adding a forklift."); tip("Good",3,"Fleet is busy and profitable; capacity could be increased if it continues."); }
+        else if (utilAvg>=80){ g.push("Forklifts are busy but some still lose money. Raise rates or reduce costs before adding capacity."); tip("High",3,"Busy forklifts still show a loss: rates or costs need attention."); }
+        else if (utilAvg>=50){ g.push("Utilisation is healthy. There is room for more jobs on the current forklifts, so do not add another forklift."); tip("Good",3,"Utilisation is healthy at "+utilAvg+"%; no new forklift needed."); }
+        else { g.push("Forklifts are idle more than half of the days. Look for new customers or short-term hire before spending on more equipment."); tip("High",3,"Fleet utilisation is low at "+utilAvg+"%."); }
+        if (partial&&lossy.length) g.push("Some forklifts show a loss only because the month is not finished. Check again at month end.");
+        else if (lossy.length) g.push(lossy.map(p=>mLabel(p.mc)).join(", ")+" made a loss. Check its rate per job and its repair or fixed costs.");
+        g.push("Add a forklift only when utilisation stays above 80% for 2 to 3 months, work is being refused, and each forklift is already above its profit target."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 4 profit and target
+      head(d,4,"Profit And Target");
+      const yr=m.slice(0,4), upTo=Number(m.slice(5)); let ytdNet=0,ytdRev=0; for (let k=1;k<=upTo;k++){ const s=monthStats(yr+"-"+pad2(k)); ytdNet+=s.rev-s.cost; ytdRev+=s.rev; } const annual=yearTarget(yr);
+      const workDays=new Set(mj.map(j=>j.date)).size, revPerDay=workDays?rev/workDays:0, daysToBE=revPerDay?Math.ceil(cost/revPerDay):null;
+      table(d,[{h:"Measure",w:.5},{h:"Amount",w:.25,a:"r"},{h:"Note",w:.25,a:"r"}],[
+        ["Monthly Profit Target (fleet)",money(fleetT),money(tEach)+" each"],["Net Profit This Month",{t:money(np),c:np<0?C.bad:C.good,b:1},np>=fleetT?"Target met":money(fleetT-np)+" short"],
+        ["Break-even Revenue (equals costs)",money(cost),rev>=cost?"Reached":money(cost-rev)+" to go"],["Average Revenue On A Working Day",money(revPerDay),workDays+" working days"],
+        ["Year To Date Net Profit",{t:money(ytdNet),c:ytdNet<0?C.bad:C.good},"Jan to "+monthName(m,true)],["Yearly Target",money(annual),pctOf(Math.max(0,ytdNet),annual)+"% reached"]]);
+      box(d,"What This Shows",["Costs for "+name+" are AED "+f0(cost)+" including salaries, shared and fixed costs. The business needs that much revenue just to break even"+(daysToBE?", which is about "+daysToBE+" working days at the current daily average of AED "+f0(revPerDay)+"":"")+". Profit above that counts towards the target of AED "+f0(fleetT)+". For the year so far, net profit is AED "+f0(ytdNet)+" against a yearly target of AED "+f0(annual)+"."],C.grey);
+      { const g=[]; if (rev<cost&&!partial){ g.push("Revenue is below break-even. Either raise the rate per trip or day, win more hire days, or cut costs. Even a 5% price increase adds about AED "+f0(rev*0.05)+" a month."); }
+        else if (rev<cost) g.push("Break-even needs AED "+f0(cost-rev)+" more revenue this month. At today's daily average that is about "+(revPerDay?Math.ceil((cost-rev)/revPerDay):"-")+" more working days.");
+        else g.push("Revenue is above break-even. Every extra job from here adds directly to profit.");
+        if (annual&&ytdNet<annual*upTo/12*0.7) { g.push("Year to date profit is well behind the yearly target. Review the target or find new revenue."); tip("Medium",4,"Year to date profit is behind the yearly target."); }
+        g.push("Set the target in the app each month so this report always compares against a real number."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 5 customers
+      head(d,5,"Customers");
+      const cm=new Map(); mj.forEach(j=>{ const k=j.customer||"No customer"; const r=cm.get(k)||{n:k,rev:0,jobs:0,unpaid:0}; r.rev+=jobAmount(j); r.jobs++; if(!j.paid) r.unpaid+=jobAmount(j); cm.set(k,r); });
+      const cl=[...cm.values()].sort((a,b)=>b.rev-a.rev), top3=cl.slice(0,3).reduce((s,r)=>s+r.rev,0), top3p=pctOf(top3,rev);
+      table(d,[{h:"Customer",w:.34},{h:"Jobs",w:.1,a:"r"},{h:"Revenue",w:.2,a:"r"},{h:"Share",w:.1,a:"r"},{h:"Unpaid",w:.16,a:"r"},{h:"Tier",w:.1,a:"r"}],
+        cl.slice(0,10).map(r=>[r.n,r.jobs,money(r.rev),pctOf(r.rev,rev)+"%",{t:r.unpaid?money(r.unpaid):"-",c:r.unpaid?C.warn:C.muted},tierFor(r.rev).name]));
+      box(d,"What This Shows",[cl.length+" customers were billed in "+name+(cl[0]?". The largest is "+cl[0].n+" with AED "+f0(cl[0].rev)+" ("+pctOf(cl[0].rev,rev)+"% of revenue)":"")+". The top 3 customers together bring "+top3p+"% of revenue. Tiers (Bronze, Silver, Gold and above) come from what each customer is billed in the month."],C.grey);
+      { const g=[]; if (top3p>=60){ g.push("Your top 3 customers bring "+top3p+"% of revenue. If one of them stops hiring, income drops sharply. Aim to add at least 2 or 3 new regular customers."); tip("Medium",5,"Top 3 customers bring "+top3p+"% of revenue; add new customers to reduce risk."); }
+        else { g.push("Revenue is spread well across customers ("+top3p+"% from the top 3). Keep it that way."); tip("Good",5,"Revenue is well spread across customers."); }
+        const owing=cl.filter(r=>r.unpaid>0).sort((a,b)=>b.unpaid-a.unpaid)[0]; if (owing) g.push("Follow up "+owing.n+" first: AED "+f0(owing.unpaid)+" unpaid for this month.");
+        g.push("Offer your Silver customers a monthly plan so they move up a tier, and thank your top customers personally. A phone call each month costs nothing and keeps them loyal."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 6 operators
+      head(d,6,"Operators");
+      const om=new Map(); mj.forEach(j=>{ const k=j.operator||"Not recorded"; const r=om.get(k)||{n:k,rev:0,jobs:0,days:new Set()}; r.rev+=jobAmount(j); r.jobs++; r.days.add(j.date); om.set(k,r); });
+      const ol=[...om.values()].sort((a,b)=>b.rev-a.rev);
+      table(d,[{h:"Operator",w:.3},{h:"Jobs",w:.12,a:"r"},{h:"Days Worked",w:.16,a:"r"},{h:"Revenue",w:.2,a:"r"},{h:"Per Job",w:.22,a:"r"}],ol.map(r=>[r.n,r.jobs,r.days.size,money(r.rev),money(r.jobs?r.rev/r.jobs:0)]));
+      box(d,"What This Shows",[ol.length?"Operator results for "+name+" are ranked by revenue. "+ol[0].n+" leads with AED "+f0(ol[0].rev)+" from "+ol[0].jobs+" jobs over "+ol[0].days.size+" days."+(ol.length>1?" The difference between the highest and lowest earner is AED "+f0(ol[0].rev-ol[ol.length-1].rev)+".":""):"No jobs with operators were recorded this month."],C.grey);
+      { const g=[]; const nr=om.get("Not recorded"); if (nr){ g.push(nr.jobs+" jobs have no operator name. Ask operators to always select their name so results and incentives are fair."); tip("Medium",6,nr.jobs+" jobs have no operator recorded."); }
+        if (ol.length>1&&ol[0].rev>ol[ol.length-1].rev*2) g.push("One operator earns more than double another. Check whether jobs are shared fairly and whether the lower one needs more work or support.");
+        g.push("Recognise the top operator openly and share what works. Check the daily Leader Board in the app and follow up the same day when someone has not logged a job."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 7 costs
+      head(d,7,"Costs Breakdown");
+      const cc=new Map(); ms.exps.forEach(e=>{ const k=e.category||"Other"; cc.set(k,(cc.get(k)||0)+num(e.amount)); }); const cll=[...cc.entries()].sort((a,b)=>b[1]-a[1]);
+      table(d,[{h:"Category",w:.38},{h:"Amount",w:.22,a:"r"},{h:"% Of Costs",w:.2,a:"r"},{h:"% Of Revenue",w:.2,a:"r"}],cll.map(([k,v])=>[k,money(v),pctOf(v,cost)+"%",rev?pctOf(v,rev)+"%":"-"]));
+      if (cll.length) hbars(d,cll.slice(0,6).map(([k,v])=>[k,v]),v=>money(v));
+      { const big=cll[0], sal=ms.salaries; box(d,"What This Shows",["Total costs are AED "+f0(cost)+(rev?", which is "+pctOf(cost,rev)+"% of revenue":"")+". "+(big?"The largest item is "+big[0]+" at AED "+f0(big[1])+" ("+pctOf(big[1],cost)+"% of costs). ":"")+"Salaries and operator costs are AED "+f0(sal)+" ("+pctOf(sal,cost)+"% of costs). Costs against "+pname+": "+chgTxt(cost,pms.cost,pname)+"."],C.grey);
+        const g=[]; if (rev&&cost>rev*0.9&&!partial){ g.push("Costs take more than 90% of revenue, leaving very little margin. Start with the largest category above."); tip("High",7,"Costs are over 90% of revenue."); }
+        else if (partial) g.push("Costs include full-month salaries and fixed items, so the percentage of revenue looks high until the month ends.");
+        if (big&&pctOf(big[1],cost)>=50) g.push(big[0]+" is more than half of all costs. Even a 10% saving there is worth AED "+f0(big[1]*0.1)+" a month.");
+        g.push("Review fuel, repairs and spare parts every month. Compare suppliers, service on schedule so small problems do not become expensive breakdowns, and record every expense so none is missed."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 8 money owed
+      head(d,8,"Money Owed And Collections");
+      const bk=[["0 To 15 Days",0,15],["16 To 30 Days",16,30],["31 To 60 Days",31,60],["Over 60 Days",61,9999]].map(([l,a,b])=>{ const xs=recv.filter(r=>r.age>=a&&r.age<=b); return {l,n:xs.length,amt:xs.reduce((s,r)=>s+r.amt,0)}; });
+      table(d,[{h:"Age Of Unpaid Work",w:.4},{h:"Jobs",w:.2,a:"r"},{h:"Amount",w:.4,a:"r"}],bk.map((b,i)=>[b.l,b.n,{t:money(b.amt),c:i>=2&&b.amt?C.bad:C.text,b:i>=2&&b.amt>0}]).concat([[{t:"Total Owed",b:1},{t:recv.length,b:1},{t:money(owedAll),b:1}]]));
+      const dm=new Map(); recv.forEach(r=>{ const k=r.j.customer||"No customer"; const o=dm.get(k)||{n:k,amt:0,old:0}; o.amt+=r.amt; o.old=Math.max(o.old,r.age); dm.set(k,o); }); const debt=[...dm.values()].sort((a,b)=>b.amt-a.amt).slice(0,6), dtp=daysToPay();
+      if (debt.length) table(d,[{h:"Customer Who Owes",w:.5},{h:"Amount",w:.25,a:"r"},{h:"Oldest (Days)",w:.25,a:"r"}],debt.map(o=>[o.n,money(o.amt),o.old]));
+      box(d,"What This Shows",["Today AED "+f0(owedAll)+" is unpaid across "+recv.length+" jobs (all months)."+(bk[2].amt+bk[3].amt?" AED "+f0(bk[2].amt+bk[3].amt)+" of it is older than 30 days.":" Nothing is older than 30 days.")+(dtp!=null?" On average customers take "+dtp+" days to pay (last 3 months).":"")],C.grey);
+      { const g=[]; if (bk[3].amt>0){ g.push("AED "+f0(bk[3].amt)+" is over 60 days old. Call these customers now and agree a payment date. Do not give more credit to them until they pay."); tip("High",8,"AED "+f0(bk[3].amt)+" is unpaid for more than 60 days."); }
+        else if (bk[2].amt>0){ g.push("AED "+f0(bk[2].amt)+" is 31 to 60 days old. A friendly reminder now prevents it becoming bad debt."); tip("Medium",8,"AED "+f0(bk[2].amt)+" is unpaid for 31 to 60 days."); }
+        else { g.push("Collections are healthy: nothing is older than 30 days."); tip("Good",8,"Collections are healthy; no old debt."); }
+        if (dtp!=null&&dtp>15) g.push("Customers take "+dtp+" days to pay. Ask for payment on the day of the job, or at the latest within 7 days, and send the invoice the same day.");
+        g.push("Use Mark Paid in the app the moment money is received so the numbers stay correct, and send the WhatsApp invoice on the day of the job."); box(d,"Guidance",g,C.limeSoft); }
+
+      // 9 overall
+      d.newPage(); head(d,9,"Overall Health Scorecard");
+      const worstAge=bk[3].amt>0?2:bk[2].amt>0?1:0; const sc=[
+        ["Profit",np>=fleetT?"Good":(np>=0||partial)?"Watch":"Action",np>=fleetT?"Target met":partial?"Month in progress":"Below target"],
+        ["Collections",worstAge===0?"Good":worstAge===1?"Watch":"Action",worstAge===0?"No old debt":"Old unpaid work"],
+        ["Fleet Use",utilAvg>=50?"Good":"Action",utilAvg+"% on hire"],
+        ["Customer Spread",top3p<60?"Good":"Watch","Top 3 = "+top3p+"%"],
+        ["Cost Control",!rev||cost<=rev*0.8||partial?"Good":cost<=rev*0.9?"Watch":"Action",rev?pctOf(cost,rev)+"% of revenue":"-"] ];
+      table(d,[{h:"Area",w:.3},{h:"Rating",w:.2},{h:"Reason",w:.5}],sc.map(r=>[{t:r[0],b:1},{t:r[1],c:r[1]==="Good"?C.good:r[1]==="Watch"?C.warn:C.bad,b:1},r[2]]));
+      head(d,10,"Action Plan And Guidance");
+      const order={High:0,Medium:1,Good:2}, secNames={1:"Summary",2:"Trend",3:"Fleet",4:"Target",5:"Customers",6:"Operators",7:"Costs",8:"Collections"};
+      const acts=tips.sort((a,b)=>order[a.p]-order[b.p]);
+      if (!acts.length) acts.push({p:"Good",sec:1,t:"No urgent issues found."});
+      acts.forEach(a=>{ const col=a.p==="High"?C.bad:a.p==="Medium"?C.warn:C.good, ls=d.wrap(a.t,CW-110,9.5), h=Math.max(22,ls.length*13+10); d.need(h+4); d.rect(MG,d.y,CW,h,{fill:C.grey}); d.rect(MG,d.y,4,h,{fill:col});
+        d.text(MG+12,d.y+14,a.p==="Good"?"Keep Going":a.p+" Priority",{size:9,bold:1,color:col}); ls.forEach((l,i)=>d.text(MG+100,d.y+14+i*13,l,{size:9.5})); d.text(PW-MG-6,d.y+14,secNames[a.sec]||"",{size:8,color:C.muted,align:"r"}); d.y+=h+4; });
+      d.y+=8; box(d,"Next Month Checklist",["Collect all unpaid jobs older than 15 days in the first week.","Log every job with customer, forklift and operator names so this report stays accurate.","Record every expense on the day it happens.","Check Same Day Jobs on the Dashboard every week to see if the month is on track.","Read this report again at month end and compare with "+name+"."],C.limeSoft);
+      d.text(MG,PH-34,"Generated by "+(st.name||"DreamLifts")+". Figures are taken from the jobs and expenses recorded in the app.",{size:8,color:C.muted});
+      return d.save();
+    }
+
+    window.dlMakeReport = async function(m){
+      try { const logo=await loadLogo(); const blob=buildReport(m,logo); await saveFile("DreamLifts-Full-Analysis-"+monthName(m).replace(/\s+/g,"-")+".pdf", blob, "Report"); }
+      catch(ex){ console.error(ex); toast("Report could not be created."); }
+    };
+  })();
 
   (function(){
     const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
