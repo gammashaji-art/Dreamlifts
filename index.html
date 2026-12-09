@@ -328,6 +328,37 @@ main section,main section>div,main section>div>div{min-width:0}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px;background:var(--c)}
 
 /* tables */
+/* ---- Jobs screen ---- */
+.jsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;box-shadow:var(--shadow)}
+.jsum>div{padding:12px 14px;min-width:0}.jsum>div+div{border-left:1px solid var(--line)}
+.jsum small{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jsum b{display:block;font-size:19px;font-weight:700;margin-top:4px;white-space:nowrap}
+.jsum b .cur{font-size:11px;font-weight:600;color:var(--muted);margin-right:4px}
+.jsum i{font-style:normal;font-size:11px;color:var(--muted);font-weight:500}
+.jsum .g b{color:var(--good)}.jsum .w b{color:var(--warn)}
+.jtabs{display:flex;align-items:center;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px 0 4px;scrollbar-width:none}.jtabs::-webkit-scrollbar{display:none}
+.jchip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.jchip em{font-style:normal;font-weight:500;margin-left:6px;opacity:.85}
+.jchip.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.jchip.op{margin-left:0}
+.jsearch{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 14px;color:var(--muted)}
+.jsearch input{flex:1;border:0;background:none;padding:11px 0;font:inherit;font-size:14px;color:var(--fg);outline:none;min-width:0}
+.jsearch:focus-within{border-color:var(--accent)}
+.jgrp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 4px 7px;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.jgrp b{color:var(--fg);letter-spacing:0;font-weight:700}
+.jcard{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px 13px 18px;margin:0 0 10px;box-shadow:var(--shadow);cursor:pointer;overflow:hidden}
+.jcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--good)}
+.jcard.un:before,.jcard.warn:before{background:#e59a2e}.jcard.bad:before{background:var(--bad)}.jcard.idle:before{background:var(--muted)}.jcard.ex:before{background:var(--accent)}
+.jcard:hover,.jcard:focus-visible{background:var(--sunk);outline:none}
+.jtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.jtop b{font-size:15.5px;font-weight:700;line-height:1.3;min-width:0}
+.jamt{font-size:18px;font-weight:700;text-align:right;white-space:nowrap;line-height:1.1}.jamt small{display:block;font-size:10px;letter-spacing:.7px;color:var(--muted);font-weight:600}
+.jtags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:9px 0 2px}
+.jtag{font-size:12px;font-weight:500;color:var(--muted);background:var(--sunk);border-radius:9px;padding:4px 9px}
+.jnote{font-size:12.5px;color:var(--muted);margin-top:8px}
+.jfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.jst{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0}.jsub{font-size:11.5px;color:var(--muted)}
+.jpay{border:0;border-radius:999px;background:#c6f135;color:#0b2a30;font:inherit;font-size:13px;font-weight:700;padding:8px 16px;cursor:pointer;white-space:nowrap;flex:none}
+.jpay:disabled{opacity:.55}
 .tbl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -949,15 +980,14 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <div class="sechead">
         <h2>Jobs <span class="note" id="jobsCount"></span></h2>
         <div class="actions">
-          <div class="seg" role="group" aria-label="Filter Jobs">
-            <button id="fAll" aria-pressed="true">This Month</button>
-            <button id="fUnpaid" aria-pressed="false">All Unpaid</button>
-          </div>
           <button class="btn" id="csvJobs">Export CSV</button>
           <button class="btn primary writer" id="addJob">+ Log Job</button>
         </div>
       </div>
-      <div class="tbl" id="jobsTbl"></div>
+      <div class="jsum" id="jobsSum"></div>
+      <div class="jtabs" id="jobTabs" role="tablist" aria-label="Filter Jobs"></div>
+      <label class="jsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="jobQ" type="search" placeholder="Search Customer, Operator Or Forklift" autocomplete="off"></label>
+      <div id="jobsTbl"></div>
       <p class="note">Tap a job to edit it, mark it paid, send its cash memo on WhatsApp or download it.</p>
     </section>
 
@@ -972,7 +1002,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       </div>
       <div class="catbox" id="catBox"></div>
       <p class="banner" id="carryNote" hidden style="margin:0 0 10px;background:var(--accent-soft);color:var(--fg)"></p>
-      <div class="tbl" id="expTbl"></div>
+      <label class="jsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="expQ" type="search" placeholder="Search Category, Note Or Forklift" autocomplete="off"></label>
+      <div id="expTbl"></div>
       <p class="note">Yearly bills such as insurance, registration, visas or the licence: set "Counts Over" to 12 months so each month carries its fair share instead of one month showing a big loss.</p>
       <p class="note">Costs that belong to no single machine (office, visa, phone) go under "Shared" and are split equally across active forklifts.</p>
     </section>
@@ -1682,16 +1713,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const rt = $("#recv");
     if (!recv.length){ rt.replaceChildren(el("div",{class:"empty"}, el("strong",{text:"Nothing Outstanding"}), "Every logged job is marked paid.")); }
     else {
-      const tb = el("tbody");
-      for (const r of recv.slice(0,12)){
+      rt.replaceChildren(...recv.slice(0,12).map(r=>{
         const tone = r.age>60?"bad":r.age>30?"warn":"idle";
-        tb.append(el("tr",{class:"click",onclick:()=>openJob(r.j)},
-          el("td",{}, el("div",{text:r.j.customer||"No customer"}), el("div",{class:"sub",text:`${mName(r.j.machineId)} · ${fmtDate(r.j.date)}${r.j.invoiceNo?" · "+r.j.invoiceNo:""}`})),
-          el("td",{class:"r"}, el("span",{class:`pill ${tone}`,text:`${r.age} day${r.age===1?"":"s"}`})),
-          el("td",{class:"r num",text:aed(r.amt)})
-        ));
-      }
-      rt.replaceChildren(el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Customer"}), el("th",{class:"r",text:"Age"}), el("th",{class:"r",text:"Amount"}))), tb));
+        return el("div",{class:"jcard rc "+tone,tabindex:"0",role:"button",onclick:()=>openJob(r.j),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openJob(r.j); } }},
+          el("div",{class:"jtop"}, el("b",{text:r.j.customer||"No customer"}), el("div",{class:"jamt num"}, el("small",{text:"AED"}), aed(r.amt,{bare:1}))),
+          el("div",{class:"jtags"}, el("span",{class:`pill ${tone}`,text:`${r.age} Day${r.age===1?"":"s"}`}), ...[mName(r.j.machineId), fmtDate(r.j.date), r.j.invoiceNo].filter(Boolean).map(t=>el("span",{class:"jtag",text:t}))));
+      }));
     }
   }
 
@@ -2061,31 +2088,63 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 
   function renderJobs(){
     const vat = num(settings().vat);
-    const list = (S.jobFilter==="unpaid" ? S.jobs.filter(j=>!j.paid) : S.jobs.filter(j=>(j.date||"").startsWith(S.month)))
+    if (S.jobFilter==="unpaid"){ S.jobTab="unpaid"; S.jobFilter="month"; }
+    const tab = S.jobTab||"all";
+    const sum = a=>a.reduce((t,j)=>t+jobAmount(j),0);
+    const inMonth = S.jobs.filter(j=>(j.date||"").startsWith(S.month));
+    const paidM = inMonth.filter(j=>j.paid), unpaidM = inMonth.filter(j=>!j.paid);
+    const unpaidAll = S.jobs.filter(j=>!j.paid);
+    const ops = [...new Set(inMonth.map(j=>j.operator).filter(Boolean))].sort();
+    if (S.jobOp && !ops.includes(S.jobOp)) S.jobOp = null;
+    const base = (tab==="unpaid" ? unpaidAll : tab==="paid" ? paidM : inMonth).filter(j=>!S.jobOp || j.operator===S.jobOp);
+    const q = (S.jobQ||"").trim().toLowerCase();
+    const list = base.filter(j=>!q || [j.customer,j.operator,mName(j.machineId),j.site,j.invoiceNo].filter(Boolean).join(" ").toLowerCase().includes(q))
       .slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    $("#fAll").setAttribute("aria-pressed", S.jobFilter==="month");
-    $("#fAll").textContent = monthName(S.month,true)+" "+S.month.slice(0,4);
-    $("#fUnpaid").setAttribute("aria-pressed", S.jobFilter==="unpaid");
-    const total = list.reduce((s,j)=>s+jobAmount(j),0);
-    $("#jobsCount").textContent = `· ${list.length} · ${aed(total)}`;
+    $("#jobsCount").textContent = `· ${list.length} · ${aed(sum(list))}`;
+    const cell = (cls,label,val,sub)=>el("div",{class:cls}, el("small",{text:label}), el("b",{class:"num"}, el("span",{class:"cur",text:"AED"}), val), el("i",{text:sub}));
+    $("#jobsSum").replaceChildren(
+      cell("",`Billed · ${monthName(S.month,true)}`, aed(sum(inMonth),{bare:1}), `${inMonth.length} Job${inMonth.length===1?"":"s"}`),
+      cell("g","Paid", aed(sum(paidM),{bare:1}), `${paidM.length} Job${paidM.length===1?"":"s"}`),
+      cell("w","Unpaid", aed(sum(unpaidM),{bare:1}), `${unpaidM.length} Job${unpaidM.length===1?"":"s"}`));
+    const tabs = [["all","All",inMonth.length],["unpaid","Unpaid",unpaidAll.length],["paid","Paid",paidM.length]];
+    $("#jobTabs").replaceChildren(
+      ...tabs.map(([k,l,n])=>el("button",{type:"button",class:"jchip"+(tab===k?" on":""),"aria-pressed":String(tab===k),onclick:()=>{S.jobTab=k;render();}}, l, el("em",{text:String(n)}))),
+      ...(ops.length>1?ops.map(o=>el("button",{type:"button",class:"jchip op"+(S.jobOp===o?" on":""),"aria-pressed":String(S.jobOp===o),onclick:()=>{S.jobOp = S.jobOp===o?null:o; render();},text:o})):[]));
     const host = $("#jobsTbl");
-    if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:S.jobFilter==="unpaid"?"No Unpaid Jobs":"No jobs logged for this month"}), "Each job records the customer, forklift, hours or days, and rate. Its cash memo comes from here.")); return; }
-    const tb = el("tbody");
-    for (const j of list){
-      tb.append(el("tr",{class:"click",onclick:()=>openJob(j)},
-        el("td",{class:"num",text:fmtDate(j.date)}),
-        el("td",{}, el("div",{text:j.customer||"No customer"}), el("div",{class:"sub",text:[mName(j.machineId), j.operator, j.site].filter(Boolean).join(" · ")})),
-        el("td",{class:"num",text:`${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`}),
-        el("td",{class:"r num",text:aed(jobAmount(j)*(1+vat/100),{bare:1})}),
-        el("td",{class:"r"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}), j.invoiceNo?el("div",{class:"sub num",text:j.invoiceNo}):null, j.invoiceSentAt?el("div",{class:"sub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null, locCheck(j)?.far?el("div",{class:"sub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not At Site"}):null)
-      ));
+    if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:q?"No Jobs Match That Search":tab==="unpaid"?"No Unpaid Jobs":tab==="paid"?"No Paid Jobs This Month":"No Jobs Logged For This Month"}), q?"Try part of the customer, operator or forklift name.":"Each job records the customer, forklift, hours or days, and rate. Its cash memo comes from here.")); return; }
+    const groups = [];
+    for (const j of list){ const last = groups[groups.length-1]; if (last && last.d===j.date) last.l.push(j); else groups.push({d:j.date,l:[j]}); }
+    const dayLbl = d => { if(!d) return "No Date"; const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",",""); };
+    const markPaid = async (j, btn, ev) => {
+      ev.stopPropagation(); btn.disabled = true;
+      try { await S.db.collection("jobs").doc(j.id).update({paid:true, paidDate:todayISO(), updatedAt:new Date().toISOString()}); toast("Payment Saved. Invoice Locked."); logJobEdit(j, Object.assign({}, j, {paid:true})); }
+      catch(ex){ toast(writeErr(ex)); btn.disabled = false; }
+    };
+    const canPay = j => S.canWrite && !j.paid && !(isSupR() && j.operator!==opName());
+    const kids = [];
+    for (const g of groups){
+      kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Job${g.l.length===1?"":"s"} · ${aed(sum(g.l))}`})));
+      for (const j of g.l){
+        const btn = canPay(j) ? el("button",{type:"button",class:"jpay",text:"Mark Paid"}) : null;
+        if (btn) btn.addEventListener("click", ev=>markPaid(j,btn,ev));
+        kids.push(el("div",{class:"jcard"+(j.paid?"":" un"),tabindex:"0",role:"button",onclick:()=>openJob(j),onkeydown:e=>{ if(e.target===e.currentTarget && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openJob(j); } }},
+          el("div",{class:"jtop"}, el("b",{text:j.customer||"No customer"}), el("div",{class:"jamt num"}, el("small",{text:"AED"}), aed(jobAmount(j)*(1+vat/100),{bare:1}))),
+          el("div",{class:"jtags"}, ...[mName(j.machineId), j.operator, `${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`, j.site].filter(Boolean).map(t=>el("span",{class:"jtag",text:t}))),
+          el("div",{class:"jfoot"},
+            el("div",{class:"jst"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}),
+              j.invoiceNo?el("span",{class:"jsub num",text:j.invoiceNo}):null,
+              j.invoiceSentAt?el("span",{class:"jsub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null,
+              locCheck(j)?.far?el("div",{class:"jsub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not At Site"}):null),
+            btn)));
+      }
     }
-    host.replaceChildren(el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Date"}), el("th",{text:"Customer"}), el("th",{text:"Work"}), el("th",{class:"r",text:"AED"}), el("th",{class:"r",text:"Status"}))), tb));
+    host.replaceChildren(...kids);
   }
 
   function renderExp(){
     renderCats();
-    const list = S.expenses.filter(e=>(e.date||"").startsWith(S.month) && (!S.catFilter || (e.category||"Other")===S.catFilter)).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    const eq = (S.expQ||"").trim().toLowerCase();
+    const list = S.expenses.filter(e=>(e.date||"").startsWith(S.month) && (!S.catFilter || (e.category||"Other")===S.catFilter) && (!eq || [e.category,e.note,e.operator,mName(e.machineId)].filter(Boolean).join(" ").toLowerCase().includes(eq))).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const total = list.reduce((s,e)=>s+num(e.amount),0);
     $("#expCount").textContent = `· ${monthName(S.month,true)} · ${aed(total)} paid`;
     // Earlier spread costs still landing in this month
@@ -2096,16 +2155,20 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     cn.hidden = !carried.length;
     const host = $("#expTbl");
     if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:"No Expenses Logged For This Month"}), "Log fuel, repairs, wages and insurance against each forklift so the dashboard shows real surplus, not revenue.")); return; }
-    const tb = el("tbody");
-    for (const e of list){
-      tb.append(el("tr",{class:"click",onclick:()=>openExp(e)},
-        el("td",{class:"num",text:fmtDate(e.date)}),
-        el("td",{}, el("div",{text:e.category||"Other"}), (e.operator||e.note||spreadOf(e)>1)?el("div",{class:"sub",text:[spreadOf(e)>1?`Spread over ${spreadOf(e)} months · ${aed(num(e.amount)/spreadOf(e))}/month`:"", e.operator, e.note].filter(Boolean).join(" · ")}):null),
-        el("td",{text:mName(e.machineId)}),
-        el("td",{class:"r num",text:aed(e.amount,{bare:1})})
-      ));
+    const groups = [];
+    for (const e of list){ const last = groups[groups.length-1]; if (last && last.d===e.date) last.l.push(e); else groups.push({d:e.date,l:[e]}); }
+    const dayLbl = d => { if(!d) return "No Date"; const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",",""); };
+    const kids = [];
+    for (const g of groups){
+      kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Entr${g.l.length===1?"y":"ies"} · ${aed(g.l.reduce((t,e)=>t+num(e.amount),0))}`})));
+      for (const e of g.l){
+        kids.push(el("div",{class:"jcard ex",tabindex:"0",role:"button",onclick:()=>openExp(e),onkeydown:ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openExp(e); } }},
+          el("div",{class:"jtop"}, el("b",{text:e.category||"Other"}), el("div",{class:"jamt num"}, el("small",{text:"AED"}), aed(e.amount,{bare:1}))),
+          el("div",{class:"jtags"}, ...[mName(e.machineId), e.operator, spreadOf(e)>1?`Spread Over ${spreadOf(e)} Months · ${aed(num(e.amount)/spreadOf(e))}/Month`:""].filter(Boolean).map(t=>el("span",{class:"jtag",text:t}))),
+          e.note?el("div",{class:"jnote",text:e.note}):null));
+      }
     }
-    host.replaceChildren(el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Date"}), el("th",{text:"Category"}), el("th",{text:"Machine"}), el("th",{class:"r",text:"AED"}))), tb));
+    host.replaceChildren(...kids);
   }
 
   // Expenses by category for the month (spread yearly costs counted at their monthly share)
@@ -4436,8 +4499,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#custSearch").addEventListener("input", e=>{ S.custQ = e.target.value; renderCustList(); });
   $("#r6").addEventListener("click", ()=>{S.range=6;render();});
   $("#r12").addEventListener("click", ()=>{S.range=12;render();});
-  $("#fAll").addEventListener("click", ()=>{S.jobFilter="month";render();});
-  $("#fUnpaid").addEventListener("click", ()=>{S.jobFilter="unpaid";render();});
+  $("#expQ").addEventListener("input", e=>{ S.expQ = e.target.value; renderExp(); });
+  $("#jobQ").addEventListener("input", e=>{ S.jobQ = e.target.value; renderJobs(); });
   $("#addJob").addEventListener("click", ()=>openJob());
   $("#addExp").addEventListener("click", ()=>openExp());
   $("#addMachine").addEventListener("click", ()=>openMachine());
