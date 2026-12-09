@@ -896,7 +896,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-leads" data-view="leads" hidden>
       <div class="sechead">
         <h2><span id="leadTitle">My Leads</span> <span class="note" id="leadCount"></span></h2>
-        <div class="actions"><button class="btn primary writer" id="addLead">+ New lead</button></div>
+        <div class="actions"><button class="btn primary writer" id="addLead">+ New Lead</button></div>
       </div>
       <div class="olist" id="leadList"></div>
       <p class="note">Met a company that may need a forklift? Add it here with the contact's WhatsApp number and pin their location. DreamLifts follows up.</p>
@@ -908,7 +908,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <div class="sechead">
         <h2 id="svcTitle">Service <span class="note" id="svcCount"></span></h2>
         <div class="actions">
-          <button class="btn primary" id="svcNewRep">+ Repair request</button>
+          <button class="btn primary" id="svcNewRep">+ Repair Request</button>
           <button class="btn" id="svcNewHire">+ Booking</button>
         </div>
       </div>
@@ -929,7 +929,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <h2>Machines <span class="note" id="eqCount"></span></h2>
         <div class="actions">
           <input id="eqSearch" class="search" type="search" placeholder="Search Name, Code, Serial" aria-label="Search Machines">
-          <button class="btn primary" id="addEq">+ Add machine</button>
+          <button class="btn primary" id="addEq">+ Add Machine</button>
         </div>
       </div>
       <div class="olist" id="eqList"></div>
@@ -954,7 +954,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
             <button id="fUnpaid" aria-pressed="false">All Unpaid</button>
           </div>
           <button class="btn" id="csvJobs">Export CSV</button>
-          <button class="btn primary writer" id="addJob">+ Log job</button>
+          <button class="btn primary writer" id="addJob">+ Log Job</button>
         </div>
       </div>
       <div class="tbl" id="jobsTbl"></div>
@@ -967,7 +967,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <h2>Expenses <span class="note" id="expCount"></span></h2>
         <div class="actions">
           <button class="btn" id="csvExp">Export CSV</button>
-          <button class="btn primary writer" id="addExp">+ Log expense</button>
+          <button class="btn primary writer" id="addExp">+ Log Expense</button>
         </div>
       </div>
       <div class="catbox" id="catBox"></div>
@@ -981,7 +981,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-operators" data-view="operators" hidden>
       <div class="sechead">
         <h2>Operators <span class="note" id="opsCount"></span></h2>
-        <div class="actions"><button class="btn primary writer" id="addOp">+ Add operator</button></div>
+        <div class="actions"><button class="btn primary writer" id="addOp">+ Add Operator</button></div>
       </div>
       <div class="opsum" id="opSum"></div>
       <div class="opgrid" id="opCards"></div>
@@ -995,7 +995,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <div class="actions">
           <input id="custSearch" class="search" type="search" placeholder="Search Name, Phone, Site" aria-label="Search Customers">
           <button class="btn writer" id="offersBtn">Offers &amp; posters</button>
-          <button class="btn primary writer" id="addCust">+ Add customer</button>
+          <button class="btn primary writer" id="addCust">+ Add Customer</button>
         </div>
       </div>
       <div id="leadsBox"></div>
@@ -1007,7 +1007,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <section id="v-fleet" data-view="fleet" hidden>
       <div style="display:grid;gap:22px">
         <div>
-          <div class="sechead"><h2>Fleet</h2><button class="btn primary writer" id="addMachine">+ Add forklift</button></div>
+          <div class="sechead"><h2>Fleet</h2><button class="btn primary writer" id="addMachine">+ Add Forklift</button></div>
           <div class="opgrid" id="machTbl"></div>
           <p class="note">Recurring vehicle costs are charged to that forklift automatically every month, so don't also log them as expenses. Enter the full amount paid and the months it covers. Your plan says no new forklift before Q1 2028; mark a machine inactive instead of deleting it so its history stays.</p>
         </div>
@@ -1077,7 +1077,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   </main>
 </div>
 
-<button class="btn primary fab writer" id="fab" hidden>+ Log job</button>
+<button class="btn primary fab writer" id="fab" hidden>+ Log Job</button>
 <div id="sheetHost"></div>
 <div id="toastHost"></div>
 
@@ -1282,7 +1282,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     $("#monthSel").value = S.month;
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
     const fab=$("#fab"); fab.hidden = !isStaffR() || !(S.view==="dashboard"||S.view==="jobs"||S.view==="expenses");
-    fab.textContent = S.view==="expenses" ? "+ Log expense" : "+ Log job";
+    fab.textContent = S.view==="expenses" ? "+ Log Expense" : "+ Log Job";
     if (S.view==="dashboard") renderDash();
     if (S.view==="jobs") renderJobs();
     if (S.view==="expenses") renderExp();
@@ -1394,7 +1394,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const ops = Object.entries(by).sort((a,b)=>b[1].v-a[1].v);
     if (ops.length){ L.push("", "*By operator*"); for (const [n,x] of ops) L.push(`${n}: ${x.n} job${x.n===1?"":"s"} · ${aed(x.v)}`); }
     if (miss.length) L.push("", `No job logged: ${miss.join(", ")}`);
-    L.push("", over.length ? `Overdue 15+ days: ${aed(overAmt)} (${new Set(over.map(r=>r.j.customer)).size} customers)` : "Nothing overdue 15+ days");
+    L.push("", over.length ? `Overdue 15+ days: ${aed(overAmt)} (${new Set(over.map(r=>r.j.customer)).size} customers)` : "Nothing Overdue 15+ Days");
     if (isSupR()) L.push("", `Sent By ${myName()}`);
     return L.join("\n");
   }
@@ -1529,7 +1529,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       mineToEdit || t.notes ? field("Notes", f.notes) : null,
       !isNew ? el("p",{class:"note",text:[t.by ? `Given by ${t.by===me?"you":(t.byName||whoName(t.by))}` : null, t.createdAt ? fmtDate(t.createdAt.slice(0,10)) : null, t.status==="done" && t.doneAt ? `done ${fmtDate(t.doneAt.slice(0,10))}` : null].filter(Boolean).join(" · ")}) : null,
       el("div",{class:"actions"}, mineToEdit ? save : null,
-        !isNew && (t.assignee===me || mineToEdit) ? el("button",{type:"button",class:"btn",text:t.status==="done"?"Reopen":"✓ Mark done",onclick:async()=>{ await setTaskDone(t, t.status!=="done"); close(); }}) : null,
+        !isNew && (t.assignee===me || mineToEdit) ? el("button",{type:"button",class:"btn",text:t.status==="done"?"Reopen":"✓ Mark Done",onclick:async()=>{ await setTaskDone(t, t.status!=="done"); close(); }}) : null,
         !isNew && mineToEdit ? (()=>{ const d = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(d, async()=>{ await remove("tasks", t.id); close(); toast("Task Deleted"); }); return d; })() : null));
     if (!mineToEdit) [f.title,f.notes,f.date,f.time,f.who,...pri.querySelectorAll("input")].forEach(x=>x.disabled=true);
     form.addEventListener("submit", async ev=>{
@@ -2077,7 +2077,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         el("td",{}, el("div",{text:j.customer||"No customer"}), el("div",{class:"sub",text:[mName(j.machineId), j.operator, j.site].filter(Boolean).join(" · ")})),
         el("td",{class:"num",text:`${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`}),
         el("td",{class:"r num",text:aed(jobAmount(j)*(1+vat/100),{bare:1})}),
-        el("td",{class:"r"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}), j.invoiceNo?el("div",{class:"sub num",text:j.invoiceNo}):null, j.invoiceSentAt?el("div",{class:"sub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null, locCheck(j)?.far?el("div",{class:"sub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not at site"}):null)
+        el("td",{class:"r"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}), j.invoiceNo?el("div",{class:"sub num",text:j.invoiceNo}):null, j.invoiceSentAt?el("div",{class:"sub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null, locCheck(j)?.far?el("div",{class:"sub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not At Site"}):null)
       ));
     }
     host.replaceChildren(el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Date"}), el("th",{text:"Customer"}), el("th",{text:"Work"}), el("th",{class:"r",text:"AED"}), el("th",{class:"r",text:"Status"}))), tb));
@@ -2159,7 +2159,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           el("div",{style:"display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"}, alert, el("span",{class:`pill ${mc.active===false?"idle":"good"}`,text:mc.active===false?"Inactive":"Active"}))),
         el("h4",{text:"Recurring Vehicle Costs"}), items,
         el("div",{class:"actions"},
-          el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite||!S.machines||!S.machines.length,text:"+ Recurring cost",onclick:()=>openRecurring(mc,null,false,"machines")}),
+          el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite||!S.machines||!S.machines.length,text:"+ Recurring Cost",onclick:()=>openRecurring(mc,null,false,"machines")}),
           el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openMachine(mc)})));
     }));
     renderTypes();
@@ -2218,7 +2218,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           return b; }));
       } else if (opts.length<=6 && longest<=26){
         node = el("div",{class:"pkchips",role:"radiogroup","aria-label":pkLabel(sel)}, ...opts.map(o=>
-          el("button",{type:"button",class:"pkchip"+(o.isNew?" add":""),role:"radio","aria-checked":String(o.value===cur),disabled:sel.disabled,onclick:()=>choose(o.value),text:o.isNew?"+ Add new":o.text})));
+          el("button",{type:"button",class:"pkchip"+(o.isNew?" add":""),role:"radio","aria-checked":String(o.value===cur),disabled:sel.disabled,onclick:()=>choose(o.value),text:o.isNew?"+ Add New":o.text})));
       } else {
         const o = opts.find(o=>o.value===cur);
         node = el("button",{type:"button",class:"pkbtn"+(o?"":" empty"),disabled:sel.disabled,"aria-haspopup":"dialog","aria-label":pkLabel(sel)}, el("span",{text:o?o.text:placeholder}));
@@ -2328,7 +2328,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const fromJobs = kind==="customers" ? S.jobs.map(j=>j.customer).filter(Boolean) : [];
     return [...new Set([...saved, ...fromJobs])].sort((a,b)=>a.localeCompare(b));
   }
-  // Dropdown with a "+ Add new" option that reveals a text box.
+  // Dropdown with a "+ Add New" option that reveals a text box.
   // Expense types: built-in list + your own, plus any type already used
   function allTypes(base){
     const own = S.expenseTypes.map(x=>x.name).filter(Boolean);
@@ -2343,7 +2343,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const input = el("input",{id:id+"_new",class:"newname",placeholder:"New Expense Type",hidden:true});
     const opts = allTypes(base); if (value && !opts.includes(value)) opts.push(value);
     opts.forEach(n=>sel.append(el("option",{value:n,text:n})));
-    sel.append(el("option",{value:"__new",text:"+ Add new type…"}));
+    sel.append(el("option",{value:"__new",text:"+ Add New Type…"}));
     sel.value = value || opts[0];
     sel.addEventListener("change", ()=>{ input.hidden = sel.value!=="__new"; if (!input.hidden) input.focus(); });
     const wrap = el("div",{style:"display:grid"}, sel, input);
@@ -2401,7 +2401,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       sec("dir","Direct Costs","Cost Of Doing The Work",aed(-dC,{bare:1}),"",[grp("By type, tap one to see the entries"), ...costRows(true,dC,"d:")]),
       sec("gp","Gross Profit",`Margin ${pct(gp,rev)}%`,aed(gp,{bare:1}),"gp",[grp("Per Forklift"), ...sorted(gpBy).map(([k,v])=>plain(mName(k),aed(v,{bare:1})))]),
       sec("ovh","Overheads","Fixed Costs Of Running The Business",aed(-oC,{bare:1}),"",[grp("By Type"), ...costRows(false,oC,"o:")]),
-      sec("np","Net Profit",`Margin ${pct(np,rev)}%`,aed(np,{bare:1}),"net",[grp("How It Is Worked Out"), plain("Revenue",aed(rev,{bare:1})), plain("– Direct costs",aed(-dC,{bare:1})), plain("– Overheads",aed(-oC,{bare:1})), plain("= Net profit",aed(np,{bare:1})),
+      sec("np","Net Profit",`Margin ${pct(np,rev)}%`,aed(np,{bare:1}),"net",[grp("How It Is Worked Out"), plain("Revenue",aed(rev,{bare:1})), plain("– Direct costs",aed(-dC,{bare:1})), plain("– Overheads",aed(-oC,{bare:1})), plain("= Net Profit",aed(np,{bare:1})),
         ...(tgt>0?[grp("Against Target"), row("tg",`Target ${aed(tgt,{bare:1})}`, Math.max(0,np), tgt)]:[])]),
     ];
     $("#pl").replaceChildren(el("div",{class:"plsw"}, el("div",{class:"seg",role:"group","aria-label":"Period"}, swBtn("cur","This Month"), swBtn("prev","Last Month"), swBtn("ytd","Year To Date"))), ...kids);
@@ -2440,7 +2440,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const k = currentPal(), daily = settings().theme==="daily";
     { const dh = $("#dayPals");
       if (dh){
-        const tog = el("button",{type:"button",class:"btn"+(daily?" primary":""),"aria-pressed":String(daily),onclick:()=>choosePal(daily ? k : "daily")}, daily ? "✓ Changes by day (on)" : "📅 Change colours by day");
+        const tog = el("button",{type:"button",class:"btn"+(daily?" primary":""),"aria-pressed":String(daily),onclick:()=>choosePal(daily ? k : "daily")}, daily ? "✓ Changes By Day (On)" : "📅 Change Colours By Day");
         const rows = daily ? [1,2,3,4,5,6,0].map(d=>{
           const sel = el("select",{"aria-label":`${DAY_NAMES[d]} colours`,disabled:!S.canWrite}, ...Object.entries(PALETTES).map(([key,p])=>el("option",{value:key,text:p.name})));
           sel.value = dayPalFor(d);
@@ -2555,7 +2555,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (value && !opts.includes(value)) opts.push(value);
     sel.append(el("option",{value:"",text:kind==="customers"?"Choose Customer":"Choose Operator"}));
     opts.forEach(n=>sel.append(el("option",{value:n,text:n})));
-    sel.append(el("option",{value:"__new",text:"+ Add new…"}));
+    sel.append(el("option",{value:"__new",text:"+ Add New…"}));
     sel.value = value || "";
     const sync = () => { input.hidden = sel.value!=="__new"; if (!input.hidden) input.focus(); };
     sel.addEventListener("change", sync);
@@ -2634,12 +2634,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const show = x => { stat.className = "locstat"+(hasPin(x)||x?.url?" ok":""); stat.replaceChildren(pinText(x));
       const u = mapsUrl(x); if (u) stat.append(" · ", el("a",{href:u,target:"_blank",rel:"noopener",text:"Check On Map"})); };
     show(initial);
-    const btn = el("button",{type:"button",class:"btn primary",text:"📍 Use my current location"});
+    const btn = el("button",{type:"button",class:"btn primary",text:"📍 Use My Current Location"});
     btn.addEventListener("click", async () => {
       btn.disabled = true; btn.textContent = "Getting Location…"; stat.className="locstat"; stat.textContent = "Waiting For GPS…";
       try { const x = await getHere(); onPin(x); show(x); if (x.acc>100) stat.append(el("div",{class:"sub",text:`Accuracy is only ±${x.acc} m. Try again outdoors for a closer pin.`})); }
       catch(e){ stat.className="locstat bad"; stat.textContent = locErr(e); }
-      finally { btn.disabled=false; btn.textContent="📍 Use my current location"; }
+      finally { btn.disabled=false; btn.textContent="📍 Use My Current Location"; }
     });
     const paste = el("input",{type:"text",placeholder:"…or paste a Google Maps link or 25.3, 55.5",inputmode:"url","aria-label":"Google Maps Link Or Coordinates"});
     paste.addEventListener("change", () => { const x = parseLoc(paste.value); if (x){ onPin(x); show(x); } else if (paste.value.trim()){ stat.className="locstat bad"; stat.textContent="That doesn't look like a map link or coordinates."; } });
@@ -2657,7 +2657,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const out = [];
     if (c.phone){ out.push(el("a",{class:"btn small",href:`tel:${c.phone.replace(/[^\d+]/g,"")}`,text:"Call"})); out.push(el("a",{class:"btn small",href:`https://wa.me/${phoneDigits(c.phone)}`,target:"_blank",rel:"noopener",text:"WhatsApp"})); }
     if (c.email) out.push(el("a",{class:"btn small",href:`mailto:${c.email}`,text:"Email"}));
-    if (c.name && (ROLE()==="owner" || isSupR())) out.push(el("button",{type:"button",class:"btn small",text:"📲 Invite to app",onclick:e=>{ e.stopPropagation(); inviteToApp(c); }}));
+    if (c.name && (ROLE()==="owner" || isSupR())) out.push(el("button",{type:"button",class:"btn small",text:"📲 Invite To App",onclick:e=>{ e.stopPropagation(); inviteToApp(c); }}));
     return out;
   }
   // WhatsApp invite with the app link, the customer's login email and how to add it to the home screen
@@ -2668,7 +2668,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const logins = (S.members||[]).filter(m=>m.role==="customer" && (m.customer||"").toLowerCase()===(c.name||"").toLowerCase()).map(m=>m.id);
     const biz = settings().name || "DreamLifts";
     const msg = [`Hi ${c.contact || c.name},`, "",
-      `${biz} now has an app for ${c.name}:`, "• Book forklift hire", "• Request repairs and servicing", "• Track your forklift on the way", "• See and download your invoices", "",
+      `${biz} now has an app for ${c.name}:`, "• Book Forklift Hire", "• Request Repairs And Servicing", "• Track Your Forklift On The Way", "• See And Download Your Invoices", "",
       `Open: ${settings().appUrl || APP_URL}`,
       logins.length ? `Tap "New here? Set up login" and use this email: ${logins[0]}` : `Tap "New Here? Set Up Login" with the email we have for you${c.email ? ` (${c.email})` : ""}.`,
       "", "Then add it to your home screen:", "Android: ⋮ menu → Add to Home screen", "iPhone: Share → Add to Home Screen", "", "Thank you!"].join("\n");
@@ -2760,7 +2760,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         row.querySelector(".links").append(el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>editSite(i)}));
         sitesHost.append(row);
       });
-      sitesHost.append(el("div",{}, el("button",{class:"btn writer",type:"button",disabled:!S.canWrite,text:"+ Add site",onclick:()=>editSite(-1)})));
+      sitesHost.append(el("div",{}, el("button",{class:"btn writer",type:"button",disabled:!S.canWrite,text:"+ Add Site",onclick:()=>editSite(-1)})));
     }
     function editSite(i){
       const x = i>=0 ? Object.assign({}, sites[i]) : {id:"s"+Date.now().toString(36)};
@@ -2850,12 +2850,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const showLoc = () => { const saved = custSites(f.customer.getValue()).find(x=>x.label===f.site.value.trim()); const x = loc || saved;
       locStat.className = "locstat"+(x&&mapsUrl(x)?" ok":""); locStat.replaceChildren(x&&mapsUrl(x) ? pinText(x)+(loc?"":" (saved site)") : "Not Pinned");
       if (x && mapsUrl(x)) locStat.append(" · ", el("a",{href:navUrl(x),target:"_blank",rel:"noopener",text:"Directions"})); };
-    const pinBtn = el("button",{type:"button",class:"btn small",text:"📍 Pin my location"});
+    const pinBtn = el("button",{type:"button",class:"btn small",text:"📍 Pin My Location"});
     pinBtn.addEventListener("click", async () => {
       pinBtn.disabled=true; pinBtn.textContent="Getting Location…";
       try { loc = await getHere(); freshPin = true; showLoc(); }
       catch(e){ locStat.className="locstat bad"; locStat.textContent = locErr(e).replace(" or paste a Google Maps link below."," or add the location from the Customers tab."); }
-      finally { pinBtn.disabled=false; pinBtn.textContent="📍 Pin my location"; }
+      finally { pinBtn.disabled=false; pinBtn.textContent="📍 Pin My Location"; }
     });
     f.site.addEventListener("input", showLoc);
     // Choosing a customer fills Site from their registered location; no registered location = leave Site as it is
@@ -2873,7 +2873,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const chk = !isNew ? locCheck(j) : null;
     const logged = ROLE()==="owner" && !isNew && (hasPin(j.logLoc)||hasPin(j.invoiceLoc)) ? el("div",{class:"locstat "+(chk&&chk.far?"bad":"ok"),style:"margin-top:-6px;display:block"},
       ...[["Job Logged",j.logLoc],["Cash Memo Made",j.invoiceLoc]].filter(([,x])=>hasPin(x)).flatMap(([w,x],i)=>[i?el("br"):null, `${w}: ${pinText(x).replace(/^Pinned /,"")} · `, el("a",{href:mapsUrl(x),target:"_blank",rel:"noopener",text:"Open Map"})]),
-      chk ? el("div",{style:"font-weight:600;margin-top:4px",text: chk.far ? "⚠ "+chk.rows.filter(r=>r.far).map(r=>`${r.what} ${r.d>=1000?(r.d/1000).toFixed(1)+" km":r.d+" m"} from the customer's registered location`).join("; ") : `✓ Within ${AT_SITE_M} m of the customer's location`}) : null) : null;
+      chk ? el("div",{style:"font-weight:600;margin-top:4px",text: chk.far ? "⚠ "+chk.rows.filter(r=>r.far).map(r=>`${r.what} ${r.d>=1000?(r.d/1000).toFixed(1)+" km":r.d+" m"} from the customer's registered location`).join("; ") : `✓ Within ${AT_SITE_M} m Of The Customer's location`}) : null) : null;
     const calcV = el("span",{class:"num"}); const vat=num(settings().vat);
     const upd = () => { const a=num(f.qty.value)*num(f.rate.value); calcV.textContent = aed(a)+(vat?` + ${vat}% VAT`:""); };
     [f.qty,f.rate].forEach(i=>i.addEventListener("input",upd)); upd();
@@ -3061,8 +3061,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         el("h4",{text:"Recurring"}), items,
         el("h4",{text:`One-off · ${monthName(m,true)}`}), one,
         el("div",{class:"actions"},
-          el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ Recurring cost",onclick:()=>openRecurring(o,null)}),
-          el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ One-off expense",onclick:()=>openExp({operator:o.name, category:"Wages", machineId:"shared", date: m===thisMonth()?todayISO():m+"-01"})}),
+          el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ Recurring Cost",onclick:()=>openRecurring(o,null)}),
+          el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ One-off Expense",onclick:()=>openExp({operator:o.name, category:"Wages", machineId:"shared", date: m===thisMonth()?todayISO():m+"-01"})}),
           el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openOperator(o)})));
     }));
   }
@@ -3754,7 +3754,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       mSel.replaceChildren(el("option",{value:"",text:"Choose Machine"}),
         mine.length ? el("optgroup",{label:c||"Customer"}, mine.map(e=>el("option",{value:"cust:"+e.id,text:eqLabel(e)}))) : null,
         !isCustR() ? el("optgroup",{label:"DreamLifts Fleet"}, machines().map(m=>el("option",{value:"own:"+m.id,text:mLabel(m)}))) : null,
-        el("option",{value:"other",text:"+ Not listed / type it"}));
+        el("option",{value:"other",text:"+ Not Listed / Type It"}));
     };
     fillMachines(); custSel && custSel.sel.addEventListener("change", fillMachines);
     mSel.addEventListener("change", ()=>{ mText.hidden = mSel.value!=="other"; if (!mText.hidden) mText.focus(); });
@@ -4013,12 +4013,12 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     };
     let loc = null;
     const locStat = el("span",{class:"locstat",role:"status",text:"Not Pinned"});
-    const pinBtn = el("button",{type:"button",class:"btn small",text:"📍 Pin customer location"});
+    const pinBtn = el("button",{type:"button",class:"btn small",text:"📍 Pin Customer Location"});
     pinBtn.addEventListener("click", async ()=>{
       pinBtn.disabled = true; pinBtn.textContent = "Getting Location…";
       try { loc = await getHere(); locStat.className = "locstat ok"; locStat.replaceChildren(pinText(loc), " · ", el("a",{href:mapsUrl(loc),target:"_blank",rel:"noopener",text:"Check On Map"})); }
       catch(e){ locStat.className = "locstat bad"; locStat.textContent = locErr(e).replace(" or paste a Google Maps link below.",""); }
-      finally { pinBtn.disabled = false; pinBtn.textContent = loc ? "📍 Pin again" : "📍 Pin customer location"; }
+      finally { pinBtn.disabled = false; pinBtn.textContent = loc ? "📍 Pin Again" : "📍 Pin Customer Location"; }
     });
     const err = el("div",{class:"err",role:"alert"});
     const save = el("button",{class:"btn primary",type:"submit",text:"Save Lead",disabled:!S.canWrite});
@@ -4081,7 +4081,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const show = () => {
       const q = input.value.trim().toLowerCase(), list = all().filter(n=>!q || n.toLowerCase().includes(q)).slice(0,30);
       const kids = list.map(n=>el("button",{type:"button",role:"option",text:n,onmousedown:e=>e.preventDefault(),onclick:()=>pick(n)}));
-      if (q && !all().some(n=>n.toLowerCase()===q)) kids.push(el("button",{type:"button",class:"add",text:`+ New customer “${input.value.trim()}”`,onmousedown:e=>e.preventDefault(),onclick:()=>pick(input.value.trim())}));
+      if (q && !all().some(n=>n.toLowerCase()===q)) kids.push(el("button",{type:"button",class:"add",text:`+ New Customer “${input.value.trim()}”`,onmousedown:e=>e.preventDefault(),onclick:()=>pick(input.value.trim())}));
       if (!kids.length) kids.push(el("div",{class:"none",text:"No customers yet. Type a name."}));
       pop.replaceChildren(...kids); pop.hidden = false; input.setAttribute("aria-expanded","true");
     };
@@ -4145,7 +4145,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     // today
     const today = mineAll.filter(j=>j.date===todayISO());
     $("#mToday").replaceChildren(today.length ? el("div",{class:"card attn"}, ...today.map(j=>row(j, el("span",{class:"amt",text:aed(jobAmount(j),{bare:true})}), `${num(j.qty)} ${j.unit||""}`)))
-      : el("div",{class:"empty"}, el("strong",{text:"No jobs logged today"}), el("div",{}, el("button",{type:"button",class:"btn primary",text:"+ Log a job",onclick:()=>openJob()}))));
+      : el("div",{class:"empty"}, el("strong",{text:"No jobs logged today"}), el("div",{}, el("button",{type:"button",class:"btn primary",text:"+ Log A Job",onclick:()=>openJob()}))));
   }
 
   // ---------- offers & posters ----------
@@ -4231,7 +4231,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       const t = todayISO();
       body.replaceChildren(
         el("p",{class:"note",style:"margin:0"}, "Live offers show on every client's home screen in the app. Send them on WhatsApp too, so clients without the app see them."),
-        el("button",{type:"button",class:"btn primary",text:"+ New offer",onclick:()=>{ close(); openOfferForm(null); }}),
+        el("button",{type:"button",class:"btn primary",text:"+ New Offer",onclick:()=>{ close(); openOfferForm(null); }}),
         ...(list.length ? list.map(o=>{
           const on = o.active!==false && (!o.until || o.until>=t), sent = Object.keys(o.sentTo||{}).length;
           return el("button",{type:"button",class:"ofrow",onclick:()=>{ close(); openOfferSend(o); }},
