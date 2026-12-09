@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796802354">
+<meta name="dl-build" content="1796803486">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -160,6 +160,9 @@ body[data-role="owner"] .gone-owner{display:none}
 .dl-r .n{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk{width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
 .rk.r1{background:#f6c945;color:#4a3300}.rk.r2{background:#d5dbe0;color:#2b3640}.rk.r3{background:#e3b184;color:#4a2a0c}.dl-r .n{font-size:13px}.dl-r .num{font-size:13px;font-weight:600}
 .dl-h{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);justify-content:space-between;padding-top:2px}
+.dlist.past .dl-h,.dlist.past .dl-r{grid-template-columns:minmax(0,1.6fr) 32px .9fr}
+.dlist.past .dl-h:not(.g) span:nth-child(2),.dlist.past .dl-h:not(.g) span:nth-child(3),.dlist.past .dl-h.g .grp:nth-child(2),.dlist.past .dl-r>span:nth-child(2),.dlist.past .dl-r>span:nth-child(3){display:none}
+.dlist.past .dl-h.g .grp:nth-child(3){grid-column:2/4}
 .dl-r .n{flex:1;min-width:0;font-weight:600}.dl-r .c{font-size:12px;color:var(--muted)}.dl-r .v{min-width:64px;text-align:right;font-weight:700}
 .dl-r.miss .n,.dl-r.miss .c{color:var(--bad)}.dl-r.tot{border-bottom:0;background:var(--accent-soft);margin:6px -8px 0;padding:10px 8px;border-radius:10px}.dl-r.tot .v{font-size:16px}
 .hero .tri{display:flex;gap:10px;margin-top:10px}.hero .tri>div{flex:1;min-width:0;white-space:nowrap;font-size:12px;color:var(--hdr-muted)}.hero .tri b{display:block;margin-top:2px;color:var(--hdr-fg);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -1433,12 +1436,13 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const mJobs = n => S.jobs.filter(j=>(j.date||"").startsWith(S.month) && j.operator===n);
     const revOf = n => S.jobs.filter(j=>j.date===td && j.operator===n).reduce((x,j)=>x+jobAmount(j),0);
     const monthRevOf = n => mJobs(n).reduce((x,j)=>x+jobAmount(j),0);
-    const names2 = [...new Set([...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])].sort((a,b)=>monthRevOf(b)-monthRevOf(a) || a.localeCompare(b));
+    const names2 = [...new Set(S.month!==thisMonth() ? S.jobs.filter(j=>(j.date||"").startsWith(S.month) && j.operator).map(j=>j.operator) : [...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])].sort((a,b)=>monthRevOf(b)-monthRevOf(a) || a.localeCompare(b));
     const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send Day Summary" : "Share Day Summary",onclick:sendDaySummary});
     $("#dayRow").replaceChildren(
-      el("div",{class:"dh"}, el("b",{text:"Leader Board"}), btn),
+      el("div",{class:"dh"}, el("b",{text:"Leader Board"}), S.month!==thisMonth() ? el("span",{}) : btn),
+      S.month!==thisMonth() ? el("span",{}) :
       el("div",{class:"sub",style:miss.length&&late?"color:var(--bad);font-weight:600":null,text: !ops.length ? "No Operators Yet" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `${ops.length-miss.length} of ${ops.length} operators logged today · ranked by ${monthName(S.month,true)} revenue`}),
-      el("div",{class:"dlist"},
+      el("div",{class:"dlist"+(S.month!==thisMonth()?" past":"")},
         el("div",{class:"dl-h g"}, el("span",{}), el("span",{class:"grp",text:"Today"}), el("span",{class:"grp",text:"Total"})),
         el("div",{class:"dl-h"}, el("span",{text:"Operator"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"})),
         ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
@@ -1692,6 +1696,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const td = todayISO(), vat = num(settings().vat), tj = S.jobs.filter(j=>j.date===td);
       const trev = tj.reduce((x,j)=>x+jobAmount(j),0);
       const coll = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((x,j)=>x+jobAmount(j)*(1+vat/100),0);
+      const past = S.month !== thisMonth();
+      if (past){
+        const mj = S.jobs.filter(j=>(j.date||"").startsWith(S.month)), mrev = mj.reduce((x,j)=>x+jobAmount(j),0), mcoll = mj.filter(j=>j.paid).reduce((x,j)=>x+jobAmount(j),0);
+        $("#hero").replaceChildren(el("div",{style:"width:100%"}, el("div",{class:"greet",text:monthName(S.month)}), el("div",{class:"hl",text:"Month Summary"}),
+          el("div",{class:"tri"}, el("div",{}, "Jobs", el("b",{text:String(mj.length)})), el("div",{}, "Revenue", el("b",{text:aed(mrev,{bare:1})})), el("div",{}, "Collection", el("b",{text:aed(mcoll,{bare:1})})))));
+      } else
       $("#hero").replaceChildren(
         el("div",{style:"width:100%"}, el("div",{class:"greet",text:greeting(true)}), el("div",{class:"hl",text:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+new Date().toLocaleDateString("en-GB",{weekday:"long"})}),
           el("div",{class:"tri"},
@@ -1812,11 +1822,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const gm = st => st.rev ? st.gp/st.rev*100 : 0;
     const over30 = recv.filter(r=>r.age>30), over30Amt = over30.reduce((s,r)=>s+r.amt,0);
     const dtp = daysToPay();
-    const collOf = m => S.jobs.filter(j=>j.paid && (j.paidDate||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
+    const collOf = m => S.jobs.filter(j=>j.paid && (j.date||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
     const fmtA = v=>aed(v), fmtP = v=>`${Math.round(v)}%`;
     $("#kpis").replaceChildren(
       kpi("Revenue", aed(ms.rev), deltaOf(ms.rev, prev.rev), `${ms.jobs.length} job${ms.jobs.length===1?"":"s"}`, spark(hist.map(h=>h.rev),{labels:labs,fmt:fmtA,label:"Revenue, Last 6 Months"})),
-      kpi("Total Collection", aed(collOf(months[5])), collOf(months[4]) ? deltaOf(collOf(months[5]), collOf(months[4])) : null, `Received In ${monthName(S.month,true)}`, spark(months.map(collOf),{labels:labs,fmt:fmtA,label:"Collection, Last 6 Months"})),
+      kpi("Total Collection", aed(collOf(months[5])), collOf(months[4]) ? deltaOf(collOf(months[5]), collOf(months[4])) : null, `Paid For ${monthName(S.month,true)} Jobs`, spark(months.map(collOf),{labels:labs,fmt:fmtA,label:"Collection, Last 6 Months"})),
       kpi("Gross Margin", `${Math.round(gm(ms))}%`, prev.rev?deltaOf(gm(ms), gm(prev), "pt"):null, `Gross Profit ${aed(ms.gp)}`, spark(hist.map(gm),{labels:labs,fmt:fmtP,label:"Gross Margin, Last 6 Months"}), ms.gp<0?"bad":null),
       kpi("Net Profit", aed(ms.np), deltaOf(ms.np, prev.np), `Target ${aed(fleetTarget)}`, spark(hist.map(h=>h.np),{labels:labs,fmt:fmtA,label:"Net Profit, Last 6 Months"}), ms.np<0?"bad":ms.np>=fleetTarget&&ms.rev?"good":null),
       kpi("Fleet Utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(prev), "pt"), "Days On Hire, Active Forklifts", spark(hist.map(fleetUtil),{labels:labs,fmt:fmtP,label:"Fleet Utilisation, Last 6 Months"})),
