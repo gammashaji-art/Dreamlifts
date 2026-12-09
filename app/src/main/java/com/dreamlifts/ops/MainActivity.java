@@ -174,7 +174,7 @@ public class MainActivity extends Activity {
         /** Writes into Downloads/DreamLifts. Returns a shareable content Uri on Android 10+, else null. */
         private Uri write(String filename, byte[] bytes, boolean announce) {
             String safe = filename.replaceAll("[^A-Za-z0-9._-]", "_");
-            String mime = safe.endsWith(".csv") ? "text/csv" : safe.endsWith(".html") ? "text/html" : safe.endsWith(".png") ? "image/png" : safe.endsWith(".json") ? "application/json" : "text/plain";
+            String mime = safe.endsWith(".csv") ? "text/csv" : safe.endsWith(".html") ? "text/html" : safe.endsWith(".png") ? "image/png" : safe.endsWith(".json") ? "application/json" : safe.endsWith(".pdf") ? "application/pdf" : "text/plain";
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
