@@ -262,7 +262,7 @@ main section,main section>div,main section>div>div{min-width:0}
 .plsw{margin:0 0 12px;display:flex;justify-content:center}
 .tierchips{display:flex;gap:8px;flex-wrap:wrap}.tierchips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
 .tierchips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}.tierchips i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.custlist{padding:0 2px}.custlist .plr:last-child{border-bottom:0}
+.custlist{padding:0 2px;overflow-anchor:none}.custlist .plr:last-child{border-bottom:0}
 
 /* machine cards */
 .fleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -329,13 +329,13 @@ main section,main section>div,main section>div>div{min-width:0}
 
 /* tables */
 /* ---- Jobs screen ---- */
-.jsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;box-shadow:var(--shadow)}
-.jsum>div{padding:12px 14px;min-width:0}.jsum>div+div{border-left:1px solid var(--line)}
-.jsum small{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jsum b{display:block;font-size:19px;font-weight:700;margin-top:4px;white-space:nowrap}
-.jsum b .cur{font-size:11px;font-weight:600;color:var(--muted);margin-right:4px}
-.jsum i{font-style:normal;font-size:11px;color:var(--muted);font-weight:500}
-.jsum .g b{color:var(--good)}.jsum .w b{color:var(--warn)}
+.jsum{background:#0e3a44;color:#fff;border-radius:20px;padding:16px 18px;margin:0 0 14px;box-shadow:var(--shadow)}
+.jh-t{font-size:13px;opacity:.78;font-weight:500}
+.jh-v{font-size:30px;font-weight:800;margin:4px 0 12px;letter-spacing:-.4px;white-space:nowrap}
+.jh-v .cur{font-size:30px;margin-right:8px}.jh-v small{font-size:14px;font-weight:500;opacity:.75;margin-left:8px}
+.jh-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}.jh-bar i{display:block;height:100%;background:#c6f135;border-radius:99px;min-width:0}
+.jh-l{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:11px;font-weight:500}
+.jh-l b{color:#c6f135;font-weight:700}.jh-l .u b{color:#ffcf7a}
 .jtabs{display:flex;align-items:center;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px 0 4px;scrollbar-width:none}.jtabs::-webkit-scrollbar{display:none}
 .jchip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .jchip em{font-style:normal;font-weight:500;margin-left:6px;opacity:.85}
@@ -344,8 +344,15 @@ main section,main section>div,main section>div>div{min-width:0}
 .jsearch{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 14px;color:var(--muted)}
 .jsearch input{flex:1;border:0;background:none;padding:11px 0;font:inherit;font-size:14px;color:var(--fg);outline:none;min-width:0}
 .jsearch:focus-within{border-color:var(--accent)}
-.jgrp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 4px 7px;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700}
-.jgrp b{color:var(--fg);letter-spacing:0;font-weight:700}
+.jgrp{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px 8px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.jgrp b{color:var(--fg);letter-spacing:0;font-weight:600;font-size:12px;background:var(--sunk);border-radius:999px;padding:5px 12px;text-transform:none}
+.jrow{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:11px 14px;margin:0 0 9px;box-shadow:var(--shadow);cursor:pointer}
+.jrow:hover,.jrow:focus-visible{background:var(--sunk);outline:none}
+.jav{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.jmid2{flex:1;min-width:0}.jmid2 b{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.jmid2 span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jmid2 .l3{font-size:11.5px}
+.jrt2{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.jrt2 b{font-size:17px;font-weight:800}
+.jpay.sm{padding:4px 12px;font-size:12px}
 .jcard{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px 13px 18px;margin:0 0 10px;box-shadow:var(--shadow);cursor:pointer;overflow:hidden}
 .jcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--good)}
 .jcard.un:before,.jcard.warn:before{background:#e59a2e}.jcard.bad:before{background:var(--bad)}.jcard.idle:before{background:var(--muted)}.jcard.ex:before{background:var(--accent)}
@@ -1715,9 +1722,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     else {
       rt.replaceChildren(...recv.slice(0,12).map(r=>{
         const tone = r.age>60?"bad":r.age>30?"warn":"idle";
-        return el("div",{class:"jcard rc "+tone,tabindex:"0",role:"button",onclick:()=>openJob(r.j),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openJob(r.j); } }},
-          el("div",{class:"jtop"}, el("b",{text:r.j.customer||"No customer"}), el("div",{class:"jamt num"}, el("small",{text:"AED"}), aed(r.amt,{bare:1}))),
-          el("div",{class:"jtags"}, el("span",{class:`pill ${tone}`,text:`${r.age} Day${r.age===1?"":"s"}`}), ...[mName(r.j.machineId), fmtDate(r.j.date), r.j.invoiceNo].filter(Boolean).map(t=>el("span",{class:"jtag",text:t}))));
+        return el("div",{class:"jrow",tabindex:"0",role:"button",onclick:()=>openJob(r.j),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openJob(r.j); } }},
+          avatarFor(r.j.customer),
+          el("div",{class:"jmid2"}, el("b",{text:r.j.customer||"No customer"}), el("span",{text:`${mName(r.j.machineId)} · ${fmtDate(r.j.date)}${r.j.invoiceNo?" · "+r.j.invoiceNo:""}`})),
+          el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(r.amt,{bare:1})}), el("span",{class:`pill ${tone}`,text:`${r.age} Day${r.age===1?"":"s"}`})));
       }));
     }
   }
@@ -2035,10 +2043,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const open = S.custOpen = S.custOpen || {};
     const rows = list.filter(r=>!S.tierFilter || tierFor(r.rev).key===S.tierFilter).map(r=>{
       const t = tierFor(r.rev), next = TIERS[TIERS.indexOf(t)-1], share = total ? Math.round(r.rev/total*100) : 0, id = "cu:"+r.name, canOpen = r.name!=="No customer";
-      const btn = el("button",{type:"button","aria-expanded":String(!!open[id]),onclick:()=>{ open[id]=!open[id]; renderCustomers(ms); }},
+      let row;
+      const btn = el("button",{type:"button","aria-expanded":String(!!open[id]),onclick:()=>{ open[id]=!open[id]; row.classList.toggle("open", !!open[id]); btn.setAttribute("aria-expanded", String(!!open[id])); }},
         el("span",{class:"n"}, r.name, " ", el("span",{class:`pill t-${t.key}`,style:"margin-left:4px",text:t.name})),
         el("span",{class:"a",text:aed(r.rev,{bare:1})}), chev());
-      const row = el("div",{class:"plr"+(open[id]?" open":"")}, btn,
+      row = el("div",{class:"plr"+(open[id]?" open":"")}, btn,
         el("div",{class:"plbar"}, el("i",{}, el("b",{style:`width:${Math.min(100,share)}%`})), el("span",{text:`${share}% of revenue`})));
       const kids = [["Jobs", String(r.jobs)], ["Billed", aed(r.rev)], ["Unpaid", r.unpaid ? aed(r.unpaid) : "Nothing Unpaid"]];
       if (next) kids.push([`To Reach ${next.name}`, aed(next.min-r.rev)]);
@@ -2086,6 +2095,14 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
   function niceTicks(lo,hi,n){const span=hi-lo||1;const raw=span/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(v);return out;}
 
+  const AV_PAL = [["#e5f0ff","#2a5bb5"],["#fff0e0","#b4630a"],["#efe6ff","#6a3fb5"],["#e1f4ea","#1b7a4f"],["#fde8ee","#b3365a"],["#e3f3f5","#17707d"]];
+  function avatarFor(name){
+    const n = String(name||"?").trim() || "?"; let h = 0; for (const c of n) h = (h*31 + c.charCodeAt(0)) >>> 0;
+    const [bg,fg] = AV_PAL[h % AV_PAL.length];
+    const w = n.split(/\s+/).filter(x=>/^[A-Za-z0-9]/.test(x)); const ini = ((w[0]||"?")[0] + (w.length>1 ? w[1][0] : "")).toUpperCase();
+    return el("div",{class:"jav","aria-hidden":"true",style:`background:${bg};color:${fg}`,text:ini});
+  }
+
   function renderJobs(){
     const vat = num(settings().vat);
     if (S.jobFilter==="unpaid"){ S.jobTab="unpaid"; S.jobFilter="month"; }
@@ -2101,11 +2118,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const list = base.filter(j=>!q || [j.customer,j.operator,mName(j.machineId),j.site,j.invoiceNo].filter(Boolean).join(" ").toLowerCase().includes(q))
       .slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     $("#jobsCount").textContent = `· ${list.length} · ${aed(sum(list))}`;
-    const cell = (cls,label,val,sub)=>el("div",{class:cls}, el("small",{text:label}), el("b",{class:"num"}, el("span",{class:"cur",text:"AED"}), val), el("i",{text:sub}));
+    const billed = sum(inMonth), paidAmt = sum(paidM), pctPaid = billed>0 ? Math.round(paidAmt/billed*100) : 0;
     $("#jobsSum").replaceChildren(
-      cell("",`Billed · ${monthName(S.month,true)}`, aed(sum(inMonth),{bare:1}), `${inMonth.length} Job${inMonth.length===1?"":"s"}`),
-      cell("g","Paid", aed(sum(paidM),{bare:1}), `${paidM.length} Job${paidM.length===1?"":"s"}`),
-      cell("w","Unpaid", aed(sum(unpaidM),{bare:1}), `${unpaidM.length} Job${unpaidM.length===1?"":"s"}`));
+      el("div",{class:"jh-t",text:`Jobs ${monthName(S.month,true)} · ${inMonth.length}`}),
+      el("div",{class:"jh-v num"}, el("span",{class:"cur",text:"AED"}), aed(billed,{bare:1}), el("small",{text:"Billed"})),
+      el("div",{class:"jh-bar"}, el("i",{style:`width:${pctPaid}%`})),
+      el("div",{class:"jh-l"}, el("span",{}, "Paid ", el("b",{class:"num",text:"AED "+aed(paidAmt,{bare:1})})), el("span",{class:"u"}, "Unpaid ", el("b",{class:"num",text:"AED "+aed(sum(unpaidM),{bare:1})}))));
     const tabs = [["all","All",inMonth.length],["unpaid","Unpaid",unpaidAll.length],["paid","Paid",paidM.length]];
     $("#jobTabs").replaceChildren(
       ...tabs.map(([k,l,n])=>el("button",{type:"button",class:"jchip"+(tab===k?" on":""),"aria-pressed":String(tab===k),onclick:()=>{S.jobTab=k;render();}}, l, el("em",{text:String(n)}))),
@@ -2125,17 +2143,14 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     for (const g of groups){
       kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Job${g.l.length===1?"":"s"} · ${aed(sum(g.l))}`})));
       for (const j of g.l){
-        const btn = canPay(j) ? el("button",{type:"button",class:"jpay",text:"Mark Paid"}) : null;
+        const btn = canPay(j) ? el("button",{type:"button",class:"jpay sm",text:"Mark Paid"}) : null;
         if (btn) btn.addEventListener("click", ev=>markPaid(j,btn,ev));
-        kids.push(el("div",{class:"jcard"+(j.paid?"":" un"),tabindex:"0",role:"button",onclick:()=>openJob(j),onkeydown:e=>{ if(e.target===e.currentTarget && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openJob(j); } }},
-          el("div",{class:"jtop"}, el("b",{text:j.customer||"No customer"}), el("div",{class:"jamt num"}, el("small",{text:"AED"}), aed(jobAmount(j)*(1+vat/100),{bare:1}))),
-          el("div",{class:"jtags"}, ...[mName(j.machineId), j.operator, `${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`, j.site].filter(Boolean).map(t=>el("span",{class:"jtag",text:t}))),
-          el("div",{class:"jfoot"},
-            el("div",{class:"jst"}, el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}),
-              j.invoiceNo?el("span",{class:"jsub num",text:j.invoiceNo}):null,
-              j.invoiceSentAt?el("span",{class:"jsub",text:`Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`}):null,
-              locCheck(j)?.far?el("div",{class:"jsub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not At Site"}):null),
-            btn)));
+        const l3 = `${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`+(j.invoiceNo?` · ${j.invoiceNo}`:"")+(j.invoiceSentAt?` · Sent ${new Date(j.invoiceSentAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:"");
+        kids.push(el("div",{class:"jrow",tabindex:"0",role:"button",onclick:()=>openJob(j),onkeydown:e=>{ if(e.target===e.currentTarget && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openJob(j); } }},
+          avatarFor(j.customer),
+          el("div",{class:"jmid2"}, el("b",{text:j.customer||"No customer"}), el("span",{text:[mName(j.machineId), j.operator, j.site].filter(Boolean).join(" · ")}), el("span",{class:"l3 num",text:l3})),
+          el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(jobAmount(j)*(1+vat/100),{bare:1})}), el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}), btn,
+            locCheck(j)?.far?el("div",{class:"jsub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not At Site"}):null)));
       }
     }
     host.replaceChildren(...kids);
@@ -2162,10 +2177,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     for (const g of groups){
       kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Entr${g.l.length===1?"y":"ies"} · ${aed(g.l.reduce((t,e)=>t+num(e.amount),0))}`})));
       for (const e of g.l){
-        kids.push(el("div",{class:"jcard ex",tabindex:"0",role:"button",onclick:()=>openExp(e),onkeydown:ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openExp(e); } }},
-          el("div",{class:"jtop"}, el("b",{text:e.category||"Other"}), el("div",{class:"jamt num"}, el("small",{text:"AED"}), aed(e.amount,{bare:1}))),
-          el("div",{class:"jtags"}, ...[mName(e.machineId), e.operator, spreadOf(e)>1?`Spread Over ${spreadOf(e)} Months · ${aed(num(e.amount)/spreadOf(e))}/Month`:""].filter(Boolean).map(t=>el("span",{class:"jtag",text:t}))),
-          e.note?el("div",{class:"jnote",text:e.note}):null));
+        kids.push(el("div",{class:"jrow",tabindex:"0",role:"button",onclick:()=>openExp(e),onkeydown:ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openExp(e); } }},
+          avatarFor(e.category||"Other"),
+          el("div",{class:"jmid2"}, el("b",{text:e.category||"Other"}), el("span",{text:[mName(e.machineId), e.operator].filter(Boolean).join(" · ")}), (e.note||spreadOf(e)>1)?el("span",{class:"l3",text:[spreadOf(e)>1?`Spread Over ${spreadOf(e)} Months · ${aed(num(e.amount)/spreadOf(e))}/Month`:"", e.note].filter(Boolean).join(" · ")}):null),
+          el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(e.amount,{bare:1})}))));
       }
     }
     host.replaceChildren(...kids);
