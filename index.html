@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796820921">
+<meta name="dl-build" content="1796830517">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -841,6 +841,46 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 #refBtn.spin svg{animation:refspin .8s linear infinite}
 @keyframes refspin{to{transform:rotate(360deg)}}
 .updat{display:block;font-size:11px;line-height:1.2;color:var(--hdr-muted);font-family:var(--f-body);margin-top:2px;white-space:nowrap}
+@media (max-width:350px){header.top .brand h1,header.top .brand #updAt,header.top .brand small{display:none}}
+/* Customer Intelligence (owner) */
+.card-like{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ci-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;margin:0 0 8px}
+.ci-sum>div{min-width:0}.ci-sum b{display:block;font-size:16px;overflow-wrap:anywhere}.ci-sum small{color:var(--muted);font-size:12px}
+.ci-due{color:var(--warn)}
+.ci-attn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 8px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:12px;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.ci-tools{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.ci-tools .btn{min-height:44px}
+.ci-count{display:inline-block;margin-left:8px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;line-height:20px}
+.ci-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.ci-chips::-webkit-scrollbar{display:none}
+.ci-chip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.ci-chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ci-sortrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px}.ci-sortrow h3{margin:0;font-size:17px}.ci-sortrow select{min-height:44px;max-width:50%}
+.ci-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:grid;gap:10px;cursor:pointer}
+.ci-card:focus-visible{outline:2px solid var(--accent-strong,var(--accent));outline-offset:2px}
+.ci-head{display:flex;gap:10px;align-items:center;min-width:0}
+.ci-av{flex:none;width:40px;height:40px;border-radius:10px;background:var(--sunk);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}.ci-av.big{width:48px;height:48px;font-size:16px}
+.ci-name{font-size:16px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.ci-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.ci-hbtn{border:0;background:none;padding:0;min-height:32px;cursor:pointer;font:inherit}
+.ci-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ci-metrics>div{min-width:0}.ci-metrics b{display:block;font-size:15px;overflow-wrap:anywhere}.ci-metrics small{color:var(--muted);font-size:12px}
+.ci-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ci-acts4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.ci-act{min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 10px}
+.ci-act:disabled{opacity:.45;cursor:default}
+@media (min-width:460px){.ci-card{grid-template-columns:minmax(0,1fr) 150px;align-items:center}.ci-head{grid-column:1/-1}.ci-acts{grid-template-columns:1fr;grid-column:2;grid-row:2}.ci-metrics{grid-column:1;grid-row:2}}
+.ci-top360{display:grid;gap:10px}.ci-idline{color:var(--muted);font-size:11px;overflow-wrap:anywhere;display:block}
+.ci-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}.ci-tabs button{flex:1 0 auto;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;padding:0 12px}.ci-tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.ci-pane{display:grid;gap:12px}.ci-sec{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}.ci-sec h4{margin:0;font-size:14px}.ci-sec ul{margin:0;padding-left:18px}
+.ci-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ci-kv>div{min-width:0}.ci-kv span{display:block;color:var(--muted);font-size:12px}.ci-kv b{display:block;font-size:14px;overflow-wrap:anywhere}
+.ci-nba{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;background:var(--surface)}.ci-nba.warn{background:var(--warn-soft);border-color:var(--warn)}.ci-nba.good{background:var(--good-soft)}.ci-nba ul{margin:0;padding-left:18px;font-size:13px}.ci-nbat{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ci-contact{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.ci-contact:first-child{border-top:0}.ci-contact.off{opacity:.6}.ci-contact small{display:block;color:var(--muted)}.ci-nums{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin-top:2px}.ci-nums a{color:var(--accent-strong,var(--fg));font-weight:600}
+.ci-job{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;text-align:left;cursor:pointer}.ci-job.static{cursor:default}.ci-job .l{min-width:0;flex:1}.ci-job .l b{display:block;overflow-wrap:anywhere;font-size:14px}.ci-job small{display:block;color:var(--muted);font-size:12px}.ci-job .r{text-align:right;display:grid;gap:4px;justify-items:end}
+.ci-pager{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ci-score{display:flex;align-items:center;justify-content:space-between;gap:10px}.ci-score b{font-size:28px}
+.ci-comp{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid var(--line);padding:6px 0}.ci-comp:first-of-type{border-top:0}.ci-comp b{text-align:right}
+.ci-rate{display:flex;gap:6px}.ci-star{min-width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:22px;color:var(--accent-strong,var(--accent));cursor:pointer}
+.ci-fb{display:flex;justify-content:space-between;font-size:13px}.ci-ctx{background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-size:13px}
+.ci-qf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ci-qf select{min-height:44px;min-width:0}
+.ci-task{display:grid;gap:12px}.ci-ev{border-top:1px solid var(--line);padding:6px 0;font-size:13px}.ci-ev small{display:block;color:var(--muted)}.ci-row{display:flex;gap:8px;align-items:center}.ci-row input{flex:1;min-height:44px}
 </style>
 
 <header class="top">
@@ -1076,11 +1116,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <div class="sechead">
         <h2>Customers <span class="note" id="custCount"></span></h2>
         <div class="actions">
-          <input id="custSearch" class="search" type="search" placeholder="Search Name, Phone, Site" aria-label="Search Customers">
+          <input id="custSearch" class="search" type="search" placeholder="Search Customers" aria-label="Search Customers">
           <button class="btn writer" id="offersBtn">Offers &amp; posters</button>
           <button class="btn primary writer" id="addCust">+ Add Customer</button>
         </div>
       </div>
+      <div id="ciTop" hidden></div>
       <div id="leadsBox"></div>
       <div class="opgrid" id="custCards"></div>
       <p class="note">Pin a site while you're standing at it: open the customer, add a site and tap "Use My Current Location". You or an operator can then open it in Google Maps for directions. You can also pin a site from the job form when you log a job there. Tier uses the month picked at the top.</p>
@@ -2852,7 +2893,557 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (mapsUrl(x)){ links.append(el("a",{class:"btn small",href:navUrl(x),target:"_blank",rel:"noopener",text:"Directions"})); }
     return el("div",{class:"site"}, el("div",{style:"min-width:0"}, el("div",{style:"font-weight:600",text:x.label||"Site"}), el("div",{class:"sub",text:[x.address, pinText(x)].filter(Boolean).join(" · ")})), links);
   }
+  // ================= CUSTOMER INTELLIGENCE (DL-CI-1.0) =================
+  // Owner screens for customers: list, Customer 360, relationship health (preview), contacts, follow-ups, data check.
+  // Reads the existing name-based records through a translation layer. It never rewrites jobs or payments.
+  // BEGIN CI ENGINE
+  const CI = (() => {
+// DreamLifts Customer Intelligence reference engine; all dates are UAE civil dates.
+const DAY=86400000;
+function day(s){
+  if(typeof s!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) throw Error("Invalid civil date");
+  const n=Date.parse(s+"T00:00:00Z");
+  if(!Number.isFinite(n)||new Date(n).toISOString().slice(0,10)!==s) throw Error("Invalid civil date");
+  return n/DAY;
+}
+const clamp=x=>Math.min(1,Math.max(0,x));
+const round=x=>Math.round((x+Number.EPSILON)*100)/100;
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const median=a=>{const b=[...a].sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2;};
+function tier(aedFils){
+  return aedFils>=150000?"Diamond":aedFils>=100000?"Gold":aedFils>=50000?"Silver":"Bronze";
+}
+function healthStatus(s){
+  return s>=90?"Excellent":s>=75?"Strong":s>=60?"Stable":s>=40?"At Risk":"Critical";
+}
+// jobs: {id,customerId,date,status,amountFils}; invoices: {id,customerId,dueDate,amountFils,issuedDate,status}
+// payments: {invoiceId,date,amountFils,verified}; negative verified allocations reverse receipts.
+// feedback: {customerId,date,rating,verified}; historyStart is the first verified complete data date.
+function computeHealth({customerId,asOf,historyStart,hireModel="onDemand",jobs=[],invoices=[],payments=[],feedback=[]}){
+  const now=day(asOf), begin=now-89; let missing=[];
+  const active=jobs.filter(j=>j.customerId===customerId&&j.status==="completed"&&day(j.date)<=now);
+  const days=[...new Set(active.map(j=>day(j.date)))].sort((a,b)=>a-b);
+  const prior=days.filter(d=>d>=begin&&d<=now-30);
+  const recent=days.filter(d=>d>=now-29);
+  const gaps=prior.slice(1).map((d,i)=>d-prior[i]);
+  const prevRev=sum(active.filter(j=>day(j.date)>=begin&&day(j.date)<=now-30),j=>j.amountFils)/2;
+  const currRev=sum(active.filter(j=>day(j.date)>=now-29),j=>j.amountFils);
+  const issued=invoices.filter(i=>i.customerId===customerId&&i.status==="issued"&&day(i.issuedDate)<=now&&i.amountFils>0);
+  const unknownTerms=issued.filter(i=>!i.dueDate&&day(i.issuedDate)>=begin);
+  const due=issued.filter(i=>i.dueDate&&day(i.dueDate)>=begin&&day(i.dueDate)<=now);
+  const onTime=due.filter(i=>sum(payments.filter(p=>p.invoiceId===i.id&&p.verified&&day(p.date)<=day(i.dueDate)),p=>p.amountFils)>=i.amountFils).length;
+  const ratings=feedback.filter(f=>f.customerId===customerId&&f.verified&&day(f.date)>=begin&&day(f.date)<=now&&Number.isInteger(f.rating)&&f.rating>=1&&f.rating<=5);
+  if(!historyStart||day(historyStart)>begin)missing.push("90 days of complete history");
+  if(hireModel!=="onDemand")missing.push("Contract-based scoring not yet configured");
+  if(prior.length<5)missing.push("5 distinct historical hire dates");
+  if(due.length<3)missing.push("3 matured invoices with due dates");
+  if(unknownTerms.length)missing.push("Explicit due dates for recent invoices");
+  if(prevRev<=0)missing.push("Positive prior-period revenue");
+  if(!ratings.length)missing.push("Verified customer feedback");
+  const nominal=prior.length/2, typical=gaps.length?median(gaps):null;
+  const last=days.length?now-days.at(-1):null;
+  const items=[
+    {name:"Payment Reliability",weight:30,ratio:due.length>=3&&!unknownTerms.length?onTime/due.length:null},
+    {name:"Hiring Frequency",weight:25,ratio:hireModel==="onDemand"&&prior.length>=5?clamp(recent.length/nominal):null},
+    {name:"Recent Activity",weight:20,ratio:hireModel==="onDemand"&&prior.length>=5&&last!==null?clamp(typical/Math.max(1,last)):null},
+    {name:"Revenue Stability",weight:15,ratio:prevRev>0?clamp(currRev/prevRev):null},
+    {name:"Customer Satisfaction",weight:10,ratio:ratings.length?sum(ratings,f=>f.rating)/ratings.length/5:null}
+  ].map(x=>({...x,points:x.ratio===null?null:round(x.ratio*x.weight)}));
+  const raw=items.reduce((s,x)=>s+(x.ratio??0)*x.weight,0);
+  const ready=missing.length===0&&items.every(x=>x.ratio!==null);
+  const score=ready?round(raw):null;
+  return {version:"DL-RH-1.0",asOf,score,status:ready?healthStatus(score):"Collecting Data",missing,items,
+    evidence:{priorHireDays:prior.length,recentHireDays:recent.length,normalMonthlyDays:nominal,typicalGapDays:typical,daysSinceLastHire:last,previousAverageFils:prevRev,currentRevenueFils:currRev,maturedInvoices:due.length,onTimeInvoices:onTime,feedbackCount:ratings.length}};
+}
+function customerMetrics({customerId,month,asOf,jobs=[],invoices=[],payments=[]}){
+  const now=day(asOf);
+  const rows=jobs.filter(j=>j.customerId===customerId&&j.status==="completed"&&j.date.slice(0,7)===month&&day(j.date)<=now);
+  const bills=invoices.filter(i=>i.customerId===customerId&&i.status==="issued"&&day(i.issuedDate)<=now);
+  const outstanding=bills.map(i=>({id:i.id,dueDate:i.dueDate,balanceFils:Math.max(0,i.amountFils-sum(payments.filter(p=>p.invoiceId===i.id&&p.verified&&day(p.date)<=now),p=>p.amountFils))}));
+  const revenueFils=sum(rows,j=>j.amountFils),dueFils=sum(outstanding,i=>i.balanceFils);
+  const overdueFils=sum(outstanding.filter(i=>i.dueDate&&day(i.dueDate)<now),i=>i.balanceFils);
+  return {customerId,month,asOf,revenueFils,jobs:rows.length,dueFils,overdueFils,tier:tier(revenueFils),financeStatus:overdueFils?"Overdue":dueFils?"Outstanding":"Clear"};
+}
+const reasons=["Payment Collection","Business Development","Customer Retention","Requirement Enquiry","Customer Courtesy","Complaint Resolution","Contract Renewal","Other"];
+const outcomes=["Payment received","Payment promised","New requirement identified","No current requirement","Quotation requested","Unable to contact","Complaint raised","Further follow-up required"];
+function followupTransition(status,action){
+  const transitions={scheduled:{conduct:"conducted",cancel:"cancelled",reschedule:"scheduled"},conducted:{complete:"completed",reschedule:"scheduled",escalate:"escalated"},escalated:{reschedule:"scheduled",complete:"completed"}};
+  const next=transitions[status]?.[action];
+  if(!next)throw Error("Invalid follow-up transition");
+  return next;
+}
+
+    return {day, clamp, round, tier, healthStatus, computeHealth, customerMetrics, reasons, outcomes, followupTransition};
+  })();
+  // END CI ENGINE
+  const ci = { f:"all", sort:"revenue", dismiss:(()=>{ try { return JSON.parse(localStorage.getItem("dl_ci_dismiss")||"{}"); } catch(_){ return {}; } })(), memo:new Map(), jobsPage:0 };
+  const ciKey = n => String(n||"").trim().toLowerCase();
+  const ciSum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const ciId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const ciFils = j => Math.round(jobAmount(j) * 100);
+  const ciInit = n => { const w = String(n||"").replace(/[^A-Za-z0-9 ]/g," ").trim().split(/\s+/).filter(Boolean); return ((w[0]||"?")[0] + (w.length>1 ? w[1][0] : (w[0]||"")[1]||"")).toUpperCase(); };
+  const tsDate = v => { if (!v) return null; if (v.toDate) return v.toDate(); if (v.seconds!=null) return new Date(v.seconds*1000); const d = new Date(v); return isNaN(d) ? null : d; };
+  const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  // Phone numbers: store the international form. UAE mobiles written 05x… become +9715x…; never invent a number.
+  function normPhone(p){
+    let d = String(p||"").replace(/[\s\-().]/g,""); if (!d) return "";
+    if (d.startsWith("00")) d = "+" + d.slice(2);
+    if (d.startsWith("+")) return /^\+[1-9]\d{7,14}$/.test(d) ? d : null;
+    if (/^0\d{8,9}$/.test(d)) return "+971" + d.slice(1);
+    if (/^5\d{8}$/.test(d)) return "+971" + d;
+    return null;
+  }
+  const ciCustId = (rec, name) => (rec && rec.id) ? rec.id : "name:" + ciKey(name);
+  const ciJobs = name => { const k = ciKey(name); return S.jobs.filter(j => ciKey(j.customer) === k); };
+  const ciRec = name => custRecord(name) || {name};
+  // Contacts live on the customer record. A legacy contact person + phone shows as the primary contact until contacts are saved.
+  function ciContacts(rec){
+    if (Array.isArray(rec.contacts) && rec.contacts.length) return rec.contacts;
+    if (rec.contact || rec.phone || rec.email) return [{id:"legacy", name:rec.contact||"", role:"", phone:rec.phone||"", whatsapp:rec.phone||"", email:rec.email||"", primary:true, active:true, legacy:true}];
+    return [];
+  }
+  const ciActive = rec => ciContacts(rec).filter(c => c.active !== false);
+  function ciStats(name){
+    const all = ciJobs(name), inM = all.filter(j => (j.date||"").startsWith(S.month));
+    const unp = all.filter(j => !j.paid);
+    const rev = ciSum(inM, ciFils);
+    return {all, inM, rev, jobsM: inM.length, paidM: ciSum(inM.filter(j=>j.paid), ciFils), dueFils: ciSum(unp, ciFils), unpaid: unp,
+      tier: inM.length ? CI.tier(rev) : null, last: all.map(j=>j.date).filter(Boolean).sort().pop() || null};
+  }
+  // Legacy cash memos become invoices with an unknown due date. Payments are never inferred.
+  function ciHealth(name){
+    const rec = ciRec(name), cid = ciCustId(rec, name), asOf = todayISO(), jobs = ciJobs(name);
+    const fb = (S.cfb||[]).filter(f => f.customerId === cid);
+    const key = [cid, asOf, jobs.length, jobs.reduce((s,j)=>s+(j.paid?1:0)+(j.invoiceNo?1:0),0), fb.length, settings().ciHistoryStart||"", rec.hireModel||""].join("|");
+    if (ci.memo.has(key)) return ci.memo.get(key);
+    const jj = jobs.filter(j => /^\d{4}-\d{2}-\d{2}$/.test(j.date||"")).map(j => ({id:j.id, customerId:cid, date:j.date, status:"completed", amountFils:ciFils(j)}));
+    const inv = jobs.filter(j => j.invoiceNo && /^\d{4}-\d{2}-\d{2}$/.test(j.invoiceDate||j.date||"")).map(j => ({id:"inv-"+j.invoiceNo, customerId:cid, issuedDate:j.invoiceDate||j.date, dueDate:null, amountFils:ciFils(j), status:"issued"}));
+    let h;
+    try { h = CI.computeHealth({customerId:cid, asOf, historyStart:settings().ciHistoryStart||null, hireModel:rec.hireModel||"onDemand", jobs:jj, invoices:inv, payments:[], feedback:fb.map(f=>({customerId:f.customerId, date:f.date, rating:f.rating, verified:f.verified===true}))}); }
+    catch(_){ h = {version:"DL-RH-1.0", asOf, score:null, status:"Collecting Data", missing:["Valid dated job records"], items:[], evidence:{}}; }
+    ci.memo.set(key, h); if (ci.memo.size > 400) ci.memo.clear();
+    return h;
+  }
+  function ciNextAction(name, st, h){
+    const unknownTerms = st.unpaid.some(j => j.invoiceNo);
+    if (st.dueFils > 0){
+      const oldest = st.unpaid.map(j=>j.date).filter(Boolean).sort()[0];
+      const age = oldest ? daysBetween(oldest, todayISO()) : null;
+      return {title: unknownTerms ? "Verify The Outstanding Invoices" : "Check The Outstanding Balance",
+        why:[`${aed(st.dueFils/100)} on ${st.unpaid.length} unpaid job${st.unpaid.length===1?"":"s"}`, age!=null ? `Oldest job is ${age} day${age===1?"":"s"} old` : null, "Payment terms are not recorded, so nothing is called overdue"].filter(Boolean), tone:"warn"};
+    }
+    if (h.status === "Collecting Data") return {title:"Keep Collecting Data", why:["Not enough dated records to score this relationship yet", ...(h.missing||[]).slice(0,2)], tone:"idle"};
+    if (st.last && daysBetween(st.last, todayISO()) > 45) return {title:"Follow Up: No Recent Hire", why:[`Last job was ${daysBetween(st.last, todayISO())} days ago`], tone:"warn"};
+    return {title:"Relationship Looks Healthy", why:["No outstanding balance", st.last ? `Last job ${fmtDate(st.last)}` : null].filter(Boolean), tone:"good"};
+  }
+  const healthPill = (h, big) => { const cls = h.score==null ? "idle" : h.score>=75 ? "good" : h.score>=60 ? "idle" : "bad"; return el("span",{class:`pill ${cls}`,text: h.score==null ? "Collecting Data" : `${h.status} · ${h.score}`}); };
+
+  // ---------- list ----------
+  function ciRows(){
+    const q = (S.custQ||"").trim().toLowerCase();
+    const names = new Map();
+    for (const c of S.customers) if ((c.name||"").trim()) names.set(ciKey(c.name), c.name.trim());
+    for (const j of S.jobs) if ((j.customer||"").trim() && !names.has(ciKey(j.customer))) names.set(ciKey(j.customer), j.customer.trim());
+    const prevM = shiftMonth(S.month,-1);
+    const billedPrev = new Set(S.jobs.filter(j => (j.date||"").startsWith(prevM)).map(j => ciKey(j.customer)));
+    let rows = [...names.values()].map(n => { const rec = ciRec(n); return {name:n, rec, st:ciStats(n), notBack: billedPrev.has(ciKey(n))}; });
+    rows.forEach(r => r.notBack = r.notBack && r.st.jobsM === 0);
+    if (q) rows = rows.filter(r => [r.name, r.rec.id, r.rec.contact, r.rec.phone, ...ciContacts(r.rec).flatMap(c=>[c.name,c.phone,c.whatsapp]), ...(r.rec.sites||[]).map(x=>`${x.label} ${x.address||""}`)].join(" ").toLowerCase().includes(q));
+    const f = ci.f;
+    if (f==="due") rows = rows.filter(r => r.st.dueFils > 0);
+    else if (f==="notback") rows = rows.filter(r => r.notBack);
+    else if (["Diamond","Gold","Silver","Bronze"].includes(f)) rows = rows.filter(r => r.st.tier === f);
+    const by = {revenue:(a,b)=>b.st.rev-a.st.rev || a.name.localeCompare(b.name), due:(a,b)=>b.st.dueFils-a.st.dueFils || b.st.rev-a.st.rev, name:(a,b)=>a.name.localeCompare(b.name), recent:(a,b)=>String(b.st.last||"").localeCompare(String(a.st.last||""))};
+    return rows.sort(by[ci.sort] || by.revenue);
+  }
+  function renderCI(){
+    const host = $("#ciTop"), cards = $("#custCards"); if (!host) return;
+    host.hidden = false;
+    const everything = (()=>{ const names = new Set(S.jobs.map(j=>ciKey(j.customer)).filter(Boolean)); return names; })();
+    const inM = S.jobs.filter(j => (j.date||"").startsWith(S.month));
+    const billed = new Set(inM.map(j=>ciKey(j.customer)).filter(Boolean)).size;
+    const revM = ciSum(inM, jobAmount), dueAll = ciSum(S.jobs.filter(j=>!j.paid), jobAmount);
+    const dueCust = new Set(S.jobs.filter(j=>!j.paid).map(j=>ciKey(j.customer)).filter(Boolean)).size;
+    const openTasks = (S.cfu||[]).filter(t => !["completed","cancelled"].includes(t.status)).length;
+    const sum = el("div",{class:"ci-sum card-like",role:"group","aria-label":"Customer Summary"},
+      el("div",{}, el("b",{text:String(billed)}), el("small",{text:"Billed Customers"})),
+      el("div",{}, el("b",{text:aed(revM)}), el("small",{text:`Revenue · ${monthName(S.month,true)}`})),
+      el("div",{}, el("b",{class:dueAll?"ci-due":"",text:aed(dueAll)}), el("small",{text:`Live Due · ${fmtDate(todayISO())}`})));
+    const banner = dueCust ? el("button",{type:"button",class:"ci-attn",onclick:()=>{ ci.f="due"; ci.sort="due"; renderCI(); }}, el("span",{text:`${dueCust} customer${dueCust===1?"":"s"} with outstanding balances`}), el("span",{"aria-hidden":"true",text:"›"})) : null;
+    const chips = [["all","All"],["Diamond","Diamond"],["Gold","Gold"],["Silver","Silver"],["Bronze","Bronze"],["due","Due"],["notback","Not Back"]];
+    const bar = el("div",{class:"ci-chips",role:"group","aria-label":"Filter Customers"}, ...chips.map(([v,l]) => el("button",{type:"button",class:"ci-chip","aria-pressed":ci.f===v?"true":"false",text:l,onclick:()=>{ ci.f=v; renderCI(); }})));
+    const sortSel = el("select",{id:"ciSort","aria-label":"Sort Customers",onchange:e=>{ ci.sort=e.target.value; renderCI(); }}, ...[["revenue","Top Revenue"],["due","Outstanding"],["name","A–Z"],["recent","Most Recent"]].map(([v,l])=>el("option",{value:v,text:l,selected:ci.sort===v})));
+    const tools = el("div",{class:"ci-tools"}, el("button",{type:"button",class:"btn",onclick:()=>openCIQueue()}, "Follow-Up Centre", openTasks ? el("span",{class:"ci-count",text:String(openTasks)}) : null), el("button",{type:"button",class:"btn",onclick:()=>openCICheck()},"Data Check"));
+    host.replaceChildren(sum, ...(banner?[banner]:[]), tools, bar, el("div",{class:"ci-sortrow"}, el("h3",{text:"Customers"}), sortSel));
+    const rows = ciRows();
+    $("#custCount").textContent = `· ${S.customers.length}`;
+    if (!rows.length){
+      cards.replaceChildren(el("div",{class:"empty",style:"background:var(--surface);border-radius:12px"}, el("strong",{text: (S.custQ||ci.f!=="all") ? "No Customers Match" : "No Customers Yet"}), (S.custQ||ci.f!=="all") ? el("button",{type:"button",class:"btn",text:"Reset Search And Filters",onclick:()=>{ S.custQ=""; ci.f="all"; $("#custSearch").value=""; renderCI(); }}) : "Add your first customer to start."));
+      return;
+    }
+    cards.replaceChildren(...rows.map(ciCard));
+  }
+  function ciCard(r){
+    const {name, rec, st} = r, h = ciHealth(name);
+    const open = () => openCI360(name);
+    const card = el("article",{class:"ci-card",role:"button",tabindex:"0","aria-label":`${name}. Open Customer Profile`,onclick:e=>{ if (!e.target.closest("button,a")) open(); },onkeydown:e=>{ if (e.key==="Enter" && e.target===card) open(); }});
+    const tierP = st.tier ? el("span",{class:`pill t-${st.tier.toLowerCase()}`,text:st.tier}) : el("span",{class:"pill idle",text:"Not Billed"});
+    const hb = el("button",{type:"button",class:"ci-hbtn","aria-label":`Relationship Health: ${h.status}. Open Explanation`,onclick:e=>{ e.stopPropagation(); openCIHealth(name); }}, healthPill(h));
+    const dueTxt = st.all.length ? aed(st.dueFils/100) : "N/A";
+    card.append(
+      el("div",{class:"ci-head"}, el("span",{class:"ci-av","aria-hidden":"true",text:ciInit(name)}),
+        el("div",{style:"min-width:0;flex:1"}, el("div",{class:"ci-name",title:name,text:name}), el("div",{class:"ci-badges"}, tierP, hb))),
+      el("div",{class:"ci-metrics"},
+        el("div",{}, el("b",{text:aed(st.rev/100)}), el("small",{text:`Billed · ${monthName(S.month,true)}`})),
+        el("div",{}, el("b",{text:String(st.jobsM)}), el("small",{text:"Jobs"})),
+        el("div",{}, el("b",{class:st.dueFils?"ci-due":"",text:dueTxt}), el("small",{text:"Live Due"}))),
+      el("div",{class:"ci-acts"},
+        el("button",{type:"button",class:"ci-act",onclick:e=>{ e.stopPropagation(); openCIFollow(name); }},"Follow Up"),
+        el("button",{type:"button",class:"ci-act",onclick:e=>{ e.stopPropagation(); openCICall(name); }},"Call")));
+    return card;
+  }
+
+  // ---------- Customer 360 ----------
+  function openCI360(name, tab){
+    tab = tab || "overview";
+    const rec = ciRec(name), st = ciStats(name), h = ciHealth(name), cid = ciCustId(rec, name);
+    const body = el("div",{class:"ci-360"});
+    const tierP = st.tier ? el("span",{class:`pill t-${st.tier.toLowerCase()}`,text:st.tier}) : el("span",{class:"pill idle",text:"Not Billed This Month"});
+    const hb = el("button",{type:"button",class:"ci-hbtn","aria-label":"Open Health Explanation",onclick:()=>openCIHealth(name)}, healthPill(h));
+    const ac = ciActive(rec), prim = ac.find(c=>c.primary) || ac[0];
+    const site = (rec.sites||[]).find(x=>hasPin(x));
+    const act = (txt, fn, href) => href ? el("a",{class:"ci-act",href,target:href.startsWith("http")?"_blank":null,rel:"noopener",text:txt}) : el("button",{type:"button",class:"ci-act",onclick:fn,text:txt});
+    const acts = el("div",{class:"ci-acts4"},
+      act("Call", ()=>openCICall(name)),
+      prim && (prim.whatsapp||prim.phone) ? act("WhatsApp", null, `https://wa.me/${phoneDigits(prim.whatsapp||prim.phone)}`) : el("button",{type:"button",class:"ci-act",disabled:true,text:"WhatsApp"}),
+      site ? act("Navigate", null, navUrl(site)) : el("button",{type:"button",class:"ci-act",disabled:true,text:"Navigate"}),
+      act("Follow Up", ()=>openCIFollow(name)));
+    const head = el("div",{class:"ci-top360"},
+      el("div",{class:"ci-head"}, el("span",{class:"ci-av big","aria-hidden":"true",text:ciInit(name)}),
+        el("div",{style:"min-width:0;flex:1"}, el("div",{class:"ci-name",text:name}), el("small",{class:"ci-idline",text:rec.id ? `Customer ID ${rec.id}` : "Not Saved As A Customer Yet"}), el("div",{class:"ci-badges"}, tierP, hb))),
+      acts,
+      rec.id && S.canWrite ? el("button",{type:"button",class:"btn small",style:"justify-self:start",text:"Edit Customer Details",onclick:()=>{ close(); openCustomer(name); }}) : null);
+    const tabs = [["overview","Overview"],["jobs","Jobs"],["finance","Finance"],["rel","Relationship"]];
+    const seg = el("div",{class:"ci-tabs",role:"tablist"}, ...tabs.map(([k,l]) => el("button",{type:"button",role:"tab","aria-selected":tab===k?"true":"false",text:l,onclick:()=>{ close(); openCI360(name,k); }})));
+    const pane = el("div",{class:"ci-pane"});
+    if (tab==="overview") ciOverview(pane, name, rec, st, h);
+    else if (tab==="jobs") ciJobsTab(pane, name, st);
+    else if (tab==="finance") ciFinance(pane, name, rec, st);
+    else ciRelationship(pane, name, rec, h, cid);
+    body.append(head, seg, pane);
+    const close = sheet("Customer 360", body);
+  }
+  const ciCard2 = (title, ...kids) => el("section",{class:"ci-sec"}, el("h4",{text:title}), ...kids);
+  function ciOverview(pane, name, rec, st, h){
+    const na = ciNextAction(name, st, h), dis = ci.dismiss[ciCustId(rec,name)];
+    if (!dis || dis.title !== na.title){
+      pane.append(el("section",{class:`ci-nba ${na.tone}`}, el("div",{class:"ci-nbat",text:"Next Best Action"}), el("b",{text:na.title}), el("ul",{}, ...na.why.map(w=>el("li",{text:w}))),
+        el("button",{type:"button",class:"btn small",text:"Dismiss",onclick:()=>{ ci.dismiss[ciCustId(rec,name)] = {title:na.title, at:new Date().toISOString()}; try { localStorage.setItem("dl_ci_dismiss", JSON.stringify(ci.dismiss)); } catch(_){} pane.replaceChildren(); ciOverview(pane,name,rec,st,h); }})));
+    } else pane.append(el("p",{class:"note",text:`Suggestion “${na.title}” dismissed on ${fmtDate(dis.at.slice(0,10))}.`}));
+    // contacts
+    const list = ciContacts(rec), cbox = el("div",{class:"ci-contacts"});
+    if (!list.length) cbox.append(el("p",{class:"note",text:"Primary Contact: Not Provided. Mobile: Not Provided."}));
+    for (const c of list) cbox.append(ciContactRow(name, rec, c));
+    const addB = rec.id && S.canWrite ? el("button",{type:"button",class:"btn small",text:"+ Add Contact",onclick:()=>openCIContact(name)}) : null;
+    pane.append(ciCard2("Contacts", cbox, ...(addB?[addB]:[])));
+    // performance
+    const avg = st.jobsM ? aed(st.rev/st.jobsM/100) : "N/A";
+    pane.append(ciCard2(`Business Performance · ${monthName(S.month)}`, el("div",{class:"ci-kv"},
+      ...[["Jobs",String(st.jobsM)],["Billed",aed(st.rev/100)],["Paid For The Month",st.jobsM?aed(st.paidM/100):"N/A"],["Live Due",st.all.length?aed(st.dueFils/100):"N/A"],["Average Job",avg]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:v}))))));
+    const sites = rec.sites||[];
+    pane.append(ciCard2(`Sites · ${sites.length}`, ...(sites.length ? sites.map(siteRow) : [el("p",{class:"note",text:"No Sites Saved."})])));
+    pane.append(ciCard2("Business Details", el("div",{class:"ci-kv"}, ...[["TRN",rec.trn||"Not Provided"],["Address",rec.address||"Not Provided"],["Hire Model",rec.hireModel||"On Demand (Assumed)"]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:v})))), rec.notes ? el("p",{class:"note",text:rec.notes}) : null,
+      el("p",{class:"note",text:"Trade licence, contract and agreed rates are not stored yet."})));
+    if (rec.id) addCreated(pane, rec);
+  }
+  function ciContactRow(name, rec, c){
+    const row = el("div",{class:"ci-contact"+(c.active===false?" off":"")},
+      el("div",{style:"min-width:0;flex:1"}, el("b",{text:c.name || "Name Not Provided"}), el("small",{text:[c.role, c.primary?"Primary":null, c.active===false?"Inactive":null].filter(Boolean).join(" · ")}),
+        el("div",{class:"ci-nums"}, c.phone ? el("a",{href:`tel:${c.phone.replace(/[^\d+]/g,"")}`,text:c.phone}) : el("span",{text:"Mobile: Not Provided"}), c.email ? el("a",{href:`mailto:${c.email}`,text:c.email}) : null)));
+    if (rec.id && S.canWrite) row.append(el("button",{type:"button",class:"btn small",text:"Edit",onclick:()=>openCIContact(name, c)}));
+    return row;
+  }
+  async function ciSaveContacts(name, rec, contacts){
+    const clean = contacts.map(c => Object.assign({}, c)); clean.forEach(c => { delete c.legacy; });
+    const prim = clean.find(c=>c.primary && c.active!==false) || clean.find(c=>c.active!==false);
+    const upd = {contacts:clean, updatedAt:new Date().toISOString()};
+    if (prim){ upd.contact = prim.name||""; upd.phone = prim.phone||""; if (prim.email) upd.email = prim.email; }
+    await S.db.collection("customers").doc(rec.id).update(upd);
+  }
+  function openCIContact(name, c){
+    const rec = ciRec(name), isNew = !c; c = Object.assign({id:ciId(), role:"Purchasing", primary:false, active:true}, c||{});
+    const list = ciContacts(rec).map(x=>Object.assign({},x));
+    const f = {name:el("input",{value:c.name||"",placeholder:"Contact Name"}), role:el("select",{}, ...["Purchasing","Accounts","Operations","Management","Primary","Other"].map(r=>el("option",{value:r,text:r,selected:c.role===r}))),
+      phone:el("input",{type:"tel",value:c.phone||"",placeholder:"05x xxx xxxx or +971…",inputmode:"tel"}), wa:el("input",{type:"tel",value:c.whatsapp||"",placeholder:"Same As Mobile If Empty",inputmode:"tel"}),
+      email:el("input",{type:"email",value:c.email||"",placeholder:"name@company.com"}),
+      primary:el("input",{type:"checkbox"}), active:el("input",{type:"checkbox"})};
+    f.primary.checked = !!c.primary; f.active.checked = c.active !== false;
+    const err = el("div",{class:"err",role:"alert"}), save = el("button",{type:"submit",class:"btn primary",text:"Save Contact"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Name *", f.name), field("Role", f.role), field("Mobile", f.phone), field("WhatsApp", f.wa), field("Email", f.email),
+      el("label",{class:"check"}, f.primary, "Primary Contact"), el("label",{class:"check"}, f.active, "Active (Inactive Contacts Are Kept For History)"), err, save);
+    form.addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const nm = f.name.value.trim(); if (!nm){ err.textContent = "Enter the contact's name."; return; }
+      const ph = normPhone(f.phone.value), wa = f.wa.value.trim() ? normPhone(f.wa.value) : ph;
+      if (ph === null || wa === null){ err.textContent = "That number doesn't look right. Use 05x xxx xxxx or +country code."; return; }
+      const next = Object.assign(c, {name:nm, role:f.role.value, phone:ph||"", whatsapp:wa||"", email:f.email.value.trim(), primary:f.primary.checked, active:f.active.checked});
+      const base = list.filter(x => x.id !== c.id && !x.legacy);
+      if (list.some(x=>x.legacy) && !c.legacy && isNew) base.unshift(Object.assign({}, list.find(x=>x.legacy), {id:ciId(), role:"Primary"}));
+      let all = base.concat([next]); if (next.primary) all.forEach(x => { if (x.id !== next.id) x.primary = false; });
+      if (!all.some(x=>x.primary && x.active!==false)){ const first = all.find(x=>x.active!==false); if (first) first.primary = true; }
+      save.disabled = true;
+      try { await ciSaveContacts(name, rec, all); toast("Contact Saved"); close(); } catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
+    });
+    const close = sheet(isNew ? "Add Contact" : "Edit Contact", form, () => openCI360(name));
+  }
+  function openCICall(name){
+    const rec = ciRec(name), list = ciActive(rec).filter(c => c.phone);
+    const box = el("div",{class:"ci-pick"});
+    if (!list.length) box.append(el("p",{class:"note",text:"No active contact has a mobile number yet."}), rec.id && S.canWrite ? el("button",{type:"button",class:"btn primary",text:"Add Contact",onclick:()=>openCIContact(name)}) : null);
+    list.forEach(c => box.append(el("div",{class:"ci-contact"}, el("div",{style:"flex:1;min-width:0"}, el("b",{text:c.name||"Contact"}), el("small",{text:[c.role, c.primary?"Primary":null].filter(Boolean).join(" · ")}), el("div",{class:"ci-nums",text:c.phone})), el("a",{class:"ci-act",href:`tel:${c.phone.replace(/[^\d+]/g,"")}`,text:"Call"}))));
+    sheet(`Call ${name}`, box);
+  }
+  function ciJobsTab(pane, name, st){
+    const per = 15, jobs = st.all.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")), pages = Math.max(1, Math.ceil(jobs.length/per));
+    ci.jobsPage = Math.min(ci.jobsPage||0, pages-1);
+    const draw = () => {
+      const slice = jobs.slice(ci.jobsPage*per, ci.jobsPage*per+per);
+      pane.replaceChildren(...(slice.length ? slice.map(j => el("button",{type:"button",class:"ci-job",onclick:()=>openJob(j)},
+        el("span",{class:"l"}, el("b",{text:`${fmtDate(j.date)} · ${mName(j.machineId)}`}), el("small",{text:[j.invoiceNo, `${num(j.qty)} ${j.unit||""}`, j.site].filter(Boolean).join(" · ")})),
+        el("span",{class:"r"}, el("b",{text:aed(jobAmount(j))}), el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"})))) : [el("p",{class:"note",text:"No Jobs Yet."})]),
+        el("div",{class:"ci-pager"}, el("button",{type:"button",class:"btn small",disabled:ci.jobsPage===0,text:"‹ Newer",onclick:()=>{ ci.jobsPage--; draw(); }}), el("span",{class:"note",text:`Page ${ci.jobsPage+1} Of ${pages} · ${jobs.length} Jobs`}), el("button",{type:"button",class:"btn small",disabled:ci.jobsPage>=pages-1,text:"Older ›",onclick:()=>{ ci.jobsPage++; draw(); }})));
+    };
+    draw();
+  }
+  function ciFinance(pane, name, rec, st){
+    const invs = st.all.filter(j => j.invoiceNo).sort((a,b)=>String(b.invoiceDate||b.date).localeCompare(String(a.invoiceDate||a.date)));
+    pane.append(ciCard2("Balance", el("div",{class:"ci-kv"}, ...[["Live Due",st.all.length?aed(st.dueFils/100):"N/A"],["Unpaid Jobs",String(st.unpaid.length)],["Total Billed",aed(ciSum(st.all,ciFils)/100)],["Overdue","Not Known"]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:v})))),
+      el("p",{class:"note",text:"Balance is taken from each job's paid flag. Payment terms and due dates are not recorded, so no balance is called overdue."})));
+    const rows = (invs.length ? invs : []).map(j => { const age = j.paid ? null : daysBetween(j.invoiceDate||j.date||todayISO(), todayISO());
+      return el("div",{class:"ci-job static"}, el("span",{class:"l"}, el("b",{text:j.invoiceNo}), el("small",{text:`${fmtDate(j.invoiceDate||j.date)} · Due Date: Not Recorded${age!=null?` · ${age} Day${age===1?"":"s"} Old`:""}`})), el("span",{class:"r"}, el("b",{text:aed(jobAmount(j))}), el("span",{class:`pill ${j.paid?"good":"warn"}`,text:j.paid?"Paid":"Unpaid"}))); });
+    pane.append(ciCard2(`Invoices · ${invs.length}`, ...(rows.length ? rows : [el("p",{class:"note",text:"No Invoices Made Yet. Jobs without a memo have no invoice record."})])));
+    pane.append(el("button",{type:"button",class:"btn",text:"Export Statement (CSV)",onclick:()=>{ const lines = [["Date","Invoice","Machine","Qty","Unit","Amount AED","Paid","Paid Date"].join(",")].concat(st.all.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(j=>[j.date, j.invoiceNo||"", mName(j.machineId), num(j.qty), j.unit||"", jobAmount(j).toFixed(2), j.paid?"Yes":"No", j.paidDate||""].map(csvCell).join(","))); saveFile(`Statement-${name.replace(/[^A-Za-z0-9]+/g,"-")}-${todayISO()}.csv`, new Blob([lines.join("\n")],{type:"text/csv"}), "Statement"); }}));
+  }
+  function ciRelationship(pane, name, rec, h, cid){
+    pane.append(ciCard2("Relationship Health", el("div",{class:"ci-hl"}, healthPill(h), el("small",{text:` Preview · ${h.version} · as of ${fmtDate(h.asOf)}`})), el("button",{type:"button",class:"btn small",text:"See How It Is Calculated",onclick:()=>openCIHealth(name)})));
+    // ratings
+    const fb = (S.cfb||[]).filter(f=>f.customerId===cid).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const rate = el("div",{class:"ci-rate",role:"group","aria-label":"Record A Rating"}, ...[1,2,3,4,5].map(n=>el("button",{type:"button",class:"ci-star","aria-label":`${n} Star${n>1?"s":""}`,text:"★",onclick:async()=>{
+      try { await S.db.collection("customerFeedback").doc(ciId()).set({customerId:cid, customerName:name, date:todayISO(), rating:n, verified:true, source:"owner", note:"", createdBy:myEmail(), createdByName:myName(), createdAt:S.db.serverTime()}); toast(`${n}-Star Rating Saved`); } catch(ex){ toast(writeErr(ex)); } }})));
+    pane.append(ciCard2("Customer Ratings", ...(S.canWrite && rec.id ? [el("p",{class:"note",text:"Record how the customer rates your service (1 to 5 stars). Ratings are kept permanently."}), rate] : []),
+      ...(fb.length ? fb.slice(0,6).map(f=>el("div",{class:"ci-fb"}, el("b",{text:"★".repeat(f.rating)+"☆".repeat(5-f.rating)}), el("small",{text:`${fmtDate(f.date)}${f.createdByName?` · ${f.createdByName}`:""}`}))) : [el("p",{class:"note",text:"No Ratings Yet."})])));
+    // timeline
+    const tasks = (S.cfu||[]).filter(t=>t.customerId===cid).sort((a,b)=>(tsDate(b.dueAt)||0)-(tsDate(a.dueAt)||0));
+    pane.append(ciCard2(`Follow-Up Timeline · ${tasks.length}`, ...(tasks.length ? tasks.map(t=>ciTaskRow(t)) : [el("p",{class:"note",text:"No Follow-Ups Yet."})]),
+      el("button",{type:"button",class:"btn small",text:"+ New Follow-Up",onclick:()=>openCIFollow(name)})));
+  }
+
+  // ---------- health sheet ----------
+  function openCIHealth(name){
+    const h = ciHealth(name), ev = h.evidence||{};
+    const box = el("div",{class:"ci-health"},
+      el("div",{class:"ci-score"}, el("b",{text:h.score==null ? "— / 100" : `${h.score} / 100`}), healthPill(h)),
+      el("p",{class:"note",text:"Preview calculated on this device for the owner only. It measures relationship reliability, not customer size. Tier and balance are separate."}),
+      ...(h.missing.length ? [el("section",{class:"ci-sec"}, el("h4",{text:"What Is Missing"}), el("ul",{}, ...h.missing.map(m=>el("li",{text:m}))))] : []),
+      el("section",{class:"ci-sec"}, el("h4",{text:"Components"}), ...h.items.map(i=>el("div",{class:"ci-comp"}, el("span",{text:`${i.name} · ${i.weight}%`}), el("b",{text: i.ratio==null ? "Unavailable" : `${Math.round(i.ratio*100)}% · ${i.points} pts`})))),
+      el("section",{class:"ci-sec"}, el("h4",{text:"Evidence"}), el("div",{class:"ci-kv"}, ...[["Hire Days, Prior 60",ev.priorHireDays],["Hire Days, Latest 30",ev.recentHireDays],["Normal Monthly Days",ev.normalMonthlyDays],["Typical Gap (Days)",ev.typicalGapDays==null?"N/A":ev.typicalGapDays],["Days Since Last Hire",ev.daysSinceLastHire==null?"N/A":ev.daysSinceLastHire],["Matured Invoices",ev.maturedInvoices],["Paid On Time",ev.onTimeInvoices],["Ratings",ev.feedbackCount]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:String(v??"N/A")}))))),
+      el("p",{class:"note",text:`Algorithm ${h.version}. No score is shown until every component has evidence. Missing data is never counted as zero. The owner cannot edit a score.`}));
+    sheet("Relationship Health", box, () => {});
+  }
+
+  // ---------- follow-ups ----------
+  const ciTaskDue = t => tsDate(t.dueAt) || (t.dueDate ? new Date(`${t.dueDate}T${t.dueTime||"09:00"}:00+04:00`) : null);
+  const ciOpen = t => !["completed","cancelled"].includes(t.status);
+  function ciTaskBucket(t){
+    if (!ciOpen(t)) return "done";
+    const d = ciTaskDue(t); if (!d) return "upcoming";
+    const dayOf = x => isoOf(new Date(x.getTime() + (4*60 + x.getTimezoneOffset())*60000));
+    if (d.getTime() < Date.now()) return "overdue";
+    return dayOf(d) === dayOf(new Date()) ? "today" : "upcoming";
+  }
+  const stText = s => ({scheduled:"Scheduled",conducted:"Conducted",escalated:"Escalated",completed:"Completed",cancelled:"Cancelled"}[s]||s);
+  function ciTaskRow(t){
+    const b = ciTaskBucket(t), d = ciTaskDue(t);
+    const pill = b==="overdue" ? el("span",{class:"pill bad",text:"Overdue"}) : el("span",{class:`pill ${t.status==="completed"?"good":t.status==="cancelled"?"idle":"warn"}`,text:stText(t.status)});
+    return el("button",{type:"button",class:"ci-job",onclick:()=>openCITask(t.id)},
+      el("span",{class:"l"}, el("b",{text:`${t.customerName||"Customer"} · ${t.reason||""}`}), el("small",{text:[d?d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dubai"}):null, t.method, t.assigneeName, t.priority==="High"?"High Priority":null].filter(Boolean).join(" · ")})),
+      el("span",{class:"r"}, pill));
+  }
+  function openCIFollow(name, pre){
+    pre = pre || {};
+    const rec = ciRec(name);
+    if (!rec.id){ toast("Save this customer first, then schedule a follow-up."); return; }
+    const cid = rec.id, st = ciStats(name), contacts = ciActive(rec), key = ciId() + ciId();
+    const staff = staffList();
+    const f = {reason:el("select",{}, ...CI.reasons.map(r=>el("option",{value:r,text:r,selected:(pre.reason||(st.dueFils?"Payment Collection":"Customer Retention"))===r}))),
+      contact:el("select",{}, el("option",{value:"",text:contacts.length?"Select Contact":"No Active Contact"}), ...contacts.map(c=>el("option",{value:c.id,text:`${c.name||"Contact"}${c.role?` (${c.role})`:""}${c.phone?` · ${c.phone}`:""}`,selected:c.primary}))),
+      method:el("select",{}, ...["Call","WhatsApp","Visit","Email"].map(m=>el("option",{value:m,text:m}))),
+      date:el("input",{type:"date",min:todayISO(),value:pre.date||isoPlus(todayISO(),1)}), time:el("input",{type:"time",value:pre.time||"10:00"}),
+      who:el("select",{}, ...staff.map(s=>el("option",{value:s.id,text:s.name}))), prio:el("select",{}, ...["Normal","High"].map(p=>el("option",{value:p,text:p}))), notes:el("textarea",{placeholder:"What to discuss, who to ask for…"})};
+    if (pre.notes) f.notes.value = pre.notes;
+    const err = el("div",{class:"err",role:"alert"}), save = el("button",{type:"submit",class:"btn primary",style:"min-height:48px",text:"Schedule Follow-Up"});
+    const ctx = el("p",{class:"ci-ctx",text: st.dueFils ? `Live outstanding: ${aed(st.dueFils/100)} (for context only, not a payment)` : "No outstanding balance."});
+    const form = el("form",{style:"display:grid;gap:12px"}, ctx, field("Reason", f.reason), field("Contact", f.contact), field("Method", f.method),
+      el("div",{class:"grid2"}, field("Follow-Up Date (UAE)", f.date), field("Time (UAE)", f.time)), field("Assigned To", f.who), field("Priority", f.prio), field("Notes", f.notes), err, save);
+    form.addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const c = contacts.find(x=>x.id===f.contact.value), m = f.method.value;
+      if (m==="Visit" || m==="Email" ? false : !c){ err.textContent = "Choose an active contact for a call or WhatsApp. Add one on the customer profile if there is none."; return; }
+      if ((m==="Call"||m==="WhatsApp") && !(c.phone)){ err.textContent = "That contact has no mobile number."; return; }
+      if (m==="Email" && c && !c.email){ err.textContent = "That contact has no email address."; return; }
+      const due = new Date(`${f.date.value}T${f.time.value||"09:00"}:00+04:00`);
+      if (isNaN(due) || due.getTime() <= Date.now()){ err.textContent = "Pick a future date and time (UAE time)."; return; }
+      const who = staff.find(s=>s.id===f.who.value) || staff[0];
+      if (!navigator.onLine){ err.textContent = "Scheduling needs an internet connection. Try again when online."; return; }
+      save.disabled = true;
+      const now = S.db.serverTime();
+      const task = {customerId:cid, customerName:name, contactId:c?c.id:"", contactName:c?(c.name||c.phone||""):"", contactRole:c?(c.role||""):"", reason:f.reason.value, method:m, dueAt:due, dueDate:f.date.value, dueTime:f.time.value||"09:00",
+        assignee:who.id, assigneeName:who.id===myEmail()?myName():who.name, status:"scheduled", priority:f.prio.value, notes:f.notes.value.trim(), dueSnapshotFils:st.dueFils, idempotencyKey:key,
+        previousTaskId:pre.previousTaskId||"", createdBy:myEmail(), createdByName:myName(), createdAt:now, updatedAt:now};
+      const ev = {eventType:"created", actor:myEmail(), actorUid:S.db.uid(), actorName:myName(), at:now, oldStatus:"", newStatus:"scheduled", outcome:"", notes:task.notes, detail:{dueSnapshotFils:st.dueFils, previousTaskId:task.previousTaskId}};
+      try {
+        const existed = await S.db.transact(async tx => { const cur = await tx.get(`customerFollowups/${key}`); if (cur.exists) return true; tx.set(`customerFollowups/${key}`, task); tx.set(`customerFollowups/${key}/events/${ciId()}`, ev); return false; });
+        toast(existed ? "Already Scheduled" : "Follow-Up Scheduled"); close();
+      } catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
+    });
+    const close = sheet(`Follow-Up · ${name}`, form, () => {});
+  }
+  function openCITask(id){
+    const t = (S.cfu||[]).find(x=>x.id===id); if (!t) return;
+    const box = el("div",{class:"ci-task"});
+    const d = ciTaskDue(t), b = ciTaskBucket(t);
+    box.append(el("div",{class:"ci-kv"}, ...[["Customer",t.customerName],["Reason",t.reason],["Contact",[t.contactName,t.contactRole].filter(Boolean).join(" · ")||"Not Selected"],["Method",t.method],["Due",d?d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dubai"}):"Not Set"],["Assigned To",t.assigneeName||t.assignee],["Priority",t.priority],["Status",b==="overdue"?`${stText(t.status)} · Overdue`:stText(t.status)],["Outstanding When Created",aed((t.dueSnapshotFils||0)/100)]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:String(v||"–")})))));
+    if (t.notes) box.append(el("p",{class:"note",text:t.notes}));
+    const acts = el("div",{class:"ci-acts4"});
+    const A = (label, action) => acts.append(el("button",{type:"button",class:"ci-act",text:label,onclick:()=>openCITaskAction(t, action)}));
+    if (t.status==="scheduled"){ A("Mark Conducted","conduct"); A("Reschedule","reschedule"); A("Cancel","cancel"); }
+    else if (t.status==="conducted"){ A("Complete","complete"); A("Reschedule","reschedule"); A("Escalate","escalate"); }
+    else if (t.status==="escalated"){ A("Complete","complete"); A("Reschedule","reschedule"); }
+    if (acts.children.length && S.canWrite) box.append(acts); else if (!ciOpen(t)) box.append(el("p",{class:"note",text:"Completed and cancelled follow-ups cannot be changed. Schedule a new one if needed."}));
+    box.append(el("button",{type:"button",class:"btn",text:"Open Customer",onclick:()=>openCI360(t.customerName)}));
+    const hist = el("section",{class:"ci-sec"}, el("h4",{text:"History"}), el("p",{class:"note",text:"Loading…"})); box.append(hist);
+    S.db.collection(`customerFollowups/${t.id}/events`).get().then(s => {
+      const evs = s.docs.map(x=>Object.assign({id:x.id}, x.data())).sort((a,b)=>(tsDate(a.at)||0)-(tsDate(b.at)||0));
+      hist.replaceChildren(el("h4",{text:"History"}), ...(evs.length ? evs.map(e=>el("div",{class:"ci-ev"}, el("b",{text:`${({created:"Scheduled",conduct:"Conducted",complete:"Completed",cancel:"Cancelled",reschedule:"Rescheduled",escalate:"Escalated"})[e.eventType]||e.eventType}`}), el("small",{text:`${e.actorName||e.actor||""} · ${tsDate(e.at)?tsDate(e.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dubai"}):""}`}), e.outcome?el("div",{text:`Outcome: ${e.outcome}`}):null, e.notes?el("div",{class:"note",text:e.notes}):null)) : [el("p",{class:"note",text:"No Events Yet."})]));
+    }).catch(() => hist.replaceChildren(el("h4",{text:"History"}), el("p",{class:"note",text:"Couldn't load the history. Check your connection and the published rules."})));
+    sheet("Follow-Up", box, () => {});
+  }
+  function openCITaskAction(t, action){
+    const needOutcome = action==="conduct" || action==="complete";
+    const f = {outcome:el("select",{}, el("option",{value:"",text:"Select Outcome"}), ...CI.outcomes.map(o=>el("option",{value:o,text:o}))), notes:el("textarea",{placeholder:action==="cancel"?"Reason (required)":"Notes"}),
+      date:el("input",{type:"date",min:todayISO(),value:isoPlus(todayISO(),1)}), time:el("input",{type:"time",value:"10:00"}), amt:el("input",{type:"number",min:"0",step:"0.01",placeholder:"AED"}), pdate:el("input",{type:"date"}), req:el("input",{placeholder:"Machine capacity, quantity, expected date"})};
+    const extra = el("div",{style:"display:grid;gap:12px"});
+    const draw = () => {
+      const o = f.outcome.value, kids = [];
+      const resched = action==="reschedule" || (action==="complete" && (o==="Further follow-up required" || o==="Unable to contact"));
+      if (o==="Payment received") kids.push(el("p",{class:"note",text:"This outcome does not mark any job or invoice paid. Mark the payment from the job itself."}));
+      if (o==="Payment promised") kids.push(field("Promised Amount (AED)", f.amt), field("Promised Date", f.pdate));
+      if (o==="New requirement identified" || o==="Quotation requested") kids.push(field("Requirement Details", f.req));
+      if (o==="Complaint raised") kids.push(el("p",{class:"note",text:"A Complaint Resolution follow-up can be scheduled after saving."}));
+      if (resched) kids.push(el("div",{class:"grid2"}, field("New Date (UAE)", f.date), field("New Time (UAE)", f.time)));
+      extra.replaceChildren(...kids);
+    };
+    f.outcome.addEventListener("change", draw); draw();
+    if (action==="reschedule" || action==="cancel" || action==="escalate") draw();
+    const err = el("div",{class:"err",role:"alert"}), go = el("button",{type:"submit",class:"btn primary",style:"min-height:48px",text:({conduct:"Save As Conducted",complete:"Complete Follow-Up",cancel:"Cancel Follow-Up",reschedule:"Reschedule",escalate:"Escalate"})[action]});
+    const form = el("form",{style:"display:grid;gap:12px"}, ...(needOutcome?[field("Outcome *", f.outcome)]:[]), extra, field(action==="cancel"?"Reason *":"Notes", f.notes), err, go);
+    form.addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const o = f.outcome.value, notes = f.notes.value.trim();
+      if (needOutcome && !o){ err.textContent = "Select the outcome."; return; }
+      if (action==="cancel" && !notes){ err.textContent = "Give a reason for cancelling."; return; }
+      let act = action;
+      const resched = action==="reschedule" || (action==="complete" && (o==="Further follow-up required" || o==="Unable to contact"));
+      if (action==="complete" && resched) act = "reschedule";
+      let due = null;
+      if (resched){ due = new Date(`${f.date.value}T${f.time.value||"09:00"}:00+04:00`); if (isNaN(due) || due.getTime() <= Date.now()){ err.textContent = "Pick a future date and time (UAE time)."; return; } }
+      if (o==="Payment promised" && !(num(f.amt.value)>0 && f.pdate.value)){ err.textContent = "Enter the promised amount and date."; return; }
+      if (!navigator.onLine){ err.textContent = "This needs an internet connection. Try again when online."; return; }
+      go.disabled = true;
+      const detail = {}; if (o==="Payment promised"){ detail.promisedFils = Math.round(num(f.amt.value)*100); detail.promisedDate = f.pdate.value; } if (f.req.value.trim() && (o==="New requirement identified"||o==="Quotation requested")) detail.requirement = f.req.value.trim(); if (o==="Complaint raised") detail.complaint = true;
+      try {
+        const res = await S.db.transact(async tx => {
+          const cur = await tx.get(`customerFollowups/${t.id}`); if (!cur.exists) throw {code:"gone"};
+          const c = cur.data(), next = CI.followupTransition(c.status, act === "reschedule" ? "reschedule" : act);   // refuses forbidden moves
+          const now = S.db.serverTime(), upd = {status:next, updatedAt:now, updatedBy:myEmail()};
+          if (o) upd.lastOutcome = o;
+          if (next==="completed" || next==="cancelled") upd.completedAt = now;
+          if (due){ upd.dueAt = due; upd.dueDate = f.date.value; upd.dueTime = f.time.value||"09:00"; detail.oldDue = c.dueDate ? `${c.dueDate} ${c.dueTime||""}`.trim() : ""; detail.newDue = `${upd.dueDate} ${upd.dueTime}`; }
+          tx.update(`customerFollowups/${t.id}`, upd);
+          tx.set(`customerFollowups/${t.id}/events/${ciId()}`, {eventType:act, actor:myEmail(), actorUid:S.db.uid(), actorName:myName(), at:now, oldStatus:c.status, newStatus:next, outcome:o, notes, detail});
+          return next;
+        });
+        toast(`Follow-Up ${stText(res)}`); close();
+        if (detail.complaint) setTimeout(()=>openCIFollow(t.customerName, {reason:"Complaint Resolution", previousTaskId:t.id, notes:"Complaint raised. Resolve and confirm with the customer."}), 300);
+      } catch(ex){ err.textContent = ex && ex.message === "Invalid follow-up transition" ? "That change isn't allowed for the follow-up's current status." : ex && ex.code==="gone" ? "This follow-up no longer exists." : writeErr(ex); go.disabled = false; }
+    });
+    const close = sheet(({conduct:"Mark Conducted",complete:"Complete Follow-Up",cancel:"Cancel Follow-Up",reschedule:"Reschedule",escalate:"Escalate"})[action], form, () => {});
+  }
+  function openCIQueue(){
+    let tab = ci.qtab || "overdue";
+    const tabs = [["today","Today"],["upcoming","Upcoming"],["overdue","Overdue"],["done","Completed"]];
+    const box = el("div",{class:"ci-queue"}), seg = el("div",{class:"ci-tabs",role:"tablist"}), list = el("div",{}), fil = el("div",{class:"ci-qf"});
+    const sel = (label, opts) => el("select",{"aria-label":label,onchange:draw}, el("option",{value:"",text:`All ${label}`}), ...opts.map(o=>el("option",{value:o[0],text:o[1]})));
+    const fr = sel("Reasons", CI.reasons.map(r=>[r,r])), fa = sel("Assignees", staffList().map(s=>[s.id,s.name])), fp = sel("Priorities", [["High","High"],["Normal","Normal"]]);
+    const custs = [...new Set((S.cfu||[]).map(t=>t.customerName).filter(Boolean))].sort(), fc = sel("Customers", custs.map(c=>[c,c]));
+    fil.append(fr, fa, fp, fc);
+    const kp = el("div",{class:"ci-kv"});
+    function draw(){
+      seg.replaceChildren(...tabs.map(([k,l])=>{ const n = (S.cfu||[]).filter(t=>ciTaskBucket(t)===k).length; return el("button",{type:"button",role:"tab","aria-selected":tab===k?"true":"false",text:`${l} · ${n}`,onclick:()=>{ tab=k; ci.qtab=k; draw(); }}); }));
+      let rows = (S.cfu||[]).filter(t=>ciTaskBucket(t)===tab);
+      if (fr.value) rows = rows.filter(t=>t.reason===fr.value); if (fa.value) rows = rows.filter(t=>t.assignee===fa.value); if (fp.value) rows = rows.filter(t=>t.priority===fp.value); if (fc.value) rows = rows.filter(t=>t.customerName===fc.value);
+      rows.sort((a,b)=> (b.priority==="High")-(a.priority==="High") || (ciTaskDue(a)||0)-(ciTaskDue(b)||0));
+      list.replaceChildren(...(rows.length ? rows.map(t=>{ const x = ciTaskRow(t); const due = ciStats(t.customerName).dueFils; if (due) x.querySelector(".l").append(el("small",{class:"ci-due",text:`Outstanding ${aed(due/100)}`})); return x; }) : [el("p",{class:"note",text:"Nothing Here."})]));
+      const all = S.cfu||[], dueNow = all.filter(t=>t.status!=="cancelled" && (ciTaskDue(t)||0) <= Date.now()), comp = dueNow.filter(t=>t.status==="completed"), timely = comp.filter(t=>{ const c = tsDate(t.completedAt), d = ciTaskDue(t); return c && d && c <= d; });
+      kp.replaceChildren(...[["Completed / Due",`${comp.length} / ${dueNow.length}`],["Completed On Time",comp.length?`${Math.round(timely.length/comp.length*100)}%`:"N/A"]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:v}))));
+    }
+    box.append(kp, seg, fil, list); draw();
+    sheet("Follow-Up Centre", box, () => {});
+  }
+  const ciTaskKey = t => t.id;
+
+  // ---------- data check (read-only) ----------
+  function ciSimKey(n){ return String(n||"").toLowerCase().replace(/[.,&'()-]/g," ").replace(/\b(l\s*l\s*c|llc|fze|fzc|fzco|co|ltd|limited|est|establishment|trading|the)\b/g," ").replace(/\s+/g,"").trim(); }
+  function ciLev(a, b){ if (Math.abs(a.length-b.length) > 2) return 9; const m = []; for (let i=0;i<=a.length;i++){ m[i]=[i]; } for (let j=1;j<=b.length;j++) m[0][j]=j; for (let i=1;i<=a.length;i++) for (let j=1;j<=b.length;j++) m[i][j] = Math.min(m[i-1][j]+1, m[i][j-1]+1, m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return m[a.length][b.length]; }
+  function ciCheckData(){
+    const jobs = S.jobs, cust = S.customers, have = new Set(cust.map(c=>ciKey(c.name)));
+    const validDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d||"") && !isNaN(Date.parse(d+"T00:00:00Z"));
+    const unmatched = [...new Set(jobs.map(j=>(j.customer||"").trim()).filter(n=>n && !have.has(ciKey(n))))];
+    const groups = new Map(); for (const c of cust){ const k = ciSimKey(c.name); if (!k) continue; (groups.get(k)||groups.set(k,[]).get(k)).push(c.name); }
+    const dupExact = [...groups.values()].filter(g=>g.length>1);
+    const keys = [...groups.keys()], near = []; for (let i=0;i<keys.length;i++) for (let j=i+1;j<keys.length;j++) if (keys[i].length>5 && keys[j].length>5 && ciLev(keys[i],keys[j])<=2) near.push([groups.get(keys[i])[0], groups.get(keys[j])[0]]);
+    const invCount = new Map(); for (const j of jobs) if (j.invoiceNo) invCount.set(j.invoiceNo,(invCount.get(j.invoiceNo)||0)+1);
+    const months = [...new Set(jobs.map(j=>(j.date||"").slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))].sort().slice(-12);
+    const perMonth = months.map(m=>{ const js = jobs.filter(j=>(j.date||"").startsWith(m)); return {month:m, revenue:Math.round(ciSum(js,jobAmount)*100)/100, jobs:js.length, customers:new Set(js.map(j=>ciKey(j.customer)).filter(Boolean)).size}; });
+    const balances = cust.map(c=>({name:c.name, dueAed:Math.round(ciSum(jobs.filter(j=>!j.paid && ciKey(j.customer)===ciKey(c.name)),jobAmount)*100)/100})).filter(x=>x.dueAed>0).sort((a,b)=>b.dueAed-a.dueAed);
+    const nov = perMonth.find(x=>x.month==="2026-11") || (()=>{ const js = jobs.filter(j=>(j.date||"").startsWith("2026-11")); return {month:"2026-11", revenue:Math.round(ciSum(js,jobAmount)), jobs:js.length, customers:new Set(js.map(j=>ciKey(j.customer)).filter(Boolean)).size}; })();
+    return {generatedAt:new Date().toISOString(), counts:{customers:cust.length, jobs:jobs.length, jobsWithoutCustomer:jobs.filter(j=>!(j.customer||"").trim()).length, unmatchedJobCustomerNames:unmatched.length, invalidJobDates:jobs.filter(j=>!validDate(j.date)).length, negativeJobAmounts:jobs.filter(j=>jobAmount(j)<0).length, jobsWithInvoiceNo:jobs.filter(j=>j.invoiceNo).length, duplicateInvoiceNumbers:[...invCount.values()].filter(n=>n>1).length, paidWithoutPaidDate:jobs.filter(j=>j.paid && !j.paidDate).length, unpaidWithInvoice:jobs.filter(j=>!j.paid && j.invoiceNo).length, customersWithoutMobile:cust.filter(c=>!normPhone(c.phone)).length, invalidPhones:cust.filter(c=>c.phone && normPhone(c.phone)===null).length},
+      novReference:{expected:{customers:33, revenue:14715, jobs:126}, actual:nov}, unmatchedNames:unmatched, duplicateNameGroups:dupExact, nearDuplicateNames:near, perMonth, balances,
+      phones:cust.filter(c=>c.phone).map(c=>({name:c.name, entered:c.phone, e164:normPhone(c.phone)}))};
+  }
+  function openCICheck(){
+    const r = ciCheckData(), c = r.counts, nv = r.novReference, a = nv.actual, ok = a.customers===nv.expected.customers && Math.round(a.revenue)===nv.expected.revenue && a.jobs===nv.expected.jobs;
+    const kv = (rows) => el("div",{class:"ci-kv"}, ...rows.map(([k,v,bad])=>el("div",{}, el("span",{text:k}), el("b",{class:bad?"ci-due":"",text:String(v)}))));
+    const hs = el("input",{type:"date",value:settings().ciHistoryStart||"",max:todayISO()}), hsb = el("button",{type:"button",class:"btn small",text:"Save Date",onclick:async()=>{ try { await put("config","settings",Object.assign({}, S.settings||{}, {ciHistoryStart:hs.value||null})); ci.memo.clear(); toast("Saved"); } catch(ex){ toast(writeErr(ex)); } }});
+    const box = el("div",{class:"ci-check"},
+      el("p",{class:"note",text:"Read-only. This reads your records and reports problems. Nothing is changed. Review it before any migration to permanent customer IDs, invoices and payment records."}),
+      ciCard2("Spec Reference · November 2026", kv([["Billed Customers",`${a.customers} (expected ${nv.expected.customers})`,a.customers!==nv.expected.customers],["Revenue",`AED ${Math.round(a.revenue).toLocaleString("en-US")} (expected ${nv.expected.revenue.toLocaleString("en-US")})`,Math.round(a.revenue)!==nv.expected.revenue],["Jobs",`${a.jobs} (expected ${nv.expected.jobs})`,a.jobs!==nv.expected.jobs]]), el("span",{class:`pill ${ok?"good":"warn"}`,text: ok ? "Matches The Report" : "Does Not Match The Report"})),
+      ciCard2("Data Quality", kv([["Customers",c.customers],["Jobs",c.jobs],["Jobs Without A Customer",c.jobsWithoutCustomer,c.jobsWithoutCustomer>0],["Job Names With No Customer Record",c.unmatchedJobCustomerNames,c.unmatchedJobCustomerNames>0],["Invalid Job Dates",c.invalidJobDates,c.invalidJobDates>0],["Negative Job Amounts",c.negativeJobAmounts,c.negativeJobAmounts>0],["Jobs With An Invoice Number",c.jobsWithInvoiceNo],["Duplicate Invoice Numbers",c.duplicateInvoiceNumbers,c.duplicateInvoiceNumbers>0],["Paid But No Paid Date",c.paidWithoutPaidDate,c.paidWithoutPaidDate>0],["Unpaid With An Invoice",c.unpaidWithInvoice],["Customers Without A Valid Mobile",c.customersWithoutMobile,c.customersWithoutMobile>0],["Invalid Phone Formats",c.invalidPhones,c.invalidPhones>0]])),
+      ciCard2(`Possible Duplicate Customers · ${r.duplicateNameGroups.length + r.nearDuplicateNames.length}`, ...(r.duplicateNameGroups.length+r.nearDuplicateNames.length ? [...r.duplicateNameGroups.map(g=>el("p",{class:"note",text:`Same Name Pattern: ${g.join(" / ")}`})), ...r.nearDuplicateNames.slice(0,12).map(p=>el("p",{class:"note",text:`Similar: ${p[0]} / ${p[1]}`}))] : [el("p",{class:"note",text:"None Found."})])),
+      ciCard2("Last 12 Months", ...r.perMonth.map(m=>el("div",{class:"ci-comp"}, el("span",{text:monthName(m.month,true)+" "+m.month.slice(0,4)}), el("b",{text:`${aed(m.revenue)} · ${m.jobs} jobs · ${m.customers} customers`})))),
+      ciCard2("Verified Data Start", el("p",{class:"note",text:"Date from which your job and payment records are complete and checked. Relationship health needs 90 days after this date."}), el("div",{class:"ci-row"}, hs, hsb)),
+      el("div",{class:"ci-acts4"}, el("button",{type:"button",class:"ci-act",text:"Download Report (JSON)",onclick:()=>saveFile(`DreamLifts-data-check-${todayISO()}.json`, new Blob([JSON.stringify(r,null,1)],{type:"application/json"}), "Report")}),
+        el("button",{type:"button",class:"ci-act",text:"Download Balances (CSV)",onclick:()=>saveFile(`DreamLifts-balances-${todayISO()}.csv`, new Blob([["Customer,Live Due AED"].concat(r.balances.map(b=>`${csvCell(b.name)},${b.dueAed}`)).join("\n")],{type:"text/csv"}), "Balances")})));
+    sheet("Customer Data Check", box, () => {});
+  }
+  // ================= END CUSTOMER INTELLIGENCE =================
+
   function renderCustList(){
+    if (ROLE()==="owner"){ renderLeadsBox(); renderCI(); return; }
+    const ct = $("#ciTop"); if (ct) ct.hidden = true;
+    renderCustListLegacy();
+  }
+  function renderCustListLegacy(){
     renderLeadsBox();
     const q = (S.custQ||"").trim().toLowerCase();
     let list = names("customers").map(n=>({name:n, rec:custRecord(n)||{name:n}, st:custStatsFor(n)}));
@@ -5079,6 +5670,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     db.collection("offers").onSnapshot(onOffers, soft);
     if (role==="owner") db.collection("members").onSnapshot(s=>{ S.members=toList(s); }, soft);
     if (role==="owner") db.collection("leads").onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
+    if (role==="owner") db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
+    if (role==="owner") db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
     subTasks(db, role==="owner");
   })();
 })();

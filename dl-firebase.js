@@ -5,7 +5,7 @@
   "use strict";
   var CFG = window.DL_FIREBASE || null;
   var OWNER = String(window.DL_OWNER || "").trim().toLowerCase();
-  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","leads","counters","jobLog","tasks","config"];
+  var COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","offers","leads","counters","jobLog","tasks","config","customerFollowups","customerFeedback"];
   var fs = null, auth = null, me = null;
   var ROLES = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician", customer:"Customer"};
   var resolveReady, ready = new Promise(function(r){ resolveReady = r; });
@@ -214,6 +214,18 @@
       },
       doc: function(path){ return wrapRef(fs.doc(path)); },
       // Safely hands out the next number from a shared counter doc (used for invoice numbers)
+      // Customer Intelligence: run reads and writes together so a task and its first event are saved as one
+      transact: function(fn){
+        return fs.runTransaction(function(t){
+          return fn({
+            get: function(path){ return t.get(fs.doc(path)).then(function(s){ return {id:s.id, exists:s.exists, data:function(){ return s.data(); }}; }); },
+            set: function(path, d){ t.set(fs.doc(path), d); },
+            update: function(path, d){ t.update(fs.doc(path), d); }
+          });
+        });
+      },
+      serverTime: function(){ return firebase.firestore.FieldValue.serverTimestamp(); },
+      uid: function(){ var u = auth && auth.currentUser; return u ? u.uid : ""; },
       nextCounter: function(path, atLeast){
         var ref = fs.doc(path);
         return fs.runTransaction(function(t){
