@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796803486">
+<meta name="dl-build" content="1796811965">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -901,11 +901,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           </div>
         </div>
         <div data-acc="jobsmo" style="order:1">
-          <div class="sechead"><h2>Jobs Per Month</h2>
-            <div class="seg" role="group" aria-label="Months Shown"><button id="j6" aria-pressed="true">6 months</button><button id="j12" aria-pressed="false">12 months</button></div>
+          <div class="sechead"><h2 id="jobsH">Jobs Per Month</h2>
+            <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button></div>
           </div>
           <div class="chartbox"><div id="jobsTrend"></div>
-            <div class="legend"><span style="--c:var(--data)">Total Jobs Each Month</span></div>
+            <div class="legend"><span id="jobsLegend" style="--c:var(--data)">Total Jobs Each Month</span></div>
           </div>
         </div>
         <div data-acc="mtd" style="order:1">
@@ -1958,9 +1958,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
 
   function renderJobsTrend(){
-    const n = S.jrange||6;
+    const n = 6, tab = S.jtab==="same"?"same":"all";
+    const dd = Math.min(Number(todayISO().slice(8)),31);
+    const cntM = m => S.jobs.filter(j=>{const d=j.date||"";return d.startsWith(m) && (tab!=="same" || Number(d.slice(8,10))<=dd)}).length;
     const months = []; for (let i=n-1;i>=0;i--) months.push(shiftMonth(S.month,-i));
-    const vals = months.map(m=>S.jobs.filter(j=>(j.date||"").startsWith(m)).length);
+    const vals = months.map(cntM);
     const W=n>6?600:340,H=190,L=30,R=16,T=24,B=40;
     const hi = Math.max(5, ...vals);
     const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
@@ -1969,6 +1971,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total jobs for the last ${n} months" style="min-width:${n>6?560:0}px">`;
     for (const tv of ticks){ s += `<line x1="${L}" x2="${W-R}" y1="${y(tv)}" y2="${y(tv)}" stroke="var(--line)"/>`;
       s += `<text x="${L-6}" y="${y(tv)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${tv}</text>`; }
+    if (tab==="same"){
+      const bw = Math.min(40, step*0.6);
+      months.forEach((m,i)=>{
+        const cur = m===S.month, v = vals[i], x = X(i);
+        s += `<rect x="${x-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(0,y(0)-y(v))}" rx="3" fill="${cur?"#c6f135":"var(--fg)"}" stroke="var(--fg)" stroke-width="${cur?2:0}" opacity="${cur?1:.85}"><title>${esc(monthName(m))} (1st to ${dd}${dd===1?"st":dd===2?"nd":dd===3?"rd":"th"}): ${v} jobs</title></rect>`;
+        s += `<text x="${x}" y="${y(v)-6}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)" font-family="IBM Plex Mono, monospace">${v}</text>`;
+        s += `<text x="${x}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?600:400}">${esc(monthName(m,true))}</text>`;
+      });
+    } else {
     s += `<polyline points="${vals.map((v,i)=>X(i)+","+y(v)).join(" ")}" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     months.forEach((m,i)=>{
       const cur = m===S.month, v = vals[i], x = X(i);
@@ -1977,9 +1988,13 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       s += `<text x="${x}" y="${y(v)-(cur?12:10)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)" font-family="IBM Plex Mono, monospace">${v}</text>`;
       s += `<text x="${x}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?600:400}">${esc(monthName(m,true))}</text>`;
     });
+    }
     s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
     $("#jobsTrend").innerHTML = s;
-    $("#j6").setAttribute("aria-pressed", n===6); $("#j12").setAttribute("aria-pressed", n===12);
+    $("#j6").setAttribute("aria-pressed", tab==="all"); $("#j12").setAttribute("aria-pressed", tab==="same");
+    const ord = d => d+(d===1?"st":d===2?"nd":d===3?"rd":"th");
+    $("#jobsH").textContent = tab==="all" ? "Jobs Per Month" : "Same Day Jobs By Month";
+    $("#jobsLegend").textContent = tab==="all" ? "Total Jobs Each Month" : `Jobs From 1st To ${ord(dd)} Of Each Month`;
   }
   // Same-day comparison: cumulative revenue by day of month, this month vs the 3 before
   function renderMTD(){
@@ -4611,8 +4626,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#custSearch").addEventListener("input", e=>{ S.custQ = e.target.value; renderCustList(); });
   $("#r6").addEventListener("click", ()=>{S.range=6;render();});
   $("#r12").addEventListener("click", ()=>{S.range=12;render();});
-  $("#j6").addEventListener("click", ()=>{S.jrange=6;render();});
-  $("#j12").addEventListener("click", ()=>{S.jrange=12;render();});
+  $("#j6").addEventListener("click", ()=>{S.jtab="all";render();});
+  $("#j12").addEventListener("click", ()=>{S.jtab="same";render();});
   $("#expQ").addEventListener("input", e=>{ S.expQ = e.target.value; renderExp(); });
   $("#jobQ").addEventListener("input", e=>{ S.jobQ = e.target.value; renderJobs(); });
   $("#addJob").addEventListener("click", ()=>openJob());
