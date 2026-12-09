@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796801759">
+<meta name="dl-build" content="1796802354">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1118,8 +1118,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
               <label class="field"><span class="label">Trade licence no.</span><input id="s_lic"></label>
             </div>
             <div class="grid2">
-              <label class="field"><span class="label">TRN (If VAT Registered)</span><input id="s_trn"></label>
-              <label class="field"><span class="label">VAT % On Invoices</span><input id="s_vat" type="number" min="0" step="0.5"></label>
+              <label class="field"><span class="label">TRN (Optional)</span><input id="s_trn"></label>
             </div>
             <div class="grid2">
               <label class="field"><span class="label">Default target per forklift (AED / month)</span><input id="s_target" type="number" min="0" step="100"></label>
@@ -1187,7 +1186,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   function num(v){const n=parseFloat(v);return isFinite(n)?n:0;}
   function daysBetween(a,b){const [y1,m1,d1]=a.split("-").map(Number);const [y2,m2,d2]=b.split("-").map(Number);return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5);}
   function machines(){return (S.machines && S.machines.length ? S.machines : DEFAULT_MACHINES).slice().sort((a,b)=>(a.order||0)-(b.order||0));}
-  function settings(){return Object.assign({}, DEFAULT_SETTINGS, S.settings||{});}
+  function settings(){return Object.assign({}, DEFAULT_SETTINGS, S.settings||{}, {vat:0});}
   // Fleet net-profit target for a month: the month's own target if set, else per-forklift default × active forklifts
   function defaultTarget(){ return num(settings().target) * machines().filter(m=>m.active!==false).length; }
   function savedTarget(m){ const v = (settings().targets||{})[m.slice(0,4)]?.[Number(m.slice(5))-1]; return (v===null || v===undefined || v==="") ? null : num(v); }
@@ -2297,7 +2296,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const st = settings();
     if (document.activeElement?.closest?.("#setForm")) return;
     $("#s_name").value=st.name; $("#s_phone").value=st.phone; $("#s_addr").value=st.address; $("#s_trn").value=st.trn; $("#s_legal").value=st.legalName||""; $("#s_lic").value=st.licence||"";
-    $("#s_vat").value=st.vat; $("#s_target").value=st.target; $("#s_prefix").value=st.prefix; $("#s_bank").value=st.bank;
+    $("#s_target").value=st.target; $("#s_prefix").value=st.prefix; $("#s_bank").value=st.bank;
     $("#s_incBase").value=st.incBase; $("#s_incRate").value=st.incRate;
   }
 
@@ -2850,7 +2849,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       contact: inp("c_contact", rec.contact, {placeholder:"Person You Deal With"}),
       phone: inp("c_phone", rec.phone, {type:"tel", placeholder:"05x xxx xxxx", inputmode:"tel"}),
       email: inp("c_email", rec.email, {type:"email", placeholder:"accounts@…"}),
-      trn: inp("c_trn", rec.trn, {placeholder:"15 digits, if VAT registered", inputmode:"numeric"}),
+      trn: inp("c_trn", rec.trn, {placeholder:"15 digits, optional", inputmode:"numeric"}),
       address: inp("c_addr", rec.address, {placeholder:"Office / Billing Address"}),
       notes: el("textarea",{id:"c_notes",placeholder:"Payment habits, gate pass, who signs the timesheet…"}),
     };
@@ -4652,7 +4651,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#setForm").addEventListener("submit", async e => {
     e.preventDefault();
     const data = {name:$("#s_name").value.trim(), phone:$("#s_phone").value.trim(), address:$("#s_addr").value.trim(), trn:$("#s_trn").value.trim(), legalName:$("#s_legal").value.trim(), licence:$("#s_lic").value.trim(),
-      vat:num($("#s_vat").value), target:num($("#s_target").value)||3000, prefix:$("#s_prefix").value.trim()||"DL", bank:$("#s_bank").value,
+      vat:0, target:num($("#s_target").value)||3000, prefix:$("#s_prefix").value.trim()||"DL", bank:$("#s_bank").value,
       incBase:num($("#s_incBase").value), incRate:num($("#s_incRate").value)};
     try { await put("config", "settings", Object.assign({}, S.settings||{}, data)); document.activeElement?.blur?.(); toast("Details Saved"); } catch(ex){ toast(writeErr(ex)); }
   });
