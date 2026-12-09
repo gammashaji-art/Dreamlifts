@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796814658">
+<meta name="dl-build" content="1796816871">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -826,6 +826,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .rept{flex:1;min-width:0;display:flex;flex-direction:column}.rept b{font-size:15px}.rept small{font-size:12px;opacity:.75}
 .repgo{background:var(--hl);color:var(--hdr);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
 .repcard:disabled{opacity:.6}
+.mpk .sh.cal .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:11px;opacity:.6;margin-bottom:6px}
+.mpk .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.mpk .cd{border:0;padding:10px 0;border-radius:50%;font-size:14px;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;cursor:pointer}
+.mpk .cd.off{opacity:.25;background:transparent;cursor:default}
+.mpk .cd.sel{background:#c6f135;color:#0d3b44;font-weight:700;opacity:1}
+.mpk .cnote{background:rgba(198,241,53,.16);border-radius:10px;padding:8px 10px;font-size:12px;margin-top:12px;text-align:center}
+.mpk .cact{display:flex;gap:8px;margin-top:12px}
+.mpk .cb{flex:1;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:99px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.mpk .cb.p{background:#c6f135;color:#0d3b44;border-color:#c6f135}
 .refdot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8a02e;border:2px solid var(--hdr)}
 .refdot[hidden]{display:none}
 #refBtn.spin svg{animation:refspin .8s linear infinite}
@@ -2985,10 +2994,55 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       return el("div",{class:"st"+(done?" done":i===nowIdx?" now":""),role:"listitem"}, dot, el("span",{}, label, sub?el("small",{text:sub}):null));
     }));
   }
+  // ---------- calendar sheet for the job date (old dates locked for operators) ----------
+  const isoPlus = (iso,n) => { const [y,m,d]=iso.split("-").map(Number); const t=new Date(y,m-1,d+n); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+  const longDate = iso => { const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+  const jobDateLimits = () => ROLE()==="owner" ? {} : {min:isoPlus(todayISO(),-1), max:todayISO()};
+  function dateField(id, iso, lim){
+    lim = lim || {};
+    const inp = el("input",{id, type:"text", readonly:"true", inputmode:"none", required:"true", style:"cursor:pointer"});
+    const setNative = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
+    let v = "";
+    Object.defineProperty(inp,"value",{get:()=>v, set:x=>{ v = x||""; setNative.call(inp, v ? longDate(v) : ""); }});
+    inp.value = iso || "";
+    const open = e => { e.preventDefault(); openCalSheet(v, lim, x=>{ inp.value = x; inp.dispatchEvent(new Event("change",{bubbles:true})); }); };
+    inp.addEventListener("click", open); inp.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" ") open(e); });
+    return inp;
+  }
+  function openCalSheet(cur, lim, onPick){
+    if (document.querySelector(".mpk")) return;
+    const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    let sel = cur || todayISO(), view = sel.slice(0,7);
+    const ov = document.createElement("div"); ov.className="mpk"; const sh = document.createElement("div"); sh.className="sh cal"; ov.append(sh);
+    const close = () => { ov.remove(); document.removeEventListener("keydown",key); }, key = e => { if (e.key==="Escape") close(); };
+    const ok = iso => (!lim.min || iso>=lim.min) && (!lim.max || iso<=lim.max);
+    function draw(){
+      sh.textContent="";
+      const [vy,vm]=view.split("-").map(Number), first=new Date(vy,vm-1,1), lead=(first.getDay()+6)%7, dim=new Date(vy,vm,0).getDate();
+      const prevOk = !lim.min || `${shiftMonth(view,-1)}-${pad(daysIn(shiftMonth(view,-1)))}` >= lim.min, nextOk = !lim.max || `${shiftMonth(view,1)}-01` <= lim.max;
+      const mk = (t,fn,en,label) => { const b=document.createElement("button"); b.type="button"; b.className="rb"; b.textContent=t; b.setAttribute("aria-label",label); b.disabled=!en; if(!en) b.style.opacity=".3"; b.onclick=fn; return b; };
+      const gr=document.createElement("div"); gr.className="gr";
+      const top=document.createElement("div"); top.className="yr";
+      const tt=document.createElement("b"); tt.textContent=MN[vm-1]+" "+vy; tt.style.minWidth="150px";
+      top.append(mk("‹",()=>{view=shiftMonth(view,-1);draw()},prevOk,"Previous Month"), tt, mk("›",()=>{view=shiftMonth(view,1);draw()},nextOk,"Next Month"));
+      const dow=document.createElement("div"); dow.className="dow"; "MTWTFSS".split("").forEach(c=>{ const x=document.createElement("span"); x.textContent=c; dow.append(x); });
+      const g=document.createElement("div"); g.className="cg";
+      for (let i=0;i<lead;i++) g.append(document.createElement("i"));
+      for (let d=1; d<=dim; d++){ const iso=`${view}-${pad(d)}`, b=document.createElement("button"); b.type="button"; b.textContent=d; const en=ok(iso);
+        b.className="cd"+(iso===sel?" sel":"")+(en?"":" off"); b.disabled=!en; b.onclick=()=>{ sel=iso; draw(); }; g.append(b); }
+      sh.append(gr, top, dow, g);
+      if (lim.min){ const n=document.createElement("div"); n.className="cnote"; n.textContent="Only Yesterday And Today Can Be Chosen"; sh.append(n); }
+      const act=document.createElement("div"); act.className="cact";
+      const c=document.createElement("button"); c.type="button"; c.className="cb"; c.textContent="Cancel"; c.onclick=close;
+      const s2=document.createElement("button"); s2.type="button"; s2.className="cb p"; s2.textContent="Set Date"; s2.onclick=()=>{ if (ok(sel)||sel===cur){ onPick(sel); close(); } };
+      act.append(c,s2); sh.append(act);
+    }
+    draw(); ov.addEventListener("click",e=>{ if (e.target===ov) close(); }); document.addEventListener("keydown",key); document.body.append(ov);
+  }
   function openJob(j){
     const isNew = !j; j = j || {date:todayISO(), unit:"Trip", qty:1, machineId:""};
     const f = {
-      date: el("input",{id:"j_date",type:"date",value:j.date||todayISO(),required:true}),
+      date: dateField("j_date", j.date||todayISO(), jobDateLimits()),
       customer: pickList("j_cust","customers", j.customer, "New Company Name"),
       machine: machineSelect("j_mach", j.machineId, false, isNew),
       operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:(!isNew && j.operator) || opName() || "(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
@@ -3087,6 +3141,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const cust = f.customer.getValue(), op = f.operator.getValue();
       if (!cust){ err.textContent="Choose a customer, or add a new one."; return; }
       if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
+      { const lim = jobDateLimits(), dv = f.date.value; if (!dv){ err.textContent="Pick the job date."; return; }
+        if ((isNew || dv!==j.date) && ((lim.min && dv<lim.min) || (lim.max && dv>lim.max))){ err.textContent="Only yesterday and today can be used. Ask the owner to add older jobs."; return; } }
       if (isNew && !f.machine.value){ err.textContent="Select the forklift used for this job."; f.machine.focus(); return; }
       if (!(num(f.qty.value)>0) || !(num(f.rate.value)>0)){ err.textContent="Quantity and rate must both be more than zero."; return; }
       const data = Object.assign({}, isNew?{}:j, {
