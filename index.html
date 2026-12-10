@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796918738">
-<meta name="dl-version" content="1.4.1">
-<script>window.DL_VERSION="1.4.1";window.DL_BUILT="10 Dec 2026, 20:05";</script>
+<meta name="dl-build" content="1796922488">
+<meta name="dl-version" content="1.4.4">
+<script>window.DL_VERSION="1.4.4";window.DL_BUILT="10 Dec 2026, 21:08";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -4992,7 +4992,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   const CARD_LAYOUTS = [["classic","Classic"],["clean","Clean"],["bold","Bold"],["premium","Premium"],["split","Split"]];
   const ROLE_TITLE = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician"};
   const cardTheme = id => CARD_THEMES.find(t=>t.id===id) || CARD_THEMES[0];
-  function cardBase(){ const st = settings(); return {layout:"classic", theme:"petrol", company:st.name||"DreamLifts", tagline:"Forklift Hire · Service · Repair", phone:st.phone||"", email:"", web:"", address:st.address||""}; }
+  function cardBase(){ const st = settings(); return {layout:"classic", theme:"petrol", company:st.name||"DreamLifts", tagline:"Forklift Hire · Service · Repair", slogan:"", phone:st.phone||"", email:"", web:"", address:st.address||""}; }
   const cardCfg = () => (settings().card || {});
   const cardDraft = () => Object.assign(cardBase(), cardCfg().final || {}, cardCfg().draft || {});
   const cardFinal = () => cardCfg().final ? Object.assign(cardBase(), cardCfg().final) : null;
@@ -5008,57 +5008,72 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   function cardStripes(ctx, y, h, c1, c2){ ctx.save(); ctx.beginPath(); ctx.rect(0,y,CARD_W,h); ctx.clip(); ctx.fillStyle = c1; ctx.fillRect(0,y,CARD_W,h); ctx.fillStyle = c2;
     for (let x=-h; x<CARD_W+h; x+=h){ ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x+h/2,y+h); ctx.lineTo(x+h,y); ctx.lineTo(x+h/2,y); ctx.closePath(); ctx.fill(); } ctx.restore(); }
   function cardLines(d, p){ const L = [], ph = p.phone || d.phone; if (ph) L.push(["T",ph]); if (d.email) L.push(["E",d.email]); if (d.web) L.push(["W",d.web]); if (d.address) L.push(["A",d.address]); return L; }
+  // Optional person photo (round). In the designer a dotted "Photo" slot is shown so the position is visible; on real cards nothing shows without a photo.
+  const cardLoadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  function cardPhoto(x, img, l, t, d, ring, th){
+    const cx = l + d/2, cy = t + d/2; x.save();
+    if (img){ x.beginPath(); x.arc(cx, cy, d/2, 0, Math.PI*2); x.closePath(); x.clip();
+      const k = Math.max(d/img.width, d/img.height), w = img.width*k, h = img.height*k; x.drawImage(img, cx-w/2, cy-h/2, w, h); x.restore(); x.save(); }
+    else { x.globalAlpha = .18; x.fillStyle = th.mid; x.beginPath(); x.arc(cx, cy, d/2, 0, Math.PI*2); x.fill(); x.globalAlpha = .55; x.fillStyle = th.mid;
+      x.beginPath(); x.arc(cx, cy-d*.1, d*.17, 0, Math.PI*2); x.fill(); x.beginPath(); x.ellipse(cx, cy+d*.33, d*.3, d*.22, 0, Math.PI, 0); x.fill(); x.globalAlpha = 1; }
+    x.lineWidth = img ? 10 : 6; x.strokeStyle = ring; if (!img) x.setLineDash([16,12]); x.beginPath(); x.arc(cx, cy, d/2 - (img?0:3), 0, Math.PI*2); x.stroke(); x.restore();
+  }
   async function drawCard(side, d, p){
     const c = document.createElement("canvas"); c.width = CARD_W; c.height = CARD_H; const x = c.getContext("2d"), th = cardTheme(d.theme), F = cardFont();
     try { await Promise.all([document.fonts.load(`700 60px ${F}`), document.fonts.load(`400 40px ${F}`)]); } catch(_){}
     let logo = null; try { logo = await logoImg(); } catch(_){}
-    const co = d.company || "DreamLifts", L = cardLines(d, p), nm = p.name || "Your Name", ti = p.title || "";
+    const co = d.company || "DreamLifts", sl = (d.slogan||"").trim(), L = cardLines(d, p), nm = p.name || "Your Name", ti = p.title || "";
     const poly = pts => { x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill(); };
     const lines = (x0, y0, step, size, color, maxW) => L.forEach((l,i)=>cardT(x, l[1], x0, y0+i*step, {size, weight:500, color, maxW}));
     const F_ = side==="front";
+    const pimg = (!F_ && p.photo) ? await cardLoadImg(p.photo) : null, hasPh = !!(pimg || (!F_ && p.placeholder));
+    const PH = (l, t, dd, ring) => { if (hasPh) cardPhoto(x, pimg, l, t, dd, ring, th); };
     if (d.layout==="clean"){
       x.fillStyle = "#ffffff"; x.fillRect(0,0,CARD_W,CARD_H);
       if (F_){ x.fillStyle = th.accent; rr(x,120,110,170,16,8); x.fill();
         cardT(x,co,116,300,{size:138,weight:700,color:th.dark,maxW:1160}); cardT(x,d.tagline,120,392,{size:42,color:th.mid,maxW:1160});
-        cardLogo(x,logo,1070,470,220); cardT(x,d.address,120,700,{size:32,color:"#5b6b7c",maxW:900}); }
-      else { cardT(x,nm,120,180,{size:98,weight:600,color:th.dark,maxW:1160}); cardT(x,ti,122,246,{size:38,weight:500,color:th.mid,up:1,ls:4,maxW:1100});
-        x.fillStyle = th.dark; x.fillRect(0,500,CARD_W,300);
+        if (sl) cardT(x,sl,120,470,{size:40,weight:500,color:th.dark,maxW:900}); cardLogo(x,logo,1070,470,220); cardT(x,d.address,120,700,{size:32,color:"#5b6b7c",maxW:900}); }
+      else { cardT(x,co,122,98,{size:30,weight:700,color:th.mid,up:1,ls:6,maxW:900}); cardT(x,nm,120,222,{size:98,weight:600,color:th.dark,maxW:hasPh?880:1160}); cardT(x,ti,122,288,{size:38,weight:500,color:th.mid,up:1,ls:4,maxW:hasPh?860:1100}); PH(1070,60,260,th.accent);
+        if (sl) cardT(x,sl,120,440,{size:36,weight:500,color:th.mid,maxW:1160}); x.fillStyle = th.dark; x.fillRect(0,500,CARD_W,300);
         L.forEach((l,i)=>{ cardT(x,l[0],120,582+i*58,{size:34,weight:700,color:th.accent}); cardT(x,l[1],190,582+i*58,{size:36,color:"#ffffff",maxW:1060}); });
-        cardLogo(x,logo,1180,120,120); }
+        if (hasPh) cardLogo(x,logo,1240,620,110); else cardLogo(x,logo,1180,120,120); }
     } else if (d.layout==="bold"){
       if (F_){ x.fillStyle = th.accent; x.fillRect(0,0,CARD_W,CARD_H); cardLogo(x,logo,110,100,190);
-        cardT(x,co,110,470,{size:128,weight:800,color:th.dark,up:1,maxW:1180}); cardT(x,d.tagline,114,552,{size:40,weight:600,color:th.dark,up:1,ls:5,maxW:1180}); cardStripes(x,730,70,th.accent,th.dark); }
-      else { x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); cardT(x,nm,110,180,{size:98,weight:700,color:th.accent,maxW:1180}); cardT(x,ti,112,246,{size:38,weight:500,color:th.light,up:1,ls:5,maxW:1100});
-        lines(110,370,76,40,"#ffffff",1180); cardStripes(x,730,70,th.dark,th.accent); cardLogo(x,logo,1190,60,110); }
+        cardT(x,co,110,470,{size:128,weight:800,color:th.dark,up:1,maxW:1180}); cardT(x,d.tagline,114,552,{size:40,weight:600,color:th.dark,up:1,ls:5,maxW:1180}); if (sl) cardT(x,sl,114,628,{size:44,weight:500,color:th.dark,maxW:1180}); cardStripes(x,730,70,th.accent,th.dark); }
+      else { x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); cardT(x,nm,110,180,{size:98,weight:700,color:th.accent,maxW:hasPh?880:1180}); cardT(x,ti,112,246,{size:38,weight:500,color:th.light,up:1,ls:5,maxW:hasPh?860:1100}); PH(1060,70,260,th.accent);
+        lines(110,370,76,40,"#ffffff",1180); cardT(x,co,110,690,{size:40,weight:700,color:th.accent,maxW:560}); if (sl) cardT(x,sl,1290,690,{size:34,weight:500,color:th.light,align:"right",maxW:640}); cardStripes(x,730,70,th.dark,th.accent); if (!hasPh) cardLogo(x,logo,1190,60,110); }
     } else if (d.layout==="premium"){
       if (F_){ x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); x.strokeStyle = th.accent; x.lineWidth = 3; rr(x,32,32,CARD_W-64,CARD_H-64,12); x.stroke();
-        cardLogo(x,logo,610,110,180); cardT(x,co,700,470,{size:76,weight:300,color:th.accent,up:1,ls:26,align:"center",maxW:1200}); cardT(x,d.tagline,700,545,{size:30,color:th.muted,up:1,ls:8,align:"center",maxW:1200}); }
+        cardLogo(x,logo,610,110,180); cardT(x,co,700,470,{size:76,weight:300,color:th.accent,up:1,ls:26,align:"center",maxW:1200}); cardT(x,d.tagline,700,545,{size:30,color:th.muted,up:1,ls:8,align:"center",maxW:1200}); if (sl) cardT(x,sl,700,630,{size:40,weight:300,color:"#ffffff",align:"center",maxW:1100}); }
       else { x.fillStyle = th.light; x.fillRect(0,0,CARD_W,CARD_H); x.globalAlpha = .5; x.strokeStyle = th.dark; x.lineWidth = 3; rr(x,32,32,CARD_W-64,CARD_H-64,12); x.stroke(); x.globalAlpha = 1;
-        cardT(x,nm,700,240,{size:90,weight:600,color:th.dark,align:"center",maxW:1200}); cardT(x,ti,700,310,{size:34,weight:600,color:th.mid,up:1,ls:8,align:"center",maxW:1100});
-        L.forEach((l,i)=>cardT(x,l[1],700,430+i*70,{size:38,color:th.dark,align:"center",maxW:1180})); }
+        PH(70,70,170,th.dark); cardT(x,nm,700,240,{size:90,weight:600,color:th.dark,align:"center",maxW:hasPh?900:1200}); cardT(x,ti,700,310,{size:34,weight:600,color:th.mid,up:1,ls:8,align:"center",maxW:1100});
+        L.forEach((l,i)=>cardT(x,l[1],700,430+i*70,{size:38,color:th.dark,align:"center",maxW:1180})); cardT(x,co,700,690,{size:30,weight:600,color:th.mid,up:1,ls:10,align:"center",maxW:1100}); if (sl) cardT(x,sl,700,735,{size:28,weight:400,color:th.dark,align:"center",maxW:1100}); }
     } else if (d.layout==="split"){
       if (F_){ x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); x.fillStyle = th.accent; poly([[1000,0],[1400,0],[1400,800],[780,800]]);
         cardT(x,d.tagline,114,212,{size:32,weight:600,color:th.accent,up:1,ls:5,maxW:760}); cardT(x,co,108,350,{size:118,weight:700,color:"#ffffff",maxW:760});
-        cardLogo(x,logo,1070,280,240); cardT(x,d.address,114,700,{size:30,color:th.muted,maxW:620}); }
+        if (sl) cardT(x,sl,112,440,{size:42,weight:500,color:"#ffffff",maxW:680}); cardLogo(x,logo,1070,280,240); cardT(x,d.address,114,700,{size:30,color:th.muted,maxW:620}); }
       else { x.fillStyle = "#ffffff"; x.fillRect(0,0,CARD_W,CARD_H); x.fillStyle = th.accent; poly([[1130,0],[1400,0],[1400,800],[930,800]]);
-        cardT(x,nm,110,180,{size:98,weight:700,color:th.dark,maxW:960}); cardT(x,ti,112,246,{size:36,weight:600,color:th.mid,up:1,ls:4,maxW:900});
-        lines(110,370,76,40,th.dark,760); cardLogo(x,logo,1190,560,150); }
+        cardT(x,nm,110,180,{size:98,weight:700,color:th.dark,maxW:hasPh?900:960}); cardT(x,ti,112,246,{size:36,weight:600,color:th.mid,up:1,ls:4,maxW:hasPh?860:900}); PH(1090,110,250,"#ffffff");
+        lines(110,370,76,40,th.dark,760); cardT(x,co,110,690,{size:36,weight:700,color:th.mid,maxW:760}); if (sl) cardT(x,sl,110,738,{size:30,weight:500,color:th.dark,maxW:760}); cardLogo(x,logo,1190,560,150); }
     } else { // classic
       if (F_){ x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); x.fillStyle = th.accent; x.fillRect(0,0,30,CARD_H);
-        cardLogo(x,logo,120,110,210); cardT(x,co,120,490,{size:128,weight:700,color:"#ffffff",maxW:1160}); cardT(x,d.tagline,124,568,{size:38,weight:500,color:th.accent,up:1,ls:5,maxW:1160}); cardT(x,d.address,124,712,{size:32,color:th.muted,maxW:1160}); }
-      else { x.fillStyle = th.accent; x.fillRect(0,0,CARD_W,CARD_H); cardT(x,nm,110,180,{size:98,weight:700,color:th.dark,maxW:1180}); cardT(x,ti,112,246,{size:38,weight:600,color:th.mid,up:1,ls:5,maxW:1100});
-        lines(110,370,74,40,th.dark,1180); x.fillStyle = th.dark; x.fillRect(0,704,CARD_W,96); cardLogo(x,logo,110,720,64); cardT(x,co,196,774,{size:44,weight:700,color:th.accent,maxW:900}); }
+        cardLogo(x,logo,120,110,210); cardT(x,co,120,490,{size:128,weight:700,color:"#ffffff",maxW:1160}); cardT(x,d.tagline,124,568,{size:38,weight:500,color:th.accent,up:1,ls:5,maxW:1160}); if (sl) cardT(x,sl,124,650,{size:42,weight:500,color:"#ffffff",maxW:1160}); cardT(x,d.address,124,712,{size:32,color:th.muted,maxW:1160}); }
+      else { x.fillStyle = th.accent; x.fillRect(0,0,CARD_W,CARD_H); cardT(x,nm,110,180,{size:98,weight:700,color:th.dark,maxW:hasPh?880:1180}); cardT(x,ti,112,246,{size:38,weight:600,color:th.mid,up:1,ls:5,maxW:hasPh?860:1100}); PH(1040,60,270,th.dark);
+        lines(110,370,74,40,th.dark,1180); x.fillStyle = th.dark; x.fillRect(0,704,CARD_W,96); cardLogo(x,logo,110,720,64); cardT(x,co,196,774,{size:44,weight:700,color:th.accent,maxW:sl?560:900}); if (sl) cardT(x,sl,1290,772,{size:32,weight:500,color:th.light,align:"right",maxW:620}); }
     }
     return c;
   }
   async function paintCard(cv, side, d, p){ const c = await drawCard(side, d, p); cv.width = CARD_W; cv.height = CARD_H; cv.getContext("2d").drawImage(c,0,0); }
-  // One picture holding both sides, for sharing
-  async function cardPng(d, p){
-    const a = await drawCard("front", d, p), b = await drawCard("back", d, p), g = 50, c = document.createElement("canvas"); c.width = CARD_W + g*2; c.height = CARD_H*2 + g*3;
+  // Digital sharing sends ONE card: the side with the person's name and contact details.
+  // Both sides (stacked) are only for printing.
+  async function cardPng(d, p, both){
+    const b = await drawCard("back", d, p);
+    if (!both) return await new Promise(res=>b.toBlob(res,"image/png"));
+    const a = await drawCard("front", d, p), g = 50, c = document.createElement("canvas"); c.width = CARD_W + g*2; c.height = CARD_H*2 + g*3;
     const x = c.getContext("2d"); x.fillStyle = "#e9eeee"; x.fillRect(0,0,c.width,c.height); x.drawImage(a,g,g); x.drawImage(b,g,g*2+CARD_H);
     return await new Promise(res=>c.toBlob(res,"image/png"));
   }
-  function cardPerson(key, base){ const rec = (cardCfg().people||{})[key] || {}; return {key, name:base.name, title:rec.title || base.title || "", phone:rec.phone || "", sentAt:rec.sentAt || "", login:base.login !== false}; }
+  function cardPerson(key, base){ const rec = (cardCfg().people||{})[key] || {}; return {key, name:base.name, title:rec.title || base.title || "", phone:rec.phone || "", photo:rec.photo || "", sentAt:rec.sentAt || "", login:base.login !== false}; }
   function cardPeople(){
     const out = [], seen = new Set(), me = myEmail();
     out.push(cardPerson(me, {name:myName() || "Owner", title:"Owner"})); seen.add(me);
@@ -5087,7 +5102,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     return {f, b, repaint};
   }
   function openCardDesigner(){
-    const d = cardDraft(), pv = {name: myName() || "Akash", title:"Owner", phone:""}, pair = cardPreviewPair(d, pv);
+    const d = cardDraft(), pv = {name: myName() || "Akash", title:"Owner", phone:"", placeholder:true, photo:(cardPeople()[0]||{}).photo || ""}, pair = cardPreviewPair(d, pv);
     let tm = 0; const again = () => { clearTimeout(tm); tm = setTimeout(pair.repaint, 120); };
     const err = el("div",{class:"err",role:"alert"});
     const chips = el("div",{class:"plchips"}); const drawChips = () => chips.replaceChildren(...CARD_LAYOUTS.map(([id,nm])=>el("button",{type:"button",class:d.layout===id?"on":"",text:nm,onclick:()=>{ d.layout = id; drawChips(); again(); }})));
@@ -5108,6 +5123,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       el("div",{}, el("h4",{text:"Layout"}), chips),
       el("div",{}, el("h4",{text:"Colour"}), sws, lbl),
       el("div",{class:"grid2"}, fld("Company Name","company"), fld("Tagline","tagline")),
+      fld("Theme Line Or Slogan","slogan","e.g. Lifting Your Business Higher"),
       el("div",{class:"grid2"}, fld("Phone","phone","05x xxx xxxx","tel"), fld("Email","email","name@company.com","email")),
       el("div",{class:"grid2"}, fld("Website (Optional)","web","www.example.com"), fld("Address","address")),
       el("div",{}, el("h4",{text:"Preview With"}), el("div",{class:"grid2"}, field("Name", prevName), field("Title", prevTitle))),
@@ -5117,12 +5133,29 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const close = sheet("Design Visiting Card", body);
     setTimeout(()=>{ try { document.activeElement && document.activeElement.blur && document.activeElement.blur(); const sh = document.querySelector("#sheetHost .sheet"); if (sh) sh.scrollTop = 0; } catch(_){} }, 90);
   }
+  // Square centre crop, small enough to live inside the settings record
+  function cardCrop(file){
+    return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { const m = Math.min(img.width, img.height), c = document.createElement("canvas"); c.width = c.height = 360;
+        c.getContext("2d").drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, 360, 360); URL.revokeObjectURL(url);
+        let q = .82, d = c.toDataURL("image/jpeg", q); while (d.length > 45000 && q > .4){ q -= .1; d = c.toDataURL("image/jpeg", q); } res(d); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("photo")); }; img.src = url; });
+  }
   function openCardPerson(pe, repaint){
+    let photo = pe.photo || "";
     const t = el("input",{value:pe.title,placeholder:"e.g. Operator"}), ph = el("input",{value:pe.phone,type:"tel",inputmode:"tel",placeholder:"05x xxx xxxx"});
+    const thumb = el("img",{style:"width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--sunk);display:none"});
+    const pick = el("input",{type:"file",accept:"image/*",style:"display:none"}), rm = el("button",{type:"button",class:"btn",text:"Remove Photo"});
+    const showPhoto = () => { thumb.style.display = photo ? "block" : "none"; if (photo) thumb.src = photo; rm.style.display = photo ? "" : "none"; };
+    const add = el("button",{type:"button",class:"btn",text:"Add Photo",onclick:()=>pick.click()});
+    pick.addEventListener("change", async () => { const f = pick.files && pick.files[0]; if (!f) return; try { photo = await cardCrop(f); showPhoto(); } catch(_){ err.textContent = "Couldn't read that photo"; } pick.value = ""; });
+    rm.addEventListener("click", () => { photo = ""; showPhoto(); });
     const save = el("button",{class:"btn primary",type:"submit",text:"Save"}), err = el("div",{class:"err",role:"alert"});
-    const form = el("form",{style:"display:grid;gap:12px"}, field("Title On Card", t), field("Phone On Card", ph), err, el("div",{class:"actions"}, save));
+    const photoRow = el("div",{style:"display:flex;gap:12px;align-items:center;flex-wrap:wrap"}, thumb, add, rm, pick);
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Title On Card", t), field("Phone On Card", ph), el("div",{class:"field"}, el("span",{class:"label",text:"Photo (Optional)"}), photoRow), err, el("div",{class:"actions"}, save));
+    showPhoto();
     form.addEventListener("submit", async ev => { ev.preventDefault(); save.disabled = true;
-      try { const people = Object.assign({}, cardCfg().people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {title:t.value.trim(), phone:ph.value.trim()}); await saveCardCfg({people}); close(); toast("Saved"); repaint(); }
+      try { const people = Object.assign({}, cardCfg().people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {title:t.value.trim(), phone:ph.value.trim(), photo}); await saveCardCfg({people}); close(); toast("Saved"); repaint(); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled = false; } });
     const close = sheet(pe.name, form);
   }
@@ -5136,7 +5169,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const kids = [];
     if (shown){ const cv = el("canvas",{class:"vcprev vcthumb",width:CARD_W,height:CARD_H,role:"img","aria-label":"Card Preview"}); paintCard(cv,"front",shown,{name:myName()||"Akash",title:"Owner"}); kids.push(cv); }
     const differs = fin && draft && JSON.stringify(Object.assign({},fin)) !== JSON.stringify(Object.assign({},draft));
-    kids.push(el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:shown?"Edit Design":"Design Visiting Card",onclick:openCardDesigner})));
+    kids.push(el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:shown?"Edit Design":"Design Visiting Card",onclick:openCardDesigner}),
+      shown ? el("button",{type:"button",class:"btn",text:"Save Both Sides For Print",onclick:async()=>{ try { const pe = cardPeople()[0], blob = await cardPng(shown, pe, true), u = URL.createObjectURL(blob), a = el("a",{href:u,download:"DreamLifts-Visiting-Card-Front-And-Back.png"}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved"); } catch(_){ toast("Couldn't save the picture"); } }}) : null));
     if (differs) kids.push(el("p",{class:"note",style:"margin:0",text:"You have changes that are not finalised. Your team still gets the finalised card."}));
     if (fin){
       const rows = cardPeople().map(pe=>{
@@ -5161,7 +5195,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const pe = cardPerson(myEmail(), {name:myName() || personName(myEmail()), title:ROLE_TITLE[ROLE()]||""}), pair = cardPreviewPair(f, pe);
     const wa = el("button",{type:"button",class:"btn primary",text:"Share On WhatsApp",onclick:async()=>{ try { await shareCard(f, pe, ""); } catch(_){ toast("Couldn't share the card"); } }});
     const save = el("button",{type:"button",class:"btn",text:"Save Picture",onclick:async()=>{ try { const blob = await cardPng(f, pe), u = URL.createObjectURL(blob), a = el("a",{href:u,download:`${pe.name.replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved"); } catch(_){ toast("Couldn't save the picture"); } }});
-    sheet("My Visiting Card", el("div",{class:"vcbox"}, pair.f, pair.b, el("div",{class:"actions"}, wa, save)));
+    sheet("My Visiting Card", el("div",{class:"vcbox"}, pair.b, el("div",{class:"actions"}, wa, save)));
     pair.repaint();
   }
   window.dlMyCard = {available: () => { try { return myCardAvail(); } catch(_){ return false; } }, open: openMyCard};
