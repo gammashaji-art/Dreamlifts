@@ -269,7 +269,9 @@
     card.appendChild(el("h3", {text:"Account"}));
     card.appendChild(el("div", {"class":"who", text: (me.name ? me.name + " · " : "") + me.email + " · " + ROLES[me.role] + (me.customer ? " · " + me.customer : "")}));
     if (verText()) card.appendChild(el("div", {"class":"note", style:"margin:6px 0 10px;font-size:12.5px", text:"DreamLifts · " + verText()}));
+    var mine = (window.dlMyCard && window.dlMyCard.available()) ? el("button", {type:"button", text:"My Visiting Card", onclick:function(){ closeAcct(); window.dlMyCard.open(); }}) : null;
     card.appendChild(el("div", {"class":"btns"}, [
+      mine,
       el("button", {type:"button", text:"Sign out", onclick:function(){ auth.signOut().then(function(){ location.reload(); }); }}),
       el("button", {type:"button", text:"Change password", onclick:function(){ auth.sendPasswordResetEmail(me.email).then(function(){ toast("Password link sent to " + me.email); }, function(e){ toast(authErr(e)); }); }}),
       el("button", {type:"button", text:"Close", onclick:closeAcct})

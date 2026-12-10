@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796911823">
-<meta name="dl-version" content="1.2.9">
-<script>window.DL_VERSION="1.2.9";window.DL_BUILT="10 Dec 2026, 18:10";</script>
+<meta name="dl-build" content="1796918476">
+<meta name="dl-version" content="1.4.0">
+<script>window.DL_VERSION="1.4.0";window.DL_BUILT="10 Dec 2026, 20:01";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -460,6 +460,46 @@ a.btn{text-decoration:none;color:var(--fg);display:inline-flex;align-items:cente
 .docrow .dn{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .docrow small{font-size:12px}
 .docimg{max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
+.plan{display:grid;gap:14px}
+.plin{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.plchips{display:flex;gap:8px;flex-wrap:wrap}
+.plchips button{border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:600;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer}
+.plchips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.plhero{background:var(--accent-soft);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
+.plhero small{font-size:13px;color:var(--muted)}
+.plhero b{font-size:32px;line-height:1.15;color:var(--accent-strong);letter-spacing:-.01em}
+.pltiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pltile{background:var(--sunk);border-radius:12px;padding:10px 8px;text-align:center;display:grid;gap:2px}
+.pltile b{font-size:17px}.pltile span{font-size:12px;color:var(--muted)}
+.plrows{display:grid;gap:7px}
+.plrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:baseline}
+.plrow small{display:block;color:var(--muted);font-size:12px}
+.plrow>.num{white-space:nowrap;font-weight:600}
+.plrow.tot{border-top:1px dashed var(--line);padding-top:7px;font-weight:700}
+.plbar{height:10px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.plbar .plfill{display:block;height:100%;min-width:0;background:var(--accent);border-radius:999px}
+.plprog{display:grid;gap:6px}
+.plprog h4{margin:0}
+table.pltab{width:100%;border-collapse:collapse;font-size:13px}
+table.pltab th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:right;padding:4px 6px}
+table.pltab th:first-child,table.pltab td:first-child{text-align:left}
+table.pltab td{padding:7px 6px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.pltab tr{cursor:pointer}
+table.pltab tr.on td{background:var(--accent-soft);font-weight:700}
+.plan details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.vcprev{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 8px 24px rgba(7,59,63,.18);background:#fff}
+.vcbox{display:grid;gap:14px}
+.vcthumb{max-width:420px}
+.vcsw{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.vcsw.on{box-shadow:0 0 0 3px var(--accent)}
+.vcsws{display:flex;gap:10px;flex-wrap:wrap}
+.vcsticky{position:sticky;top:0;z-index:3;background:var(--surface);padding:6px 0 10px;display:grid;gap:8px}
+.vcsticky .vcprev{max-height:34vh;width:auto;max-width:100%;margin:0 auto}
+.vcsticky .plchips{justify-content:center}
+.vcppl{display:grid;gap:8px}
+.vcperson{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.vcperson .nm{font-weight:600;font-size:15px}
+.vcperson .btns{display:flex;gap:6px;flex-wrap:wrap}
 .items{display:grid;gap:2px;font-size:14px}
 .items button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:left;background:none;border:0;border-radius:4px;padding:6px 6px;cursor:pointer;width:100%}
 .items button:hover{background:var(--sunk)}
@@ -1002,6 +1042,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="panel sup-only"><div class="sechead"><h2>Expenses By Category</h2><span class="note" id="expCatNote"></span></div><div id="expCat"></div></div>
         </div>
         <h2 class="divider">Detailed Reports</h2>
+        <div class="owner-only" data-acc="plan" style="order:0">
+          <div class="sechead"><h2>Profit Target Planner</h2><span class="note" id="planNote"></span></div>
+          <div id="planner"></div>
+        </div>
         <div class="owner-only" data-acc="pl" style="order:3">
           <div class="sechead"><h2>Profit &amp; loss</h2><span class="note" id="plNote"></span></div>
           <div id="pl"></div>
@@ -1174,6 +1218,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <div class="sechead">
         <h2>Operators <span class="note" id="opsCount"></span></h2>
         <div class="actions"><button class="btn primary writer" id="addOp">+ Add Operator</button></div>
+      </div>
+      <div class="owner-only" data-acc="vcard" style="margin-bottom:14px">
+        <div class="sechead"><h2>Visiting Card</h2><span class="note" id="vcNote"></span></div>
+        <div id="vcard"></div>
       </div>
       <div>
       <div class="opsum" id="opSum"></div>
@@ -1489,7 +1537,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (S.view==="jobs") renderJobs();
     if (S.view==="expenses") renderExp();
     if (S.view==="fleet") renderFleet();
-    if (S.view==="operators") renderOperators();
+    if (S.view==="operators"){ renderOperators(); if (ROLE()==="owner") renderCardPanel(); }
     if (S.view==="customers") renderCustList();
     if (S.view==="service") renderService();
     if (S.view==="machines") renderMachines();
@@ -1881,6 +1929,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     }
 
     renderPL();
+    if (ROLE()==="owner") renderPlanner();
     renderTrend();
     renderMTD();
     renderCustomers(ms);
@@ -2674,6 +2723,75 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     wrap.sel = sel;
     return wrap;
   }
+  // ---------- Profit Target Planner: how much revenue a month needs to reach a net profit target ----------
+  // Costs split in two kinds. Fixed: salaries, accommodation, visas, licences and forklift costs, the same every month.
+  // Running: fuel, repairs and other logged expenses, which grow with the work, so they are taken as a share of revenue
+  // (from the last 3 months). Operator incentive follows the rule in Settings: a % of what each operator bills above a base.
+  const PLAN_LEVELS = [0,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,11000,12000,13000,14000,15000];
+  function planPrefs(){ let p = {}; try { p = JSON.parse(localStorage.getItem("dl_plan")||"{}") || {}; } catch(_){}
+    return {np: isFinite(+p.np) && +p.np >= 0 && p.np !== "" ? +p.np : 6000, wd: +p.wd > 0 && +p.wd <= 31 ? Math.round(+p.wd) : 26}; }
+  function planModel(){
+    const cur = thisMonth(), st = settings(), now = monthStats(cur);
+    const F = now.exps.filter(e=>e.auto && !e.incAuto).reduce((x,e)=>x+num(e.amount),0);
+    const ops = new Set(now.exps.filter(e=>e.opAuto && /^Salaries/.test(e.category||"")).map(e=>e.operator)).size;
+    let refs = [1,2,3].map(i=>shiftMonth(cur,-i)).map(m=>({m, s:monthStats(m)})).filter(x=>x.s.rev>0);
+    if (!refs.length && now.rev > 0) refs = [{m:cur, s:now}];
+    const rRev = refs.reduce((x,r)=>x+r.s.rev,0), rTrips = refs.reduce((x,r)=>x+r.s.jobs.length,0);
+    const rRun = refs.reduce((x,r)=>x+r.s.exps.filter(e=>!e.auto).reduce((y,e)=>y+num(e.amount),0),0);
+    return {cur, now, F, n:Math.max(1,ops), v: rRev ? Math.min(.9, rRun/rRev) : 0, avgTrip: rTrips ? rRev/rTrips : null, refN:refs.length,
+      base:num(st.incBase), rate:num(st.incRate)/100, forklifts:Math.max(1, now.active.length)};
+  }
+  function planSolve(M, NP){
+    const k = 1 - M.v; let R = (NP + M.F)/k;
+    if (M.rate > 0 && R/M.n > M.base && k - M.rate > .05) R = (NP + M.F - M.rate*M.n*M.base)/(k - M.rate);
+    const fuel = M.v*R, inc = M.rate > 0 ? M.rate*Math.max(0, R - M.n*M.base) : 0;
+    return {R, fuel, inc, np: R - M.F - fuel - inc};
+  }
+  function renderPlanner(){
+    const host = $("#planner"); if (!host) return;
+    let ui = host._ui;
+    if (!ui){
+      const pf = planPrefs();
+      const np = el("input",{id:"pl_np",type:"number",inputmode:"numeric",min:"0",step:"500",value:String(pf.np)});
+      const wd = el("input",{id:"pl_wd",type:"number",inputmode:"numeric",min:"1",max:"31",step:"1",value:String(pf.wd)});
+      const chips = el("div",{class:"plchips"});
+      const out = el("div",{class:"plan"});
+      ui = host._ui = {np, wd, chips, out};
+      const save = () => { try { localStorage.setItem("dl_plan", JSON.stringify({np:np.value===""?6000:+np.value, wd:+wd.value||26})); } catch(_){} };
+      np.addEventListener("input", ()=>{ save(); renderPlanner(); }); wd.addEventListener("input", ()=>{ save(); renderPlanner(); });
+      host.replaceChildren(el("div",{class:"plan"}, el("div",{class:"plin"}, field("Profit Target (AED)", np), field("Working Days", wd)), chips, out));
+    }
+    const NP = Math.max(0, +ui.np.value || 0), WD = Math.min(31, Math.max(1, Math.round(+ui.wd.value) || 26));
+    ui.chips.replaceChildren(...[3000,6000,10000,15000].map(v=>el("button",{type:"button",class:NP===v?"on":"",text:aed(v,{bare:1}),onclick:()=>{ ui.np.value = String(v); try { localStorage.setItem("dl_plan", JSON.stringify({np:v, wd:WD})); } catch(_){} renderPlanner(); }})));
+    const M = planModel(), r = planSolve(M, NP), perDay = r.R/WD, perFk = r.R/M.forklifts, trips = M.avgTrip ? Math.ceil(r.R/M.avgTrip) : null;
+    const note = $("#planNote"); if (note) note.textContent = `Target ${aed(NP)} · ${monthName(M.cur,true)}`;
+    const dim = daysIn(M.cur), today = Number(todayISO().slice(8)), left = Math.max(1, Math.round(WD*(dim-today+1)/dim));
+    const so = M.now.rev, still = Math.max(0, r.R - so), pct = r.R ? Math.min(100, Math.round(so/r.R*100)) : 0;
+    const row = (l, sub, v, cls) => el("div",{class:"plrow"+(cls?" "+cls:"")}, el("span",{}, l, sub?el("small",{text:sub}):null), el("span",{class:"num",text:v}));
+    const prog = el("div",{class:"plprog"}, el("h4",{text:`${monthName(M.cur)} So Far`}),
+      el("div",{class:"plbar",role:"progressbar","aria-valuenow":String(pct),"aria-valuemin":"0","aria-valuemax":"100"}, el("span",{class:"plfill",style:`width:${pct}%`})),
+      el("div",{class:"plrow"}, el("span",{text:`${aed(so)} Of ${aed(r.R)}`}), el("b",{text:`${pct}%`})),
+      el("div",{class:"note",text: still<=0 ? "Revenue target reached for this month." : `${aed(still)} still to earn. About ${aed(still/left)} a day for the ${left} working days left.`}));
+    const table = el("table",{class:"pltab"}, el("thead",{}, el("tr",{}, ...["Net Profit","Revenue","Per Day","Trips"].map(t=>el("th",{text:t})))),
+      el("tbody",{}, ...PLAN_LEVELS.map(L=>{ const q = planSolve(M, L);
+        return el("tr",{class:L===NP?"on":"",onclick:()=>{ ui.np.value = String(L); try { localStorage.setItem("dl_plan", JSON.stringify({np:L, wd:WD})); } catch(_){} renderPlanner(); }},
+          el("td",{text:L?aed(L,{bare:1}):"0 (Break-Even)"}), el("td",{text:aed(q.R,{bare:1})}), el("td",{text:aed(q.R/WD,{bare:1})}), el("td",{text:M.avgTrip?String(Math.ceil(q.R/M.avgTrip)):"–"})); })));
+    ui.out.replaceChildren(
+      el("div",{class:"plhero"}, el("small",{text:"Revenue Needed Every Month"}), el("b",{text:aed(r.R)}), el("small",{text:`To earn ${aed(NP)} net profit`})),
+      el("div",{class:"pltiles"},
+        el("div",{class:"pltile"}, el("b",{text:aed(perDay)}), el("span",{text:`Per Day · ${WD} Days`})),
+        el("div",{class:"pltile"}, el("b",{text:aed(perFk)}), el("span",{text:`Per Forklift · ${M.forklifts}`})),
+        el("div",{class:"pltile"}, el("b",{text:trips==null?"–":String(trips)}), el("span",{text:M.avgTrip?`Trips · ${aed(M.avgTrip)} Each`:"Trips A Month"}))),
+      el("div",{class:"plrows"},
+        row("Fixed Costs","Salaries, accommodation, visas, licences, forklift costs", aed(M.F)),
+        row("Fuel And Running Costs", M.refN ? `${(M.v*100).toFixed(1)}% of revenue, from your last ${M.refN} month${M.refN===1?"":"s"}` : "Add jobs and expenses to learn this share", aed(r.fuel)),
+        row("Operator Incentive", M.rate>0 ? `${(M.rate*100).toFixed(0)}% above ${aed(M.base)} each, ${M.n} operator${M.n===1?"":"s"} billing evenly` : "Off in Settings", aed(r.inc)),
+        row("Net Profit", "", aed(NP), "tot")),
+      prog,
+      el("details",{}, el("summary",{text:"Targets At A Glance"}), table),
+      el("p",{class:"note",style:"margin:0",text:"Based on your own numbers: this month's fixed costs, your recent fuel and running costs, the incentive rule in Settings and your average trip value. Tap a row to plan for that profit."}));
+  }
+
   function renderPL(){
     const cur = S.month, prev = shiftMonth(cur,-1), yr = cur.slice(0,4), P = S.plP || "cur";
     const months = P==="ytd" ? Array.from({length:Number(cur.slice(5))},(_,i)=>`${yr}-${pad(i+1)}`) : [P==="prev"?prev:cur];
@@ -4852,6 +4970,197 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       acts.append(del); }
     const close = sheet(d.name || "Document", body);
   }
+
+  // ---------- Visiting card: the owner designs one company card, finalises it, then sends each person their own copy ----------
+  // The card is drawn on a canvas (same drawing for the preview, the phone screen and the picture that is shared).
+  // Saved inside config/settings: card.draft = work in progress, card.final = the card that was fixed, card.people = per person title, phone, sent date.
+  const CARD_W = 1400, CARD_H = 800;
+  const CARD_THEMES = [
+    {id:"petrol",  name:"Gulf Petrol",     dark:"#073b3f", accent:"#c6f135", mid:"#0b6e70", light:"#eef9d2", muted:"#a7c6c4"},
+    {id:"gold",    name:"Lift Gold",       dark:"#0b1f3a", accent:"#f5ab00", mid:"#8a5a00", light:"#fff3d1", muted:"#a9bbd6"},
+    {id:"royal",   name:"Royal Blue",      dark:"#0d2b6b", accent:"#4cc9f0", mid:"#1d4ed8", light:"#e6f1ff", muted:"#a8c0ee"},
+    {id:"emerald", name:"Emerald",         dark:"#064e3b", accent:"#34d399", mid:"#047857", light:"#dcfce7", muted:"#9fd6c1"},
+    {id:"ruby",    name:"Ruby",            dark:"#4a0e1c", accent:"#ff9f1c", mid:"#b4233f", light:"#ffe9ec", muted:"#e1aab5"},
+    {id:"charcoal",name:"Charcoal Orange", dark:"#1c1f24", accent:"#ff7a00", mid:"#c25800", light:"#fff0e0", muted:"#a3a9b3"},
+    {id:"plum",    name:"Plum",            dark:"#2e1065", accent:"#f0abfc", mid:"#7e22ce", light:"#f5e9ff", muted:"#c4b0e8"},
+    {id:"slate",   name:"Slate Sky",       dark:"#0f172a", accent:"#38bdf8", mid:"#0369a1", light:"#e0f2fe", muted:"#9db3cc"},
+    {id:"midnight",name:"Midnight Gold",   dark:"#111111", accent:"#d4af37", mid:"#8c6d1f", light:"#f6efd9", muted:"#b5ab8c"}
+  ];
+  const CARD_LAYOUTS = [["classic","Classic"],["clean","Clean"],["bold","Bold"],["premium","Premium"],["split","Split"]];
+  const ROLE_TITLE = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician"};
+  const cardTheme = id => CARD_THEMES.find(t=>t.id===id) || CARD_THEMES[0];
+  function cardBase(){ const st = settings(); return {layout:"classic", theme:"petrol", company:st.name||"DreamLifts", tagline:"Forklift Hire · Service · Repair", phone:st.phone||"", email:"", web:"", address:st.address||""}; }
+  const cardCfg = () => (settings().card || {});
+  const cardDraft = () => Object.assign(cardBase(), cardCfg().final || {}, cardCfg().draft || {});
+  const cardFinal = () => cardCfg().final ? Object.assign(cardBase(), cardCfg().final) : null;
+  const cardFont = () => getComputedStyle(document.documentElement).getPropertyValue("--f-body").trim() || "Poppins, sans-serif";
+  function cardT(ctx, str, x, y, o){
+    o = o || {}; const F = cardFont(), base = o.size || 40, up = o.up ? String(str).toUpperCase() : String(str), ls = o.ls || 0;
+    let z = base; const set = k => { ctx.font = `${o.weight||400} ${k}px ${F}`; if ("letterSpacing" in ctx) ctx.letterSpacing = ls ? `${ls*k/base}px` : "0px"; };
+    set(z); if (o.maxW){ let w = ctx.measureText(up).width; while (w > o.maxW && z > 18){ z -= 2; set(z); w = ctx.measureText(up).width; } }
+    ctx.fillStyle = o.color || "#000"; ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(up, x + ((o.align==="center" && ls) ? ls*z/base/2 : 0), y); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px"; return z;
+  }
+  function cardLogo(ctx, img, x, y, sz){ if (!img) return; ctx.save(); rr(ctx, x, y, sz, sz, sz*.22); ctx.clip(); ctx.drawImage(img, x, y, sz, sz); ctx.restore(); }
+  function cardStripes(ctx, y, h, c1, c2){ ctx.save(); ctx.beginPath(); ctx.rect(0,y,CARD_W,h); ctx.clip(); ctx.fillStyle = c1; ctx.fillRect(0,y,CARD_W,h); ctx.fillStyle = c2;
+    for (let x=-h; x<CARD_W+h; x+=h){ ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x+h/2,y+h); ctx.lineTo(x+h,y); ctx.lineTo(x+h/2,y); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+  function cardLines(d, p){ const L = [], ph = p.phone || d.phone; if (ph) L.push(["T",ph]); if (d.email) L.push(["E",d.email]); if (d.web) L.push(["W",d.web]); if (d.address) L.push(["A",d.address]); return L; }
+  async function drawCard(side, d, p){
+    const c = document.createElement("canvas"); c.width = CARD_W; c.height = CARD_H; const x = c.getContext("2d"), th = cardTheme(d.theme), F = cardFont();
+    try { await Promise.all([document.fonts.load(`700 60px ${F}`), document.fonts.load(`400 40px ${F}`)]); } catch(_){}
+    let logo = null; try { logo = await logoImg(); } catch(_){}
+    const co = d.company || "DreamLifts", L = cardLines(d, p), nm = p.name || "Your Name", ti = p.title || "";
+    const poly = pts => { x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill(); };
+    const lines = (x0, y0, step, size, color, maxW) => L.forEach((l,i)=>cardT(x, l[1], x0, y0+i*step, {size, weight:500, color, maxW}));
+    const F_ = side==="front";
+    if (d.layout==="clean"){
+      x.fillStyle = "#ffffff"; x.fillRect(0,0,CARD_W,CARD_H);
+      if (F_){ x.fillStyle = th.accent; rr(x,120,110,170,16,8); x.fill();
+        cardT(x,co,116,300,{size:138,weight:700,color:th.dark,maxW:1160}); cardT(x,d.tagline,120,392,{size:42,color:th.mid,maxW:1160});
+        cardLogo(x,logo,1070,470,220); cardT(x,d.address,120,700,{size:32,color:"#5b6b7c",maxW:900}); }
+      else { cardT(x,nm,120,180,{size:98,weight:600,color:th.dark,maxW:1160}); cardT(x,ti,122,246,{size:38,weight:500,color:th.mid,up:1,ls:4,maxW:1100});
+        x.fillStyle = th.dark; x.fillRect(0,500,CARD_W,300);
+        L.forEach((l,i)=>{ cardT(x,l[0],120,582+i*58,{size:34,weight:700,color:th.accent}); cardT(x,l[1],190,582+i*58,{size:36,color:"#ffffff",maxW:1060}); });
+        cardLogo(x,logo,1180,120,120); }
+    } else if (d.layout==="bold"){
+      if (F_){ x.fillStyle = th.accent; x.fillRect(0,0,CARD_W,CARD_H); cardLogo(x,logo,110,100,190);
+        cardT(x,co,110,470,{size:128,weight:800,color:th.dark,up:1,maxW:1180}); cardT(x,d.tagline,114,552,{size:40,weight:600,color:th.dark,up:1,ls:5,maxW:1180}); cardStripes(x,730,70,th.accent,th.dark); }
+      else { x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); cardT(x,nm,110,180,{size:98,weight:700,color:th.accent,maxW:1180}); cardT(x,ti,112,246,{size:38,weight:500,color:th.light,up:1,ls:5,maxW:1100});
+        lines(110,370,76,40,"#ffffff",1180); cardStripes(x,730,70,th.dark,th.accent); cardLogo(x,logo,1190,60,110); }
+    } else if (d.layout==="premium"){
+      if (F_){ x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); x.strokeStyle = th.accent; x.lineWidth = 3; rr(x,32,32,CARD_W-64,CARD_H-64,12); x.stroke();
+        cardLogo(x,logo,610,110,180); cardT(x,co,700,470,{size:76,weight:300,color:th.accent,up:1,ls:26,align:"center",maxW:1200}); cardT(x,d.tagline,700,545,{size:30,color:th.muted,up:1,ls:8,align:"center",maxW:1200}); }
+      else { x.fillStyle = th.light; x.fillRect(0,0,CARD_W,CARD_H); x.globalAlpha = .5; x.strokeStyle = th.dark; x.lineWidth = 3; rr(x,32,32,CARD_W-64,CARD_H-64,12); x.stroke(); x.globalAlpha = 1;
+        cardT(x,nm,700,240,{size:90,weight:600,color:th.dark,align:"center",maxW:1200}); cardT(x,ti,700,310,{size:34,weight:600,color:th.mid,up:1,ls:8,align:"center",maxW:1100});
+        L.forEach((l,i)=>cardT(x,l[1],700,430+i*70,{size:38,color:th.dark,align:"center",maxW:1180})); }
+    } else if (d.layout==="split"){
+      if (F_){ x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); x.fillStyle = th.accent; poly([[1000,0],[1400,0],[1400,800],[780,800]]);
+        cardT(x,d.tagline,114,212,{size:32,weight:600,color:th.accent,up:1,ls:5,maxW:760}); cardT(x,co,108,350,{size:118,weight:700,color:"#ffffff",maxW:760});
+        cardLogo(x,logo,1070,280,240); cardT(x,d.address,114,700,{size:30,color:th.muted,maxW:620}); }
+      else { x.fillStyle = "#ffffff"; x.fillRect(0,0,CARD_W,CARD_H); x.fillStyle = th.accent; poly([[1130,0],[1400,0],[1400,800],[930,800]]);
+        cardT(x,nm,110,180,{size:98,weight:700,color:th.dark,maxW:960}); cardT(x,ti,112,246,{size:36,weight:600,color:th.mid,up:1,ls:4,maxW:900});
+        lines(110,370,76,40,th.dark,760); cardLogo(x,logo,1190,560,150); }
+    } else { // classic
+      if (F_){ x.fillStyle = th.dark; x.fillRect(0,0,CARD_W,CARD_H); x.fillStyle = th.accent; x.fillRect(0,0,30,CARD_H);
+        cardLogo(x,logo,120,110,210); cardT(x,co,120,490,{size:128,weight:700,color:"#ffffff",maxW:1160}); cardT(x,d.tagline,124,568,{size:38,weight:500,color:th.accent,up:1,ls:5,maxW:1160}); cardT(x,d.address,124,712,{size:32,color:th.muted,maxW:1160}); }
+      else { x.fillStyle = th.accent; x.fillRect(0,0,CARD_W,CARD_H); cardT(x,nm,110,180,{size:98,weight:700,color:th.dark,maxW:1180}); cardT(x,ti,112,246,{size:38,weight:600,color:th.mid,up:1,ls:5,maxW:1100});
+        lines(110,370,74,40,th.dark,1180); x.fillStyle = th.dark; x.fillRect(0,704,CARD_W,96); cardLogo(x,logo,110,720,64); cardT(x,co,196,774,{size:44,weight:700,color:th.accent,maxW:900}); }
+    }
+    return c;
+  }
+  async function paintCard(cv, side, d, p){ const c = await drawCard(side, d, p); cv.width = CARD_W; cv.height = CARD_H; cv.getContext("2d").drawImage(c,0,0); }
+  // One picture holding both sides, for sharing
+  async function cardPng(d, p){
+    const a = await drawCard("front", d, p), b = await drawCard("back", d, p), g = 50, c = document.createElement("canvas"); c.width = CARD_W + g*2; c.height = CARD_H*2 + g*3;
+    const x = c.getContext("2d"); x.fillStyle = "#e9eeee"; x.fillRect(0,0,c.width,c.height); x.drawImage(a,g,g); x.drawImage(b,g,g*2+CARD_H);
+    return await new Promise(res=>c.toBlob(res,"image/png"));
+  }
+  function cardPerson(key, base){ const rec = (cardCfg().people||{})[key] || {}; return {key, name:base.name, title:rec.title || base.title || "", phone:rec.phone || "", sentAt:rec.sentAt || "", login:base.login !== false}; }
+  function cardPeople(){
+    const out = [], seen = new Set(), me = myEmail();
+    out.push(cardPerson(me, {name:myName() || "Owner", title:"Owner"})); seen.add(me);
+    for (const m of S.members||[]){ if (!m.id || seen.has(m.id) || !ROLE_TITLE[m.role] || m.role==="owner") continue; seen.add(m.id); out.push(cardPerson(m.id, {name:m.name || personName(m.id), title:ROLE_TITLE[m.role]})); }
+    const names = new Set((S.members||[]).map(m=>(m.name||"").toLowerCase()));
+    for (const o of S.operators||[]){ if (!o.name || names.has(o.name.toLowerCase())) continue; out.push(cardPerson("op:"+(o.id||o.name), {name:o.name, title:"Operator", login:false})); }
+    return out;
+  }
+  async function saveCardCfg(patch){
+    const st = Object.assign({}, S.settings||{}); st.card = Object.assign({}, st.card||{}, patch);
+    await put("config","settings", st); S.settings = st;
+  }
+  async function shareCard(d, p, toNumber){
+    const blob = await cardPng(d, p), fname = `${(p.name||"DreamLifts").replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`;
+    const text = [`${p.name}${p.title?` · ${p.title}`:""}`, d.company, (p.phone||d.phone)||"", d.email||""].filter(Boolean).join("\n");
+    try { const f = new File([blob], fname, {type:"image/png"}); if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text, title:`${d.company} Visiting Card`}); return "shared"; } } catch(ex){ if (ex && ex.name==="AbortError") return "cancelled"; }
+    // No file sharing here: save the picture, and open WhatsApp with the details typed in
+    try { const u = URL.createObjectURL(blob), a = el("a",{href:u,download:fname}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } catch(_){}
+    const num = toNumber ? phoneDigits(toNumber) : "";
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + "\n\n(Visiting card picture saved on your phone. Attach it here.)")}`, "_blank");
+    return "fallback";
+  }
+  function cardPreviewPair(d, p){
+    const f = el("canvas",{class:"vcprev",width:CARD_W,height:CARD_H,role:"img","aria-label":"Card Front"}), b = el("canvas",{class:"vcprev",width:CARD_W,height:CARD_H,role:"img","aria-label":"Card Back"});
+    let tok = 0; const repaint = async () => { const t = ++tok; try { const [x,y] = await Promise.all([drawCard("front",d,p), drawCard("back",d,p)]); if (t!==tok) return; f.getContext("2d").drawImage(x,0,0); b.getContext("2d").drawImage(y,0,0); } catch(_){} };
+    return {f, b, repaint};
+  }
+  function openCardDesigner(){
+    const d = cardDraft(), pv = {name: myName() || "Akash", title:"Owner", phone:""}, pair = cardPreviewPair(d, pv);
+    let tm = 0; const again = () => { clearTimeout(tm); tm = setTimeout(pair.repaint, 120); };
+    const err = el("div",{class:"err",role:"alert"});
+    const chips = el("div",{class:"plchips"}); const drawChips = () => chips.replaceChildren(...CARD_LAYOUTS.map(([id,nm])=>el("button",{type:"button",class:d.layout===id?"on":"",text:nm,onclick:()=>{ d.layout = id; drawChips(); again(); }})));
+    const lbl = el("div",{class:"note",style:"margin-top:6px"}), sws = el("div",{class:"vcsws"});
+    const drawSw = () => { sws.replaceChildren(...CARD_THEMES.map(t=>{ const b = el("button",{type:"button",class:"vcsw"+(d.theme===t.id?" on":""),"aria-label":t.name,"aria-pressed":String(d.theme===t.id),title:t.name,style:`background:linear-gradient(135deg,${t.dark} 50%,${t.accent} 50%)`,onclick:()=>{ d.theme = t.id; drawSw(); again(); }}); return b; })); lbl.textContent = cardTheme(d.theme).name; };
+    const fld = (label, key, ph, type) => { const i = el("input",{value:d[key]||"",placeholder:ph||"",type:type||"text",oninput:e=>{ d[key] = e.target.value; again(); }}); return field(label, i); };
+    const prevName = el("input",{value:pv.name,oninput:e=>{ pv.name = e.target.value; again(); }}), prevTitle = el("input",{value:pv.title,oninput:e=>{ pv.title = e.target.value; again(); }});
+    const draft = el("button",{type:"button",class:"btn",text:"Save Draft"}), fin = el("button",{type:"button",class:"btn primary",text:"Finalise This Card"});
+    const done = async (final) => { err.textContent = ""; draft.disabled = fin.disabled = true;
+      try { const patch = {draft:Object.assign({}, d)}; if (final){ patch.final = Object.assign({}, d); patch.finalAt = new Date().toISOString(); } await saveCardCfg(patch); close(); toast(final ? "Card Finalised. Now Send It To Your Team." : "Draft Saved"); renderCardPanel(true); }
+      catch(ex){ err.textContent = writeErr(ex); draft.disabled = fin.disabled = false; } };
+    draft.addEventListener("click", ()=>done(false)); fin.addEventListener("click", ()=>done(true));
+    const showSide = side => { pair.f.hidden = side!=="front"; pair.b.hidden = side!=="back"; sideBtns.forEach(([id,b])=>{ b.classList.toggle("on", id===side); b.setAttribute("aria-pressed", String(id===side)); }); };
+    const sideBtns = [["front", el("button",{type:"button",text:"Front",onclick:()=>showSide("front")})], ["back", el("button",{type:"button",text:"Back",onclick:()=>showSide("back")})]];
+    const body = el("div",{class:"vcbox"},
+      el("div",{class:"vcsticky"}, el("div",{class:"plchips"}, ...sideBtns.map(x=>x[1])), pair.f, pair.b),
+      el("div",{}, el("h4",{text:"Layout"}), chips),
+      el("div",{}, el("h4",{text:"Colour"}), sws, lbl),
+      el("div",{class:"grid2"}, fld("Company Name","company"), fld("Tagline","tagline")),
+      el("div",{class:"grid2"}, fld("Phone","phone","05x xxx xxxx","tel"), fld("Email","email","name@company.com","email")),
+      el("div",{class:"grid2"}, fld("Website (Optional)","web","www.example.com"), fld("Address","address")),
+      el("div",{}, el("h4",{text:"Preview With"}), el("div",{class:"grid2"}, field("Name", prevName), field("Title", prevTitle))),
+      el("p",{class:"note",style:"margin:0",text:"Each person gets their own name, title and phone on the card you finalise. The green DreamLifts app icon is added automatically."}),
+      err, el("div",{class:"actions"}, draft, fin));
+    drawChips(); drawSw(); showSide("front"); pair.repaint();
+    const close = sheet("Design Visiting Card", body);
+    setTimeout(()=>{ try { document.activeElement && document.activeElement.blur && document.activeElement.blur(); const sh = document.querySelector("#sheetHost .sheet"); if (sh) sh.scrollTop = 0; } catch(_){} }, 90);
+  }
+  function openCardPerson(pe, repaint){
+    const t = el("input",{value:pe.title,placeholder:"e.g. Operator"}), ph = el("input",{value:pe.phone,type:"tel",inputmode:"tel",placeholder:"05x xxx xxxx"});
+    const save = el("button",{class:"btn primary",type:"submit",text:"Save"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Title On Card", t), field("Phone On Card", ph), err, el("div",{class:"actions"}, save));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); save.disabled = true;
+      try { const people = Object.assign({}, cardCfg().people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {title:t.value.trim(), phone:ph.value.trim()}); await saveCardCfg({people}); close(); toast("Saved"); repaint(); }
+      catch(ex){ err.textContent = writeErr(ex); save.disabled = false; } });
+    const close = sheet(pe.name, form);
+  }
+  let cardPanelKey = "";
+  function renderCardPanel(force){
+    const host = $("#vcard"); if (!host) return;
+    const cfg = cardCfg(), fin = cardFinal(), draft = cfg.draft || cfg.final ? cardDraft() : null, shown = fin || draft;
+    const key = JSON.stringify([cfg, (S.members||[]).map(m=>m.id+m.name+m.role), (S.operators||[]).map(o=>o.name)]);
+    if (!force && key===cardPanelKey && host.firstChild) return; cardPanelKey = key;
+    const note = $("#vcNote"); if (note) note.textContent = fin ? `Finalised ${fmtDate(cfg.finalAt ? cfg.finalAt.slice(0,10) : "")}` : (draft ? "Draft, Not Finalised" : "Not Designed Yet");
+    const kids = [];
+    if (shown){ const cv = el("canvas",{class:"vcprev vcthumb",width:CARD_W,height:CARD_H,role:"img","aria-label":"Card Preview"}); paintCard(cv,"front",shown,{name:myName()||"Akash",title:"Owner"}); kids.push(cv); }
+    const differs = fin && draft && JSON.stringify(Object.assign({},fin)) !== JSON.stringify(Object.assign({},draft));
+    kids.push(el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:shown?"Edit Design":"Design Visiting Card",onclick:openCardDesigner})));
+    if (differs) kids.push(el("p",{class:"note",style:"margin:0",text:"You have changes that are not finalised. Your team still gets the finalised card."}));
+    if (fin){
+      const rows = cardPeople().map(pe=>{
+        const info = pe.sentAt ? `Sent In App · ${fmtDate(pe.sentAt.slice(0,10))}` : (pe.login ? "Not Sent Yet" : "No App Login · WhatsApp Only");
+        const repaint = () => renderCardPanel(true);
+        return el("div",{class:"vcperson"},
+          el("div",{}, el("div",{class:"nm",text:pe.name}), el("div",{class:"note",text:[pe.title, pe.phone, info].filter(Boolean).join(" · ")})),
+          el("div",{class:"btns"},
+            el("button",{type:"button",class:"btn small",text:"Edit",onclick:()=>openCardPerson(pe, repaint)}),
+            pe.key===myEmail() ? null : el("button",{type:"button",class:"btn small",disabled:!pe.login,text:pe.sentAt?"Send Again":"Send In App",onclick:async()=>{ try { const people = Object.assign({}, cfg.people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {sentAt:new Date().toISOString()}); await saveCardCfg({people}); toast(`Sent To ${pe.name}. They open it under Account › My Visiting Card.`); repaint(); } catch(ex){ toast(writeErr(ex)); } }}),
+            el("button",{type:"button",class:"btn small",text:"WhatsApp",onclick:async()=>{ if (!pe.phone && pe.key!==myEmail()){ toast("Add their phone first"); openCardPerson(pe, repaint); return; } try { await shareCard(fin, pe, pe.phone); } catch(ex){ toast("Couldn't share the card"); } }})));
+      });
+      kids.push(el("h4",{text:"Send To Team"}), el("div",{class:"vcppl"}, ...rows),
+        el("p",{class:"note",style:"margin:0",text:"In App puts the card under Account › My Visiting Card on that person's phone. WhatsApp shares the card picture with their own name on it."}));
+    }
+    host.replaceChildren(el("div",{class:"vcbox"}, ...kids));
+  }
+  // For everyone else: the card the owner finalised and sent to this login
+  function myCardAvail(){ const f = cardFinal(); if (!f) return false; if (ROLE()==="owner") return true; return !!((cardCfg().people||{})[myEmail()]||{}).sentAt; }
+  function openMyCard(){
+    const f = cardFinal(); if (!f) return;
+    const pe = cardPerson(myEmail(), {name:myName() || personName(myEmail()), title:ROLE_TITLE[ROLE()]||""}), pair = cardPreviewPair(f, pe);
+    const wa = el("button",{type:"button",class:"btn primary",text:"Share On WhatsApp",onclick:async()=>{ try { await shareCard(f, pe, ""); } catch(_){ toast("Couldn't share the card"); } }});
+    const save = el("button",{type:"button",class:"btn",text:"Save Picture",onclick:async()=>{ try { const blob = await cardPng(f, pe), u = URL.createObjectURL(blob), a = el("a",{href:u,download:`${pe.name.replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved"); } catch(_){ toast("Couldn't save the picture"); } }});
+    sheet("My Visiting Card", el("div",{class:"vcbox"}, pair.f, pair.b, el("div",{class:"actions"}, wa, save)));
+    pair.repaint();
+  }
+  window.dlMyCard = {available: () => { try { return myCardAvail(); } catch(_){ return false; } }, open: openMyCard};
 
   // ---------- map + "minutes away" ----------
   let leafletP = null;
