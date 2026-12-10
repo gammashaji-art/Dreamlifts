@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796897832">
-<meta name="dl-version" content="1.2.0">
-<script>window.DL_VERSION="1.2.0";window.DL_BUILT="10 Dec 2026, 14:17";</script>
+<meta name="dl-build" content="1796902380">
+<meta name="dl-version" content="1.2.4">
+<script>window.DL_VERSION="1.2.4";window.DL_BUILT="10 Dec 2026, 15:33";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -240,7 +240,7 @@ main section,main section>div,main section>div>div{min-width:0}
 .acchd .note{margin:0;font-size:12px}
 .accchev{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex:none}
 .accchev svg{transition:transform .18s}
-.acc.open .accchev svg{transform:rotate(180deg)}
+.acc.open>.acchd .accchev svg{transform:rotate(180deg)}
 .accbody{border-top:1px solid var(--line);padding:12px 12px 14px;display:none}
 .acc.open .accbody{display:block}
 .accbody .sechead{margin-bottom:10px}
@@ -446,6 +446,9 @@ a.btn{text-decoration:none;color:var(--fg);display:inline-flex;align-items:cente
 .opgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .opcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px;min-width:0}
 .opcard.left{opacity:.7}
+.opcard.acc{padding:0;gap:0;overflow:hidden}.opcard.acc .acchd{min-height:72px}.opcard.acc .acchd h3{font-size:19px;margin:0;line-height:1.15}.opcard.acc .acchd .sub{font-size:12.5px;margin:0}
+.opcard.acc .acchd .cpills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.opcard.acc .accbody{display:none;gap:10px;padding:4px 16px 14px}.opcard.acc.open .accbody{display:grid}
 .opcard .oh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .opcard h3{font-size:22px;line-height:1.1}
 .items{display:grid;gap:2px;font-size:14px}
@@ -2085,25 +2088,25 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     { const rs=$("#repSub"); if (rs && !$("#repBtn").disabled) rs.textContent = monthName(S.month)+" · PDF"; }
   }
 
-  // Daily line: jobs logged on each day of the selected month (days still to come are left empty)
+  // Daily bars: jobs logged on each day of the selected month (days still to come are left empty)
   function renderJobsDaily(){
     const m = S.month, dim = daysIn(m), isCur = m===thisMonth(), last = isCur ? Math.min(Number(todayISO().slice(8)), dim) : dim;
     const vals = new Array(dim+1).fill(0);
     for (const j of S.jobs){ const d = j.date||""; if (d.startsWith(m)) vals[Number(d.slice(8,10))]++; }
-    const W=340,H=190,L=30,R=16,T=24,B=40;
-    const hi = Math.max(5, ...vals.slice(1,last+1));
-    const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
-    const y = v => T + (top-v)/top*(H-T-B), X = d => L + (d-1)/(dim-1)*(W-L-R);
+    // one row, one bar per day; no axis numbers, only day markers
+    const W=340,H=180,L=6,R=6,T=22,B=26;
+    const hi = Math.max(3, ...vals.slice(1,last+1)), top = hi;
+    const y = v => T + (top-v)/top*(H-T-B), step = (W-L-R)/dim, X = d => L + step*(d-1) + step/2, bw = step*0.7;
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Jobs each day of ${esc(monthName(m))}" style="min-width:0">`;
-    for (const tv of ticks){ s += `<line x1="${L}" x2="${W-R}" y1="${y(tv)}" y2="${y(tv)}" stroke="var(--line)"/><text x="${L-6}" y="${y(tv)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${tv}</text>`; }
-    const pts = []; for (let d=1; d<=last; d++) pts.push(X(d)+","+y(vals[d]));
-    s += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for (let d=1; d<=last; d++){
-      const v = vals[d], cur = isCur && d===last, peak = v>0 && v>=(vals[d-1]||0) && v>=(d<last?vals[d+1]:0);
-      s += `<circle cx="${X(d)}" cy="${y(v)}" r="${cur?6:3}" fill="${cur?"var(--hl)":"var(--surface)"}" stroke="var(--fg)" stroke-width="${cur?2.5:1.8}"><title>${d} ${esc(monthName(m,true))}: ${v} job${v===1?"":"s"}</title></circle>`;
-      if (peak || cur) s += `<text x="${X(d)}" y="${y(v)-(cur?11:8)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)" font-family="IBM Plex Mono, monospace">${v}</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(top)}" y2="${y(top)}" stroke="var(--line)"/><line x1="${L}" x2="${W-R}" y1="${y(top/2)}" y2="${y(top/2)}" stroke="var(--line)"/>`;
+    for (let d=1; d<=dim; d++){
+      const v = vals[d], cur = isCur && d===last, fut = d>last, x = X(d);
+      if (!fut && v>0){
+        s += `<rect x="${x-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(0,y(0)-y(v))}" rx="2" fill="${cur?"var(--hl)":"var(--fg)"}" stroke="var(--fg)" stroke-width="${cur?1.3:0}" opacity="${cur?1:.88}"><title>${d} ${esc(monthName(m,true))}: ${v} job${v===1?"":"s"}</title></rect>`;
+        s += `<text x="${x}" y="${y(v)-4}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--fg)" font-family="Arial, Helvetica, sans-serif">${v}</text>`;
+      } else if (!fut) s += `<rect x="${x-bw/2}" y="${y(0)-2}" width="${bw}" height="2" rx="1" fill="var(--muted)" opacity=".5"/>`;
+      if (d===1 || d%5===0 || d===dim || cur) s += `<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="10" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?800:500}" font-family="Arial, Helvetica, sans-serif">${d}</text>`;
     }
-    for (let d=1; d<=dim; d++) if (d===1 || d%5===0 || d===dim) s += `<text x="${X(d)}" y="${H-B+20}" text-anchor="middle" font-size="11" fill="${isCur&&d===last?"var(--fg)":"var(--muted)"}" font-weight="${isCur&&d===last?700:400}">${d}</text>`;
     s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
     $("#jobsTrend").innerHTML = s;
     $("#j6").setAttribute("aria-pressed","false"); $("#j12").setAttribute("aria-pressed","false"); $("#jd").setAttribute("aria-pressed","true");
@@ -2464,13 +2467,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       items.append(el("div",{class:"tot"}, el("span",{text:`Fixed Cost · ${monthName(m0,true)}`}), el("span",{class:"num",text:aed(fixed)})));
       const alert = (mc.recurring||[]).some(it=>it.to && it.to < thisMonth() && itemEvery(it)>1) ? el("span",{class:"pill bad",text:"Renewal Overdue"})
         : (mc.recurring||[]).some(it=>it.to && it.to >= thisMonth() && monthDiff(thisMonth(), it.to) <= 1 && itemEvery(it)>1) ? el("span",{class:"pill warn",text:"Renewal Due"}) : null;
-      return el("article",{class:`opcard${mc.active===false?" left":""}`},
-        el("div",{class:"oh"}, el("div",{}, el("h3",{text:mc.name}), el("div",{class:"sub",text:[mCode(mc), mc.capacity, mc.reg].filter(Boolean).join(" · ")})),
-          el("div",{style:"display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"}, alert, el("span",{class:`pill ${mc.active===false?"idle":"paid"}`,text:mc.active===false?"Inactive":"Active"}))),
+      return cardAcc("mc:"+(mc.id||mc.name), mc.name, [mCode(mc), mc.capacity, mc.reg].filter(Boolean).join(" · "), [alert, el("span",{class:`pill ${mc.active===false?"idle":"paid"}`,text:mc.active===false?"Inactive":"Active"})], [
         el("h4",{text:"Recurring Vehicle Costs"}), items,
         el("div",{class:"actions"},
           el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite||!S.machines||!S.machines.length,text:"+ Recurring Cost",onclick:()=>openRecurring(mc,null,false,"machines")}),
-          el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openMachine(mc)})));
+          el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openMachine(mc)}))], mc.active===false?" left":"");
     }));
     renderTypes();
     renderTargets();
@@ -4181,6 +4182,18 @@ function followupTransition(status,action){
 
 
   // ---------- Operators tab ----------
+  // Each operator / forklift is its own collapsible card (collapsed by default, remembered on this phone)
+  function cardAcc(key, title, sub, pills, bodyKids, cls){
+    let st = {}; try { st = JSON.parse(localStorage.getItem("dl_cardacc")||"{}") || {}; } catch(e){}
+    const chev = el("span",{class:"accchev"}); chev.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    const btn = el("button",{type:"button",class:"acchd"}, el("span",{class:"t"}, el("h3",{text:title}), el("div",{class:"sub",text:sub})), el("span",{class:"cpills"}, ...pills.filter(Boolean)), chev);
+    const body = el("div",{class:"accbody"}, ...bodyKids);
+    const card = el("article",{class:`opcard acc${cls||""}`}, btn, body);
+    const set = o => { card.classList.toggle("open", o); btn.setAttribute("aria-expanded", String(o)); };
+    set(!!st[key]);
+    btn.addEventListener("click", ()=>{ const o = !card.classList.contains("open"); set(o); st[key] = o; try { localStorage.setItem("dl_cardacc", JSON.stringify(st)); } catch(e){} });
+    return card;
+  }
   function renderOperators(){
     const m = S.month, list = S.operators.slice().sort((a,b)=>{
       const aa = opActive(a,m)?0:1, bb = opActive(b,m)?0:1; return aa-bb || (a.name||"").localeCompare(b.name||""); });
@@ -4221,14 +4234,13 @@ function followupTransition(status,action){
       const incTot = ms.exps.filter(e=>e.incAuto && e.operator===o.name).reduce((s,e)=>s+e.amount,0);
       if (incTot) one.prepend(el("div",{class:"items"}, el("button",{type:"button",onclick:()=>{goView("dashboard");}}, el("span",{class:"lbl"}, "Incentive", el("small",{text:"Calculated from paid jobs · counted automatically"})), el("span",{class:"amt",text:aed(incTot,{bare:1})}))));
       if (incTot && !mine.length) one.querySelector(".sub")?.remove();
-      return el("article",{class:`opcard${act?"":" left"}`},
-        el("div",{class:"oh"}, el("div",{}, el("h3",{text:o.name}), el("div",{class:"sub",text:`Total ${monthName(m,true)}: ${aed(fixed+oneTot+incTot)}`})), el("span",{class:`pill ${status[0]}`,text:status[1]})),
+      return cardAcc("op:"+(o.id||o.name), o.name, `Total ${monthName(m,true)}: ${aed(fixed+oneTot+incTot)}`, [el("span",{class:`pill ${status[0]}`,text:status[1]})], [
         el("h4",{text:"Recurring"}), items,
         el("h4",{text:`One-off · ${monthName(m,true)}`}), one,
         el("div",{class:"actions"},
           el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ Recurring Cost",onclick:()=>openRecurring(o,null)}),
           el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ One-off Expense",onclick:()=>openExp({operator:o.name, category:"Wages", machineId:"shared", date: m===thisMonth()?todayISO():m+"-01"})}),
-          el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openOperator(o)})));
+          el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openOperator(o)}))], act?"":" left");
     }));
   }
 
