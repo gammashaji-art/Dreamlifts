@@ -14,11 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Website is built in one job and deployed in a second job (GitHub's recommended pattern).
+  # Deploying in the same job right after the upload sometimes fails with "Found 0 artifact(s)".
   website:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Collect website files
@@ -29,6 +28,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: website
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
 
@@ -44,8 +51,9 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Build APK (opens this repository's website)
+        working-directory: android
         run: gradle assembleRelease --no-daemon -PappUrl="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
       - uses: actions/upload-artifact@v4
         with:
           name: DreamLifts-APK
-          path: app/build/outputs/apk/release/*.apk
+          path: android/app/build/outputs/apk/release/*.apk
