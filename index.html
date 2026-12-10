@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796856101">
+<meta name="dl-build" content="1796856969">
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -3774,10 +3774,10 @@ function followupTransition(status,action){
     const ctHost = el("div",{style:"display:grid;gap:10px"});
     function drawContacts(){
       const nm = el("input",{id:"c_person",value:prim.name||"",placeholder:"Contact Person Name","aria-label":"Contact Person",autocomplete:"off",oninput:e=>{ prim.name = e.target.value; }});
-      const ph = el("input",{id:"c_mobile",type:"tel",inputmode:"tel",value:prim.phone||"",placeholder:"05x xxx xxxx","aria-label":"Mobile Number",oninput:e=>{ prim.phone = e.target.value; }});
+      const ph = el("input",{id:"c_mobile",type:"tel",inputmode:"tel",value:prim.phone||"",placeholder:"05x xxx xxxx","aria-label":"Mobile / WhatsApp Number",oninput:e=>{ prim.phone = e.target.value; }});
       const others = cts.filter(c=>c!==prim && c.active!==false).length;
-      ctHost.replaceChildren(el("div",{class:"grid2"}, field("Contact Person", nm), field("Mobile Number", ph)),
-        others ? el("p",{class:"note",style:"margin:0",text:`${others} more contact${others===1?"":"s"} saved on this company stay as they are.`}) : null);
+      ctHost.replaceChildren(...[el("div",{class:"grid2"}, field("Contact Person", nm), field("Mobile / WhatsApp Number", ph)),
+        others ? el("p",{class:"note",style:"margin:0",text:`${others} more contact${others===1?"":"s"} saved on this company stay as they are.`}) : null].filter(Boolean));
     }
     function collectContacts(){
       const name = (prim.name||"").trim(), raw = (prim.phone||"").trim();
