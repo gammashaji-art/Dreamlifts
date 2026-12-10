@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796922488">
-<meta name="dl-version" content="1.4.4">
-<script>window.DL_VERSION="1.4.4";window.DL_BUILT="10 Dec 2026, 21:08";</script>
+<meta name="dl-build" content="1796924901">
+<meta name="dl-version" content="1.4.7">
+<script>window.DL_VERSION="1.4.7";window.DL_BUILT="10 Dec 2026, 21:48";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -4990,7 +4990,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   const CARD_APP_THEMES = Object.keys(PALETTES).map(k => { const L = PALETTES[k].L; return {id:k, name:PALETTES[k].name.replace(/^[A-Z]\s*\u00b7\s*/,""), dark:L[4], accent:L[6], mid:L[3], light:L[2], muted:L[5], app:true}; });
   const CARD_THEMES = CARD_APP_THEMES.concat(CARD_EXTRA);
   const CARD_LAYOUTS = [["classic","Classic"],["clean","Clean"],["bold","Bold"],["premium","Premium"],["split","Split"]];
-  const ROLE_TITLE = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician"};
+  const ROLE_TITLE = {owner:1, supervisor:1, operator:1, technician:1}; // only decides who is listed. Titles on the card are never taken from the app role.
   const cardTheme = id => CARD_THEMES.find(t=>t.id===id) || CARD_THEMES[0];
   function cardBase(){ const st = settings(); return {layout:"classic", theme:"petrol", company:st.name||"DreamLifts", tagline:"Forklift Hire · Service · Repair", slogan:"", phone:st.phone||"", email:"", web:"", address:st.address||""}; }
   const cardCfg = () => (settings().card || {});
@@ -5022,7 +5022,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const c = document.createElement("canvas"); c.width = CARD_W; c.height = CARD_H; const x = c.getContext("2d"), th = cardTheme(d.theme), F = cardFont();
     try { await Promise.all([document.fonts.load(`700 60px ${F}`), document.fonts.load(`400 40px ${F}`)]); } catch(_){}
     let logo = null; try { logo = await logoImg(); } catch(_){}
-    const co = d.company || "DreamLifts", sl = (d.slogan||"").trim(), L = cardLines(d, p), nm = p.name || "Your Name", ti = p.title || "";
+    const co = d.company || "DreamLifts", sl = (d.slogan||"").trim(), L = cardLines(d, p), nm = p.name || "Your Name", ti = p.title || (p.placeholder ? "Your Title" : "");
     const poly = pts => { x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill(); };
     const lines = (x0, y0, step, size, color, maxW) => L.forEach((l,i)=>cardT(x, l[1], x0, y0+i*step, {size, weight:500, color, maxW}));
     const F_ = side==="front";
@@ -5073,13 +5073,13 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const x = c.getContext("2d"); x.fillStyle = "#e9eeee"; x.fillRect(0,0,c.width,c.height); x.drawImage(a,g,g); x.drawImage(b,g,g*2+CARD_H);
     return await new Promise(res=>c.toBlob(res,"image/png"));
   }
-  function cardPerson(key, base){ const rec = (cardCfg().people||{})[key] || {}; return {key, name:base.name, title:rec.title || base.title || "", phone:rec.phone || "", photo:rec.photo || "", sentAt:rec.sentAt || "", login:base.login !== false}; }
+  function cardPerson(key, base){ const rec = (cardCfg().people||{})[key] || {}; return {key, name:(rec.name||"").trim() || base.name, title:rec.title || base.title || "", phone:rec.phone || "", photo:rec.photo || "", sentAt:rec.sentAt || "", login:base.login !== false}; }
   function cardPeople(){
     const out = [], seen = new Set(), me = myEmail();
-    out.push(cardPerson(me, {name:myName() || "Owner", title:"Owner"})); seen.add(me);
-    for (const m of S.members||[]){ if (!m.id || seen.has(m.id) || !ROLE_TITLE[m.role] || m.role==="owner") continue; seen.add(m.id); out.push(cardPerson(m.id, {name:m.name || personName(m.id), title:ROLE_TITLE[m.role]})); }
+    out.push(cardPerson(me, {name:myName() || "Owner", title:""})); seen.add(me);
+    for (const m of S.members||[]){ if (!m.id || seen.has(m.id) || !ROLE_TITLE[m.role] || m.role==="owner") continue; seen.add(m.id); out.push(cardPerson(m.id, {name:m.name || personName(m.id), title:""})); }
     const names = new Set((S.members||[]).map(m=>(m.name||"").toLowerCase()));
-    for (const o of S.operators||[]){ if (!o.name || names.has(o.name.toLowerCase())) continue; out.push(cardPerson("op:"+(o.id||o.name), {name:o.name, title:"Operator", login:false})); }
+    for (const o of S.operators||[]){ if (!o.name || names.has(o.name.toLowerCase())) continue; out.push(cardPerson("op:"+(o.id||o.name), {name:o.name, title:"", login:false})); }
     return out;
   }
   async function saveCardCfg(patch){
@@ -5102,7 +5102,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     return {f, b, repaint};
   }
   function openCardDesigner(){
-    const d = cardDraft(), pv = {name: myName() || "Akash", title:"Owner", phone:"", placeholder:true, photo:(cardPeople()[0]||{}).photo || ""}, pair = cardPreviewPair(d, pv);
+    const d = cardDraft(), pv = {name: (cardPeople()[0]||{}).name || myName() || "Akash", title:(cardPeople()[0]||{}).title || "", phone:"", placeholder:true, photo:(cardPeople()[0]||{}).photo || ""}, pair = cardPreviewPair(d, pv);
     let tm = 0; const again = () => { clearTimeout(tm); tm = setTimeout(pair.repaint, 120); };
     const err = el("div",{class:"err",role:"alert"});
     const chips = el("div",{class:"plchips"}); const drawChips = () => chips.replaceChildren(...CARD_LAYOUTS.map(([id,nm])=>el("button",{type:"button",class:d.layout===id?"on":"",text:nm,onclick:()=>{ d.layout = id; drawChips(); again(); }})));
@@ -5127,7 +5127,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       el("div",{class:"grid2"}, fld("Phone","phone","05x xxx xxxx","tel"), fld("Email","email","name@company.com","email")),
       el("div",{class:"grid2"}, fld("Website (Optional)","web","www.example.com"), fld("Address","address")),
       el("div",{}, el("h4",{text:"Preview With"}), el("div",{class:"grid2"}, field("Name", prevName), field("Title", prevTitle))),
-      el("p",{class:"note",style:"margin:0",text:"Each person gets their own name, title and phone on the card you finalise. The green DreamLifts app icon is added automatically."}),
+      el("p",{class:"note",style:"margin:0",text:"Each person gets their own name, title, phone and photo on the card you finalise. To set them, finalise, then tap Edit beside the person under Send To Team. The green DreamLifts app icon is added automatically."}),
       err, el("div",{class:"actions"}, draft, fin));
     drawChips(); drawSw(); showSide("front"); pair.repaint();
     const close = sheet("Design Visiting Card", body);
@@ -5143,7 +5143,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   }
   function openCardPerson(pe, repaint){
     let photo = pe.photo || "";
-    const t = el("input",{value:pe.title,placeholder:"e.g. Operator"}), ph = el("input",{value:pe.phone,type:"tel",inputmode:"tel",placeholder:"05x xxx xxxx"});
+    const nmI = el("input",{value:pe.name,placeholder:"Name As Printed"}), t = el("input",{value:pe.title,placeholder:"e.g. Operator"}), ph = el("input",{value:pe.phone,type:"tel",inputmode:"tel",placeholder:"05x xxx xxxx"});
     const thumb = el("img",{style:"width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--sunk);display:none"});
     const pick = el("input",{type:"file",accept:"image/*",style:"display:none"}), rm = el("button",{type:"button",class:"btn",text:"Remove Photo"});
     const showPhoto = () => { thumb.style.display = photo ? "block" : "none"; if (photo) thumb.src = photo; rm.style.display = photo ? "" : "none"; };
@@ -5152,10 +5152,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     rm.addEventListener("click", () => { photo = ""; showPhoto(); });
     const save = el("button",{class:"btn primary",type:"submit",text:"Save"}), err = el("div",{class:"err",role:"alert"});
     const photoRow = el("div",{style:"display:flex;gap:12px;align-items:center;flex-wrap:wrap"}, thumb, add, rm, pick);
-    const form = el("form",{style:"display:grid;gap:12px"}, field("Title On Card", t), field("Phone On Card", ph), el("div",{class:"field"}, el("span",{class:"label",text:"Photo (Optional)"}), photoRow), err, el("div",{class:"actions"}, save));
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Name On Card", nmI), field("Title On Card", t), field("Phone On Card", ph), el("div",{class:"field"}, el("span",{class:"label",text:"Photo (Optional)"}), photoRow), err, el("div",{class:"actions"}, save));
     showPhoto();
     form.addEventListener("submit", async ev => { ev.preventDefault(); save.disabled = true;
-      try { const people = Object.assign({}, cardCfg().people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {title:t.value.trim(), phone:ph.value.trim(), photo}); await saveCardCfg({people}); close(); toast("Saved"); repaint(); }
+      try { const people = Object.assign({}, cardCfg().people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {name:nmI.value.trim(), title:t.value.trim(), phone:ph.value.trim(), photo}); await saveCardCfg({people}); close(); toast("Saved"); repaint(); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled = false; } });
     const close = sheet(pe.name, form);
   }
@@ -5177,7 +5177,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
         const info = pe.sentAt ? `Sent In App · ${fmtDate(pe.sentAt.slice(0,10))}` : (pe.login ? "Not Sent Yet" : "No App Login · WhatsApp Only");
         const repaint = () => renderCardPanel(true);
         return el("div",{class:"vcperson"},
-          el("div",{}, el("div",{class:"nm",text:pe.name}), el("div",{class:"note",text:[pe.title, pe.phone, info].filter(Boolean).join(" · ")})),
+          el("div",{}, el("div",{class:"nm",text:pe.name}), el("div",{class:"note",text:[pe.title || "No Title Set", pe.phone, info].filter(Boolean).join(" · ")})),
           el("div",{class:"btns"},
             el("button",{type:"button",class:"btn small",text:"Edit",onclick:()=>openCardPerson(pe, repaint)}),
             pe.key===myEmail() ? null : el("button",{type:"button",class:"btn small",disabled:!pe.login,text:pe.sentAt?"Send Again":"Send In App",onclick:async()=>{ try { const people = Object.assign({}, cfg.people||{}); people[pe.key] = Object.assign({}, people[pe.key]||{}, {sentAt:new Date().toISOString()}); await saveCardCfg({people}); toast(`Sent To ${pe.name}. They open it under Account › My Visiting Card.`); repaint(); } catch(ex){ toast(writeErr(ex)); } }}),
@@ -5192,7 +5192,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   function myCardAvail(){ const f = cardFinal(); if (!f) return false; if (ROLE()==="owner") return true; return !!((cardCfg().people||{})[myEmail()]||{}).sentAt; }
   function openMyCard(){
     const f = cardFinal(); if (!f) return;
-    const pe = cardPerson(myEmail(), {name:myName() || personName(myEmail()), title:ROLE_TITLE[ROLE()]||""}), pair = cardPreviewPair(f, pe);
+    const pe = cardPerson(myEmail(), {name:myName() || personName(myEmail()), title:""}), pair = cardPreviewPair(f, pe);
     const wa = el("button",{type:"button",class:"btn primary",text:"Share On WhatsApp",onclick:async()=>{ try { await shareCard(f, pe, ""); } catch(_){ toast("Couldn't share the card"); } }});
     const save = el("button",{type:"button",class:"btn",text:"Save Picture",onclick:async()=>{ try { const blob = await cardPng(f, pe), u = URL.createObjectURL(blob), a = el("a",{href:u,download:`${pe.name.replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved"); } catch(_){ toast("Couldn't save the picture"); } }});
     sheet("My Visiting Card", el("div",{class:"vcbox"}, pair.b, el("div",{class:"actions"}, wa, save)));
