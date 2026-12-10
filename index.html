@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796904886">
-<meta name="dl-version" content="1.2.6">
-<script>window.DL_VERSION="1.2.6";window.DL_BUILT="10 Dec 2026, 16:14";</script>
+<meta name="dl-build" content="1796911823">
+<meta name="dl-version" content="1.2.9">
+<script>window.DL_VERSION="1.2.9";window.DL_BUILT="10 Dec 2026, 18:10";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -451,6 +451,15 @@ a.btn{text-decoration:none;color:var(--fg);display:inline-flex;align-items:cente
 .opcard.acc .accbody{display:none;gap:10px;padding:4px 16px 14px}.opcard.acc.open .accbody{display:grid}
 .opcard .oh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .opcard h3{font-size:22px;line-height:1.1}
+.docsbox{display:grid;gap:6px}
+.docs{display:grid;gap:2px}
+.docrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-radius:8px;padding:6px;cursor:pointer;color:inherit;font:inherit}
+.docrow:hover{background:var(--sunk)}
+.docrow .dth{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);object-fit:cover;background:var(--sunk);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--accent-strong)}
+.docrow .dt{display:grid;gap:1px;min-width:0}
+.docrow .dn{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docrow small{font-size:12px}
+.docimg{max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
 .items{display:grid;gap:2px;font-size:14px}
 .items button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:left;background:none;border:0;border-radius:4px;padding:6px 6px;cursor:pointer;width:100%}
 .items button:hover{background:var(--sunk)}
@@ -1788,7 +1797,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const dl = (now, then, f) => { if (!now && !then) return null; const d = now-then; return {dir:d>0?"up":d<0?"down":"flat", text: d===0 ? `Same As ${pl}` : `${d>0?"▲ +":"▼ −"}${f(Math.abs(d))} vs ${pl}`}; };
     const tJ = on(td), pJ = on(prev), tP = paidOn(td), pP = paidOn(prev);
     const ms = monthStats(thisMonth()), pms = monthStats(shiftMonth(thisMonth(),-1));
-    const over = recv.filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0), dtp = daysToPay();
+    const over = recv.filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0);
     const expOn = d => S.expenses.filter(e=>e.date===d), expSum = xs => xs.reduce((s,e)=>s+num(e.amount),0);
     const pe = S.expenses.filter(e=>e.date && e.date>=a && e.date<=b);
     $("#kpis").replaceChildren(
@@ -1797,7 +1806,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Today Paid", aed(sum(tP)), dl(sum(tP), sum(pP), v=>aed(v)), `${pl}: ${aed(sum(pP))}`),
       kpi("Fleet Utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(pms), "pt"), `Days on hire, active forklifts · ${monthName(thisMonth(),true)}`),
       overdueKpi(15, kpi("Overdue 15+ Days", aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over.length?(recv[0].age>30?"bad":"warn"):"good")),
-      kpi("Days To Get Paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null),
+      kpi("Revenue Per Trip", rpt(ms)==null ? "–" : aed(rpt(ms)), rpt(ms)!=null && rpt(pms)!=null ? deltaOf(rpt(ms), rpt(pms)) : null, ms.jobs.length ? "Total Revenue ÷ Total Trips" : `No Trips Yet In ${monthName(thisMonth(),true)}`),
       lostKpi(),
       kpi("Today Expense", aed(expSum(expOn(td))), (x=>x && Object.assign(x,{dir:x.dir==="up"?"down":x.dir==="down"?"up":x.dir}))(dl(expSum(expOn(td)), expSum(expOn(prev)), v=>aed(v))), `${pl}: ${aed(expSum(expOn(prev)))}`),
       kpi("Total Expense", aed(expSum(pe)), null, `${pe.length} entr${pe.length===1?"y":"ies"} · ${lbl}`));
@@ -1920,6 +1929,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Overdue 30+ Days":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
     "Today Expense":'<path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6"/>',
     "Total Expense":'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',
+    "Revenue Per Trip":'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
     "Days To Get Paid":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
   };
   function kpi(label, value, delta, sub, sparkSvg, tone){
@@ -1940,6 +1950,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     return {dir:d>0?"up":d<0?"down":"flat", text:`${d>0?"▲ +":d<0?"▼ −":""}${Math.abs(d)}% vs ${pm}`};
   }
   function fleetUtil(st){ const a = st.per.filter(p=>p.mc.active!==false); return a.length ? a.reduce((s,p)=>s+p.util,0)/a.length*100 : 0; }
+  // Revenue per trip = the month's total revenue divided by its number of trips (jobs). Empty month = no value.
+  const rpt = st => st && st.jobs && st.jobs.length ? st.rev / st.jobs.length : null;
   function daysToPay(){
     const cut = shiftMonth(thisMonth(), -3)+"-01";
     const xs = S.jobs.filter(j=>j.paid && j.paidDate && j.date && j.paidDate >= cut).map(j=>Math.max(0, daysBetween(j.date, j.paidDate)));
@@ -1950,7 +1962,6 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const hist = months.map(monthStats), prev = hist[4], labs = months.map(m=>`${monthName(m,true)} ${m.slice(2,4)}`);
     const gm = st => st.rev ? st.gp/st.rev*100 : 0;
     const over30 = recv.filter(r=>r.age>30), over30Amt = over30.reduce((s,r)=>s+r.amt,0);
-    const dtp = daysToPay();
     const collOf = m => S.jobs.filter(j=>j.paid && (j.date||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
     const fmtA = v=>aed(v), fmtP = v=>`${Math.round(v)}%`;
     $("#kpis").replaceChildren(
@@ -1960,7 +1971,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Net Profit", aed(ms.np), deltaOf(ms.np, prev.np), `Target ${aed(fleetTarget)}`, spark(hist.map(h=>h.np),{labels:labs,fmt:fmtA,label:"Net Profit, Last 6 Months"}), ms.np<0?"bad":ms.np>=fleetTarget&&ms.rev?"good":null),
       kpi("Fleet Utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(prev), "pt"), "Days On Hire, Active Forklifts", spark(hist.map(fleetUtil),{labels:labs,fmt:fmtP,label:"Fleet Utilisation, Last 6 Months"})),
       overdueKpi(30, kpi("Overdue 30+ Days", aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over30.length?(recv[0].age>60?"bad":"warn"):"good")),
-      kpi("Days To Get Paid", dtp==null ? "–" : `${dtp} days`, null, dtp==null ? "No paid jobs with a paid date yet" : "Average, jobs paid in the last 3 months", null, dtp==null?null:dtp>45?"bad":dtp>30?"warn":null),
+      kpi("Revenue Per Trip", rpt(ms)==null ? "–" : aed(rpt(ms)), rpt(ms)!=null && rpt(prev)!=null ? deltaOf(rpt(ms), rpt(prev)) : null, ms.jobs.length ? "Total Revenue ÷ Total Trips" : "No Trips This Month", spark(hist.map(h=>rpt(h)||0),{labels:labs,fmt:fmtA,label:"Revenue Per Trip, Last 6 Months"})),
       lostKpi()
     );
 
@@ -2468,6 +2479,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         : (mc.recurring||[]).some(it=>it.to && it.to >= thisMonth() && monthDiff(thisMonth(), it.to) <= 1 && itemEvery(it)>1) ? el("span",{class:"pill warn",text:"Renewal Due"}) : null;
       return cardAcc("mc:"+(mc.id||mc.name), mc.name, [mCode(mc), mc.capacity, mc.reg].filter(Boolean).join(" · "), [alert, el("span",{class:`pill ${mc.active===false?"idle":"paid"}`,text:mc.active===false?"Inactive":"Active"})], [
         el("h4",{text:"Recurring Vehicle Costs"}), items,
+        mc.id ? docsBlock("machines", mc.id, "fleet") : null,
         el("div",{class:"actions"},
           el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite||!S.machines||!S.machines.length,text:"+ Recurring Cost",onclick:()=>openRecurring(mc,null,false,"machines")}),
           el("button",{class:"btn small",type:"button",text:"Edit",onclick:()=>openMachine(mc)}))], mc.active===false?" left":"");
@@ -4236,6 +4248,7 @@ function followupTransition(status,action){
       return cardAcc("op:"+(o.id||o.name), o.name, `Total ${monthName(m,true)}: ${aed(fixed+oneTot+incTot)}`, [el("span",{class:`pill ${status[0]}`,text:status[1]})], [
         el("h4",{text:"Recurring"}), items,
         el("h4",{text:`One-off · ${monthName(m,true)}`}), one,
+        o.id ? docsBlock("operators", o.id, "operators") : null,
         el("div",{class:"actions"},
           el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ Recurring Cost",onclick:()=>openRecurring(o,null)}),
           el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ One-off Expense",onclick:()=>openExp({operator:o.name, category:"Wages", machineId:"shared", date: m===thisMonth()?todayISO():m+"-01"})}),
@@ -4685,13 +4698,13 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   function ico(k, cls){ const s = el("span",{class:cls||"oi"}); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`; return s; }
 
   // ---------- photos (compressed on the phone, kept with the request) ----------
-  function shrinkPhoto(file){
+  function shrinkPhoto(file, maxPx, maxLen){
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
-      img.onload = () => { const max = 1280, k = Math.min(1, max/Math.max(img.width, img.height));
+      img.onload = () => { const max = maxPx || 1280, lim = maxLen || 700000, k = Math.min(1, max/Math.max(img.width, img.height));
         const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        let q = .72, d = c.toDataURL("image/jpeg", q); while (d.length > 700000 && q > .35){ q -= .12; d = c.toDataURL("image/jpeg", q); } res(d); };
+        let q = .72, d = c.toDataURL("image/jpeg", q); while (d.length > lim && q > .3){ q -= .12; d = c.toDataURL("image/jpeg", q); } res(d); };
       img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("photo")); };
       img.src = url;
     });
@@ -4719,6 +4732,125 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       host.replaceChildren(...imgs.map(p=>el("a",{href:p.data,target:"_blank",rel:"noopener"}, el("img",{src:p.data,alt:"Request Photo"}))));
       if (!imgs.length) host.replaceChildren(el("span",{class:"sub",text:"No Photos Yet"}));
     } catch(_){ host.replaceChildren(el("span",{class:"sub",text:"Photos couldn't load"})); }
+  }
+
+  // ---------- documents kept with a forklift or an employee ----------
+  // Each document is a small record (name, type, expiry, thumbnail) plus its file stored apart, so lists stay light.
+  // Photos are shrunk on the phone; PDFs must be small because the free plan keeps files inside the database.
+  const DOC_TYPES = {
+    machines: ["Registration (Mulkiya)","Insurance","Inspection","Purchase / Finance","Service / Repair","Other"],
+    operators: ["Emirates ID","Passport","Visa","Labour Card","Driving Licence","Forklift Licence","Contract","Medical / Insurance","Other"]
+  };
+  const DOC_HINT = {machines:"Keep the registration, insurance, inspection and other papers for this forklift here.", operators:"Keep the Emirates ID, passport, visa, licences and contract for this employee here."};
+  const DOC_MAX_PDF = 690000;
+  const kbText = n => n >= 1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB";
+  const docDaysLeft = ex => { if (!ex) return null; const [y,m,d] = ex.split("-").map(Number), t = new Date(); return Math.round((new Date(y,m-1,d) - new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5); };
+  function docPill(d){
+    const n = docDaysLeft(d.expiry); if (n===null) return null;
+    return n < 0 ? el("span",{class:"pill bad",text:"Expired"}) : n <= 30 ? el("span",{class:"pill warn",text:n===0?"Expires Today":`Expires In ${n}d`}) : null;
+  }
+  function readDataUrl(file){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=>res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); }); }
+  function makeThumb(dataUrl){
+    return new Promise(res => { const img = new Image(); img.onload = () => { const k = 96/Math.max(img.width,img.height), c = document.createElement("canvas"); c.width = Math.max(1,Math.round(img.width*k)); c.height = Math.max(1,Math.round(img.height*k)); c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",.6)); }; img.onerror = ()=>res(""); img.src = dataUrl; });
+  }
+  async function loadDocs(coll, id, force){
+    S.docs = S.docs || {}; const k = coll+"/"+id;
+    if (S.docs[k] && !force) return S.docs[k];
+    try { const s = await S.db.collection(`${coll}/${id}/docs`).get(); S.docs[k] = s.docs.map(d=>Object.assign({id:d.id}, d.data())).sort((a,b)=>(a.at||"").localeCompare(b.at||"")); }
+    catch(_){ S.docs[k] = null; }
+    return S.docs[k];
+  }
+  function docsBlock(coll, id, view){
+    const k = coll+"/"+id, head = el("h4",{text:"Documents"}), list = el("div",{class:"docs"});
+    const addBtn = el("button",{class:"btn small writer",type:"button",disabled:!S.canWrite,text:"+ Add Document",onclick:()=>openAddDoc(coll,id,paint)});
+    function paint(){
+      const L = (S.docs||{})[k];
+      head.textContent = "Documents" + (L && L.length ? ` · ${L.length}` : "");
+      if (L === undefined){ list.replaceChildren(el("div",{class:"sub",style:"padding:4px 6px",text:"Loading Documents…"})); return; }
+      if (L === null){ list.replaceChildren(el("div",{class:"sub",style:"padding:4px 6px",text:"Documents couldn't load. Publish the latest Firebase rules, then reopen this screen."})); return; }
+      if (!L.length){ list.replaceChildren(el("div",{class:"sub",style:"padding:4px 6px",text:DOC_HINT[coll]})); return; }
+      list.replaceChildren(...L.map(d=>{
+        const th = d.thumb ? el("img",{class:"dth",src:d.thumb,alt:""}) : el("span",{class:"dth",text:/pdf/i.test(d.mime||"")?"PDF":"FILE"});
+        return el("button",{type:"button",class:"docrow",onclick:()=>openDoc(coll,id,d,paint)}, th,
+          el("span",{class:"dt"}, el("span",{class:"dn",text:d.name||d.type||"Document"}), el("small",{class:"sub",text:[(d.name && d.name!==d.type) ? d.type : "", d.expiry?`Expires ${fmtDate(d.expiry)} ${d.expiry.slice(0,4)}`:"", d.size?kbText(d.size):""].filter(Boolean).join(" · ")})),
+          docPill(d) || el("span"));
+      }));
+    }
+    paint();
+    if (S.db && S.view===view && (S.docs||{})[k]===undefined) loadDocs(coll,id).then(paint);
+    return el("div",{class:"docsbox"}, head, list, el("div",{class:"actions"}, addBtn));
+  }
+  function openAddDoc(coll, id, done){
+    const picked = [], err = el("div",{class:"err",role:"alert"});
+    const inp = el("input",{type:"file",accept:"image/*,application/pdf",multiple:true,hidden:true});
+    const list = el("div",{class:"sub",text:"Nothing Chosen Yet"});
+    const choose = el("button",{type:"button",class:"btn",onclick:()=>inp.click()}, ico("cam","bi"), "Take Photo Or Choose File");
+    inp.addEventListener("change", ()=>{ for (const f of [...inp.files]) if (picked.length < 8) picked.push(f); inp.value = ""; list.textContent = picked.length ? picked.map(f=>f.name).join(", ") : "Nothing Chosen Yet"; });
+    const type = el("select",{id:"dc_type"}, ...DOC_TYPES[coll].map(t=>el("option",{value:t,text:t})));
+    const name = el("input",{id:"dc_name",placeholder:"Optional, e.g. Mulkiya Front"});
+    const exp = el("input",{id:"dc_exp",type:"date"});
+    const note = el("input",{id:"dc_note",placeholder:"Optional"});
+    const save = el("button",{class:"btn primary",type:"submit",text:"Save Document",disabled:!S.canWrite});
+    const form = el("form",{style:"display:grid;gap:12px"},
+      el("div",{class:"photopick"}, choose, inp, list),
+      field("Type", type), field("Name", name), el("div",{class:"grid2"}, field("Expires On (Optional)", exp), field("Note", note)),
+      el("div",{class:"sub",text:"Photos are shrunk automatically. PDFs must be under 690 KB. For a bigger scan, take a photo of each page."}),
+      err, el("div",{class:"actions"}, save));
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault(); err.textContent = "";
+      if (!picked.length){ err.textContent = "Choose a photo or PDF first."; return; }
+      save.disabled = true; save.textContent = "Saving…";
+      let n = 0;
+      try {
+        for (const f of picked){
+          const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+          let data, thumb = "";
+          if (isPdf){ if (f.size > DOC_MAX_PDF) throw {code:"big", file:f.name}; data = await readDataUrl(f); }
+          else { data = await shrinkPhoto(f, 1800, 760000); thumb = await makeThumb(data); }
+          const ref = S.db.collection(`${coll}/${id}/docs`).doc();
+          await S.db.collection(`${coll}/${id}/docs/${ref.id}/files`).doc("main").set({data});
+          const base = name.value.trim() || type.value, nm = picked.length > 1 ? `${base} ${n+1}` : base;
+          await ref.set({name:nm, type:type.value, mime:isPdf?"application/pdf":"image/jpeg", size:Math.round(data.length*.75), expiry:exp.value||"", note:note.value.trim(), thumb, at:new Date().toISOString(), by:myEmail(), byName:myName()});
+          n++;
+        }
+        await loadDocs(coll,id,true); close(); done && done(); toast(`${n} Document${n===1?"":"s"} Added`);
+      } catch(ex){
+        if (n) { await loadDocs(coll,id,true); done && done(); }
+        err.textContent = ex && ex.code==="big" ? `${ex.file} is too big (max 690 KB). Take a photo of each page instead, or compress the PDF first.` : (ex && ex.message==="photo" ? "A photo couldn't be read. Try again." : writeErr(ex));
+        save.disabled = false; save.textContent = "Save Document";
+      }
+    });
+    const close = sheet("Add Document", form);
+  }
+  function openDoc(coll, id, d, done){
+    const view = el("div",{class:"docview"}, el("div",{class:"sub",text:"Loading…"}));
+    const info = el("div",{class:"createdby",text:[d.type, d.expiry?`Expires ${fmtDate(d.expiry)} ${d.expiry.slice(0,4)}`:"", `Added ${fmtDT(d.at)}${d.byName?` by ${d.byName}`:""}`].filter(Boolean).join(" · ")});
+    const acts = el("div",{class:"actions"});
+    const body = el("div",{style:"display:grid;gap:12px"}, view, d.note ? el("div",{text:d.note}) : null, info, acts);
+    const isPdf = /pdf/i.test(d.mime||"");
+    const fname = (d.name||"Document").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") + (isPdf?".pdf":".jpg");
+    (async()=>{
+      try {
+        const s = await S.db.collection(`${coll}/${id}/docs/${d.id}/files`).doc("main").get();
+        const data = s.exists && s.data().data; if (!data) throw 0;
+        if (isPdf){
+          const blob = await (await fetch(data)).blob(), url = URL.createObjectURL(blob);
+          view.replaceChildren(el("div",{class:"sub",text:`PDF · ${kbText(d.size||blob.size)}`}));
+          acts.prepend(el("a",{class:"btn primary",href:url,target:"_blank",rel:"noopener",text:"Open PDF"}), el("a",{class:"btn",href:url,download:fname,text:"Download"}));
+        } else {
+          view.replaceChildren(el("a",{href:data,target:"_blank",rel:"noopener"}, el("img",{class:"docimg",src:data,alt:d.name||"Document"})));
+          acts.prepend(el("a",{class:"btn",href:data,download:fname,text:"Download"}));
+        }
+      } catch(_){ view.replaceChildren(el("div",{class:"sub",text:"This file couldn't load. Check your connection and try again."})); }
+    })();
+    if (S.canWrite){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"});
+      armDelete(del, async()=>{ try {
+        await S.db.collection(`${coll}/${id}/docs/${d.id}/files`).doc("main").delete();
+        await S.db.collection(`${coll}/${id}/docs`).doc(d.id).delete();
+        await loadDocs(coll,id,true); close(); done && done(); toast("Document Deleted");
+      } catch(ex){ toast(writeErr(ex)); } });
+      acts.append(del); }
+    const close = sheet(d.name || "Document", body);
   }
 
   // ---------- map + "minutes away" ----------
