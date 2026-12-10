@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796896138">
-<meta name="dl-version" content="1.1.0">
-<script>window.DL_VERSION="1.1.0";window.DL_BUILT="10 Dec 2026, 13:48";</script>
+<meta name="dl-build" content="1796897832">
+<meta name="dl-version" content="1.2.0">
+<script>window.DL_VERSION="1.2.0";window.DL_BUILT="10 Dec 2026, 14:17";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1011,7 +1011,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">PDF</small></span><span class="repgo">Create PDF</span></button></div>
         <div data-acc="jobsmo" style="order:1">
           <div class="sechead"><h2 id="jobsH">Jobs Per Month</h2>
-            <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button></div>
+            <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button><button id="jd" aria-pressed="false">Daily</button></div>
           </div>
           <div class="chartbox"><div id="jobsTrend"></div>
             <div class="legend"><span id="jobsLegend" style="--c:var(--data)">Total Jobs Each Month</span></div>
@@ -2085,8 +2085,34 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     { const rs=$("#repSub"); if (rs && !$("#repBtn").disabled) rs.textContent = monthName(S.month)+" · PDF"; }
   }
 
+  // Daily line: jobs logged on each day of the selected month (days still to come are left empty)
+  function renderJobsDaily(){
+    const m = S.month, dim = daysIn(m), isCur = m===thisMonth(), last = isCur ? Math.min(Number(todayISO().slice(8)), dim) : dim;
+    const vals = new Array(dim+1).fill(0);
+    for (const j of S.jobs){ const d = j.date||""; if (d.startsWith(m)) vals[Number(d.slice(8,10))]++; }
+    const W=340,H=190,L=30,R=16,T=24,B=40;
+    const hi = Math.max(5, ...vals.slice(1,last+1));
+    const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
+    const y = v => T + (top-v)/top*(H-T-B), X = d => L + (d-1)/(dim-1)*(W-L-R);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Jobs each day of ${esc(monthName(m))}" style="min-width:0">`;
+    for (const tv of ticks){ s += `<line x1="${L}" x2="${W-R}" y1="${y(tv)}" y2="${y(tv)}" stroke="var(--line)"/><text x="${L-6}" y="${y(tv)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${tv}</text>`; }
+    const pts = []; for (let d=1; d<=last; d++) pts.push(X(d)+","+y(vals[d]));
+    s += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for (let d=1; d<=last; d++){
+      const v = vals[d], cur = isCur && d===last, peak = v>0 && v>=(vals[d-1]||0) && v>=(d<last?vals[d+1]:0);
+      s += `<circle cx="${X(d)}" cy="${y(v)}" r="${cur?6:3}" fill="${cur?"var(--hl)":"var(--surface)"}" stroke="var(--fg)" stroke-width="${cur?2.5:1.8}"><title>${d} ${esc(monthName(m,true))}: ${v} job${v===1?"":"s"}</title></circle>`;
+      if (peak || cur) s += `<text x="${X(d)}" y="${y(v)-(cur?11:8)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)" font-family="IBM Plex Mono, monospace">${v}</text>`;
+    }
+    for (let d=1; d<=dim; d++) if (d===1 || d%5===0 || d===dim) s += `<text x="${X(d)}" y="${H-B+20}" text-anchor="middle" font-size="11" fill="${isCur&&d===last?"var(--fg)":"var(--muted)"}" font-weight="${isCur&&d===last?700:400}">${d}</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
+    $("#jobsTrend").innerHTML = s;
+    $("#j6").setAttribute("aria-pressed","false"); $("#j12").setAttribute("aria-pressed","false"); $("#jd").setAttribute("aria-pressed","true");
+    $("#jobsH").textContent = "Jobs Each Day";
+    $("#jobsLegend").textContent = `Jobs Logged On Each Day Of ${monthName(m)}`;
+  }
   function renderJobsTrend(){
-    const n = 6, tab = S.jtab==="same"?"same":"all";
+    const n = 6, tab = S.jtab==="same"?"same":S.jtab==="daily"?"daily":"all";
+    if (tab==="daily") return renderJobsDaily();
     const dd = Math.min(Number(todayISO().slice(8)),31);
     const cntM = m => S.jobs.filter(j=>{const d=j.date||"";return d.startsWith(m) && (tab!=="same" || Number(d.slice(8,10))<=dd)}).length;
     const months = []; for (let i=n-1;i>=0;i--) months.push(shiftMonth(S.month,-i));
@@ -5864,6 +5890,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#r12").addEventListener("click", ()=>{S.range=12;render();});
   $("#j6").addEventListener("click", ()=>{S.jtab="all";render();});
   $("#j12").addEventListener("click", ()=>{S.jtab="same";render();});
+  $("#jd").addEventListener("click", ()=>{S.jtab="daily";render();});
   $("#expQ").addEventListener("input", e=>{ S.expQ = e.target.value; renderExp(); });
   $("#jobQ").addEventListener("input", e=>{ S.jobQ = e.target.value; renderJobs(); });
   $("#addJob").addEventListener("click", ()=>openJob());
