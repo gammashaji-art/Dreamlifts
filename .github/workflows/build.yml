@@ -51,9 +51,13 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Build APK (opens this repository's website)
-        working-directory: android
-        run: gradle assembleRelease --no-daemon -PappUrl="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+        run: |
+          # The Android project may sit in an "android" folder or at the top level of the repository.
+          if [ -f settings.gradle ] || [ -f settings.gradle.kts ]; then :; elif [ -d android ]; then cd android; fi
+          gradle assembleRelease --no-daemon -PappUrl="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
       - uses: actions/upload-artifact@v4
         with:
           name: DreamLifts-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/release/*.apk
