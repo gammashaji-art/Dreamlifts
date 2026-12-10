@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796918476">
-<meta name="dl-version" content="1.4.0">
-<script>window.DL_VERSION="1.4.0";window.DL_BUILT="10 Dec 2026, 20:01";</script>
+<meta name="dl-build" content="1796918738">
+<meta name="dl-version" content="1.4.1">
+<script>window.DL_VERSION="1.4.1";window.DL_BUILT="10 Dec 2026, 20:05";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -492,7 +492,9 @@ table.pltab tr.on td{background:var(--accent-soft);font-weight:700}
 .vcthumb{max-width:420px}
 .vcsw{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
 .vcsw.on{box-shadow:0 0 0 3px var(--accent)}
-.vcsws{display:flex;gap:10px;flex-wrap:wrap}
+.vcsws{display:block}
+.vcsws .vcrow{display:flex;gap:10px;flex-wrap:wrap}
+.vcsws .vcgrp{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 6px}
 .vcsticky{position:sticky;top:0;z-index:3;background:var(--surface);padding:6px 0 10px;display:grid;gap:8px}
 .vcsticky .vcprev{max-height:34vh;width:auto;max-width:100%;margin:0 auto}
 .vcsticky .plchips{justify-content:center}
@@ -4975,17 +4977,18 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   // The card is drawn on a canvas (same drawing for the preview, the phone screen and the picture that is shared).
   // Saved inside config/settings: card.draft = work in progress, card.final = the card that was fixed, card.people = per person title, phone, sent date.
   const CARD_W = 1400, CARD_H = 800;
-  const CARD_THEMES = [
-    {id:"petrol",  name:"Gulf Petrol",     dark:"#073b3f", accent:"#c6f135", mid:"#0b6e70", light:"#eef9d2", muted:"#a7c6c4"},
-    {id:"gold",    name:"Lift Gold",       dark:"#0b1f3a", accent:"#f5ab00", mid:"#8a5a00", light:"#fff3d1", muted:"#a9bbd6"},
-    {id:"royal",   name:"Royal Blue",      dark:"#0d2b6b", accent:"#4cc9f0", mid:"#1d4ed8", light:"#e6f1ff", muted:"#a8c0ee"},
-    {id:"emerald", name:"Emerald",         dark:"#064e3b", accent:"#34d399", mid:"#047857", light:"#dcfce7", muted:"#9fd6c1"},
+  // Colours: first every Look the app already has (taken straight from PALETTES, so they always match), then a few extra card-only colours.
+  const CARD_EXTRA = [
+    {id:"royal",   name:"Royal Sky",       dark:"#0d2b6b", accent:"#4cc9f0", mid:"#1d4ed8", light:"#e6f1ff", muted:"#a8c0ee"},
+    {id:"emerald", name:"Deep Emerald",    dark:"#064e3b", accent:"#34d399", mid:"#047857", light:"#dcfce7", muted:"#9fd6c1"},
     {id:"ruby",    name:"Ruby",            dark:"#4a0e1c", accent:"#ff9f1c", mid:"#b4233f", light:"#ffe9ec", muted:"#e1aab5"},
     {id:"charcoal",name:"Charcoal Orange", dark:"#1c1f24", accent:"#ff7a00", mid:"#c25800", light:"#fff0e0", muted:"#a3a9b3"},
     {id:"plum",    name:"Plum",            dark:"#2e1065", accent:"#f0abfc", mid:"#7e22ce", light:"#f5e9ff", muted:"#c4b0e8"},
     {id:"slate",   name:"Slate Sky",       dark:"#0f172a", accent:"#38bdf8", mid:"#0369a1", light:"#e0f2fe", muted:"#9db3cc"},
     {id:"midnight",name:"Midnight Gold",   dark:"#111111", accent:"#d4af37", mid:"#8c6d1f", light:"#f6efd9", muted:"#b5ab8c"}
   ];
+  const CARD_APP_THEMES = Object.keys(PALETTES).map(k => { const L = PALETTES[k].L; return {id:k, name:PALETTES[k].name.replace(/^[A-Z]\s*\u00b7\s*/,""), dark:L[4], accent:L[6], mid:L[3], light:L[2], muted:L[5], app:true}; });
+  const CARD_THEMES = CARD_APP_THEMES.concat(CARD_EXTRA);
   const CARD_LAYOUTS = [["classic","Classic"],["clean","Clean"],["bold","Bold"],["premium","Premium"],["split","Split"]];
   const ROLE_TITLE = {owner:"Owner", supervisor:"Supervisor", operator:"Operator", technician:"Technician"};
   const cardTheme = id => CARD_THEMES.find(t=>t.id===id) || CARD_THEMES[0];
@@ -5089,7 +5092,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const err = el("div",{class:"err",role:"alert"});
     const chips = el("div",{class:"plchips"}); const drawChips = () => chips.replaceChildren(...CARD_LAYOUTS.map(([id,nm])=>el("button",{type:"button",class:d.layout===id?"on":"",text:nm,onclick:()=>{ d.layout = id; drawChips(); again(); }})));
     const lbl = el("div",{class:"note",style:"margin-top:6px"}), sws = el("div",{class:"vcsws"});
-    const drawSw = () => { sws.replaceChildren(...CARD_THEMES.map(t=>{ const b = el("button",{type:"button",class:"vcsw"+(d.theme===t.id?" on":""),"aria-label":t.name,"aria-pressed":String(d.theme===t.id),title:t.name,style:`background:linear-gradient(135deg,${t.dark} 50%,${t.accent} 50%)`,onclick:()=>{ d.theme = t.id; drawSw(); again(); }}); return b; })); lbl.textContent = cardTheme(d.theme).name; };
+    const swBtn = t => el("button",{type:"button",class:"vcsw"+(d.theme===t.id?" on":""),"aria-label":t.name,"aria-pressed":String(d.theme===t.id),title:t.name,style:`background:linear-gradient(135deg,${t.dark} 50%,${t.accent} 50%)`,onclick:()=>{ d.theme = t.id; drawSw(); again(); }});
+    const drawSw = () => { sws.replaceChildren(el("div",{class:"vcgrp",text:"App Looks"}), el("div",{class:"vcrow"},...CARD_APP_THEMES.map(swBtn)), el("div",{class:"vcgrp",text:"More Colours"}), el("div",{class:"vcrow"},...CARD_EXTRA.map(swBtn))); lbl.textContent = cardTheme(d.theme).name; };
     const fld = (label, key, ph, type) => { const i = el("input",{value:d[key]||"",placeholder:ph||"",type:type||"text",oninput:e=>{ d[key] = e.target.value; again(); }}); return field(label, i); };
     const prevName = el("input",{value:pv.name,oninput:e=>{ pv.name = e.target.value; again(); }}), prevTitle = el("input",{value:pv.title,oninput:e=>{ pv.title = e.target.value; again(); }});
     const draft = el("button",{type:"button",class:"btn",text:"Save Draft"}), fin = el("button",{type:"button",class:"btn primary",text:"Finalise This Card"});
