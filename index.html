@@ -2,7 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796894814">
+<meta name="dl-build" content="1796896138">
+<meta name="dl-version" content="1.1.0">
+<script>window.DL_VERSION="1.1.0";window.DL_BUILT="10 Dec 2026, 13:48";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1895,10 +1897,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const W=160, H=36, n=vals.length, lo=Math.min(0, ...vals), hi=Math.max(...vals, lo+1);
     const x=i=>n>1? 3+i*(W-6)/(n-1) : W/2, y=v=>H-3-(v-lo)/(hi-lo)*(H-6);
     const pts = vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    const col = n>1 && vals[n-1] < vals[n-2] ? "var(--bad)" : "var(--good)";
     let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(opts.label||"Trend")}">`;
     if (lo<0) s += `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
-    s += `<polyline points="${pts}" fill="none" stroke="var(--data)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
-    vals.forEach((v,i)=>{ s += `<circle cx="${x(i)}" cy="${y(v)}" r="${i===n-1?3.5:6}" fill="${i===n-1?"var(--data)":"transparent"}"><title>${esc((opts.labels||[])[i]||"")}: ${esc(opts.fmt?opts.fmt(v):String(v))}</title></circle>`; });
+    s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    vals.forEach((v,i)=>{ s += `<circle cx="${x(i)}" cy="${y(v)}" r="${i===n-1?3.5:6}" fill="${i===n-1?col:"transparent"}"><title>${esc((opts.labels||[])[i]||"")}: ${esc(opts.fmt?opts.fmt(v):String(v))}</title></circle>`; });
     return s + `</svg>`;
   }
   const KPI_ICONS = {

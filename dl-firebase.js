@@ -19,6 +19,7 @@
   }
   var css = [
     "#dlAuth{position:fixed;inset:0;z-index:100;background:var(--bg,#f6f7f9);font-family:var(--f-body,system-ui);display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;font-family:inherit}",
+    "#dlAuth .ver{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--muted,#5b6775);opacity:.85;pointer-events:none}",
     "#dlAuth .card{width:100%;max-width:380px;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ea);border-radius:18px;padding:28px 22px;box-shadow:0 10px 40px rgba(1,37,83,.10)}",
     "#dlAuth .logo{display:block;margin:0 auto 14px;width:84px;height:84px;border-radius:20px;background:#fff;object-fit:contain;padding:6px;box-sizing:border-box;border:1px solid var(--line,#e3e6ea)}",
     "#dlAuth h2{margin:0 0 4px;text-align:center;font-size:22px;color:var(--fg,#0d1b2a)}",
@@ -96,9 +97,10 @@
     var card = el("div", {"class":"card"});
     var src = logoSrc(); if (src) card.appendChild(el("img", {"class":"logo", src:src, alt:""}));
     build(card); box.appendChild(card);
+    if (verText()) box.appendChild(el("div", {"class":"ver", text:"DreamLifts · " + verText()}));
   }
   function hideScreen(){ if (box) box.hidden = true; }
-  function waiting(text){ screen(function(c){ c.appendChild(el("p", {"class":"spin", text:text})); }); }
+  function waiting(text){ screen(function(c){ c.appendChild(el("h2", {text:"DreamLifts"})); c.appendChild(el("p", {"class":"spin", text:text})); }); }
   function problem(title, text, retry){
     screen(function(c){
       c.appendChild(el("h2", {text:title}));
@@ -117,6 +119,7 @@
     if (/operation-not-allowed/.test(c)) return "Email login isn't switched on in Firebase yet (Authentication > Sign-in method).";
     return "Couldn't sign in. Try again.";
   }
+  function verText(){ return window.DL_VERSION ? "Version " + window.DL_VERSION + (window.DL_BUILT ? " · Updated " + window.DL_BUILT : "") : ""; }
   function loginForm(mode, note){
     // mode: "in" (sign in) | "new" (operator creates a password) | "reset"
     screen(function(c){
@@ -265,6 +268,7 @@
     var sheet = el("div", {id:"dlAcct", onclick:function(e){ if (e.target===sheet) closeAcct(); }}, [card]);
     card.appendChild(el("h3", {text:"Account"}));
     card.appendChild(el("div", {"class":"who", text: (me.name ? me.name + " · " : "") + me.email + " · " + ROLES[me.role] + (me.customer ? " · " + me.customer : "")}));
+    if (verText()) card.appendChild(el("div", {"class":"note", style:"margin:6px 0 10px;font-size:12.5px", text:"DreamLifts · " + verText()}));
     card.appendChild(el("div", {"class":"btns"}, [
       el("button", {type:"button", text:"Sign out", onclick:function(){ auth.signOut().then(function(){ location.reload(); }); }}),
       el("button", {type:"button", text:"Change password", onclick:function(){ auth.sendPasswordResetEmail(me.email).then(function(){ toast("Password link sent to " + me.email); }, function(e){ toast(authErr(e)); }); }}),
@@ -366,7 +370,7 @@
     r.onload = function(){
       var data; try { data = JSON.parse(r.result); } catch(_){ toast("That file isn't a DreamLifts data file."); return; }
       var writes = [];
-      COLLS.forEach(function(c){ var o = data && data[c]; if (o && typeof o==="object") Object.keys(o).forEach(function(id){ if (o[id] && typeof o[id]==="object") writes.push([c, id, o[id]]); }); });
+      COLLS.forEach(function(c){ if (c==="customerFollowups" || c==="customerFeedback") return; /* permanent records: never overwritten by an import */ var o = data && data[c]; if (o && typeof o==="object") Object.keys(o).forEach(function(id){ if (o[id] && typeof o[id]==="object") writes.push([c, id, o[id]]); }); });
       if (!writes.length){ toast("No DreamLifts records found in that file."); return; }
       if (!confirmImport(writes.length)) return;
       var chunks = [], i;
