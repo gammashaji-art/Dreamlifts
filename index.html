@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796924901">
-<meta name="dl-version" content="1.4.7">
-<script>window.DL_VERSION="1.4.7";window.DL_BUILT="10 Dec 2026, 21:48";</script>
+<meta name="dl-build" content="1796926548">
+<meta name="dl-version" content="1.4.8">
+<script>window.DL_VERSION="1.4.8";window.DL_BUILT="10 Dec 2026, 22:15";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5086,12 +5086,18 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const st = Object.assign({}, S.settings||{}); st.card = Object.assign({}, st.card||{}, patch);
     await put("config","settings", st); S.settings = st;
   }
+  // Android app: the phone's own save and WhatsApp functions. Browser: download link.
+  async function cardSaveBlob(blob, fname){
+    if (window.AndroidBridge && window.AndroidBridge.saveBase64){ window.AndroidBridge.saveBase64(fname, await blobToB64(blob)); return; }
+    const u = URL.createObjectURL(blob), a = el("a",{href:u,download:fname}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved");
+  }
   async function shareCard(d, p, toNumber){
     const blob = await cardPng(d, p), fname = `${(p.name||"DreamLifts").replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`;
     const text = [`${p.name}${p.title?` · ${p.title}`:""}`, d.company, (p.phone||d.phone)||"", d.email||""].filter(Boolean).join("\n");
+    if (window.AndroidBridge && window.AndroidBridge.shareImage){ window.AndroidBridge.shareImage(await blobToB64(blob), fname, toNumber ? phoneDigits(toNumber) : "", text); return "shared"; }
     try { const f = new File([blob], fname, {type:"image/png"}); if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text, title:`${d.company} Visiting Card`}); return "shared"; } } catch(ex){ if (ex && ex.name==="AbortError") return "cancelled"; }
     // No file sharing here: save the picture, and open WhatsApp with the details typed in
-    try { const u = URL.createObjectURL(blob), a = el("a",{href:u,download:fname}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } catch(_){}
+    try { await cardSaveBlob(blob, fname); } catch(_){}
     const num = toNumber ? phoneDigits(toNumber) : "";
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + "\n\n(Visiting card picture saved on your phone. Attach it here.)")}`, "_blank");
     return "fallback";
@@ -5170,7 +5176,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (shown){ const cv = el("canvas",{class:"vcprev vcthumb",width:CARD_W,height:CARD_H,role:"img","aria-label":"Card Preview"}); paintCard(cv,"front",shown,{name:myName()||"Akash",title:"Owner"}); kids.push(cv); }
     const differs = fin && draft && JSON.stringify(Object.assign({},fin)) !== JSON.stringify(Object.assign({},draft));
     kids.push(el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:shown?"Edit Design":"Design Visiting Card",onclick:openCardDesigner}),
-      shown ? el("button",{type:"button",class:"btn",text:"Save Both Sides For Print",onclick:async()=>{ try { const pe = cardPeople()[0], blob = await cardPng(shown, pe, true), u = URL.createObjectURL(blob), a = el("a",{href:u,download:"DreamLifts-Visiting-Card-Front-And-Back.png"}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved"); } catch(_){ toast("Couldn't save the picture"); } }}) : null));
+      shown ? el("button",{type:"button",class:"btn",text:"Save Both Sides For Print",onclick:async()=>{ try { const pe = cardPeople()[0], blob = await cardPng(shown, pe, true); await cardSaveBlob(blob, "DreamLifts-Visiting-Card-Front-And-Back.png"); } catch(_){ toast("Couldn't save the picture"); } }}) : null));
     if (differs) kids.push(el("p",{class:"note",style:"margin:0",text:"You have changes that are not finalised. Your team still gets the finalised card."}));
     if (fin){
       const rows = cardPeople().map(pe=>{
@@ -5194,7 +5200,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const f = cardFinal(); if (!f) return;
     const pe = cardPerson(myEmail(), {name:myName() || personName(myEmail()), title:""}), pair = cardPreviewPair(f, pe);
     const wa = el("button",{type:"button",class:"btn primary",text:"Share On WhatsApp",onclick:async()=>{ try { await shareCard(f, pe, ""); } catch(_){ toast("Couldn't share the card"); } }});
-    const save = el("button",{type:"button",class:"btn",text:"Save Picture",onclick:async()=>{ try { const blob = await cardPng(f, pe), u = URL.createObjectURL(blob), a = el("a",{href:u,download:`${pe.name.replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved"); } catch(_){ toast("Couldn't save the picture"); } }});
+    const save = el("button",{type:"button",class:"btn",text:"Save Picture",onclick:async()=>{ try { const blob = await cardPng(f, pe); await cardSaveBlob(blob, `${pe.name.replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`); } catch(_){ toast("Couldn't save the picture"); } }});
     sheet("My Visiting Card", el("div",{class:"vcbox"}, pair.b, el("div",{class:"actions"}, wa, save)));
     pair.repaint();
   }
