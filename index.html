@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796902380">
-<meta name="dl-version" content="1.2.4">
-<script>window.DL_VERSION="1.2.4";window.DL_BUILT="10 Dec 2026, 15:33";</script>
+<meta name="dl-build" content="1796904886">
+<meta name="dl-version" content="1.2.6">
+<script>window.DL_VERSION="1.2.6";window.DL_BUILT="10 Dec 2026, 16:14";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1166,8 +1166,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <h2>Operators <span class="note" id="opsCount"></span></h2>
         <div class="actions"><button class="btn primary writer" id="addOp">+ Add Operator</button></div>
       </div>
-      <div data-acc="empdet">
-      <div class="sechead"><h2>Employee Details</h2></div>
+      <div>
       <div class="opsum" id="opSum"></div>
       <div class="opgrid" id="opCards"></div>
       <p class="note">Salary and recurring costs are added automatically every month and split equally across active forklifts. Costs paid less often (yearly insurance, a two-year visa, an air ticket every two years) are spread evenly over the months they cover. Use "+ One-off" for overtime, advances, fines or anything that happens once.</p>
@@ -1193,7 +1192,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     <!-- FLEET -->
     <section id="v-fleet" data-view="fleet" hidden>
       <div style="display:grid;gap:22px">
-        <div data-acc="fleetdet">
+        <div>
           <div class="sechead"><h2>Fleet Details</h2><button class="btn primary writer" id="addMachine">+ Add Forklift</button></div>
           <div class="opgrid" id="machTbl"></div>
           <p class="note">Recurring vehicle costs are charged to that forklift automatically every month, so don't also log them as expenses. Enter the full amount paid and the months it covers. Your plan says no new forklift before Q1 2028; mark a machine inactive instead of deleting it so its history stays.</p>
@@ -2105,7 +2104,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         s += `<rect x="${x-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(0,y(0)-y(v))}" rx="2" fill="${cur?"var(--hl)":"var(--fg)"}" stroke="var(--fg)" stroke-width="${cur?1.3:0}" opacity="${cur?1:.88}"><title>${d} ${esc(monthName(m,true))}: ${v} job${v===1?"":"s"}</title></rect>`;
         s += `<text x="${x}" y="${y(v)-4}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--fg)" font-family="Arial, Helvetica, sans-serif">${v}</text>`;
       } else if (!fut) s += `<rect x="${x-bw/2}" y="${y(0)-2}" width="${bw}" height="2" rx="1" fill="var(--muted)" opacity=".5"/>`;
-      if (d===1 || d%5===0 || d===dim || cur) s += `<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="10" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?800:500}" font-family="Arial, Helvetica, sans-serif">${d}</text>`;
+      if (d===1 || d===dim || (d%5===0 && dim-d>=3) || (cur && dim-d>=3 && [1,2].every(k=>(d+k)%5 && (d-k)%5 && d-k>1))) s += `<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="10" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?800:500}" font-family="Arial, Helvetica, sans-serif">${d}</text>`;
     }
     s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
     $("#jobsTrend").innerHTML = s;
@@ -2148,7 +2147,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     }
     s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
     $("#jobsTrend").innerHTML = s;
-    $("#j6").setAttribute("aria-pressed", tab==="all"); $("#j12").setAttribute("aria-pressed", tab==="same");
+    $("#j6").setAttribute("aria-pressed", tab==="all"); $("#j12").setAttribute("aria-pressed", tab==="same"); $("#jd").setAttribute("aria-pressed","false");
     const ord = d => d+(d===1?"st":d===2?"nd":d===3?"rd":"th");
     $("#jobsH").textContent = tab==="all" ? "Jobs Per Month" : "Same Day Jobs By Month";
     $("#jobsLegend").textContent = tab==="all" ? "Total Jobs Each Month" : `Jobs From 1st To ${ord(dd)} Of Each Month`;
