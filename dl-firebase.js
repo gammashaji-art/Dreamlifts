@@ -54,29 +54,7 @@
     "#dlAcct .note{font-size:13px;color:var(--muted,#5b6775);margin:6px 0 0}",
     "#dlToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:120;background:#0d1b2a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}",
     ".brand{cursor:pointer}",
-    "#dlHello{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(120% 80% at 80% 0%,#1d6b4a 0%,transparent 55%),linear-gradient(160deg,#0f5e63,#06292c);transition:opacity .5s ease;cursor:pointer}",
-    "#dlHello.out{opacity:0;pointer-events:none}",
-    "#dlHello img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:dlPop .6s ease both}",
-    "#dlHello .hi{font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#c6f432;animation:dlUp .6s .15s ease both}",
-    "#dlHello .tag{font-size:30px;line-height:1.2;font-weight:800;max-width:320px;animation:dlUp .6s .3s ease both}",
-    "#dlHello .tag span{color:#c6f432}",
-    "@keyframes dlPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}",
-    "@keyframes dlUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}",
-    "@media(prefers-reduced-motion:reduce){#dlHello *{animation:none!important}}"
   ].join("\n");
-
-  // Welcome screen for the team (not customers), shown for a moment each time the app opens
-  function hello(role, name){
-    if (role==="customer") return;
-    var first = String(name||"").trim().split(/\s+/)[0];
-    var h = el("div", {id:"dlHello", role:"status"});
-    var src = logoSrc(); if (src) h.appendChild(el("img", {src:src, alt:""}));
-    h.appendChild(el("div", {"class":"hi", text: first ? "Welcome, " + first : "Welcome"}));
-    var t = el("div", {"class":"tag"}); t.appendChild(document.createTextNode("DreamLifts grows, ")); t.appendChild(el("span", {text:"you grow."})); h.appendChild(t);
-    document.body.appendChild(h);
-    var gone = false, go = function(){ if (gone) return; gone = true; h.className = "out"; setTimeout(function(){ h.remove(); }, 550); };
-    h.addEventListener("click", go); setTimeout(go, 2200);
-  }
 
   function toast(msg){
     var t = document.getElementById("dlToast"); if (t) t.remove();
@@ -91,16 +69,18 @@
 
   // ---------- login screen ----------
   var box;
-  function screen(build){
+  function screen(build, quiet){
     if (!box){ box = el("div", {id:"dlAuth"}); document.body.appendChild(box); }
     box.hidden = false; box.innerHTML = "";
     var card = el("div", {"class":"card"});
     var src = logoSrc(); if (src) card.appendChild(el("img", {"class":"logo", src:src, alt:""}));
     build(card); box.appendChild(card);
     if (verText()) box.appendChild(el("div", {"class":"ver", text:"DreamLifts · " + verText()}));
+    if (!quiet) splashReady();
   }
-  function hideScreen(){ if (box) box.hidden = true; }
-  function waiting(text){ screen(function(c){ c.appendChild(el("h2", {text:"DreamLifts"})); c.appendChild(el("p", {"class":"spin", text:text})); }); }
+  function splashReady(){ try { if (window.DLSplash) window.DLSplash.ready(); } catch(_){} }
+  function hideScreen(){ if (box) box.hidden = true; splashReady(); }
+  function waiting(text){ screen(function(c){ c.appendChild(el("h2", {text:"DreamLifts"})); c.appendChild(el("p", {"class":"spin", text:text})); }, true); }
   function problem(title, text, retry){
     screen(function(c){
       c.appendChild(el("h2", {text:title}));
@@ -416,7 +396,6 @@
         window.DL_NAME = me.name;
         window.DL_AUTH = {email:me.email, role:role, customer:me.customer, name:me.name, open:openAcct, signOut:function(){ return auth.signOut(); }};
         hideScreen();
-        try { hello(role, me.name); } catch(_){}
         var b = document.querySelector(".brand");
         if (b){ b.setAttribute("role","button"); b.setAttribute("tabindex","0"); b.setAttribute("title","Account: " + me.email); b.addEventListener("click", openAcct); b.addEventListener("keydown", function(e){ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); openAcct(); } }); }
         resolveReady();

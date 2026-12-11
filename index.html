@@ -2,13 +2,115 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1796983179">
-<meta name="dl-version" content="1.5.4">
-<script>window.DL_VERSION="1.5.4";window.DL_BUILT="11 Dec 2026, 13:59";</script>
+<meta name="dl-build" content="1797019785">
+<meta name="dl-version" content="1.7.2">
+<script>window.DL_VERSION="1.7.2";window.DL_BUILT="12 Dec 2026, 00:09";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<!-- DreamLifts opening screen: paints before anything else loads. Drawn by splash.fragment.html, injected by build.py -->
+<style id="dlsCss">
+@font-face{font-family:'DLPop';font-weight:700;font-display:block;src:url(data:font/woff;base64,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) format('woff')}
+@font-face{font-family:'DLPop';font-weight:500;font-display:block;src:url(data:font/woff;base64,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) format('woff')}
+#dlSplash{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#073b3f;--k:1;font-family:'DLPop',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#dlSplash.dls-gn{--bg:#073b3f;--d:#fff;--l:#c6f135;--w1:#fff;--w2:#c6f135;--bar:#c6f135;--tg:#d3e6e6;--glow:rgba(198,241,53,.45);--ring:#c6f135;background:#073b3f}
+#dlSplash .dls-bg{position:absolute;inset:0}
+#dlSplash.dls-gn .dls-bg{background:radial-gradient(75% 45% at 50% 34%,rgba(14,98,103,.9) 0%,transparent 70%),radial-gradient(90% 55% at 80% 0%,rgba(198,241,53,.12),transparent 60%),linear-gradient(180deg,#073b3f,#052a2d)}
+#dlSplash.dls-out{opacity:0;pointer-events:none;transition:opacity calc(.5s*var(--k)) ease-in}
+#dlSplash .dls-shk{position:absolute;inset:0}
+#dlSplash .dls-lock{position:absolute;left:0;right:0;top:50%;transform:translateY(-52%);display:flex;flex-direction:column;align-items:center}
+#dlSplash .dls-mark{width:150px;height:158px;display:block;overflow:visible}
+#dlSplash .dls-mark path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#dlSplash .dls-d{stroke:var(--d);stroke-width:9}
+#dlSplash .dls-l{stroke:var(--l);stroke-width:8}
+#dlSplash .dls-a1,#dlSplash .dls-a2{stroke:var(--l);stroke-width:6}
+#dlSplash .dls-wm{margin-top:22px;font-weight:700;color:var(--w1);font-size:clamp(36px,11.5vw,46px);line-height:1;white-space:nowrap;letter-spacing:.005em}
+#dlSplash .dls-wm span{display:inline-block;opacity:0}
+#dlSplash .dls-wm .dls-lf{color:var(--w2)}
+#dlSplash .dls-bar{width:64px;height:5px;border-radius:3px;background:var(--bar);margin:18px 0 16px;transform:scaleX(0)}
+#dlSplash .dls-tg{color:var(--tg);font-weight:500;font-size:clamp(14px,4.2vw,16px);letter-spacing:.03em;opacity:0;white-space:nowrap}
+#dlSplash .dls-glow{position:absolute;left:50%;top:50%;width:360px;height:360px;margin:-230px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 62%);opacity:0}
+#dlSplash .dls-ring{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-155px 0 0 -75px;border-radius:50%;border:2px solid var(--ring);opacity:0}
+#dlSplash.dls-play .dls-lock{animation:dlsPress calc(.5s*var(--k)) calc(2.75s*var(--k)) cubic-bezier(.3,0,.2,1) both}
+#dlSplash.dls-play .dls-d{animation:dlsDraw calc(.75s*var(--k)) calc(.2s*var(--k)) cubic-bezier(.5,0,.2,1) forwards}
+#dlSplash.dls-play .dls-l{animation:dlsDraw calc(.4s*var(--k)) calc(.85s*var(--k)) cubic-bezier(.5,0,.2,1) forwards}
+#dlSplash.dls-play .dls-a1{animation:dlsDraw calc(.28s*var(--k)) calc(1.2s*var(--k)) ease-out forwards}
+#dlSplash.dls-play .dls-a2{animation:dlsDraw calc(.2s*var(--k)) calc(1.45s*var(--k)) ease-out forwards}
+#dlSplash.dls-play .dls-wm span{animation:dlsLet calc(.5s*var(--k)) cubic-bezier(.3,1.25,.5,1) forwards;animation-delay:calc((1.65s + var(--i)*.04s)*var(--k))}
+#dlSplash.dls-play .dls-bar{animation:dlsBar calc(.4s*var(--k)) calc(2.05s*var(--k)) cubic-bezier(.3,1.2,.4,1) forwards}
+#dlSplash.dls-play .dls-tg{animation:dlsUp calc(.5s*var(--k)) calc(2.2s*var(--k)) ease-out forwards}
+#dlSplash.dls-play .dls-glow{animation:dlsGlow calc(.8s*var(--k)) calc(3s*var(--k)) ease-out forwards}
+#dlSplash.dls-play .dls-ring{animation:dlsRing calc(.9s*var(--k)) calc(3s*var(--k)) ease-out forwards}
+#dlSplash.dls-play .dls-shk{animation:dlsShake calc(.22s*var(--k)) calc(3s*var(--k)) linear both}
+@keyframes dlsDraw{to{stroke-dashoffset:0}}
+@keyframes dlsLet{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes dlsBar{to{transform:scaleX(1)}}
+@keyframes dlsUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dlsPress{0%{transform:translateY(-52%) scale(1)}35%{transform:translateY(-52%) scale(1.07)}62%{transform:translateY(-52%) scale(.97)}82%{transform:translateY(-52%) scale(1.012)}100%{transform:translateY(-52%) scale(1)}}
+@keyframes dlsGlow{0%{opacity:0;transform:scale(.5)}25%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@keyframes dlsRing{0%{opacity:.85;transform:scale(.9)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes dlsShake{0%{transform:translate(0,0)}25%{transform:translate(-2px,2px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){#dlSplash.dls-play *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<div id="dlSplash" class="dls-gn" role="img" aria-label="DreamLifts. Lifting Your Business Forward.">
+ <div class="dls-bg"></div>
+ <div class="dls-shk">
+  <div class="dls-glow"></div><div class="dls-ring"></div>
+  <div class="dls-lock">
+   <svg class="dls-mark" viewBox="18 14 72 80" aria-hidden="true"><g transform="translate(54 54) scale(.92) translate(-54 -54) translate(-0.5 0)">
+    <path class="dls-d" pathLength="1" d="M30 28 h18 a26 26 0 0 1 0 52 h-18z"/>
+    <path class="dls-l" pathLength="1" d="M44 42 V66 H62"/>
+    <path class="dls-a1" pathLength="1" d="M66 50 l12 -14"/>
+    <path class="dls-a2" pathLength="1" d="M70 35 h9 v9"/></g></svg>
+   <div class="dls-wm" id="dlsWm"></div><div class="dls-bar"></div>
+   <div class="dls-tg">Lifting Your Business Forward.</div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  var d=document, sp=d.getElementById("dlSplash"); if(!sp) return;
+  var B=window.AndroidBridge, native=!!(B && typeof B.isDark==="function");
+  var resume=false, dark=false, ready=false, done=false, k=1, t0=Date.now();
+  try{ resume=sessionStorage.getItem("dl_resume")==="1"; sessionStorage.removeItem("dl_resume"); }catch(e){}
+  try{ dark = native ? !!B.isDark() : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }catch(e){}
+  if(resume) k=.42;
+  sp.className = "dls-gn"; sp.style.setProperty("--k", k);
+  var wm=d.getElementById("dlsWm");
+  "DreamLifts".split("").forEach(function(c,i){ var s=d.createElement("span"); s.textContent=c; s.style.setProperty("--i",i); if(i>=5) s.className="dls-lf"; wm.appendChild(s); });
+  try{ if(B && B.setBars) B.setBars("#073b3f"); }catch(e){}
+  sp.classList.add("dls-play");
+  var MIN=4000*k, MAX=(window.__dlSplashMax||12000);
+  function end(){ if(done) return; done=true; sp.classList.add("dls-out"); setTimeout(function(){ try{ sp.remove(); }catch(e){} try{ d.dispatchEvent(new Event("dlsplashend")); }catch(e){} }, 500*k+80); }
+  function tryEnd(){ if(done) return; var el=Date.now()-t0; if((ready && el>=MIN) || el>MAX) end(); }
+  var iv=setInterval(function(){ if(done){ clearInterval(iv); return; } tryEnd(); }, 100);
+  window.DLSplash={ ready:function(){ ready=true; tryEnd(); }, skip:end };
+  sp.addEventListener("click", end);
+
+  // ---- Fresh open: coming back to the app after being away reloads it from the start ----
+  var FRESH=(window.__dlFreshMs>0?window.__dlFreshMs:8000), hiddenAt=0;
+  window.__dlNoFresh=0;
+  d.addEventListener("click", function(e){ var t=e.target; if(t && t.tagName==="INPUT" && t.type==="file") window.__dlNoFresh=Date.now()+180000; }, true);
+  // Half-filled forms are never thrown away: if the person has typed into a field that is still on screen, the page is kept
+  var typed=(typeof WeakSet==="function")?new WeakSet():null;
+  function mark(e){ var t=e.target; if(typed && e.isTrusted && t && t.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.id!=="dlEm" && t.id!=="dlPw") typed.add(t); }
+  d.addEventListener("input", mark, true); d.addEventListener("change", mark, true);
+  function dirty(){ if(!typed) return false; var l=d.querySelectorAll("input,textarea,select"); for(var i=0;i<l.length;i++){ var el=l[i]; if(typed.has(el) && el.isConnected && el.getClientRects().length) return true; } return false; }
+  window.__dlDirty=dirty;
+  function fresh(){ if(dirty()) return; try{ sessionStorage.setItem("dl_resume","1"); }catch(e){} location.reload(); }
+  d.addEventListener("visibilitychange", function(){
+    if(d.hidden){ hiddenAt=Date.now(); return; }
+    if(!hiddenAt) return; var away=Date.now()-hiddenAt; hiddenAt=0;
+    if(native) return;                       // the Android app does this itself
+    if(away<(window.__dlFreshMs>0?window.__dlFreshMs:FRESH)) return;
+    if(Date.now()<window.__dlNoFresh) return;
+    fresh();
+  });
+  window.addEventListener("pageshow", function(e){ if(e.persisted) fresh(); });
+})();
+</script>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -83,6 +185,35 @@ try { var _t = JSON.parse(localStorage.getItem("dl_theme")||"{}"); if (_t.v !== 
 :root[data-pal="corp"][data-theme="dark"]{--accent:#6f97ff;--accent-ink:#071233;--accent-soft:#17254d;--accent-strong:#a9c1ff;--hdr:#060e24;--hl:#8fb0ff;--fg:#e8eef4;--hdr-muted:#9aa8b6}
 .mark .lg{display:block;width:100%;height:100%}
 .mark{background:none;padding:0}
+/* WAVE1 */
+.w1tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.w1tiles.w1t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.w1t{background:var(--surface);border-radius:14px;padding:10px 10px 9px;display:grid;gap:1px;align-content:start;min-width:0}
+.w1t small{font-size:11px;color:var(--muted);line-height:1.25}
+.w1t b{font-size:15.5px;font-weight:700;color:var(--fg);white-space:nowrap}
+.w1t .w1s{font-size:11px;color:var(--muted)}
+.w1t.good b{color:var(--good)}.w1t.warn b{color:var(--warn)}.w1t.bad b{color:var(--bad)}
+@media (max-width:420px){.w1tiles.w1t4{grid-template-columns:repeat(2,minmax(0,1fr))}.w1t b{font-size:15px}}
+.w1box{background:var(--surface);border-radius:16px;overflow:hidden}
+.w1h{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.w1r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-bottom:1px solid var(--line)}
+.w1r:last-child{border-bottom:0}
+button.w1r{cursor:pointer}button.w1r:disabled{cursor:default;opacity:.85}
+button.w1r:not(:disabled):hover{background:var(--sunk)}
+button.w1r:focus-visible,.w1item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.w1r>span:first-child{flex:1;min-width:0;display:grid;gap:1px;font-weight:500}
+.w1r small{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.3}
+.w1r>b{font-weight:700;white-space:nowrap}
+.w1r.tot{background:var(--sunk)}.w1r.tot>b,.w1r.tot>span:first-child{font-weight:700}
+.w1go{font-style:normal;color:var(--muted);font-size:18px}
+.w1act{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.w1meter{height:10px;border-radius:6px;background:var(--sunk);overflow:hidden;margin:2px 0 0}
+.w1meter i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.w1item{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 4px;border-bottom:1px solid var(--line)}
+button.w1item{cursor:pointer}
+.w1item .l{flex:1;min-width:0;display:grid;gap:1px}.w1item small{font-size:12px;color:var(--muted);font-weight:400}
+.w1item b{font-weight:600}.w1item.void{opacity:.55;text-decoration:line-through}
+.w1bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 8px}.w1bar .pbar{grid-column:1/-1}
 .pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:600px){.pals{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pal{border:2px solid transparent;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
@@ -574,6 +705,7 @@ header.top{background:linear-gradient(160deg,rgba(255,255,255,.06),transparent 4
 .kpi .ki{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;flex:none;background:var(--accent-soft);color:var(--accent-strong)}
 .kpi .ki svg{width:16px;height:16px}
 .qa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.qa.qa6{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .qa[hidden]{display:none}
 .qab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 6px 12px;border-radius:20px;background:var(--surface);
   box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 24px -10px rgba(14,42,71,.14);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:transform .15s ease,box-shadow .15s ease;min-width:0}
@@ -1109,6 +1241,22 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <div class="sechead"><h2>Money Owed To You</h2><span class="note">All Months, Oldest First</span></div>
           <div class="tbl" id="recv"></div>
         </div>
+        <div class="owner-only" data-acc="cash" style="order:5">
+          <div class="sechead"><h2>Cash And Reserve</h2><span class="note" id="cashNote"></span></div>
+          <div id="cashBox"></div>
+        </div>
+        <div data-acc="enq" style="order:5">
+          <div class="sechead"><h2>Enquiries And Lost Demand</h2><span class="note" id="enqNote"></span></div>
+          <div id="enqBox"></div>
+        </div>
+        <div class="owner-only" data-acc="ret" style="order:6">
+          <div class="sechead"><h2>Customer Retention</h2><span class="note" id="retNote"></span></div>
+          <div id="retBox"></div>
+        </div>
+        <div class="owner-only" data-acc="dq" style="order:6">
+          <div class="sechead"><h2>Data Check</h2><span class="note" id="dqNote"></span></div>
+          <div id="dqBox"></div>
+        </div>
       </div>
     </section>
 
@@ -1358,7 +1506,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   const EXP_CATS = ["Fuel","Repairs & maintenance","Wages","Accommodation","Medical insurance","Air ticket","Insurance & registration","Transport / recovery","Parking & yard","Visa & labour","Other"];
 
   // ---------- state ----------
-  const S = {tasks:[], leads:[], orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, canWrite:true, db:null, downloads:null,
+  const S = {tasks:[], leads:[], orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, cash:[], cashSetup:null, enquiries:[], canWrite:true, db:null, downloads:null,
              view:"dashboard", month:thisMonth(), jobFilter:"month", tierFilter:null, catFilter:null};
 
   // ---------- helpers ----------
@@ -1598,7 +1746,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     exp:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
     task:'<path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9"/>',
     fork:'<path d="M5 20V7h5v13M10 11h4l2 4v5M18 3v17M18 8h3"/><circle cx="8" cy="20" r="1.5"/><circle cx="15" cy="20" r="1.5"/>',
-    wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L10 21l-3-3 9.5-9.5"/><path d="M14.5 6.5 17 9"/>'
+    wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L10 21l-3-3 9.5-9.5"/><path d="M14.5 6.5 17 9"/>',
+    enq:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.600-.8L3 21l1.900-5.400A8.400 8.400 0 1 1 21 11.500z"/><path d="M9 10h6M9 13.500h4"/>'
   };
   function qaBtn(key, label, sub, onclick, hot){
     const b = el("button",{type:"button",class:"qab"+(hot?" hot":""),onclick});
@@ -1618,8 +1767,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       qaBtn("cash","Collect", unpaid ? `${aed(owed)} due` : "All Paid", toJobs(true), unpaid>0),
       qaBtn("send","Invoices", unsent ? `${unsent} to send` : "All Sent", toJobs(true), unsent>0),
       ...(isSupR() ? [] : [qaBtn("exp","Expense", `${mExp} logged`, ()=>openExp())]),
+      ...((ROLE()==="owner"||isSupR()) ? [qaBtn("enq","Enquiry", `${enqMonth().length} logged`, ()=>openEnq())] : []),
       qaBtn("task","Tasks", `${nTask} open`, toggleTasks, nLate>0)
     );
+    $("#qa").classList.toggle("qa6", $("#qa").children.length > 5);
     $("#qa").hidden = !S.canWrite;
   }
   // Operators to expect jobs from today: anyone with a job in the last 30 days (owner: also the active Team list)
@@ -1888,6 +2039,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     renderCustomers({jobs: pj});
     $("#custNote").textContent = `${lbl} · By Amount Billed`;
     renderRecv(recv);
+    w1Render();
   }
   function renderDash(){
     if (isSupR()) return renderSupDash();
@@ -1956,6 +2108,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     renderOps(ms);
 
     renderRecv(recv);
+    w1Render();
   }
   function renderRecv(recv){
     const rt = $("#recv");
@@ -1970,6 +2123,383 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       }));
     }
   }
+
+
+  // =====================================================================
+  // 2027 WAVE 1: Data Check, Cash And Reserve, Customer Retention, Enquiries And Lost Demand
+  // Everything here is built from records the app already holds, plus three small new collections
+  // (cashLog, cashSetup, enquiries). Nothing here changes existing profit, collection or ageing figures.
+  // =====================================================================
+  const toFils = v => Math.round(num(v)*100);
+  const w1Chips = (items, value, onpick, cls) => {
+    const wrap = el("div",{class:"chips"+(cls?" "+cls:""),role:"radiogroup"});
+    const list = items.map(x=>Array.isArray(x)?x:[x,x]);
+    const paint = v => wrap.querySelectorAll(".chip2").forEach(b=>b.setAttribute("aria-checked", String(b.dataset.v===v)));
+    list.forEach(([v,l])=>wrap.append(el("button",{type:"button",class:"chip2",role:"radio","data-v":v,text:l,onclick:()=>{ paint(v); onpick(v); }})));
+    paint(value); return wrap;
+  };
+  const w1Tile = (label, value, tone, sub) => el("div",{class:"w1t"+(tone?" "+tone:"")}, el("small",{text:label}), el("b",{class:"num",text:value}), sub?el("span",{class:"w1s",text:sub}):null);
+  const w1Row = (label, value, opts={}) => el(opts.on?"button":"div",{type:opts.on?"button":null,class:"w1r"+(opts.cls?" "+opts.cls:""),onclick:opts.on}, el("span",{}, label, opts.sub?el("small",{text:opts.sub}):null), el("b",{class:"num",text:value}), opts.on?el("i",{class:"w1go","aria-hidden":"true",text:"›"}):null);
+  const w1Empty = (title, msg, ...kids) => el("div",{class:"empty",style:"padding:18px 8px"}, el("strong",{text:title}), msg, ...kids);
+  const pctTxt = v => v==null ? "N/A" : `${Math.round(v*100)}%`;
+  const fmtFils = f => aed(f/100);
+
+  // ---------------------------------------------------------------- CASH AND RESERVE
+  // Cash moves on the date money moved: a paid job counts on its paid date, a logged expense on its expense date.
+  // Everything else (loan payments, salaries paid, owner money, reserve moves) is entered by hand and never deleted, only voided.
+  const CASH_IN = [["Other Customer Receipt","operating"],["Customer Deposit (Refundable)","operating"],["Other Income","operating"],["Owner Contribution","financing"],["Loan Received","financing"],["Asset Sale","investing"]];
+  const CASH_OUT = [["Salaries Paid","operating"],["Rent And Utilities","operating"],["Deposit Refund","operating"],["Loan Principal","financing"],["Loan Interest","financing"],["Owner Withdrawal","financing"],["Asset Purchase","investing"],["Other Payment","operating"]];
+  function cashSetup(){ const s = S.cashSetup || {}; return {ok:!!s.openDate, openDate:s.openDate||"", open:s.openFils|0, resOpen:s.reserveOpenFils|0, target:(s.reserveTargetFils==null?2000000:s.reserveTargetFils|0), by:s.reserveBy||"2027-12"}; }
+  function cashEvents(){
+    const su = cashSetup(); if (!su.ok) return [];
+    const od = su.openDate, mul = 1 + num(settings().vat)/100, out = [];
+    for (const j of S.jobs){ if (j.paid && j.paidDate && j.paidDate >= od){ const f = Math.round(jobAmount(j)*mul*100); if (f>0) out.push({date:j.paidDate, f, dir:1, res:0, kind:"job", cat:"Customer Receipts", bucket:"operating", j}); } }
+    for (const e of S.expenses){ if (e.date && e.date >= od && num(e.amount)>0) out.push({date:e.date, f:Math.round(num(e.amount)*100), dir:-1, res:0, kind:"exp", cat:e.category||"Other", bucket:"operating", e}); }
+    for (const c of (S.cash||[])){
+      if (c.voided || !c.date || c.date < od) continue; const f = c.amountFils|0; if (f<=0) continue;
+      const base = {date:c.date, f, kind:"man", cat:c.category||"", bucket:c.bucket||"operating", c};
+      if (c.type==="in") out.push(Object.assign(base,{dir:1,res:0}));
+      else if (c.type==="out") out.push(Object.assign(base,{dir:-1,res:0}));
+      else if (c.type==="toReserve") out.push(Object.assign(base,{dir:0,res:1,cat:"To Reserve"}));
+      else if (c.type==="fromReserve") out.push(Object.assign(base,{dir:0,res:-1,cat:"From Reserve"}));
+    }
+    return out;
+  }
+  function cashAt(evs, su, before){ let cash = su.open, res = su.resOpen; for (const x of evs){ if (x.date < before){ cash += x.dir*x.f; res += x.res*x.f; } } return {cash, res}; }
+  function cashMonth(evs, su, m){
+    const a = m+"-01", b = shiftMonth(m,1)+"-01", op = cashAt(evs, su, a), cl = cashAt(evs, su, b), inM = evs.filter(x=>x.date>=a && x.date<b);
+    return {op, cl, inM};
+  }
+  function cashPaidNoDate(){ return S.jobs.filter(j=>j.paid && !j.paidDate); }
+  function renderCash(){
+    const host = $("#cashBox"); if (!host) return;
+    const note = $("#cashNote"), su = cashSetup();
+    if (!su.ok){
+      note.textContent = "Not Set Up";
+      host.replaceChildren(w1Empty("Start Tracking Your Cash", "Enter the money the business holds on the day you start. From then on, paid jobs and logged expenses flow in on the date the money actually moved.",
+        el("div",{style:"margin-top:10px"}, el("button",{type:"button",class:"btn primary",text:"Set Up Cash Tracking",disabled:!S.canWrite,onclick:()=>openCashSetup()}))));
+      return;
+    }
+    const m = S.month, evs = cashEvents(), odm = su.openDate.slice(0,7);
+    note.textContent = `${monthName(m,true)} · Tracking From ${fmtDate(su.openDate)}`;
+    const act = el("div",{class:"w1act"},
+      el("button",{type:"button",class:"btn small primary writer",text:"+ Money In",disabled:!S.canWrite,onclick:()=>openCashEntry("in")}),
+      el("button",{type:"button",class:"btn small writer",text:"+ Money Out",disabled:!S.canWrite,onclick:()=>openCashEntry("out")}),
+      el("button",{type:"button",class:"btn small writer",text:"To Reserve",disabled:!S.canWrite,onclick:()=>openCashEntry("toReserve")}),
+      el("button",{type:"button",class:"btn small writer",text:"From Reserve",disabled:!S.canWrite,onclick:()=>openCashEntry("fromReserve")}),
+      el("button",{type:"button",class:"btn small",text:"Setup",onclick:()=>openCashSetup()}));
+    if (m < odm){
+      host.replaceChildren(act, w1Empty("Before Tracking Started", `Cash tracking begins on ${fmtDate(su.openDate)} ${su.openDate.slice(0,4)}. Pick that month or a later one.`));
+      return;
+    }
+    const cm = cashMonth(evs, su, m), now = cashAt(evs, su, "9999-12-31"), tgt = su.target, rbal = now.res;
+    const sum = (f) => cm.inM.filter(f).reduce((s,x)=>s+x.f,0);
+    const jobIn = sum(x=>x.kind==="job"), jobOld = cm.inM.filter(x=>x.kind==="job" && (x.j.date||"").slice(0,7) < m).reduce((s,x)=>s+x.f,0);
+    const manIn = sum(x=>x.kind==="man" && x.dir>0), expOut = sum(x=>x.kind==="exp"), manOut = sum(x=>x.kind==="man" && x.dir<0);
+    const manOutB = b => sum(x=>x.kind==="man" && x.dir<0 && x.bucket===b);
+    const netChange = cm.cl.cash - cm.op.cash, resM = cm.cl.res;
+    const avail = cm.cl.cash - resM;
+    // reserve plan: remaining gap spread over the months left up to the deadline (from this month)
+    const gap = Math.max(0, tgt - rbal), monthsLeft = Math.max(0, monthDiff(thisMonth(), su.by) + 1), perMonth = monthsLeft ? gap/monthsLeft : null;
+    const pctRes = tgt ? Math.min(1, rbal/tgt) : 0;
+    const tiles = el("div",{class:"w1tiles"}, w1Tile(`Closing Cash · ${monthName(m,true)}`, fmtFils(cm.cl.cash), cm.cl.cash<0?"bad":null), w1Tile("Reserve Set Aside", fmtFils(resM), null, tgt?`${Math.round(resM/tgt*100)}% Of ${fmtFils(tgt)}`:null), w1Tile("Available Cash", fmtFils(avail), avail<0?"bad":null, "After Reserve"));
+    const meter = el("div",{class:"w1box",style:"padding:12px;margin:0 0 12px"},
+      el("div",{class:"w1h",text:`Reserve Goal ${fmtFils(tgt)} By ${monthName(su.by)}`}),
+      el("div",{class:"w1meter",role:"progressbar","aria-valuenow":String(Math.round(pctRes*100)),"aria-valuemin":"0","aria-valuemax":"100"}, el("i",{style:`width:${Math.round(pctRes*100)}%`})),
+      el("div",{class:"sub",style:"margin-top:6px",text: gap<=0 ? "Reserve goal reached. Keep it ring-fenced." : monthsLeft ? `${fmtFils(gap)} still to set aside. About ${fmtFils(perMonth)} a month over the ${monthsLeft} month${monthsLeft===1?"":"s"} left.` : `Deadline passed with ${fmtFils(gap)} still to set aside.`}));
+    const bridge = el("div",{class:"w1box"},
+      w1Row("Opening Cash", fmtFils(cm.op.cash), {cls:"tot"}),
+      w1Row("Customer Receipts", fmtFils(jobIn), {sub: jobIn ? `${fmtFils(jobOld)} was for jobs of earlier months` : "Paid jobs, by the date they were paid"}),
+      w1Row("Other Money In", fmtFils(manIn), {on:()=>openCashList(m,"in"), sub:"Entered by hand"}),
+      w1Row("Logged Expenses", "−"+fmtFils(expOut), {sub:"Expenses, by the date entered"}),
+      w1Row("Operating Payments", "−"+fmtFils(manOutB("operating")), {on:()=>openCashList(m,"out"), sub:"Salaries paid and similar"}),
+      w1Row("Loan And Owner Payments", "−"+fmtFils(manOutB("financing")), {on:()=>openCashList(m,"out"), sub:"Loan principal and interest, owner withdrawals"}),
+      w1Row("Asset Purchases", "−"+fmtFils(manOutB("investing")), {on:()=>openCashList(m,"out")}),
+      w1Row("Closing Cash", fmtFils(cm.cl.cash), {cls:"tot"}),
+      w1Row("Net Change", (netChange<0?"−":"+")+fmtFils(Math.abs(netChange)), {sub: netChange<0 ? "More went out than came in" : "More came in than went out"}));
+    // six month trend
+    const months = []; for (let i=5;i>=0;i--) months.push(shiftMonth(m,-i));
+    const trend = months.map(x=>{ if (x < odm) return null; const c = cashMonth(evs, su, x), r = c.inM.filter(y=>y.dir>0).reduce((s,y)=>s+y.f,0), p = c.inM.filter(y=>y.dir<0).reduce((s,y)=>s+y.f,0); return {x, r, p, cl:c.cl.cash, res:c.cl.res}; });
+    const have = trend.filter(Boolean);
+    let chart = null;
+    if (have.length){
+      const W=640,H=190,L=44,R=10,T=14,B=44, hi = Math.max(1000, ...have.map(t=>Math.max(t.r,t.p)/100)), ticks = niceTicks(0, hi, 4), top = Math.max(hi, ticks[ticks.length-1]);
+      const y = v => T + (top-v)/top*(H-T-B), step = (W-L-R)/months.length, bw = Math.min(24, step*0.3);
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cash in and out for the last 6 months">`;
+      for (const tv of ticks){ s += `<line x1="${L}" x2="${W-R}" y1="${y(tv)}" y2="${y(tv)}" stroke="var(--line)"/><text x="${L-6}" y="${y(tv)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${esc(k(tv))}</text>`; }
+      months.forEach((x,i)=>{ const t = trend[i], cx = L+step*i+step/2, cur = x===m;
+        s += `<text x="${cx}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="${cur?"var(--fg)":"var(--muted)"}" font-weight="${cur?600:400}">${esc(monthName(x,true))}</text>`;
+        if (!t) return;
+        s += `<rect x="${cx-bw-1}" y="${y(t.r/100)}" width="${bw}" height="${Math.max(0,y(0)-y(t.r/100))}" rx="2" fill="var(--data)" opacity="${cur?1:.6}"><title>${esc(monthName(x))} in: ${esc(fmtFils(t.r))}</title></rect>`;
+        s += `<rect x="${cx+1}" y="${y(t.p/100)}" width="${bw}" height="${Math.max(0,y(0)-y(t.p/100))}" rx="2" fill="var(--muted)" opacity="${cur?1:.6}"><title>${esc(monthName(x))} out: ${esc(fmtFils(t.p))}</title></rect>`;
+        s += `<text x="${cx}" y="${H-B+31}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="${t.cl<0?"var(--bad)":"var(--muted)"}">${esc(k(t.cl/100))}</text>`; });
+      s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/></svg>`;
+      chart = el("div",{class:"chartbox"}, (()=>{ const d = el("div"); d.innerHTML = s; return d; })(), el("div",{class:"legend"}, el("span",{style:"--c:var(--data)",text:"Money In"}), el("span",{style:"--c:var(--muted)",text:"Money Out"}), el("span",{style:"--c:transparent",text:"Number Under Month = Closing Cash"})));
+    }
+    const nd = cashPaidNoDate().length;
+    const warn = nd ? el("p",{class:"note",style:"margin:8px 0 0;color:var(--warn)",text:`${nd} paid job${nd===1?" has":"s have"} no paid date and ${nd===1?"is":"are"} left out of cash. See Data Check.`}) : null;
+    host.replaceChildren(act, tiles, meter, bridge, chart, warn,
+      el("p",{class:"note",style:"margin:8px 0 0",text:"Salaries and recurring costs are counted in profit automatically. Enter the cash actually paid as Money Out so the balance is right. Loan principal is cash out but is never charged as an expense."}));
+  }
+  function openCashSetup(){
+    const su = cashSetup(), isNew = !su.ok;
+    const f = {
+      date: el("input",{type:"date",value:su.openDate||todayISO()}),
+      open: el("input",{type:"number",inputmode:"decimal",step:"0.01",value:isNew?"":String(su.open/100),placeholder:"AED"}),
+      resOpen: el("input",{type:"number",inputmode:"decimal",step:"0.01",value:String(su.resOpen/100),placeholder:"AED"}),
+      target: el("input",{type:"number",inputmode:"decimal",step:"100",value:String(su.target/100),placeholder:"AED"}),
+      by: el("input",{type:"month",value:su.by})
+    };
+    const err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"},
+      el("p",{class:"note",style:"margin:0",text:"Cash is counted from the start date. Paid jobs and expenses dated before it are ignored. Use the money the business holds that day, in cash and bank together."}),
+      el("div",{class:"grid2"}, field("Tracking Starts", f.date), field("Opening Cash (AED)", f.open)),
+      el("div",{class:"grid2"}, field("Reserve Already Set Aside", f.resOpen), field("Reserve Goal (AED)", f.target)),
+      field("Reserve Deadline", f.by), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:isNew?"Start Tracking":"Save Changes",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if (!f.date.value){ err.textContent = "Choose the start date."; return; }
+      if (f.open.value===""){ err.textContent = "Enter the opening cash, even if it is zero."; return; }
+      if (num(f.resOpen.value) > num(f.open.value)){ err.textContent = "The reserve cannot be more than the opening cash."; return; }
+      try { await put("cashSetup","main",{openDate:f.date.value, openFils:toFils(f.open.value), reserveOpenFils:toFils(f.resOpen.value), reserveTargetFils:toFils(f.target.value), reserveBy:f.by.value||"2027-12", updatedAt:new Date().toISOString(), updatedBy:myEmail()}); close(); toast("Cash Tracking Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); }
+    });
+    const close = sheet(isNew?"Set Up Cash Tracking":"Cash Settings", form);
+  }
+  function openCashEntry(type){
+    const su = cashSetup(); if (!su.ok){ openCashSetup(); return; }
+    const isRes = type==="toReserve" || type==="fromReserve";
+    const cats = type==="in" ? CASH_IN : type==="out" ? CASH_OUT : [];
+    const st = {cat: cats[0] ? cats[0][0] : ""};
+    const title = {in:"Money In", out:"Money Out", toReserve:"Move To Reserve", fromReserve:"Take From Reserve"}[type];
+    const date = el("input",{type:"date",value:todayISO(),min:su.openDate,max:todayISO()});
+    const amt = el("input",{type:"number",inputmode:"decimal",min:"0",step:"0.01",placeholder:"AED"});
+    const note = el("input",{placeholder: type==="fromReserve" ? "Why is it needed? (Required)" : "Optional"});
+    const hint = el("div",{class:"sub"});
+    const hints = {"Salaries Paid":"Salaries are already counted in profit. Record the cash paid here. Do not also log it as an expense.","Loan Principal":"Principal reduces cash but is not a cost. Only the interest is a cost to the business.","Owner Withdrawal":"Money you took out. It is not an expense.","Owner Contribution":"Your own money put into the business. It is not income.","Customer Deposit (Refundable)":"A deposit is held for the customer. It is not earned revenue."};
+    const catBox = cats.length ? el("div",{class:"field-like"}, el("span",{class:"label",text:"What Was It?"}), w1Chips(cats.map(c=>c[0]), st.cat, v=>{ st.cat=v; hint.textContent = hints[v]||""; })) : null;
+    hint.textContent = hints[st.cat]||"";
+    const err = el("div",{class:"err",role:"alert"});
+    const res = cashAt(cashEvents(), su, "9999-12-31");
+    const form = el("form",{style:"display:grid;gap:12px"},
+      isRes ? el("p",{class:"note",style:"margin:0",text: type==="toReserve" ? "Moving cash to the reserve does not change profit or total cash. It only ring-fences money." : `Reserve balance now ${fmtFils(res.res)}. A withdrawal needs a reason and does not change profit.`}) : null,
+      el("div",{class:"grid2"}, field("Date", date), field("Amount (AED)", amt)), catBox, catBox?hint:null, field("Note", note), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Entry",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const f = toFils(amt.value);
+      if (!(f>0)){ err.textContent = "Enter an amount above zero."; return; }
+      if (!date.value || date.value < su.openDate){ err.textContent = `The date cannot be before tracking started (${fmtDate(su.openDate)}).`; return; }
+      if (date.value > todayISO()){ err.textContent = "The date cannot be in the future."; return; }
+      if (type==="fromReserve"){ if (!note.value.trim()){ err.textContent = "Say why the reserve is being used."; return; } if (f > res.res){ err.textContent = `The reserve only holds ${fmtFils(res.res)}.`; return; } }
+      if (type==="toReserve"){ const a = cashAt(cashEvents(), su, "9999-12-31"); if (f > a.cash - a.res){ err.textContent = "That is more than the available cash."; return; } }
+      const bucket = cats.find(c=>c[0]===st.cat)?.[1] || "operating";
+      try { await put("cashLog", null, {type, date:date.value, amountFils:f, category: isRes ? (type==="toReserve"?"To Reserve":"From Reserve") : st.cat, bucket: isRes?"financing":bucket, note:note.value.trim()}); close(); toast("Entry Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); }
+    });
+    const close = sheet(title, form);
+  }
+  function openCashList(m, dir){
+    const a = m+"-01", b = shiftMonth(m,1)+"-01";
+    const list = (S.cash||[]).filter(c=>c.date>=a && c.date<b && (dir==="in" ? c.type==="in" : c.type==="out")).sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+    const body = el("div",{}, ...(list.length ? list.map(c=>cashRow(c, ()=>close())) : [w1Empty("Nothing Entered", "Entries made by hand for this month show here.")]));
+    const close = sheet(dir==="in" ? "Other Money In" : "Money Out By Hand", body);
+  }
+  function cashRow(c, after){
+    const sign = (c.type==="in"||c.type==="fromReserve") ? "+" : (c.type==="out"||c.type==="toReserve") ? "−" : "";
+    return el("button",{type:"button",class:"w1item"+(c.voided?" void":""),onclick:()=>{ after&&after(); openCashDetail(c); }},
+      el("span",{class:"l"}, el("b",{text:`${c.category||c.type}${c.voided?" (Voided)":""}`}), el("small",{text:[fmtDate(c.date), c.note].filter(Boolean).join(" · ")})),
+      el("span",{class:"num",text:`${sign}${fmtFils(c.amountFils|0)}`}));
+  }
+  function openCashDetail(c){
+    const reason = el("input",{placeholder:"Why is this being voided? (Required)"});
+    const err = el("div",{class:"err",role:"alert"});
+    const kids = [el("div",{class:"w1box"}, w1Row("Type", {in:"Money In",out:"Money Out",toReserve:"To Reserve",fromReserve:"From Reserve"}[c.type]||c.type), w1Row("Category", c.category||""), w1Row("Date", `${fmtDate(c.date)} ${(c.date||"").slice(0,4)}`), w1Row("Amount", fmtFils(c.amountFils|0)), c.note?w1Row("Note", c.note):null)];
+    if (c.voided) kids.push(el("p",{class:"note",text:`Voided${c.voidReason?`: ${c.voidReason}`:""}. Voided entries stay on record and are not counted.`}));
+    else if (S.canWrite) kids.push(field("Void This Entry", reason), err, el("button",{type:"button",class:"btn danger",text:"Void Entry",onclick:async()=>{
+      if (!reason.value.trim()){ err.textContent = "Give a reason first."; return; }
+      try { await S.db.collection("cashLog").doc(c.id).update({voided:true, voidReason:reason.value.trim(), voidedAt:new Date().toISOString(), voidedBy:myEmail()}); close(); toast("Entry Voided"); }
+      catch(ex){ err.textContent = writeErr(ex); } }}));
+    addCreated(kids[0], c);
+    const close = sheet("Cash Entry", el("div",{style:"display:grid;gap:12px"}, ...kids));
+  }
+
+  // ---------------------------------------------------------------- CUSTOMER RETENTION
+  function retData(){
+    const cur = thisMonth(); let M = S.month, closedNote = "";
+    if (M >= cur){ M = shiftMonth(cur,-1); closedNote = `${monthName(S.month)} is still open, so the last closed month is shown.`; }
+    const P = shiftMonth(M,-1), known = new Set(S.customers.map(c=>c.id));
+    const kfn = j => (j.customerId && known.has(j.customerId)) ? j.customerId : (ciKey(j.customer) ? "name:"+ciKey(j.customer) : "");
+    const nameOf = new Map(), pr = new Map(), cu = new Map(), before = new Set(), last = new Map(); let noCust = 0;
+    for (const j of S.jobs){
+      const d = j.date||""; if (!d) continue; const key = kfn(j);
+      if (!key){ if (d.startsWith(M)||d.startsWith(P)) noCust++; continue; }
+      if (!nameOf.has(key)) nameOf.set(key, (S.customers.find(c=>c.id===key)||{}).name || j.customer);
+      const a = jobAmount(j);
+      if (d.startsWith(M)) cu.set(key,(cu.get(key)||0)+a); else if (d.startsWith(P)) pr.set(key,(pr.get(key)||0)+a); else if (d < P+"-01") before.add(key);
+      if (!last.has(key) || d > last.get(key)) last.set(key, d);
+    }
+    const G = {retained:[],newc:[],react:[],exp:[],con:[],lost:[],same:[]};
+    const item = (key,p,c) => ({key, name:nameOf.get(key), p, c, last:last.get(key)});
+    let prior = 0, priorN = 0, current = 0;
+    for (const [key,p] of pr){ if (!(p>0)) continue; prior += p; priorN++; const c = cu.get(key)||0;
+      if (c<=0) G.lost.push(item(key,p,0)); else { G.retained.push(item(key,p,c)); if (c>p) G.exp.push(item(key,p,c)); else if (c<p) G.con.push(item(key,p,c)); else G.same.push(item(key,p,c)); } }
+    for (const [key,c] of cu){ if (!(c>0)) continue; current += c; if (!(pr.get(key)>0)){ (before.has(key) ? G.react : G.newc).push(item(key,0,c)); } }
+    const s = (arr,f) => arr.reduce((t,x)=>t+f(x),0);
+    const v = {prior, priorN, current, newV:s(G.newc,x=>x.c), reactV:s(G.react,x=>x.c), expV:s(G.exp,x=>x.c-x.p), conV:s(G.con,x=>x.p-x.c), lostV:s(G.lost,x=>x.p)};
+    v.bridge = prior + v.newV + v.reactV + v.expV - v.conV - v.lostV;
+    v.ok = Math.abs(v.bridge - current) < 0.01;
+    v.custRet = priorN ? G.retained.length/priorN : null;
+    v.grr = prior>0 ? (prior - v.lostV - v.conV)/prior : null;
+    v.nrr = prior>0 ? (prior - v.lostV - v.conV + v.expV)/prior : null;
+    return {M, P, G, v, noCust, closedNote};
+  }
+  function openRetList(title, items, kind, d){
+    const rows = items.slice().sort((a,b)=>Math.max(b.p,b.c)-Math.max(a.p,a.c)).map(x=>{
+      const sub = kind==="lost" ? `${monthName(d.P,true)} ${aed(x.p)}${x.last?` · last job ${fmtDate(x.last)}`:""}` : kind==="new"||kind==="react" ? `${monthName(d.M,true)} ${aed(x.c)}${x.last?` · last job ${fmtDate(x.last)}`:""}` : `${monthName(d.P,true)} ${aed(x.p)} → ${monthName(d.M,true)} ${aed(x.c)}`;
+      const amt = kind==="exp" ? "+"+aed(x.c-x.p) : kind==="con" ? "−"+aed(x.p-x.c) : kind==="lost" ? "−"+aed(x.p) : aed(x.c);
+      return el("button",{type:"button",class:"w1item",onclick:()=>{ close(); openCustomer(x.name); }}, el("span",{class:"l"}, el("b",{text:x.name||"No customer"}), el("small",{text:sub})), el("span",{class:"num",text:amt}));
+    });
+    const close = sheet(title, el("div",{}, ...(rows.length ? rows : [w1Empty("None", "No customers in this group.")])));
+  }
+  function renderRet(){
+    const host = $("#retBox"); if (!host) return;
+    const d = retData(), v = d.v, note = $("#retNote");
+    note.textContent = `${monthName(d.M,true)} Against ${monthName(d.P,true)}`;
+    if (!v.priorN){ host.replaceChildren(w1Empty("Not Enough History Yet", `No customers were billed in ${monthName(d.P)}, so there is nothing to compare ${monthName(d.M)} with.`)); return; }
+    const G = d.G, mk = (lbl, val, kind, items, sub, sign, cls) => w1Row(lbl, (sign||"")+aed(val), {on:()=>openRetList(lbl, items, kind, d), sub:`${items.length} customer${items.length===1?"":"s"}${sub?" · "+sub:""}`, cls});
+    host.replaceChildren(
+      d.closedNote ? el("p",{class:"note",style:"margin:0 0 8px",text:d.closedNote}) : null,
+      el("div",{class:"w1tiles"}, w1Tile("Customers Retained", pctTxt(v.custRet), v.custRet<0.7?"bad":v.custRet<0.85?"warn":"good", `${G.retained.length} Of ${v.priorN}`), w1Tile("Gross Revenue Retention", pctTxt(v.grr), v.grr<0.8?"bad":v.grr<0.9?"warn":"good", "Without Growth"), w1Tile("Net Revenue Retention", pctTxt(v.nrr), v.nrr<0.9?"bad":v.nrr<1?"warn":"good", "With Growth")),
+      el("div",{class:"w1box"},
+        w1Row(`${monthName(d.P)} Revenue`, aed(v.prior), {cls:"tot", sub:`${v.priorN} customer${v.priorN===1?"":"s"} billed`}),
+        mk("New Customers", v.newV, "new", G.newc, "First job this month", "+"),
+        mk("Came Back", v.reactV, "react", G.react, "Billed before, quiet last month", "+"),
+        mk("Spending More", v.expV, "exp", G.exp, "Retained, higher than last month", "+"),
+        mk("Spending Less", v.conV, "con", G.con, "Retained, lower than last month", "−"),
+        mk("Did Not Return", v.lostV, "lost", G.lost, "Billed last month, nothing this month", "−"),
+        w1Row(`${monthName(d.M)} Revenue`, aed(v.current), {cls:"tot", sub: v.ok ? "Bridge adds up exactly" : "Bridge does not match. Check Data Check."})),
+      el("p",{class:"note",style:"margin:8px 0 0",text:"Gross retention counts only losses and reductions. Net retention adds growth from existing customers. New and returning customers are shown but not counted in either. A customer who hires every other month is not lost, so check before calling."}),
+      d.noCust ? el("p",{class:"note",style:"margin:6px 0 0;color:var(--warn)",text:`${d.noCust} job${d.noCust===1?" has":"s have"} no customer name and ${d.noCust===1?"is":"are"} left out.`}) : null);
+  }
+
+  // ---------------------------------------------------------------- ENQUIRIES AND LOST DEMAND
+  const ENQ_CAPS = ["3 Ton","7 Ton","Other"], ENQ_REASONS = ["Machine Busy","Price","Location","Customer Cancelled","Technical Issue","Other"];
+  const ENQ_ST = {accepted:"Accepted", lost:"Cannot Serve", pending:"Pending"};
+  const enqMonth = () => (S.enquiries||[]).filter(e=>(e.date||"").startsWith(S.month));
+  function openEnq(e, preset){
+    const isNew = !e || !e.id;
+    e = Object.assign({date:todayISO(), capacity:"3 Ton", status:"accepted", reason:"", value:"", customer:"", note:""}, preset||{}, e||{});
+    const can = S.canWrite && (ROLE()==="owner" || isNew || e.createdBy===myEmail());
+    const st = {capacity:e.capacity, status:e.status, reason:e.reason};
+    const date = el("input",{type:"date",value:e.date,max:todayISO()});
+    const cust = el("input",{value:e.customer||"",placeholder:"Company Name (Optional)",list:"enqNames",autocomplete:"off"});
+    const dl = el("datalist",{id:"enqNames"}, ...names("customers").map(n=>el("option",{value:n})));
+    const val = el("input",{type:"number",inputmode:"decimal",min:"0",step:"1",value:e.value===""||e.value==null?"":String(e.value),placeholder:"AED (Optional)"});
+    const note = el("input",{value:e.note||"",placeholder:"Optional"});
+    const reasonBox = el("div",{class:"field-like"}, el("span",{class:"label",text:"Why Not?"}), w1Chips(ENQ_REASONS, st.reason, v=>st.reason=v));
+    reasonBox.hidden = st.status!=="lost";
+    const err = el("div",{class:"err",role:"alert"});
+    const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save Enquiry":"Save Changes",disabled:!can});
+    const actions = el("div",{class:"actions"}, save);
+    if (!isNew && ROLE()==="owner" && S.canWrite){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("enquiries", e.id); close(); toast("Enquiry Deleted"); }); actions.append(del); }
+    const form = el("form",{style:"display:grid;gap:12px"},
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Machine Asked For"}), w1Chips(ENQ_CAPS, st.capacity, v=>st.capacity=v)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Outcome"}), w1Chips(Object.entries(ENQ_ST), st.status, v=>{ st.status=v; reasonBox.hidden = v!=="lost"; })),
+      reasonBox,
+      el("div",{class:"grid2"}, field("Date", date), field("Value (AED)", val)),
+      field("Customer", cust), dl, field("Note", note), err, actions);
+    if (!can) form.querySelectorAll("input,button.chip2").forEach(x=>x.disabled=true);
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if (st.status==="lost" && !st.reason){ err.textContent = "Choose why it could not be served."; return; }
+      if (!date.value){ err.textContent = "Choose the date."; return; }
+      const data = {date:date.value, capacity:st.capacity, status:st.status, reason: st.status==="lost" ? st.reason : "", customer:cust.value.trim(), value: val.value==="" ? "" : num(val.value), note:note.value.trim(), updatedAt:new Date().toISOString()};
+      if (!isNew){ data.createdBy = e.createdBy||myEmail(); if (e.createdAt) data.createdAt = e.createdAt; if (e.createdByName) data.createdByName = e.createdByName; } else data.createdBy = myEmail();
+      save.disabled = true;
+      try { await put("enquiries", isNew?null:e.id, data); close(); toast(isNew?"Enquiry Saved":"Enquiry Updated"); }
+      catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
+    });
+    if (!isNew) addCreated(form, e);
+    const close = sheet(isNew?"Log An Enquiry":"Enquiry", form);
+  }
+  function renderEnq(){
+    const host = $("#enqBox"); if (!host) return;
+    const list = enqMonth(), note = $("#enqNote");
+    note.textContent = `${monthName(S.month,true)} · ${list.length} Logged`;
+    const acc = list.filter(e=>e.status==="accepted"), lost = list.filter(e=>e.status==="lost"), pend = list.filter(e=>e.status==="pending");
+    const decided = acc.length + lost.length, rate = decided ? acc.length/decided : null;
+    const cap = lost.filter(e=>e.reason==="Machine Busy"), capVal = cap.reduce((s,e)=>s+num(e.value),0), noVal = cap.filter(e=>!(num(e.value)>0)).length;
+    const act = el("div",{class:"w1act"}, el("button",{type:"button",class:"btn small primary writer",text:"+ Log Enquiry",disabled:!S.canWrite,onclick:()=>openEnq()}), el("button",{type:"button",class:"btn small writer",text:"Cannot Serve",disabled:!S.canWrite,onclick:()=>openEnq(null,{status:"lost"})}));
+    if (!list.length){ host.replaceChildren(act, w1Empty("No Enquiries Logged", "Log every valid request, including the ones you could not serve. The ones you turned away are the evidence for any growth decision.")); return; }
+    const byReason = ENQ_REASONS.map(r=>({r, n:lost.filter(e=>e.reason===r).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+    const top = byReason[0] ? byReason[0].n : 0;
+    const reasons = byReason.length ? el("div",{class:"w1box",style:"padding:10px 12px;margin:0 0 12px"}, el("div",{class:"w1h",text:"Why We Could Not Serve"}), ...byReason.map(x=>el("div",{class:"w1bar"}, el("span",{text:x.r}), el("b",{class:"num",text:`${x.n} · ${Math.round(x.n/lost.length*100)}%`}), el("div",{class:"pbar"}, el("i",{style:`width:${top?x.n/top*100:0}%`}))))) : null;
+    const caps = el("div",{class:"w1box",style:"margin:0 0 12px"}, ...ENQ_CAPS.map(c=>{ const a = list.filter(e=>e.capacity===c), l = a.filter(e=>e.status==="lost"); return a.length ? w1Row(c, `${a.length}`, {sub:`${l.length} could not be served`}) : null; }).filter(Boolean));
+    const rows = list.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,25).map(e=>
+      el("button",{type:"button",class:"w1item",onclick:()=>openEnq(e)}, el("span",{class:"l"}, el("b",{text:e.customer||"No Name Given"}), el("small",{text:[fmtDate(e.date), e.capacity, e.status==="lost"?e.reason:""].filter(Boolean).join(" · ")})),
+        el("span",{class:`pill ${e.status==="accepted"?"paid":e.status==="lost"?"bad":"warn"}`,text:ENQ_ST[e.status]||e.status})));
+    host.replaceChildren(act,
+      el("div",{class:"w1tiles w1t4"}, w1Tile("Enquiries", String(list.length)), w1Tile("Accepted", pctTxt(rate), rate!=null&&rate<0.6?"warn":null, `${acc.length} Of ${decided} Decided`), w1Tile("Cannot Serve", String(lost.length), lost.length?"warn":null), w1Tile("Pending", String(pend.length), pend.length?"warn":null, "Not Decided")),
+      reasons, caps,
+      cap.length ? el("p",{class:"note",style:"margin:0 0 10px",text:`Machine Busy turned away ${cap.length} enquir${cap.length===1?"y":"ies"}, an indicative ${aed(capVal)} of work${noVal?` (${noVal} without a value)`:""}. This is an estimate, not revenue.`}) : null,
+      el("div",{class:"w1box"}, ...rows),
+      list.length>25 ? el("p",{class:"note",style:"margin:6px 0 0",text:`Showing the latest 25 of ${list.length}.`}) : null);
+  }
+
+  // ---------------------------------------------------------------- DATA CHECK
+  function dqChecks(){
+    const m = S.month, today = todayISO(), mj = S.jobs.filter(j=>(j.date||"").startsWith(m)), me = S.expenses.filter(e=>(e.date||"").startsWith(m));
+    const jRow = j => ({label:`${fmtDate(j.date)} · ${j.customer||"No customer"}`, sub:`${aed(jobAmount(j))}${j.operator?" · "+j.operator:""}${j.machineId?" · "+mName(j.machineId):""}`, open:()=>openJob(j)});
+    const eRow = e => ({label:`${fmtDate(e.date)} · ${e.category||"No category"}`, sub:`${aed(num(e.amount))}${e.note?" · "+e.note:""}`, open:()=>openExp(e)});
+    const C = [];
+    const add = (group, title, why, sev, items) => C.push({group, title, why, sev, items});
+    add("Jobs", "Jobs With No Operator", `Jobs in ${monthName(m,true)} that do not say who did the work. The Leader Board and incentives need this.`, "watch", mj.filter(j=>!j.operator).map(jRow));
+    add("Jobs", "Jobs With No Forklift", "Revenue that cannot be shown against a forklift, so Profit Per Forklift is understated.", "fix", mj.filter(j=>!j.machineId).map(jRow));
+    add("Jobs", "Jobs With No Customer", "Revenue that cannot be tied to a customer for retention, tiers or collection.", "fix", mj.filter(j=>!ciKey(j.customer)).map(jRow));
+    add("Jobs", "Jobs With No Value", "Quantity × Rate is zero, so the job adds nothing to revenue.", "fix", mj.filter(j=>!(jobAmount(j)>0)).map(jRow));
+    add("Jobs", "Jobs Dated In The Future", "A date after today is probably a typing slip.", "fix", S.jobs.filter(j=>(j.date||"")>today).map(jRow));
+    { const seen = new Map(); for (const j of mj){ const key = [ciKey(j.customer), j.date, j.machineId||"", num(j.qty), num(j.rate)].join("|"); if (!ciKey(j.customer)) continue; (seen.get(key)||seen.set(key,[]).get(key)).push(j); }
+      add("Jobs", "Possible Duplicate Jobs", "Same customer, date, forklift, quantity and rate. Two real trips look identical, so check each pair.", "watch", [...seen.values()].filter(a=>a.length>1).flat().map(jRow)); }
+    add("Payments", "Paid Jobs With No Paid Date", "Cash cannot be placed on a date, so these are left out of Cash And Reserve.", "fix", S.jobs.filter(j=>j.paid && !j.paidDate).map(jRow));
+    add("Payments", "Paid Before The Job Date", "The paid date is earlier than the job date.", "fix", S.jobs.filter(j=>j.paid && j.paidDate && j.date && j.paidDate < j.date).map(jRow));
+    add("Payments", "Unpaid Jobs With No Invoice Sent", "Older than 2 days. An invoice that was never sent is rarely paid on time.", "watch", S.jobs.filter(j=>!j.paid && !j.invoiceSentAt && j.date && daysBetween(j.date, today)>=2).map(jRow));
+    { const inv = new Map(); for (const j of S.jobs) if (j.invoiceNo) (inv.get(String(j.invoiceNo))||inv.set(String(j.invoiceNo),[]).get(String(j.invoiceNo))).push(j);
+      add("Payments", "Duplicate Invoice Numbers", "Two jobs share one invoice number. Several jobs on one invoice are fine if intended.", "watch", [...inv.values()].filter(a=>a.length>1).flat().map(j=>Object.assign(jRow(j),{sub:`${j.invoiceNo} · ${aed(jobAmount(j))}`}))); }
+    { const norm = s => String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""), by = new Map();
+      for (const c of S.customers){ const k = norm(c.name); if (k) (by.get(k)||by.set(k,[]).get(k)).push(c); }
+      add("Customers", "Duplicate Customers", "The same company saved twice splits its history and breaks retention.", "fix", [...by.values()].filter(a=>a.length>1).flat().map(c=>({label:c.name, sub:c.code||"No ID", open:()=>openCustomer(c.name)})));
+      const saved = new Set(S.customers.map(c=>norm(c.name))), seen = new Set(), un = [];
+      for (const j of mj){ const k = norm(j.customer); if (k && !saved.has(k) && !seen.has(k)){ seen.add(k); un.push({label:j.customer, sub:`Used on jobs in ${monthName(m,true)} but not saved as a customer`, open:()=>openJob(j)}); } }
+      add("Customers", "Customers Not Saved", "Names typed on jobs with no customer record, so there is no ID, phone or site for them.", "watch", un); }
+    add("Expenses", "Expenses With No Forklift Tag", `Logged in ${monthName(m,true)} without choosing a forklift or Shared.`, "watch", me.filter(e=>!e.machineId).map(eRow));
+    add("Expenses", "Expenses With No Category", "Without a category the cost cannot be grouped or classed as direct or overhead.", "watch", me.filter(e=>!(e.category||"").trim()).map(eRow));
+    { const cur = m===thisMonth(), last = cur ? Math.max(0, Number(today.slice(8))-1) : daysIn(m), have = new Set(mj.map(j=>j.date)), days = [];
+      for (let d=1; d<=last; d++){ const ds = `${m}-${pad(d)}`; if (!have.has(ds)) days.push({label:`${fmtDate(ds)} · ${new Date(ds+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long"})}`, sub:"No job logged. Was it a real day off?", open:null}); }
+      add("Days", "Days With No Job Logged", `Days of ${monthName(m,true)} with no job. A genuine day off is fine; a missed log is missing revenue.`, "info", days); }
+    const su = cashSetup();
+    add("Cash", "Cash Tracking", "Cash And Reserve needs an opening balance before it can show closing cash.", "watch", su.ok ? [] : [{label:"Cash tracking is not set up", sub:"Tap to set it up", open:()=>openCashSetup()}]);
+    return C;
+  }
+  function renderDQ(){
+    const host = $("#dqBox"); if (!host) return;
+    const C = dqChecks(), m = S.month, mj = S.jobs.filter(j=>(j.date||"").startsWith(m));
+    const clear = C.filter(c=>!c.items.length).length, issues = C.filter(c=>c.items.length && c.sev!=="info").reduce((s,c)=>s+c.items.length,0);
+    const okJobs = mj.filter(j=>j.operator && j.machineId && ciKey(j.customer) && jobAmount(j)>0).length, cov = mj.length ? okJobs/mj.length : null;
+    $("#dqNote").textContent = issues ? `${issues} To Review` : "All Clear";
+    const head = el("div",{class:"w1tiles"}, w1Tile("Checks Clear", `${clear} Of ${C.length}`, clear===C.length?"good":null), w1Tile("Items To Review", String(issues), issues?"warn":"good"), w1Tile(`Jobs Complete · ${monthName(m,true)}`, cov==null?"N/A":pctTxt(cov), cov!=null&&cov<0.9?"warn":cov!=null?"good":null, mj.length?`${okJobs} Of ${mj.length}`:"No Jobs Yet"));
+    const groups = [...new Set(C.map(c=>c.group))];
+    const body = groups.map(g=>el("div",{class:"w1box",style:"margin:0 0 10px"}, el("div",{class:"w1h",style:"padding:10px 12px 2px",text:g}),
+      ...C.filter(c=>c.group===g).map(c=>{ const n = c.items.length, tone = !n ? "paid" : c.sev==="fix" ? "bad" : c.sev==="info" ? "idle" : "warn", lbl = !n ? "Clear" : c.sev==="info" ? `${n}` : c.sev==="fix" ? `${n} To Fix` : `${n} To Check`;
+        return el("button",{type:"button",class:"w1r",disabled:!n,onclick:()=>openDQ(c)}, el("span",{}, c.title, el("small",{text:c.why})), el("span",{class:`pill ${tone}`,text:lbl}), n?el("i",{class:"w1go","aria-hidden":"true",text:"›"}):null); })));
+    host.replaceChildren(head, ...body, el("p",{class:"note",style:"margin:0",text:"Jobs and expenses are checked for the selected month. Payments, duplicates and future dates are checked across all months. A flag is a prompt to look, not proof of a mistake."}));
+  }
+  function openDQ(c){
+    const rows = c.items.slice(0,60).map(x=>el(x.open?"button":"div",{type:x.open?"button":null,class:"w1item",onclick:x.open?()=>{ close(); x.open(); }:null}, el("span",{class:"l"}, el("b",{text:x.label}), el("small",{text:x.sub||""}))));
+    const close = sheet(c.title, el("div",{}, el("p",{class:"note",style:"margin:0 0 8px",text:c.why}), ...rows, c.items.length>60 ? el("p",{class:"note",text:`Showing 60 of ${c.items.length}.`}) : null));
+  }
+  function w1Render(){ if (ROLE()==="owner"){ renderCash(); renderRet(); renderDQ(); } renderEnq(); }
 
 
   // ---------- CEO view ----------
@@ -2902,6 +3432,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     try { if (window.AndroidBridge && window.AndroidBridge.setBars) window.AndroidBridge.setBars(getComputedStyle(document.documentElement).getPropertyValue("--hdr").trim() || PALETTES[k].L[4]); } catch(_){}
     { const lk = $("#looks"); if (lk) lk.hidden = !isAdminLook(); }
   }
+  document.addEventListener("dlsplashend", ()=>{ try{ applyTheme(); }catch(_){} });
   function renderLooks(){
     const host = $("#pals"); if (!host) return;
     { const lk = $("#looks"); if (lk) lk.hidden = !isAdminLook(); }
@@ -4540,7 +5071,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -6526,6 +7057,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("orders").onSnapshot(onOrders, soft);
       db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
       (role==="supervisor" ? db.collection("leads") : db.collection("leads").where("by","==",myEmail())).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
+      if (role==="supervisor") db.collection("enquiries").onSnapshot(s=>{ S.enquiries=toList(s); render(); }, soft);
       if (role==="supervisor"){ subStaff(db);
         S.loaded.expenses = false;
         db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, soft);
@@ -6555,6 +7087,11 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     db.collection("offers").onSnapshot(onOffers, soft);
     if (role==="owner") db.collection("members").onSnapshot(s=>{ S.members=toList(s); }, soft);
     if (role==="owner") db.collection("leads").onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
+    if (role==="owner"){
+      db.collection("cashLog").onSnapshot(s=>{ S.cash=toList(s); render(); }, soft);
+      db.doc("cashSetup/main").onSnapshot(s=>{ S.cashSetup = s.exists ? s.data() : null; render(); }, soft);
+      db.collection("enquiries").onSnapshot(s=>{ S.enquiries=toList(s); render(); }, soft);
+    }
     if (role==="owner" && CI_ON) db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
     if (role==="owner" && CI_ON) db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
     subTasks(db, role==="owner");
