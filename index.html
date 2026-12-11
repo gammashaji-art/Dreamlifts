@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797023611">
-<meta name="dl-version" content="1.9.0">
-<script>window.DL_VERSION="1.9.0";window.DL_BUILT="12 Dec 2026, 01:13";</script>
+<meta name="dl-build" content="1797031811">
+<meta name="dl-version" content="1.11.0">
+<script>window.DL_VERSION="1.11.0";window.DL_BUILT="12 Dec 2026, 03:30";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -186,6 +186,45 @@ try { var _t = JSON.parse(localStorage.getItem("dl_theme")||"{}"); if (_t.v !== 
 :root[data-pal="corp"][data-theme="dark"]{--accent:#6f97ff;--accent-ink:#071233;--accent-soft:#17254d;--accent-strong:#a9c1ff;--hdr:#060e24;--hl:#8fb0ff;--fg:#e8eef4;--hdr-muted:#9aa8b6}
 .mark .lg{display:block;width:100%;height:100%}
 .mark{background:none;padding:0}
+/* JOBS LIST V2 */
+.jrow.j4{display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;row-gap:0;align-items:start;padding:11px 14px}
+.j4>.cmp-bz{grid-row:1/5;align-self:center}
+.j4 .jn{grid-column:2;grid-row:1;font-size:15px;font-weight:700;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.j4 .jam{grid-column:3;grid-row:1;font-size:17px;font-weight:800;line-height:1.25;text-align:right}
+.j4 .jmemo{grid-column:2/4;grid-row:2;font-size:12.5px;font-weight:500;line-height:1.3;margin-top:1px;color:color-mix(in srgb,var(--fg) 62%,var(--muted))}
+.j4 .jdet{grid-column:2/4;grid-row:3;font-size:12.5px;line-height:1.3;margin-top:2px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j4 .jthr{grid-column:2;grid-row:4;display:flex;align-items:center;justify-content:space-between;height:24px;margin-top:6px;padding-right:6px;min-width:0}
+.j4 .jthr u{flex:1;height:0;border-top:2px dotted var(--line);margin:0 5px;text-decoration:none}
+.jic{color:#bec6cb}.jic.ok{color:var(--accent-strong)}.jic.bad{color:var(--bad)}
+.j4 .jmp{grid-column:3;grid-row:4;justify-self:end;align-self:center;margin-top:6px;min-height:24px;padding:0;border:0;background:none;color:var(--accent-strong);font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.j4 .jmp:disabled{opacity:.5}
+.cmp-bz.bzm::after{border-radius:inherit}
+.pdov{position:fixed;inset:0;z-index:9999;background:rgba(7,59,63,.55);display:grid;place-items:center;padding:20px}
+.pdb{width:min(360px,100%);background:var(--surface);color:var(--fg);border-radius:22px;padding:20px 18px 16px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.pdb h3{font-size:18px;margin:0 0 4px}.pdb p{font-size:13px;color:var(--muted);line-height:1.4;margin:0}
+.pds{margin:12px 0;background:var(--sunk);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.pds b{display:block;font-size:14px}.pds small{color:var(--muted);font-size:11.5px}.pds strong{font-size:15px;flex:none}
+.pdbt{display:flex;gap:10px}.pdbt button{flex:1;min-height:44px;border-radius:99px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pdc{border:1.5px solid var(--line);background:var(--surface);color:var(--fg)}.pdy{border:0;background:var(--hl);color:var(--hdr)}
+/* BUSINESS ICON + TIERS */
+.cmp-bz{position:relative;flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#12676c,#073b3f 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 10px rgba(7,59,63,.25)}
+.cmp-bz>svg{width:30px;height:30px;overflow:visible}.cmp-bz .l{stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.cmp-bz .a{fill:#c6f135}
+.cmp-bz .tbd{position:absolute;right:-8px;bottom:-8px;width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.cmp-bz .tbd svg{width:100%;height:100%}
+.cmp-bz::after{content:"";position:absolute;inset:0;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 45%);pointer-events:none}
+.tpill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 8px 2px 3px;border-radius:99px;background:color-mix(in srgb,var(--tc) 15%,var(--surface));color:color-mix(in srgb,var(--tc) 55%,var(--fg))}
+.tpill svg{width:15px;height:15px}
+.tpips{display:inline-flex;gap:2px;margin-left:3px}.tpips i{width:5px;height:5px;border-radius:50%;background:currentColor}.tpips i.o{opacity:.25}
+.tpg{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;margin-top:4px}.tpg .tbar{display:block;width:100%;max-width:220px;height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.tpg .tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--tc),var(--nc))}
+.tpg small{font-size:11px;color:var(--muted);font-weight:600;line-height:1.25}.tpg small b{color:var(--fg)}
+.cmp-tinfo{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--fg);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.cmp-tinfo i{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--hdr);color:var(--hl);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tiersheet .trow{display:flex;gap:13px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.tiersheet .tbig{flex:none;width:46px;height:46px}.tiersheet .tbig svg{width:100%;height:100%}
+.tiersheet .tn{font-size:15px;font-weight:800;color:var(--tc);display:flex;align-items:center;gap:4px}.tiersheet .tr{font-size:12.5px;font-weight:700}.tiersheet .td{font-size:11.5px;color:var(--muted);line-height:1.35}
+.rh{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 2px}.rh:first-child{margin-top:0}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rrow .rl{min-width:0}.rrow .rl b{display:block;font-size:14px}.rrow .rl small{display:block;font-size:11.5px;color:var(--muted)}
+.rrow .ri{display:flex;align-items:center;gap:6px;flex:none}.rrow .ri input{width:96px;text-align:right;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:9px 10px;font-size:15px}.rrow .ri em{font-style:normal;font-size:12px;color:var(--muted);width:30px}
+.rprev{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}.rprev .rp{display:grid;grid-template-columns:24px 1fr;column-gap:7px;align-items:center;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--tc) 11%,var(--surface))}
+.rprev .rp svg{grid-row:1/3;width:24px;height:24px}.rprev .rp b{font-size:12.5px;color:color-mix(in srgb,var(--tc) 55%,var(--fg))}.rprev .rp small{font-size:11px;color:var(--muted);font-weight:600}
 /* DAILY REVENUE */
 #drv,.drvchips,#drvLegend{--drv0:var(--hdr);--drv1:#4f9a9c;--drv2:#b7d3d1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #drv,:root:not([data-theme="light"]) .drvchips,:root:not([data-theme="light"]) #drvLegend{--drv0:#c6f135;--drv1:#3fa5a7;--drv2:#3b5b5e}}
@@ -249,6 +288,15 @@ try { var _t = JSON.parse(localStorage.getItem("dl_theme")||"{}"); if (_t.v !== 
 .pk-add i{font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--hl);color:var(--hdr);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex:none}
 .pk-hlt{background:none;color:#7ab800;font-weight:800}
 .pk-dk .pk-hlt{color:var(--hl)}
+.pk-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 16px 12px}
+.pk-mg button{height:50px;border-radius:14px;border:0;background:var(--sunk);color:var(--fg);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.pk-mg button.td{box-shadow:inset 0 0 0 1.8px var(--hl)}
+.pk-mg button.sel,.pk-tg button.sel{background:var(--hdr);color:var(--hl);font-weight:700}
+.pk-dk .pk-mg button.sel,.pk-dk .pk-tg button.sel{background:var(--accent);color:var(--accent-ink)}
+.pk-mg button[disabled]{opacity:.35}
+.pk-sl{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);padding:10px 20px 2px}
+.pk-tg{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:4px 16px 6px}
+.pk-tg button{height:42px;border-radius:12px;border:0;background:var(--sunk);color:var(--fg);font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
 .pk-opt{display:flex;align-items:center;gap:12px;padding:14px 20px;font-size:15px;font-weight:500;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:var(--fg);cursor:pointer;font-family:inherit}
 .pk-opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;margin-left:auto}
 .pk-opt.sel{font-weight:700;background:var(--accent-soft)}.pk-opt.sel .rd{border:none;background:var(--hdr);box-shadow:inset 0 0 0 5px var(--hl)}
@@ -1520,6 +1568,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <p class="note">Only you (the admin) can change colours and font. Each change asks whether it is for everyone or only your phone. Everyone else always sees Gulf Petrol with Poppins unless you choose Everyone. Light/Dark is per device.</p>
          </div>
         </div>
+        <div class="owner-only" data-acc="rules">
+          <div class="sechead"><h2>Business Rules</h2><span class="note">The Numbers The App Uses</span></div>
+          <div class="panel" id="rulesBox"></div>
+        </div>
         <div id="targets" data-acc="targets">
           <div class="sechead"><h2>Monthly Targets</h2>
             <div class="month" style="background:var(--surface);border-radius:999px;box-shadow:var(--shadow)">
@@ -1761,7 +1813,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       if (sec){ sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter"); clearTimeout(S._enterT); S._enterT = setTimeout(()=>sec.classList.remove("enter"), 900); }
       S._countFrom = null;
     }
-    { const unpaid = ROLE()==="owner" ? 0 : S.jobs.filter(j=>!j.paid && daysBetween(j.date||todayISO(), todayISO())>15).length, jl = document.querySelector('nav.tabs a[data-v="jobs"]');
+    { const unpaid = ROLE()==="owner" ? 0 : S.jobs.filter(j=>!j.paid && daysBetween(j.date||todayISO(), todayISO())>rules().overdue1).length, jl = document.querySelector('nav.tabs a[data-v="jobs"]');
       if (jl){ if (unpaid) jl.dataset.badge = unpaid>99?"99+":String(unpaid); else delete jl.dataset.badge; }
       const sl = document.querySelector('nav.tabs a[data-v="service"]'), sb = svcBadge();
       if (sl){ if (sb) sl.dataset.badge = sb>99?"99+":String(sb); else delete sl.dataset.badge;
@@ -1888,12 +1940,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const paid = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((s,j)=>s+jobAmount(j)*(1+vat/100),0);
     const by = {}; for (const j of tj){ const n = j.operator||"No operator"; by[n] = by[n]||{n:0,v:0}; by[n].n++; by[n].v += jobAmount(j); }
     const miss = expectedOps().filter(n=>!by[n]);
-    const over = receivables().filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0);
+    const over = receivables().filter(r=>r.age>rules().overdue1), overAmt = over.reduce((s,r)=>s+r.amt,0);
     const L = [`*DreamLifts day summary · ${fmtDate(td)}*`, `Jobs: ${tj.length} · Revenue ${aed(rev)}`, `Payments collected: ${aed(paid)}`];
     const ops = Object.entries(by).sort((a,b)=>b[1].v-a[1].v);
     if (ops.length){ L.push("", "*By operator*"); for (const [n,x] of ops) L.push(`${n}: ${x.n} job${x.n===1?"":"s"} · ${aed(x.v)}`); }
     if (miss.length) L.push("", `No job logged: ${miss.join(", ")}`);
-    L.push("", over.length ? `Overdue 15+ days: ${aed(overAmt)} (${new Set(over.map(r=>r.j.customer)).size} customers)` : "Nothing Overdue 15+ Days");
+    L.push("", over.length ? `Overdue ${rules().overdue1}+ days: ${aed(overAmt)} (${new Set(over.map(r=>r.j.customer)).size} customers)` : `Nothing Overdue ${rules().overdue1}+ Days`);
     if (isSupR()) L.push("", `Sent By ${myName()}`);
     return L.join("\n");
   }
@@ -1912,7 +1964,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       el("p",{class:"note",style:"margin:0 0 6px",text: rows.length ? `${rows.length} customer${rows.length===1?"":"s"} · ${aed(list.reduce((s,r)=>s+r.amt,0))} unpaid for more than ${days} days. Tap Remind to send a polite WhatsApp.` : `Nothing unpaid for more than ${days} days.`}),
       ...rows.map(x=>{
         const c = S.customers.find(c=>(c.name||"").toLowerCase()===x.n.toLowerCase()), ph = phoneDigits((c && c.phone)||"");
-        const inv = x.jobs.map(j=>j.invoiceNo).filter(Boolean);
+        const inv = x.jobs.filter(memoMade).map(j=>j.invoiceNo);
         const msg = `Dear ${c && c.contact ? c.contact : x.n},\n\nA friendly reminder from ${biz}: ${aed(x.amt)} is pending${inv.length?` for invoice${inv.length>1?"s":""} ${inv.join(", ")}`:""} (oldest ${x.age} days).\n\nPlease arrange the payment at your earliest convenience. Thank you!`;
         return el("div",{class:"odrow"},
           el("div",{style:"min-width:0"}, el("b",{text:x.n}), el("div",{class:"sub",text:`${x.jobs.length} job${x.jobs.length===1?"":"s"} · oldest ${x.age} day${x.age===1?"":"s"}`})),
@@ -2093,7 +2145,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const dl = (now, then, f) => { if (!now && !then) return null; const d = now-then; return {dir:d>0?"up":d<0?"down":"flat", text: d===0 ? `Same As ${pl}` : `${d>0?"▲ +":"▼ −"}${f(Math.abs(d))} vs ${pl}`}; };
     const tJ = on(td), pJ = on(prev), tP = paidOn(td), pP = paidOn(prev);
     const ms = monthStats(thisMonth()), pms = monthStats(shiftMonth(thisMonth(),-1));
-    const over = recv.filter(r=>r.age>15), overAmt = over.reduce((s,r)=>s+r.amt,0);
+    const over = recv.filter(r=>r.age>rules().overdue1), overAmt = over.reduce((s,r)=>s+r.amt,0);
     const expOn = d => S.expenses.filter(e=>e.date===d), expSum = xs => xs.reduce((s,e)=>s+num(e.amount),0);
     const pe = S.expenses.filter(e=>e.date && e.date>=a && e.date<=b);
     $("#kpis").replaceChildren(
@@ -2101,7 +2153,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Today Revenue", aed(sum(tJ)), dl(sum(tJ), sum(pJ), v=>aed(v)), `${pl}: ${aed(sum(pJ))}`),
       kpi("Today Paid", aed(sum(tP)), dl(sum(tP), sum(pP), v=>aed(v)), `${pl}: ${aed(sum(pP))}`),
       kpi("Fleet Utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(pms), "pt"), `Days on hire, active forklifts · ${monthName(thisMonth(),true)}`),
-      overdueKpi(15, kpi("Overdue 15+ Days", aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over.length?(recv[0].age>30?"bad":"warn"):"good")),
+      overdueKpi(rules().overdue1, kpi(`Overdue ${rules().overdue1}+ Days`, aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over.length?(recv[0].age>rules().overdue2?"bad":"warn"):"good")),
       kpi("Revenue Per Trip", rpt(ms)==null ? "–" : aed(rpt(ms)), rpt(ms)!=null && rpt(pms)!=null ? deltaOf(rpt(ms), rpt(pms)) : null, ms.jobs.length ? "Total Revenue ÷ Total Trips" : `No Trips Yet In ${monthName(thisMonth(),true)}`),
       lostKpi(),
       kpi("Today Expense", aed(expSum(expOn(td))), (x=>x && Object.assign(x,{dir:x.dir==="up"?"down":x.dir==="down"?"up":x.dir}))(dl(expSum(expOn(td)), expSum(expOn(prev)), v=>aed(v))), `${pl}: ${aed(expSum(expOn(prev)))}`),
@@ -2654,6 +2706,69 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       draw();
     }
 
+
+    // ---- month (replaces the phone's own month wheel) ----
+    function monthSheet(inp){
+      if (open) return;
+      const mm = /^(\d{4})-(\d{2})/.exec(inp.value||""), now = new Date(), min = inp.min||"", max = inp.max||"";
+      let vy = mm ? +mm[1] : now.getFullYear(), sy = mm ? +mm[1] : null, sm = mm ? +mm[2]-1 : -1;
+      const {sheet, close} = shell();
+      const big = el("b"), yr = el("small"), ytxt = el("b"), grid = el("div",{class:"pk-mg"});
+      const prev = el("button",{type:"button",class:"pk-nv","aria-label":"Previous Year",text:"‹",onclick:()=>{ vy--; draw(); }}), next = el("button",{type:"button",class:"pk-nv","aria-label":"Next Year",text:"›",onclick:()=>{ vy++; draw(); }});
+      const key = (y,m) => `${y}-${pad(m+1)}`, ok = (y,m) => (!min || key(y,m) >= min.slice(0,7)) && (!max || key(y,m) <= max.slice(0,7));
+      function draw(){
+        yr.textContent = "MONTH"; big.textContent = sm>=0 ? `${MON[sm]} ${sy}` : "Select Month"; ytxt.textContent = String(vy);
+        prev.disabled = !!min && vy <= +min.slice(0,4); next.disabled = !!max && vy >= +max.slice(0,4);
+        grid.replaceChildren(...MON.map((n,i)=>{ const b = el("button",{type:"button",disabled:!ok(vy,i),text:n.slice(0,3),onclick:()=>{ sy = vy; sm = i; draw(); }}); if (sy===vy && sm===i) b.classList.add("sel"); if (now.getFullYear()===vy && now.getMonth()===i) b.classList.add("td"); return b; }));
+      }
+      sheet.append(el("div",{class:"pk-grab"}), el("div",{class:"pk-dh"}, yr, big),
+        el("div",{class:"pk-body"}, el("div",{class:"pk-mn"}, prev, ytxt, next), grid),
+        el("div",{class:"pk-act"}, el("button",{type:"button",class:"pk-lnk",text:"CLEAR",onclick:()=>{ inp.value = ""; sendChange(inp); close(); }}), el("span",{class:"sp"}),
+          el("button",{type:"button",class:"pk-lnk",text:"CANCEL",onclick:close}),
+          el("button",{type:"button",class:"pk-ok",text:"Set Month",onclick:()=>{ if (sm>=0){ inp.value = key(sy,sm); sendChange(inp); } close(); }})));
+      draw();
+    }
+
+    // ---- time, and date + time ----
+    function timeSheet(inp, withDate){
+      if (open) return;
+      const v = inp.value||"", today = todayISO(), nowD = new Date();
+      const dm = /^(\d{4})-(\d{2})-(\d{2})/.exec(v), tm = /(\d{2}):(\d{2})/.exec(v);
+      let sel = dm ? v.slice(0,10) : (withDate ? today : ""), hh = tm ? +tm[1] : null, mi = tm ? +tm[2] : null;
+      const cur = parse(sel) || parse(today); let vy = cur.y, vm = cur.m;
+      const {sheet, close} = shell();
+      const big = el("b"), lab = el("small"), mt = el("b"), grid = el("div",{class:"pk-dg"}), hg = el("div",{class:"pk-tg"}), mg = el("div",{class:"pk-tg"});
+      const prev = el("button",{type:"button",class:"pk-nv","aria-label":"Previous Month",text:"‹",onclick:()=>{ vm--; if (vm<0){vm=11;vy--;} draw(); }}), next = el("button",{type:"button",class:"pk-nv","aria-label":"Next Month",text:"›",onclick:()=>{ vm++; if (vm>11){vm=0;vy++;} draw(); }});
+      const min = withDate ? (inp.min||"").slice(0,10) : "", max = withDate ? (inp.max||"").slice(0,10) : "";
+      const okD = iso => (!min || iso >= min) && (!max || iso <= max);
+      const pickNow = el("button",{type:"button",class:"pk-tag",text:"Now",onclick:()=>{ const t = new Date(); if (withDate){ sel = isoOf(t.getFullYear(),t.getMonth(),t.getDate()); vy = t.getFullYear(); vm = t.getMonth(); } hh = t.getHours(); mi = Math.round(t.getMinutes()/5)*5%60; draw(); }});
+      const mins = [0,5,10,15,20,25,30,35,40,45,50,55]; if (mi!=null && !mins.includes(mi)) mins.push(mi), mins.sort((a,b)=>a-b);
+      function draw(){
+        const s = parse(sel), dd = s ? new Date(s.y,s.m,s.d) : null, t = hh!=null ? `${pad(hh)}:${pad(mi==null?0:mi)}` : "";
+        lab.textContent = withDate ? "DATE AND TIME" : "TIME";
+        big.textContent = withDate ? ((dd ? `${DOW[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()].slice(0,3)}` : "Select Date") + (t ? ` · ${t}` : "")) : (t || "Select Time");
+        if (withDate){
+          mt.textContent = `${MON[vm]} ${vy}`;
+          const first = (new Date(vy,vm,1).getDay()+6)%7, days = new Date(vy,vm+1,0).getDate();
+          grid.replaceChildren();
+          for (let i=0;i<first;i++) grid.append(el("span"));
+          for (let d=1; d<=days; d++){ const iso = isoOf(vy,vm,d), b = el("button",{type:"button",disabled:!okD(iso),"aria-label":iso,onclick:()=>{ sel = iso; draw(); }}, el("u",{text:String(d)})); if (iso===today) b.classList.add("td"); if (iso===sel) b.classList.add("sel"); grid.append(b); }
+        }
+        hg.replaceChildren(...Array.from({length:24},(_,h)=>{ const b = el("button",{type:"button",text:pad(h),onclick:()=>{ hh = h; if (mi==null) mi = 0; draw(); }}); if (h===hh) b.classList.add("sel"); return b; }));
+        mg.replaceChildren(...mins.map(m2=>{ const b = el("button",{type:"button",text:pad(m2),onclick:()=>{ mi = m2; if (hh==null) hh = nowD.getHours(); draw(); }}); if (m2===mi) b.classList.add("sel"); return b; }));
+      }
+      sheet.append(el("div",{class:"pk-grab"}), el("div",{class:"pk-dh"}, lab, big, pickNow),
+        el("div",{class:"pk-body"},
+          withDate ? el("div",{class:"pk-mn"}, prev, mt, next) : null,
+          withDate ? el("div",{class:"pk-wd"}, ["M","T","W","T","F","S","S"].map(x=>el("span",{text:x}))) : null, withDate ? grid : null,
+          el("div",{class:"pk-sl",text:"HOUR"}), hg, el("div",{class:"pk-sl",text:"MINUTE"}), mg),
+        el("div",{class:"pk-act"}, el("button",{type:"button",class:"pk-lnk",text:"CLEAR",onclick:()=>{ inp.value = ""; sendChange(inp); close(); }}), el("span",{class:"sp"}),
+          el("button",{type:"button",class:"pk-lnk",text:"CANCEL",onclick:close}),
+          el("button",{type:"button",class:"pk-ok",text:withDate?"Set Date And Time":"Set Time",onclick:()=>{
+            if (hh!=null && (!withDate || sel)){ inp.value = (withDate ? sel+"T" : "") + `${pad(hh)}:${pad(mi==null?0:mi)}`; sendChange(inp); } close(); }})));
+      draw();
+    }
+
     const hlShared = (txt, t) => { const f = document.createDocumentFragment(); if (!t){ f.append(txt); return f; } const low = txt.toLowerCase(); let from = 0, i; while ((i = low.indexOf(t, from)) >= 0){ f.append(txt.slice(from,i), el("span",{class:"pk-hlt",text:txt.slice(i,i+t.length)})); from = i+t.length; } f.append(txt.slice(from)); return f; };
     // ---- dropdown list ----
     function selectSheet(sl){
@@ -2708,7 +2823,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         body.replaceChildren(el("div",{class:"pk-sec",text:t ? "MATCHES" : `ALL ${noun.toUpperCase()}S`}));
         for (const n of hits){
           const s = stat.get(n), on = n === inp.value;
-          body.append(el("button",{type:"button",class:"pk-li"+(on?" sel":""),onclick:()=>pickIt(n)}, el("div",{class:"pk-av",text:initials(n)}),
+          body.append(el("button",{type:"button",class:"pk-li"+(on?" sel":""),onclick:()=>pickIt(n)}, (isSite ? el("div",{class:"pk-av",text:initials(n)}) : bizTile(n, 36)),
             el("div",{class:"t"}, hl(n,t), el("small",{text: s ? `${s.n} Job${s.n===1?"":"s"}${s.last ? " · Last Job "+fmtDate(s.last) : ""}` : "No Jobs Yet"})),
             on ? el("div",{class:"pk-ck",text:"✓"}) : null));
         }
@@ -2727,9 +2842,14 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const kind = t => {
       if (!t || !t.tagName || t.disabled || t.hasAttribute("data-native") || t.closest("#dlAuth")) return "";
       if (t.tagName === "SELECT") return (t.multiple || t.size > 1) ? "" : "sel";
-      if (t.tagName === "INPUT"){ if (t.type === "date") return "date"; if (t.getAttribute("list") && (t.type==="text"||!t.type)) return "list"; }
+      if (t.tagName === "INPUT"){
+        if (t.type === "date") return "date";
+        if (t.id === "monthSel") return "";   // the month at the top of every screen keeps its own control
+        if (t.type === "month") return "month"; if (t.type === "time") return "time"; if (t.type === "datetime-local") return "dtl";
+        if (t.getAttribute("list") && (t.type==="text"||!t.type)) return "list"; }
       return "";
     };
+    const openFor = t => { const k = kind(t); if (k==="date") dateSheet(t); else if (k==="sel") selectSheet(t); else if (k==="list") listSheet(t); else if (k==="month") monthSheet(t); else if (k==="time") timeSheet(t,false); else if (k==="dtl") timeSheet(t,true); };
     const target = e => { const t = e.target && e.target.closest ? e.target.closest("select,input") : null; return t && kind(t) ? t : null; };
     const hold = e => { const t = target(e); if (!t) return; if (t.tagName === "INPUT") t.readOnly = true; if (e.cancelable) e.preventDefault(); };
     document.addEventListener("pointerdown", e => { const t = target(e); if (t && t.tagName === "INPUT") t.readOnly = true; }, true);
@@ -2738,11 +2858,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     document.addEventListener("click", e => {
       const t = target(e); if (!t) return;
       e.preventDefault(); e.stopPropagation();
-      const k = kind(t); if (k === "date") dateSheet(t); else if (k === "sel") selectSheet(t); else if (k === "list") listSheet(t);
+      openFor(t);
     }, true);
     document.addEventListener("keydown", e => {
       const t = e.target; const k = kind(t); if (!k || open) return;
-      if (e.key === "Enter" || e.key === " " || (k==="sel" && (e.key==="ArrowDown"||e.key==="ArrowUp"))){ e.preventDefault(); if (k==="date") dateSheet(t); else if (k==="sel") selectSheet(t); else listSheet(t); }
+      if (e.key === "Enter" || e.key === " " || (k==="sel" && (e.key==="ArrowDown"||e.key==="ArrowUp"))){ e.preventDefault(); openFor(t); }
     }, true);
   })();
 
@@ -2776,7 +2896,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     "Days To Get Paid":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
   };
   function kpi(label, value, delta, sub, sparkSvg, tone){
-    const ic = KPI_ICONS[label] ? (()=>{ const i = el("span",{class:"ki"}); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KPI_ICONS[label]}</svg>`; return i; })() : null;
+    const kIc = KPI_ICONS[label] || (/^Overdue \d+\+ Days$/.test(label) ? KPI_ICONS["Overdue 15+ Days"] : null);
+    const ic = kIc ? (()=>{ const i = el("span",{class:"ki"}); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kIc}</svg>`; return i; })() : null;
     const t = el("div",{class:"kpi"}, el("div",{class:"l"}, ic, label), (()=>{ const v = el("div",{class:"v",style:tone?`color:var(--${tone})`:null}); const m = String(value).match(/^(−)?AED\s(.+)$/);
         if (m) v.append((m[1]||"")+m[2]+" ", el("span",{class:"cur",text:"AED"})); else v.textContent = value; return v; })());
     if (delta) t.append(el("div",{class:`d ${delta.dir}`,text:delta.text}));
@@ -2804,7 +2925,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const months = []; for (let i=5;i>=0;i--) months.push(shiftMonth(S.month,-i));
     const hist = months.map(monthStats), prev = hist[4], labs = months.map(m=>`${monthName(m,true)} ${m.slice(2,4)}`);
     const gm = st => st.rev ? st.gp/st.rev*100 : 0;
-    const over30 = recv.filter(r=>r.age>30), over30Amt = over30.reduce((s,r)=>s+r.amt,0);
+    const over30 = recv.filter(r=>r.age>rules().overdue2), over30Amt = over30.reduce((s,r)=>s+r.amt,0);
     const collOf = m => S.jobs.filter(j=>j.paid && (j.date||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
     const fmtA = v=>aed(v), fmtP = v=>`${Math.round(v)}%`;
     $("#kpis").replaceChildren(
@@ -2813,7 +2934,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       kpi("Gross Margin", `${Math.round(gm(ms))}%`, prev.rev?deltaOf(gm(ms), gm(prev), "pt"):null, `Gross Profit ${aed(ms.gp)}`, spark(hist.map(gm),{labels:labs,fmt:fmtP,label:"Gross Margin, Last 6 Months"}), ms.gp<0?"bad":null),
       kpi("Net Profit", aed(ms.np), deltaOf(ms.np, prev.np), `Target ${aed(fleetTarget)}`, spark(hist.map(h=>h.np),{labels:labs,fmt:fmtA,label:"Net Profit, Last 6 Months"}), ms.np<0?"bad":ms.np>=fleetTarget&&ms.rev?"good":null),
       kpi("Fleet Utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(prev), "pt"), "Days On Hire, Active Forklifts", spark(hist.map(fleetUtil),{labels:labs,fmt:fmtP,label:"Fleet Utilisation, Last 6 Months"})),
-      overdueKpi(30, kpi("Overdue 30+ Days", aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over30.length?(recv[0].age>60?"bad":"warn"):"good")),
+      overdueKpi(rules().overdue2, kpi(`Overdue ${rules().overdue2}+ Days`, aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over30.length?(recv[0].age>rules().overdue2*2?"bad":"warn"):"good")),
       kpi("Revenue Per Trip", rpt(ms)==null ? "–" : aed(rpt(ms)), rpt(ms)!=null && rpt(prev)!=null ? deltaOf(rpt(ms), rpt(prev)) : null, ms.jobs.length ? "Total Revenue ÷ Total Trips" : "No Trips This Month", spark(hist.map(h=>rpt(h)||0),{labels:labs,fmt:fmtA,label:"Revenue Per Trip, Last 6 Months"})),
       lostKpi()
     );
@@ -2829,7 +2950,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       else if (p.np < t && (!curMonth || day > 20)) A.push({sev:"warn", t:`${nm} is ${aed(t-p.np)} short of target`, s:`Net profit ${aed(p.np)} of ${aed(t)}`, on:go("dashboard", ()=>setTimeout(()=>$("#fleetCards")?.scrollIntoView({behavior:"smooth"}),50))});
       if (!p.monthly && p.util < 0.5 && (!curMonth || day >= 7)) A.push({sev:"warn", t:`${nm} on hire only ${Math.round(p.util*100)}% of days`, s:`${p.days} of ${p.denom} days. An idle forklift still costs its share.`, on:go("jobs")});
     }
-    if (over30.length) A.push({sev: recv[0].age>60?"bad":"warn", t:`${aed(over30Amt)} overdue more than 30 days`, s:`${over30.length} invoice${over30.length===1?"":"s"} · oldest: ${recv[0].j.customer||"No customer"}, ${recv[0].age} days`, on:go("jobs", ()=>{S.jobFilter="unpaid";})});
+    if (over30.length) A.push({sev: recv[0].age>rules().overdue2*2?"bad":"warn", t:`${aed(over30Amt)} overdue more than ${rules().overdue2} days`, s:`${over30.length} invoice${over30.length===1?"":"s"} · oldest: ${recv[0].j.customer||"No customer"}, ${recv[0].age} days`, on:go("jobs", ()=>{S.jobFilter="unpaid";})});
     const unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt && j.date && daysBetween(j.date, todayISO()) >= 2);
     if (unsent.length) A.push({sev:"warn", t:`${unsent.length} unpaid job${unsent.length===1?"":"s"} with no invoice sent`, s:`${aed(unsent.reduce((s,j)=>s+jobAmount(j),0))} · send on WhatsApp from the job`, on:go("jobs", ()=>{S.jobFilter="unpaid";})});
     { const by = new Map(); for (const j of ms.jobs){ const n=j.customer||"No customer"; by.set(n,(by.get(n)||0)+jobAmount(j)); }
@@ -3117,7 +3238,25 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     {key:"silver",  name:"Silver",  min:500,  range:"500–999"},
     {key:"bronze",  name:"Bronze",  min:0,    range:"0–499"},
   ];
-  function tierFor(rev){ return TIERS.find(t=>rev>=t.min) || TIERS[TIERS.length-1]; }
+  function tierFor(rev){ rules(); return TIERS.find(t=>rev>=t.min) || TIERS[TIERS.length-1]; }
+  // ---------- BUSINESS RULES: the numbers the app decides with. Owner changes them in Detailed Reports > Business Rules ----------
+  const RULE_DEFAULTS = {tierDiamond:1500, tierGold:1000, tierSilver:500, overdue1:15, overdue2:30, credit:20, siteRadius:50};
+  const TIER_COL = {diamond:"#1a9fe0", gold:"#d99a00", silver:"#7d8d9a", bronze:"#b0692a"};
+  function rules(){
+    const r = Object.assign({}, RULE_DEFAULTS), sv = (S.settings && S.settings.rules) || {};
+    for (const k of Object.keys(r)){ const v = Number(sv[k]); if (sv[k] !== "" && sv[k] != null && Number.isFinite(v) && v >= 0) r[k] = Math.round(v); }
+    if (!(r.tierDiamond > r.tierGold && r.tierGold > r.tierSilver && r.tierSilver > 0)) Object.assign(r, {tierDiamond:RULE_DEFAULTS.tierDiamond, tierGold:RULE_DEFAULTS.tierGold, tierSilver:RULE_DEFAULTS.tierSilver});
+    if (!(r.overdue2 > r.overdue1 && r.overdue1 > 0)) Object.assign(r, {overdue1:RULE_DEFAULTS.overdue1, overdue2:RULE_DEFAULTS.overdue2});
+    if (r.credit > 365) r.credit = RULE_DEFAULTS.credit;
+    if (!(r.siteRadius >= 10 && r.siteRadius <= 5000)) r.siteRadius = RULE_DEFAULTS.siteRadius;
+    const f = n => n.toLocaleString("en-US");
+    TIERS[0].min = r.tierDiamond; TIERS[0].range = f(r.tierDiamond)+"+";
+    TIERS[1].min = r.tierGold;    TIERS[1].range = f(r.tierGold)+"–"+f(r.tierDiamond-1);
+    TIERS[2].min = r.tierSilver;  TIERS[2].range = f(r.tierSilver)+"–"+f(r.tierGold-1);
+    TIERS[3].min = 0;             TIERS[3].range = "0–"+f(r.tierSilver-1);
+    window.DL_RULES = r;
+    return r;
+  }
   // Customers billed last month who have no job this month (or none yet, while the month is running)
   function lostData(){
     const m = S.month, pm = shiftMonth(m,-1), cur = m===thisMonth();
@@ -3161,6 +3300,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const close = sheet("Not Ordered This Month", body);
   }
   function renderCustomers(ms){
+    rules();
     const vat = num(settings().vat);
     const map = new Map();
     for (const j of ms.jobs){
@@ -3250,6 +3390,29 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 
   // "10 Dec, 09:48" in Dubai time, so every phone shows the same stamp
   const stampDT = iso => { const d = new Date(iso); if (isNaN(d)) return ""; const o = {timeZone:"Asia/Dubai"}; return d.toLocaleDateString("en-GB",Object.assign({day:"numeric",month:"short"},o)) + ", " + d.toLocaleTimeString("en-GB",Object.assign({hour:"2-digit",minute:"2-digit"},o)); };
+  // ---------- Jobs list: the four status icons ----------
+  function jIc(key){ const s2 = document.createElement("span"); s2.className = "cmp-ic jic"; s2.setAttribute("role","img"); s2.innerHTML = `<svg viewBox="0 0 24 24">${key==="pin" ? CMP_ICONS.pin : JOB_ICONS[key]}</svg>`; return s2; }
+  // Location: green only when the customer's site is saved, the job has a saved location, and every saved spot (job logged, memo made) is within the set distance
+  function jobSiteState(j){
+    const sites = custSites(j.customer).filter(hasPin), R = rules().siteRadius;
+    if (!sites.length) return {ok:false, why:"Customer location not saved"};
+    if (!hasPin(j.logLoc)) return {ok:false, why:"Job location not saved"};
+    const far = [j.logLoc, j.invoiceLoc].filter(hasPin).some(x => Math.min(...sites.map(t=>distM(x,t))) > R);
+    return far ? {ok:false, why:`More than ${R} m from the customer's site`} : {ok:true, why:`Within ${R} m of the customer's site`};
+  }
+  // Asks before a job is marked paid (paid jobs are locked)
+  function askPaid(j){
+    return new Promise(res => {
+      const ov = el("div",{class:"pdov",role:"dialog","aria-modal":"true","aria-label":"Mark As Paid"});
+      const done = v => { document.removeEventListener("keydown", key); ov.remove(); res(v); };
+      const key = e => { if (e.key==="Escape") done(false); };
+      const no = el("button",{type:"button",class:"pdc",text:"Cancel",onclick:()=>done(false)}), yes = el("button",{type:"button",class:"pdy",text:"Yes, Mark Paid",onclick:()=>done(true)});
+      ov.append(el("div",{class:"pdb"}, el("h3",{text:"Mark As Paid?"}), el("p",{text:"This records the payment for the cash memo below. A paid job is locked and can't be edited by operators."}),
+        el("div",{class:"pds"}, el("span",{}, el("b",{text:j.customer||"No customer"}), el("small",{text:j.invoiceNo||"Memo No. Pending"})), el("strong",{class:"num",text:"AED "+aed(jobAmount(j)*(1+num(settings().vat)/100),{bare:1})})),
+        el("div",{class:"pdbt"}, no, yes)));
+      ov.addEventListener("click", e=>{ if (e.target===ov) done(false); }); document.addEventListener("keydown", key); document.body.append(ov); setTimeout(()=>no.focus(), 30);
+    });
+  }
   function renderJobs(){
     const vat = num(settings().vat);
     if (S.jobFilter==="unpaid"){ S.jobTab="unpaid"; S.jobFilter="month"; }
@@ -3290,15 +3453,23 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     for (const g of groups){
       kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Job${g.l.length===1?"":"s"} · ${aed(sum(g.l))}`})));
       for (const j of g.l){
-        const btn = canPay(j) ? el("button",{type:"button",class:"jpay sm",text:"Mark Paid"}) : null;
-        if (btn) btn.addEventListener("click", ev=>markPaid(j,btn,ev));
-        const l3 = `${num(j.qty)} ${j.unit||""}${num(j.qty)===1?"":"s"} × ${num(j.rate)}`+(j.invoiceNo?` · ${j.invoiceNo}`:"")+(j.invoiceSentAt?` · Sent ${stampDT(j.invoiceSentAt)}`:"");
-        const logged = j.createdAt ? `Logged ${stampDT(j.createdAt)}` : "";
-        kids.push(el("div",{class:"jrow",tabindex:"0",role:"button",onclick:()=>openJob(j),onkeydown:e=>{ if(e.target===e.currentTarget && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openJob(j); } }},
-          avatarFor(j.customer),
-          el("div",{class:"jmid2"}, el("b",{text:j.customer||"No customer"}), el("span",{text:[mName(j.machineId), j.operator, j.site].filter(Boolean).join(" · ")}), el("span",{class:"l3 num",text:l3}), logged ? el("span",{class:"l3 stamp",text:logged}) : null),
-          el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(jobAmount(j)*(1+vat/100),{bare:1})}), el("span",{class:`pill ${j.paid?"paid":"warn"}`,text:j.paid?"Paid":"Unpaid"}), btn,
-            locCheck(j)?.far?el("div",{class:"jsub",style:"color:var(--bad,#c0392b);font-weight:600",text:"⚠ Not At Site"}):null)));
+        const btn = canPay(j) ? el("button",{type:"button",class:"jmp",text:"Mark Paid"}) : null;
+        if (btn) btn.addEventListener("click", async ev=>{ ev.stopPropagation(); if (await askPaid(j)) markPaid(j,btn,ev); });
+        const det = [mName(j.machineId), j.operator, j.site].filter(Boolean).join(" · ") + ` · ${num(j.qty)} × ${j.unit||""}`;
+        const at = jobSiteState(j);
+        const dot = (ok, tone, key, label) => { const i = jIc(key); i.classList.add(ok?"ok":tone); i.setAttribute("title", label); return i; };
+        const thread = el("div",{class:"jthr",role:"group","aria-label":"Job Progress"},
+          dot(true,"idle","log","Job logged"), el("u"),
+          dot(!!j.invoiceSentAt,"bad","send", j.invoiceSentAt ? "Cash memo sent" : "Cash memo not sent"), el("u"),
+          dot(at.ok,"bad","pin", at.why), el("u"),
+          dot(!!j.paid,"idle","paid", j.paid ? "Paid" : "Not paid yet"));
+        kids.push(el("div",{class:"jrow j4",tabindex:"0",role:"button",onclick:()=>openJob(j),onkeydown:e=>{ if(e.target===e.currentTarget && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openJob(j); } }},
+          bizTile(j.customer, 44),
+          el("b",{class:"jn",text:j.customer||"No customer"}),
+          el("b",{class:"jam num",text:aed(jobAmount(j)*(1+vat/100),{bare:1})}),
+          el("span",{class:"jmemo num",text:j.invoiceNo||"Memo No. Pending"}),
+          el("span",{class:"jdet",text:det}),
+          thread, btn));
       }
     }
     host.replaceChildren(...kids);
@@ -3389,6 +3560,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     }));
     renderTypes();
     renderTargets();
+    renderRules();
     renderLooks();
     const st = settings();
     if (document.activeElement?.closest?.("#setForm")) return;
@@ -3812,6 +3984,52 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     });
   }
   // ---------- monthly targets editor ----------
+  // Business Rules: one place for the numbers the app decides with. Saved inside config/settings (owner only).
+  function renderRules(force){
+    const box = $("#rulesBox"); if (!box) return;
+    if (!force && (box.contains(document.activeElement) || S.rDirty)) return;
+    const R = rules(), D = RULE_DEFAULTS, f = n => Number(n).toLocaleString("en-US");
+    const num2 = (id, v, label, unit, hint, max) => { const i = el("input",{id,type:"number",inputmode:"numeric",min:"0",step:"1",max:max?String(max):null,value:String(v),"aria-label":label}); i.addEventListener("input", ()=>{ S.rDirty = true; prev(); }); return {i, row:el("label",{class:"rrow"}, el("span",{class:"rl"}, el("b",{text:label}), el("small",{text:hint})), el("span",{class:"ri"}, i, el("em",{text:unit})))}; };
+    const dia = num2("r_dia", R.tierDiamond, "Diamond From", "AED", "Billed in a month, before VAT");
+    const gold = num2("r_gold", R.tierGold, "Gold From", "AED", "Below Diamond");
+    const sil = num2("r_sil", R.tierSilver, "Silver From", "AED", "Below Gold. Under this is Bronze");
+    const o1 = num2("r_o1", R.overdue1, "Overdue Warning After", "Days", "Unpaid jobs older than this show as Overdue");
+    const o2 = num2("r_o2", R.overdue2, "Overdue Alert After", "Days", "Shown in red when older than this", 365);
+    const cr = num2("r_cr", R.credit, "Default Credit Days", "Days", "For every new company you add", 365);
+    const sr = num2("r_sr", R.siteRadius, "Location Check Distance", "Metres", "A job counts as At Site within this distance of the customer's site", 5000);
+    const pv = el("div",{class:"rprev"}), err = el("div",{class:"err",role:"alert"});
+    function prev(){
+      const d = num(dia.i.value), g = num(gold.i.value), s2 = num(sil.i.value);
+      const ok = d>g && g>s2 && s2>0;
+      pv.replaceChildren(...[["diamond","Diamond", `AED ${f(d)} And Above`],["gold","Gold",`AED ${f(g)} To ${f(Math.max(g,d-1))}`],["silver","Silver",`AED ${f(s2)} To ${f(Math.max(s2,g-1))}`],["bronze","Bronze",`Under AED ${f(s2)}`]].map(([k,n,t])=>{ const r = el("span",{class:"rp",style:`--tc:${TIER_COL[k]}`}); r.innerHTML = tierBadge(k); r.append(el("b",{text:n}), el("small",{text:t})); return r; }));
+      err.textContent = ok ? "" : "Diamond must be higher than Gold, and Gold higher than Silver.";
+    }
+    const save = el("button",{class:"btn primary",type:"button",text:"Save Rules",disabled:!S.canWrite});
+    const reset = el("button",{class:"btn small",type:"button",text:"Reset To Standard",disabled:!S.canWrite});
+    const commit = async (obj, msg) => {
+      save.disabled = reset.disabled = true;
+      try { const st = Object.assign({}, S.settings||{}); st.rules = obj; await put("config","settings", st); S.settings = st; S.rDirty = false; toast(msg); render(); renderRules(true); }
+      catch(ex){ toast(writeErr(ex)); save.disabled = reset.disabled = !S.canWrite; }
+    };
+    save.addEventListener("click", () => {
+      const v = {tierDiamond:num(dia.i.value), tierGold:num(gold.i.value), tierSilver:num(sil.i.value), overdue1:num(o1.i.value), overdue2:num(o2.i.value), credit:num(cr.i.value), siteRadius:num(sr.i.value)};
+      if (!(v.tierDiamond>v.tierGold && v.tierGold>v.tierSilver && v.tierSilver>0)){ err.textContent = "Diamond must be higher than Gold, and Gold higher than Silver."; return; }
+      if (!(v.overdue1>0 && v.overdue2>v.overdue1)){ err.textContent = "Overdue Alert must be later than Overdue Warning."; return; }
+      if (v.credit>365){ err.textContent = "Credit days can be at most 365."; return; }
+      if (!(v.siteRadius>=10 && v.siteRadius<=5000)){ err.textContent = "Location check distance must be between 10 and 5,000 metres."; return; }
+      err.textContent = ""; commit(v, "Business rules saved");
+    });
+    reset.addEventListener("click", () => commit({}, "Back to the standard numbers"));
+    prev();
+    box.replaceChildren(
+      el("h3",{class:"rh",text:"Customer Tiers"}), el("p",{class:"note",style:"margin:0 0 4px",text:"A customer's tier comes from what they were billed in the month, before VAT. Bronze is anything under Silver."}),
+      dia.row, gold.row, sil.row, pv,
+      el("h3",{class:"rh",text:"Payment Reminders"}), o1.row, o2.row,
+      el("h3",{class:"rh",text:"New Companies"}), cr.row,
+      el("h3",{class:"rh",text:"Job Checks"}), sr.row,
+      err, el("div",{class:"actions"}, save, reset),
+      el("p",{class:"note",text:`Standard numbers: Diamond ${f(D.tierDiamond)}, Gold ${f(D.tierGold)}, Silver ${f(D.tierSilver)}, overdue warning ${D.overdue1} days, alert ${D.overdue2} days, credit ${D.credit} days, location check ${D.siteRadius} m. Saved numbers apply on every phone straight away.`}));
+  }
   function renderTargets(force){
     const box = $("#tgtBox"); if (!box) return;
     if (!force && (box.contains(document.activeElement) || S.tDirty)) return;
@@ -3944,13 +4162,12 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   function distM(a,b){ const R=6371000, r=Math.PI/180, dLa=(b.lat-a.lat)*r, dLn=(b.lng-a.lng)*r;
     const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLn/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))); }
   // Owner only: was the job logged / the memo made within 50 m of the customer's registered location?
-  const AT_SITE_M = 50;
   function locCheck(j){
     if (ROLE()!=="owner") return null;
     const sites = custSites(j.customer).filter(hasPin);
     const refs = [["Job Logged", j.logLoc], ["Cash Memo Made", j.invoiceLoc]].filter(([,x])=>hasPin(x));
     if (!sites.length || !refs.length) return null;
-    const rows = refs.map(([what,x])=>{ const d = Math.min(...sites.map(t=>distM(x,t))); return {what, d, far:d>AT_SITE_M, acc:x.acc}; });
+    const rows = refs.map(([what,x])=>{ const d = Math.min(...sites.map(t=>distM(x,t))); return {what, d, far:d>rules().siteRadius, acc:x.acc}; });
     return {rows, far: rows.some(r=>r.far)};
   }
   function pinText(x){
@@ -4051,7 +4268,8 @@ const round=x=>Math.round((x+Number.EPSILON)*100)/100;
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const median=a=>{const b=[...a].sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2;};
 function tier(aedFils){
-  return aedFils>=150000?"Diamond":aedFils>=100000?"Gold":aedFils>=50000?"Silver":"Bronze";
+  const R = (typeof window!=="undefined" && window.DL_RULES) || {tierDiamond:1500, tierGold:1000, tierSilver:500};
+  return aedFils>=R.tierDiamond*100?"Diamond":aedFils>=R.tierGold*100?"Gold":aedFils>=R.tierSilver*100?"Silver":"Bronze";
 }
 function healthStatus(s){
   return s>=90?"Excellent":s>=75?"Strong":s>=60?"Stable":s>=40?"At Risk":"Critical";
@@ -4177,7 +4395,7 @@ function followupTransition(status,action){
     const key = [cid, asOf, jobs.length, sig, fb.length, fsig, settings().ciHistoryStart||"", rec.hireModel||""].join("|");
     if (ci.memo.has(key)) return ci.memo.get(key);
     const jj = jobs.filter(j => /^\d{4}-\d{2}-\d{2}$/.test(j.date||"")).map(j => ({id:j.id, customerId:cid, date:j.date, status:"completed", amountFils:ciFils(j)}));
-    const inv = jobs.filter(j => j.invoiceNo && /^\d{4}-\d{2}-\d{2}$/.test(j.invoiceDate||j.date||"")).map(j => ({id:"inv-"+j.invoiceNo, customerId:cid, issuedDate:j.invoiceDate||j.date, dueDate:null, amountFils:ciFils(j), status:"issued"}));
+    const inv = jobs.filter(j => memoMade(j) && /^\d{4}-\d{2}-\d{2}$/.test(j.invoiceDate||j.date||"")).map(j => ({id:"inv-"+j.invoiceNo, customerId:cid, issuedDate:j.invoiceDate||j.date, dueDate:null, amountFils:ciFils(j), status:"issued"}));
     let h;
     try { h = CI.computeHealth({customerId:cid, asOf, historyStart:settings().ciHistoryStart||null, hireModel:rec.hireModel||"onDemand", jobs:jj, invoices:inv, payments:[], feedback:fb.map(f=>({customerId:f.customerId, date:f.date, rating:f.rating, verified:f.verified===true}))}); }
     catch(_){ h = {version:"DL-RH-1.0", asOf, score:null, status:"Collecting Data", missing:["Valid dated job records"], items:[], evidence:{}}; }
@@ -4185,7 +4403,7 @@ function followupTransition(status,action){
     return h;
   }
   function ciNextAction(name, st, h){
-    const unknownTerms = st.unpaid.some(j => j.invoiceNo);
+    const unknownTerms = st.unpaid.some(j => memoMade(j));
     if (st.dueFils > 0){
       const oldest = st.unpaid.map(j=>j.date).filter(Boolean).sort()[0];
       const age = oldest ? daysBetween(oldest, todayISO()) : null;
@@ -4393,7 +4611,7 @@ function followupTransition(status,action){
     draw();
   }
   function ciFinance(pane, name, rec, st){
-    const invs = st.all.filter(j => j.invoiceNo).sort((a,b)=>String(b.invoiceDate||b.date).localeCompare(String(a.invoiceDate||a.date)));
+    const invs = st.all.filter(j => memoMade(j)).sort((a,b)=>String(b.invoiceDate||b.date).localeCompare(String(a.invoiceDate||a.date)));
     pane.append(ciCard2("Balance", el("div",{class:"ci-kv"}, ...[["Live Due",st.all.length?aed(st.dueFils/100):"N/A"],["Unpaid Jobs",String(st.unpaid.length)],["Total Billed",aed(ciSum(st.all,ciFils)/100)],["Overdue","Not Known"]].map(([k,v])=>el("div",{}, el("span",{text:k}), el("b",{text:v})))),
       el("p",{class:"note",text:"Balance is taken from each job's paid flag. Payment terms and due dates are not recorded, so no balance is called overdue."})));
     const rows = (invs.length ? invs : []).map(j => { const age = j.paid ? null : daysBetween(j.invoiceDate||j.date||todayISO(), todayISO());
@@ -4620,6 +4838,10 @@ function followupTransition(status,action){
     renderCustListLegacy();
   }
   // ================= Companies V1.0 =================
+  const JOB_ICONS = {
+    log:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14.500l2 2 3.500-3.500"/>',
+    send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+    paid:'<circle cx="12" cy="12" r="9"/><path d="M9.500 14.500c.4.900 1.300 1.500 2.500 1.500 1.400 0 2.500-.7 2.500-1.800s-1-1.400-2.500-1.700-2.500-.6-2.500-1.700 1.100-1.800 2.500-1.800c1.200 0 2 .5 2.400 1.300M12 6.500V8M12 16v1.500"/>'};
   const CMP_ICONS = {
     person:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.800 3-6 7-6s7 2.200 7 6"/>',
     phone:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
@@ -4661,7 +4883,7 @@ function followupTransition(status,action){
     const sites = rec.sites||[], pinSite = sites.find(x=>mapsUrl(x));
     const addr = (rec.address||"").trim() || (sites.find(x=>(x.address||"").trim())||{}).address || "";
     const hasLoc = !!(pinSite || (addr||"").trim());
-    const credit = Number.isFinite(Number(rec.creditDays)) && rec.creditDays !== null && rec.creditDays !== "" && rec.creditDays !== undefined ? Number(rec.creditDays) : 20;
+    const credit = Number.isFinite(Number(rec.creditDays)) && rec.creditDays !== null && rec.creditDays !== "" && rec.creditDays !== undefined ? Number(rec.creditDays) : rules().credit;
     const cid = rec.id || ("name:"+cmpKey(name));
     return {name, rec, code:(rec.code||""), id: cid, status: cmpStatus(rec), person, phone, wa, pinSite, addr:(addr||"").trim(), hasLoc, credit,
       email:(rec.email||prim.email||"").trim(), trn:(rec.trn||"").trim(), kyc: !!(name.trim() && person && phone && hasLoc)};
@@ -4670,18 +4892,82 @@ function followupTransition(status,action){
     const {from, to} = cmpRange(cmp.period);
     const byCust = new Map(), known = new Set(S.customers.map(c=>c.id));
     for (const j of S.jobs){ const d = j.date||""; if (d < from || d > to) continue; if (!cmpKey(j.customer) && !j.customerId) continue; const k = (j.customerId && known.has(j.customerId)) ? j.customerId : "name:"+cmpKey(j.customer); (byCust.get(k) || byCust.set(k,[]).get(k)).push(j); }
+    const byM = new Map(), mo = S.month;
+    for (const j of S.jobs){ if (!(j.date||"").startsWith(mo)) continue; if (!cmpKey(j.customer) && !j.customerId) continue; const k = (j.customerId && known.has(j.customerId)) ? j.customerId : "name:"+cmpKey(j.customer); byM.set(k, (byM.get(k)||0) + jobAmount(j)); }
     return names("customers").map(n => {
       const c = cmpInfo(n), js = byCust.get(c.id) || [];
-      c.jobs = js.length; c.billed = js.reduce((s,j)=>s+jobAmount(j),0); c.due = js.filter(j=>!j.paid).reduce((s,j)=>s+jobAmount(j),0); return c;
+      c.jobs = js.length; c.billed = js.reduce((s,j)=>s+jobAmount(j),0); c.due = js.filter(j=>!j.paid).reduce((s,j)=>s+jobAmount(j),0);
+      c.tierRev = byM.get(c.id) || 0; c.tier = tierFor(c.tierRev); return c;
     });
   }
   const CMP_TINTS = [["#dff3ea","#0b5a43"],["#fde6e6","#8a2c2c"],["#fdeedd","#7a4a10"],["#e4ecf8","#24498a"],["#e7e4f6","#4a3c8a"],["#e2f1f1","#0b5a5c"]];
+  // Business icon: picked from the company name (the owner can choose another one on the company form)
+  const BZ_NAMES = {steel:"Steel And Metal", stone:"Marble And Stone", chair:"Furniture And Wood", gear:"Engineering And Garage", plastic:"Plastic And Packing", wh:"Warehouse (General)", heart:"Charity", brick:"Building Material", box:"Trading", cont:"Shipping And Cargo", paint:"Paint And Coating"};
+  const BZ_SVG = {
+    steel:'<path class="a" d="M6 6h20v4H6zM6 22h20v4H6z"/><path class="l" d="M16 10v12M6 6h20M6 26h20"/>',
+    stone:'<path class="a" d="M16 4l9 7H7z"/><path class="l" d="M6 11l4-6h12l4 6-10 16z"/><path class="l" d="M6 11h20M12 11l4 16 4-16"/>',
+    chair:'<path class="a" d="M5 17h22v5H5z"/><path class="l" d="M8 17v-7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7M5 17h22v6H5zM9 23v4M23 23v4"/>',
+    gear:'<circle class="a" cx="16" cy="16" r="3.6"/><circle class="l" cx="16" cy="16" r="7"/><path class="l" d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l2.8 2.8M22.2 22.2L25 25M25 7l-2.8 2.8M9.8 22.2L7 25"/>',
+    plastic:'<path class="a" d="M10 14h12v6H10z"/><path class="l" d="M13 4h6v4l3 4v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 27V12l3-4z"/><path class="l" d="M10 14h12M10 20h12"/>',
+    wh:'<path class="a" d="M11 27v-9h10v9z"/><path class="l" d="M3 27V12l13-8 13 8v15M11 27v-9h10v9M11 22h10M3 27h26"/>',
+    heart:'<path class="a" d="M16 26S5 19.5 5 12a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 7.5-11 14-11 14z"/><path class="l" d="M16 26S5 19.5 5 12a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 7.5-11 14-11 14z"/>',
+    brick:'<path class="a" d="M5 12h10v6H5zM17 18h10v6H17z"/><path class="l" d="M4 6h24v20H4zM4 12h24M4 18h24M14 6v6M22 12v6M10 18v8M18 18v8"/>',
+    box:'<path class="a" d="M16 4L5 9l11 5 11-5z"/><path class="l" d="M16 4L5 9v14l11 5 11-5V9zM5 9l11 5 11-5M16 14v14"/>',
+    cont:'<path class="a" d="M4 10h24v4H4z"/><path class="l" d="M3 8h26v16H3zM9 8v16M15 8v16M21 8v16M27 8v16"/>',
+    paint:'<path class="a" d="M7 6h18v8H7z"/><path class="l" d="M7 6h18v8H7zM25 10h3v6H16v5M14 21h4v7h-4z"/>'};
+  const BZ_WORDS = [["steel",/steel|iron|metal|alloy|alumin|fabricat|weld/],["stone",/marble|granite|stone|tile|ceramic|quarr/],["chair",/furnitur|carpent|wood|timber|joiner|interior/],
+    ["plastic",/plastic|polymer|packag|pack\b/],["paint",/paint|coating|chemical/],["heart",/khair|charit|foundation|trust|society/],["cont",/shipping|cargo|freight|transport|logistic|container|clearing|port\b/],
+    ["brick",/building|material|block|cement|concrete|construct|contract|readymix|ready mix|sand|aggregate/],["gear",/engineer|mechanic|machin|workshop|garage|auto|motor|spare|tools?\b/],
+    ["wh",/warehouse|storage|godown|store\b/],["box",/trading|trade|enterpris|import|export|distribut|general/]];
+  function bizKey(c){ const o = c.rec && c.rec.icon; if (o && BZ_SVG[o]) return o; const n = (c.name||"").toLowerCase(); for (const [k,re] of BZ_WORDS) if (re.test(n)) return k; return "wh"; }
+  function bizKeyFor(name){ const rec = custRecord(name); return bizKey({rec, name: name||""}); }
+  function bizTile(name, px){
+    const k = bizKeyFor(name), a = el("span",{class:"cmp-bz bzm","aria-hidden":"true",style:`width:${px}px;height:${px}px;border-radius:${Math.round(px*.31)}px`});
+    const g = Math.round(px*.58); a.innerHTML = `<svg viewBox="0 0 32 32" style="width:${g}px;height:${g}px">${BZ_SVG[k]}</svg>`; return a;
+  }
+  // The same tile as a picture, for the printed cash memo
+  function bizTileUrl(name, px){
+    const k = bizKeyFor(name), inner = BZ_SVG[k].replace(/class="l"/g,'fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"').replace(/class="a"/g,'fill="#c6f135"');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 32 32"><defs><radialGradient id="g" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#12676c"/><stop offset=".7" stop-color="#073b3f"/></radialGradient></defs><rect width="32" height="32" rx="10" fill="url(#g)"/><g transform="translate(6.700 6.700) scale(.58)">${inner}</g></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  let tbU = 0;
+  function tierBadge(key){
+    const u = "tb"+(++tbU), g = (a,b) => `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+    const B = {
+      diamond:`${g("#8be9ff","#1a86d8")}<path d="M16 3l11 8-11 18L5 11z" fill="url(#${u})"/><path d="M5 11h22M11 11l5 18 5-18M16 3l-5 8h10z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.3" stroke-linejoin="round"/>`,
+      gold:`${g("#ffe27a","#d99a00")}<path d="M4 22l2-12 6 5 4-9 4 9 6-5 2 12z" fill="url(#${u})" stroke="#b57c00" stroke-width="1" stroke-linejoin="round"/><rect x="4" y="23" width="24" height="4" rx="1.5" fill="url(#${u})" stroke="#b57c00" stroke-width="1"/>`,
+      silver:`${g("#f2f6f8","#8b9aa6")}<path d="M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z" fill="url(#${u})" stroke="#74838f" stroke-width="1.1" stroke-linejoin="round"/><path d="M16 9l2 4.5 5 .5-3.700 3.300 1.200 4.900L16 19.100 11.500 22.200l1.200-4.900L9 14l5-.5z" fill="#fff" fill-opacity=".9" stroke="#74838f" stroke-width=".8" stroke-linejoin="round"/>`,
+      bronze:`${g("#e9a56a","#9a5a22")}<path d="M11 3h4l-3 9zM21 3h-4l3 9z" fill="#c0392b" opacity=".85"/><circle cx="16" cy="19" r="9" fill="url(#${u})" stroke="#7d4616" stroke-width="1.1"/><circle cx="16" cy="19" r="5.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>`};
+    return `<svg viewBox="0 0 32 32" aria-hidden="true">${B[key]}</svg>`;
+  }
+  const TIER_DESC = {diamond:"Your best customers. Bills the most each month. Keep them happy first.", gold:"Strong, regular business. One good month from Diamond.", silver:"Steady customers with room to grow.", bronze:"Small or new this month. Worth a call to bring them back."};
+  function tierPips(t){ const lvl = 4 - TIERS.indexOf(t); const w = el("span",{class:"tpips"}); for (let i=1;i<=4;i++) w.append(el("i",{class:i>lvl?"o":""})); return w; }
   function cmpAvatar(c, open){
-    const i = [...c.name].reduce((s,ch)=>s+ch.charCodeAt(0),0) % CMP_TINTS.length, t = CMP_TINTS[i];
-    const a = el("span",{class:"cmp-av","aria-hidden":"true",text:ciInit(c.name)});
-    a.style.cssText = open ? "background:var(--hdr);color:var(--hl,#c6f135)" : `background:${t[0]};color:${t[1]}`; return a;
+    const k = bizKey(c), a = el("span",{class:"cmp-bz","aria-hidden":"true"});
+    a.innerHTML = `<svg viewBox="0 0 32 32">${BZ_SVG[k]}</svg><span class="tbd">${tierBadge(c.tier.key)}</span>`;
+    return a;
+  }
+  function tierPill(c){
+    const t = c.tier, p = el("span",{class:"tpill",style:`--tc:${TIER_COL[t.key]}`,title:`${t.name} · billed AED ${Math.round(c.tierRev).toLocaleString("en-US")} in ${monthName(S.month)}`});
+    p.innerHTML = tierBadge(t.key); p.append(t.name, tierPips(t)); return p;
+  }
+  function tierProg(c){
+    const t = c.tier, i = TIERS.indexOf(t), n = i>0 ? TIERS[i-1] : null;
+    const pct = n ? Math.max(0, Math.min(100, Math.round((c.tierRev - t.min) / (n.min - t.min) * 100))) : 100;
+    const wrap = el("span",{class:"tpg",style:`--tc:${TIER_COL[t.key]};--nc:${TIER_COL[(n||t).key]}`}, el("span",{class:"tbar"}, el("i",{style:`width:${pct}%`})));
+    wrap.append(n ? el("small",{}, el("b",{text:"AED "+Math.round(n.min - c.tierRev).toLocaleString("en-US")}), ` more to reach ${n.name}`) : el("small",{}, el("b",{text:"Top Tier"}), " · Best Customers"));
+    return wrap;
+  }
+  function tiersSheet(){
+    rules();
+    const wrap = el("div",{class:"tiersheet"}, el("p",{class:"note",style:"margin:0 0 6px",text:`Ranked by what each customer was billed in ${monthName(S.month)} (the month at the top of the screen), before VAT.`}));
+    TIERS.forEach(t => { const r = el("div",{class:"trow",style:`--tc:${TIER_COL[t.key]}`}, el("span",{class:"tbig"}), el("div",{}, el("div",{class:"tn"}, t.name, tierPips(t)), el("div",{class:"tr",text:t.key==="bronze" ? `Under AED ${TIERS[2].min.toLocaleString("en-US")}` : (t.key==="diamond" ? `AED ${t.min.toLocaleString("en-US")} And Above` : `AED ${t.range.replace("–"," To ")}`)}), el("div",{class:"td",text:TIER_DESC[t.key]}))); r.querySelector(".tbig").innerHTML = tierBadge(t.key); wrap.append(r); });
+    wrap.append(el("p",{class:"note",text:"Tiers are worked out again every month. A customer can move up or down as their billing changes." + (ROLE()==="owner" ? " The owner can change the amounts under Fleet & Settings, Business Rules." : "")}));
+    sheet("Customer Tiers", wrap);
   }
   function cmpRenderTop(){
+    rules();
     const host = $("#ciTop"); if (!host) return;
     host.hidden = false;
     const cs = $("#custSearch"), ab = $("#addCust"); if (cs) cs.hidden = true; if (ab) ab.hidden = true;
@@ -4706,7 +4992,7 @@ function followupTransition(status,action){
     host.replaceChildren(
       el("div",{class:"cmp-bar"}, el("div",{class:"cmp-find"}, cmp.search), add),
       el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA)),
-      el("div",{class:"cmp-meta"}, el("span",{id:"cmpCount"}), sortSel));
+      el("div",{class:"cmp-meta"}, el("span",{style:"display:flex;align-items:center;gap:8px"}, el("span",{id:"cmpCount"}), el("button",{type:"button",class:"cmp-tinfo",onclick:tiersSheet}, "Tiers ", el("i",{text:"i"}))), sortSel));
     { const ob = $("#offersBtn"), list = $("#custCards"); if (ob && list && ob.nextElementSibling !== null && ob.previousElementSibling !== list){ ob.classList.add("cmp-offers"); list.after(ob); } }
     cmpRenderList(all);
   }
@@ -4739,8 +5025,9 @@ function followupTransition(status,action){
     const head = el("button",{type:"button",class:"cmp-head","aria-expanded":open?"true":"false","aria-label":`${c.name}. ${open?"Collapse":"Expand"}`,onclick:toggle},
       cmpAvatar(c, open),
       el("span",{class:"cmp-mid"}, el("span",{class:"cmp-nm"+(c.status.key==="nonactive"?" off":"")}, c.name, c.kyc ? cIc("check",16) : null, ),
-        el("span",{class:"cmp-idrow"}, c.code ? el("small",{class:"cmp-code",text:c.code}) : null, c.status.key==="nonactive" ? el("span",{class:"cmp-st nonactive",text:c.status.label}) : null),
-        el("span",{class:"cmp-sts"}, st(!!c.person,"person","Contact person"), st(!!c.phone,"phone","Mobile"), st(c.hasLoc,"pin","Location"))),
+        el("span",{class:"cmp-idrow"}, c.code ? el("small",{class:"cmp-code",text:c.code}) : null, tierPill(c), c.status.key==="nonactive" ? el("span",{class:"cmp-st nonactive",text:c.status.label}) : null),
+        el("span",{class:"cmp-sts"}, st(!!c.person,"person","Contact person"), st(!!c.phone,"phone","Mobile"), st(c.hasLoc,"pin","Location")),
+        tierProg(c)),
       el("span",{class:"cmp-fig"}, el("small",{class:c.jobs?"":"zero",text:`${c.jobs} ${c.jobs===1?"Job":"Jobs"}`}), money),
       cIc("chev",18));
     if (c.kyc) head.querySelector(".cmp-nm .cmp-ic").classList.add("kyc");
@@ -4782,8 +5069,9 @@ function followupTransition(status,action){
       name: inp("c_name", rec.name, {required:true, placeholder:"Company Name"}),
       email: inp("c_email", rec.email, {type:"email", placeholder:"accounts@company.com"}),
       trn: inp("c_trn", rec.trn, {placeholder:"15 digits, optional", inputmode:"numeric"}),
-      credit: inp("c_credit", rec.creditDays==null ? 20 : rec.creditDays, {type:"number", inputmode:"numeric", min:"0", max:"365", step:"1"}),
+      credit: inp("c_credit", rec.creditDays==null ? rules().credit : rec.creditDays, {type:"number", inputmode:"numeric", min:"0", max:"365", step:"1"}),
       status: (() => { const s = el("select",{id:"c_status","aria-label":"Status"}, el("option",{value:"active",text:"Active"}), el("option",{value:"nonactive",text:"Inactive"})); s.value = rec.status==="nonactive" ? "nonactive" : "active"; s.setAttribute("data-native",""); return s; })(),
+      icon: (() => { const sl = el("select",{id:"c_icon","aria-label":"Business Icon"}, el("option",{value:"",text:"Automatic (From The Name)"}), ...Object.entries(BZ_NAMES).map(([k,l])=>el("option",{value:k,text:l}))); sl.value = (rec.icon && BZ_SVG[rec.icon]) ? rec.icon : ""; return sl; })(),
       address: inp("c_addr", rec.address, {placeholder:"Office / Billing Address"}),
       notes: el("textarea",{id:"c_notes",placeholder:"Payment habits, gate pass, who signs the timesheet…"}),
     };
@@ -4835,7 +5123,7 @@ function followupTransition(status,action){
       const crRaw = String(f.credit.value).trim(), cr = crRaw==="" ? 20 : Number(crRaw);
       if (!Number.isInteger(cr) || cr < 0 || cr > 365){ err.textContent = "Credit days must be a whole number from 0 to 365."; return false; }
       const prim = cc.find(c=>c.primary && c.active!==false) || cc.find(c=>c.active!==false);
-      const data = Object.assign({}, rec, {name:nm, contacts:cc, contact:prim?prim.name:"", phone:prim?prim.phone:"", email:f.email.value.trim(), trn:f.trn.value.trim(), creditDays:cr, status:f.status.value, address:f.address.value.trim(), notes:f.notes.value.trim(), sites, updatedAt:new Date().toISOString()});
+      const data = Object.assign({}, rec, {name:nm, contacts:cc, contact:prim?prim.name:"", phone:prim?prim.phone:"", email:f.email.value.trim(), trn:f.trn.value.trim(), creditDays:cr, status:f.status.value, icon:f.icon.value, address:f.address.value.trim(), notes:f.notes.value.trim(), sites, updatedAt:new Date().toISOString()});
       delete data.id;
       try {
         const id = await put("customers", rec.id||null, data);
@@ -4898,7 +5186,7 @@ function followupTransition(status,action){
     const sec = (n, title, sub, ...kids) => el("section",{class:"cf-sec"}, el("h3",{}, el("b",{text:String(n)}), title), sub?el("p",{class:"sub",text:sub}):null, ...kids);
     drawContacts();
     const form = el("form",{style:"display:grid;gap:12px"},
-      sec(1, "Company", "Name as it should appear on invoices.", el("div",{class:"sub",style:"font-weight:700"},"Company ID: "+(rec.code||"Given when you save")), field("Company Name", f.name), el("div",{class:"grid2"}, field("TRN", f.trn), field("Credit Days", f.credit)), field("Status", f.status), field("Company Email", f.email), field("Billing Address", f.address)),
+      sec(1, "Company", "Name as it should appear on invoices.", el("div",{class:"sub",style:"font-weight:700"},"Company ID: "+(rec.code||"Given when you save")), field("Company Name", f.name), el("div",{class:"grid2"}, field("TRN", f.trn), field("Credit Days", f.credit)), field("Status", f.status), field("Business Icon", f.icon), field("Company Email", f.email), field("Billing Address", f.address)),
       sec(2, "Contact Person", "Who you deal with at this company.", ctHost),
       sec(3, "Sites & Locations", "Where the forklift works. Pin each site with GPS while you are there.", sitesHost),
       sec(4, "Notes", "Payment habits, gate pass, who signs the timesheet.", f.notes),
@@ -4915,7 +5203,7 @@ function followupTransition(status,action){
     const fmt = d => { try { return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"}); } catch(_){ return ""; } };
     const steps = [
       ["Logged", j.date ? fmt(j.date) : "", true],
-      ["Memo", j.invoiceNo || "", !!j.invoiceNo || !!j.invoiceSentAt || !!j.paid],
+      ["Memo", j.invoiceNo || "", memoMade(j) || !!j.invoiceSentAt || !!j.paid],
       ["Sent", j.invoiceSentAt ? fmt(j.invoiceSentAt) : "", !!j.invoiceSentAt || !!j.paid],
       ["Paid", j.paid ? "Done" : "", !!j.paid]
     ];
@@ -5052,6 +5340,7 @@ function followupTransition(status,action){
     }
     const form = el("form",{style:"display:grid;gap:12px"}, isNew ? null : jobStages(j), lockMsg,
       el("div",{class:"grid2"}, field("Date", f.date), field("Forklift", f.machine)),
+      field("Memo No", el("input",{id:"j_memo",readOnly:true,value:isNew?"":(j.invoiceNo||""),placeholder:isNew?"Given Automatically When You Save":"Given When The Cash Memo Is Made","aria-label":"Memo No",style:"font-weight:800;letter-spacing:.02em;background:var(--sunk);color:var(--fg)"})),
       field("Customer *", f.customer),
       el("div",{class:"grid2"}, field("Operator *", f.operator), field("Site", f.site)), siteList,
       el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:-4px"}, pinBtn, locStat), logged,
@@ -5065,6 +5354,7 @@ function followupTransition(status,action){
       e.preventDefault();
       if (locked){
         if (viewOnly || j.paid || !f.paid.checked) return;
+        if (!(await askPaid(j))) return;
         save.disabled = true;
         try { await S.db.collection("jobs").doc(j.id).update({paid:true, paidDate:todayISO(), updatedAt:new Date().toISOString()}); close(); toast("Payment saved. Invoice locked."); logJobEdit(j, Object.assign({}, j, {paid:true})); }
         catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
@@ -5104,7 +5394,8 @@ function followupTransition(status,action){
           if (!data.site) data.site = label;
           siteMsg = hit ? " · site location updated" : " · site saved to customer";
         }
-        const id = await put("jobs", isNew?null:j.id, data); close(); toast((isNew?"Job Saved":"Job Updated")+siteMsg);
+        if (isNew && !data.invoiceNo){ const mn = await makeMemoNo(data.date, true); if (mn) data.invoiceNo = mn; }
+        const id = await put("jobs", isNew?null:j.id, data); close(); toast((isNew?"Job Saved":"Job Updated")+(isNew&&data.invoiceNo?` · Memo ${data.invoiceNo}`:"")+siteMsg);
         if (!isNew) logJobEdit(j, data);
         // GPS still searching when saved: add the location to the job as soon as it arrives
         if (isNew && !autoLoc && autoP) autoP.then(x=>{ if (x && S.db) S.db.collection("jobs").doc(id).update({logLoc:x}).catch(()=>{}); }); }
@@ -5403,13 +5694,15 @@ function followupTransition(status,action){
   // Invoice numbers come from one shared counter (counters/invoice), so the owner and every operator
   // get unique numbers even though operators only see their own jobs.
   const localInvMax = () => Math.max(0, ...S.jobs.map(x=>x.invoiceNo).filter(Boolean).map(s=>parseInt(String(s).split("-").pop(),10)).filter(n=>isFinite(n)));
-  async function nextInvoiceNo(){
+  async function nextInvoiceNo(quiet){
     const lm = localInvMax();
-    if (!S.db || !S.db.nextCounter){ if (!isOpR()) return lm+1; toast("Couldn't get an invoice number. Reload the app and try again."); return 0; }
+    if (!S.db || !S.db.nextCounter){ if (!isOpR()) return lm+1; if (!quiet) toast("Couldn't get an invoice number. Reload the app and try again."); return 0; }
     try {
-      return await S.db.nextCounter("counters/invoice", lm);
+      const run = S.db.nextCounter("counters/invoice", lm);
+      return quiet ? await Promise.race([run, new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")), 7000))]) : await run;
     } catch(ex){
       if (!isOpR()) return lm+1;   // owner sees every job, so the local count is safe
+      if (quiet) return 0;
       toast("Couldn't get an invoice number. Check your connection, or ask DreamLifts to publish the latest Firebase rules.");
       return 0;
     }
@@ -5421,13 +5714,25 @@ function followupTransition(status,action){
     try { const ref = S.db.doc("counters/invoice"), d = await ref.get(); if (!d.exists || num(d.data().n) < lm) await ref.set({n:lm, at:new Date().toISOString()}); } catch(_){}
   }
   // Gives the job an invoice number (DL-2026-0001…) the first time an invoice is made
+  // A cash memo number is given to every job the moment it is saved. If the phone can't reach the server just then, the job saves
+  // without one and gets its number when its memo is first made.
+  async function makeMemoNo(date, quiet){
+    const n = await nextInvoiceNo(quiet); if (!n) return "";
+    return `${settings().prefix||"DL"}-${(date||todayISO()).slice(0,4)}-${String(n).padStart(4,"0")}`;
+  }
+  // "Memo made" = a number AND a date: the date is only stamped when the memo is actually produced
+  function memoMade(j){ return !!(j && j.invoiceNo && j.invoiceDate); }
   async function ensureInvoice(j){
     const st = settings();
     let inv = j.invoiceNo, invDate = j.invoiceDate;
+    if (inv && !invDate){
+      invDate = todayISO();
+      if (S.db && S.canWrite){ try { S.db.collection("jobs").doc(j.id).update({invoiceDate:invDate}).catch(ex=>toast(writeErr(ex))); } catch(ex){ toast(writeErr(ex)); return null; } }
+      j.invoiceDate = invDate;
+      if (S.db && S.canWrite && !hasPin(j.invoiceLoc)) getHere().then(x=>{ j.invoiceLoc = x; S.db.collection("jobs").doc(j.id).update({invoiceLoc:x}).catch(()=>{}); }).catch(()=>{});
+    }
     if (!inv){
-      const yr = (j.date||todayISO()).slice(0,4);
-      const n = await nextInvoiceNo(); if (!n) return null;
-      inv = `${st.prefix||"DL"}-${yr}-${String(n).padStart(4,"0")}`;
+      inv = await makeMemoNo(j.date); if (!inv) return null;
       invDate = todayISO();
       // Saved in the background: the phone keeps it and sends it to Firebase, no need to wait for the server
       if (S.db && S.canWrite){ try { S.db.collection("jobs").doc(j.id).update({invoiceNo:inv, invoiceDate:invDate}).catch(ex=>toast(writeErr(ex))); } catch(ex){ toast(writeErr(ex)); return null; } }
@@ -5511,9 +5816,13 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     text(`Date ${fmtDate(invDate)} ${invDate.slice(0,4)}`, W-40, 108, {px:13, c:MUTED, a:"right"});
     let y = hH + 48;
     text("BILL TO", 40, y, {w:700, px:11, c:MUTED}); y += 26;
-    text(j.customer, 40, y, {w:800, px:20}); y += 22;
+    // small company icon beside the name (the same tile as in the app)
+    let bx = 40;
+    try { const im = await new Promise((ok,no)=>{ const i2 = new Image(); i2.onload = ()=>ok(i2); i2.onerror = no; i2.src = bizTileUrl(j.customer, 120); }); c.drawImage(im, 40, y-22, 44, 44); bx = 96; } catch(_){}
+    text(j.customer, bx, y, {w:800, px:20}); y += 22;
     const cr = custRecord(j.customer);
-    for (const l of [j.site, cr?.trn?`TRN ${cr.trn}`:""].filter(Boolean)){ text(l, 40, y, {px:13, c:MUTED}); y += 18; }
+    const subLines = [j.site, cr?.trn?`TRN ${cr.trn}`:""].filter(Boolean);
+    for (const l of subLines){ text(l, bx, y, {px:13, c:MUTED}); y += 18; }
     y += 24;
     // table
     const cols = [40, 470, 590, W-40];
@@ -6214,7 +6523,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
         ok.addEventListener("click", async ()=>{
           if (!num(rate.value)){ toast("Enter The Rate"); return; }
           const job = {date:o.start||todayISO(), customer:o.customer, machineId:mach.value, unit:o.unit||"Day", qty:num(o.days)||1, rate:num(rate.value), site:o.site||"", loc:hasPin(o.loc)?o.loc:null, notes:`Booking ${o.no}${o.notes?" · "+o.notes:""}`, paid:false, createdAt:new Date().toISOString()};
-          try { const id = await put("jobs", null, job); await setStatus(o, "confirmed", {jobId:id, machineId:mach.value, rate:num(rate.value)}); repaint(); } catch(ex){ toast(writeErr(ex)); }
+          try { { const mn = await makeMemoNo(job.date, true); if (mn) job.invoiceNo = mn; } const id = await put("jobs", null, job); await setStatus(o, "confirmed", {jobId:id, machineId:mach.value, rate:num(rate.value)}); repaint(); } catch(ex){ toast(writeErr(ex)); }
         });
         const no = el("button",{type:"button",class:"btn danger",text:"Decline"});
         armDelete(no, async()=>{ await setStatus(o, "declined"); repaint(); });
@@ -6680,10 +6989,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       el("div",{class:"t"}, el("b",{text:j.customer||"No customer"}), el("small",{text:[fmtDate(j.date), mName(j.machineId), note].filter(Boolean).join(" · ")})), right);
     const cards = [];
     // Needs attention: customers with a job unpaid for more than 15 days (names only)
-    const overdue = [...new Set(unpaid.filter(j=>daysBetween(j.date||td, td)>15).map(j=>j.customer||"No customer"))];
+    const overdue = [...new Set(unpaid.filter(j=>daysBetween(j.date||td, td)>rules().overdue1).map(j=>j.customer||"No customer"))];
     if (overdue.length) cards.push(el("div",{class:"card attn"},
       el("div",{class:"sechead"}, el("h3",{text:"Needs Attention"}), el("span",{class:"pill bad",text:"Overdue"})),
-      el("p",{class:"note",style:"margin:0 0 4px",text:"Payment overdue more than 15 days. Please remind them."}),
+      el("p",{class:"note",style:"margin:0 0 4px",text:`Payment overdue more than ${rules().overdue1} days. Please remind them.`}),
       ...overdue.map(n=>el("div",{class:"cust",text:n}))));
     $("#mAttn").replaceChildren(...cards);
     // today
