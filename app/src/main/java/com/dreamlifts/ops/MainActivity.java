@@ -3,6 +3,7 @@ package com.dreamlifts.ops;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -35,12 +36,17 @@ public class MainActivity extends Activity {
     private GeolocationPermissions.Callback geoCallback;
     private static final int REQ_LOC = 7, REQ_FILE = 8;
     private ValueCallback<Uri[]> fileCallback;
+    private long stoppedAt = 0;
+    private boolean keepPage = false;   // true while the phone's file picker or a permission prompt is open
+    private static final long FRESH_AFTER_MS = 8000;
     private static final String HOME = BuildConfig.APP_URL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF073B3F);
+        paintBars(0xFF073B3F);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -56,7 +62,7 @@ public class MainActivity extends Activity {
                 if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false);
                 } else {
-                    geoOrigin = origin; geoCallback = callback;
+                    geoOrigin = origin; geoCallback = callback; keepPage = true;
                     requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
                 }
             }
@@ -64,7 +70,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
-                fileCallback = cb;
+                fileCallback = cb; keepPage = true;
                 try { startActivityForResult(params.createIntent(), REQ_FILE); }
                 catch (Exception e) { fileCallback = null; return false; }
                 return true;
@@ -89,12 +95,46 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(HOME);
+        web.loadUrl(HOME);   // every start from closed is a fresh load
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+    protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); }
+
+    /** Tapping the app icon (or switching back) after being away opens the app fresh, with the quick opening screen. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        long away = stoppedAt == 0 ? 0 : System.currentTimeMillis() - stoppedAt;
+        stoppedAt = 0;
+        if (keepPage) { keepPage = false; return; }
+        if (away >= FRESH_AFTER_MS) {
+            // never throw away something the person is half way through typing
+            web.evaluateJavascript("(function(){try{if(window.__dlDirty&&window.__dlDirty())return 'keep';sessionStorage.setItem('dl_resume','1')}catch(e){}return 'go'})()", v -> {
+                if (v != null && v.contains("keep")) return;
+                retry();
+            });
+        }
+    }
+
+    private boolean isNight() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Colours the status and navigation bars and picks dark or light icons to suit the colour. */
+    private void paintBars(int c) {
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        double lum = (0.299 * android.graphics.Color.red(c) + 0.587 * android.graphics.Color.green(c) + 0.114 * android.graphics.Color.blue(c)) / 255.0;
+        boolean lightBg = lum > 0.6;
+        int f = getWindow().getDecorView().getSystemUiVisibility();
+        if (Build.VERSION.SDK_INT >= 23) f = lightBg ? (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        if (Build.VERSION.SDK_INT >= 26) f = lightBg ? (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        getWindow().getDecorView().setSystemUiVisibility(f);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); }
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
@@ -123,7 +163,7 @@ public class MainActivity extends Activity {
             boolean ok = false;
             for (int r : results) if (r == PackageManager.PERMISSION_GRANTED) ok = true;
             geoCallback.invoke(geoOrigin, ok, false);
-            geoCallback = null;
+            geoCallback = null; keepPage = false;
         }
     }
 
@@ -134,6 +174,20 @@ public class MainActivity extends Activity {
     class Bridge {
         @JavascriptInterface
         public void retry() { MainActivity.this.retry(); }
+
+        /** True when the phone is in dark mode, so the opening screen can open black or white to match. */
+        @JavascriptInterface
+        public boolean isDark() { return isNight(); }
+
+        /** Colours the phone's status bar and navigation bar to match the app's theme (hex like #0a1a3f). */
+        @JavascriptInterface
+        public void setBars(final String hex) {
+            runOnUiThread(() -> {
+                try {
+                    paintBars(android.graphics.Color.parseColor(hex));
+                } catch (Exception ignored) { }
+            });
+        }
 
         @JavascriptInterface
         public void saveFile(String filename, String data) {
