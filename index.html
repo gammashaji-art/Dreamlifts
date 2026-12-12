@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797083200">
-<meta name="dl-version" content="1.14.1">
-<script>window.DL_VERSION="1.14.1";window.DL_BUILT="12 Dec 2026, 17:46";</script>
+<meta name="dl-build" content="1797087566">
+<meta name="dl-version" content="1.15.0">
+<script>window.DL_VERSION="1.15.0";window.DL_BUILT="12 Dec 2026, 18:59";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -378,6 +378,7 @@ header.top{position:relative;z-index:5;background:var(--hdr);color:var(--hdr-fg)
 .brand h1{font-size:19px;line-height:1.1}
 .brand small{display:block;font-size:12px;color:var(--hdr-muted);font-family:var(--f-body)}
 .month{display:flex;align-items:center;gap:4px}
+.month.inhero{margin:12px 0 4px;gap:8px;width:100%}
 .month input{border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-fg);color-scheme:dark;border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px}
 .iconbtn{border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-fg);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px;line-height:1}
 nav.tabs{display:flex;gap:2px;overflow-x:auto}
@@ -574,6 +575,7 @@ main section,main section>div,main section>div>div{min-width:0}
 .mtdcards .v{font-family:var(--f-mono);font-size:18px;margin-top:2px}
 .mtdcards .d{font-size:12px;font-weight:600}
 .mtdcards>div.cur{border-color:var(--accent)}
+.ghbtn{width:100%;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer;padding:12px 0 8px;border-bottom:1px solid var(--line)}.ghbtn .gt{margin-left:auto}.ghbtn .gch{width:26px;height:26px;margin-left:8px}.ghbtn.shut .gch svg{transform:rotate(-90deg)}.gbody[hidden]{display:none}
 .catbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;display:grid;gap:4px}
 .catbox .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .catrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid transparent;background:none;border-radius:var(--r);padding:6px 6px;cursor:pointer;text-align:left;width:100%}
@@ -1507,8 +1509,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
           <button class="btn primary writer" id="addExp">+ Log Expense</button>
         </div>
       </div>
-      <div data-acc="expdet">
-      <div class="sechead"><h2>Expense Details</h2></div>
+      <div>
       <div class="catbox" id="catBox"></div>
       <p class="banner" id="carryNote" hidden style="margin:0 0 10px;background:var(--accent-soft);color:var(--fg)"></p>
       <label class="jsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="expQ" type="search" placeholder="Search Category, Note Or Forklift" autocomplete="off"></label>
@@ -1854,6 +1855,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", S.view==="expenses" ? "Log An Expense" : "Log A Job"); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
+    placeMonth();
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !views().includes(a.dataset.v); if (a.dataset.v===S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
@@ -1940,6 +1942,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     for (const o of S.operators||[]) if (o.name && opActive(o, thisMonth())) set.add(o.name);
     return [...set].sort((a,b)=>a.localeCompare(b));
   }
+  // Month selector lives in the top bar; on Home (owner) it sits above Today's numbers instead
+  function placeMonth(){
+    const m = document.querySelector("header .month, #hero .month"), hero = $("#hero"), bar = document.querySelector("header .bar");
+    if (!m || !hero || !bar) return;
+    if (!hero.__mp){ hero.__mp = 1; const rc = hero.replaceChildren.bind(hero); hero.replaceChildren = (...a)=>{ if (hero.contains(m)) bar.append(m); rc(...a); placeMonth(); }; }
+    const tri = !hero.hidden && S.view==="dashboard" && !isSupR() && hero.querySelector(".tri");
+    if (tri){ if (m.parentElement!==tri.parentElement) tri.parentElement.insertBefore(m, tri); m.classList.add("inhero"); }
+    else { if (m.parentElement!==bar) bar.append(m); m.classList.remove("inhero"); }
+  }
   const lateHour = () => new Date().getHours() >= 18;
   // Today's logging strip + day summary button (owner and supervisor Home)
   function renderDayRow(){
@@ -1952,6 +1963,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const revOf = n => S.jobs.filter(j=>j.date===td && j.operator===n).reduce((x,j)=>x+jobAmount(j),0);
     const monthRevOf = n => mJobs(n).reduce((x,j)=>x+jobAmount(j),0);
     const names2 = [...new Set(S.month!==thisMonth() ? S.jobs.filter(j=>(j.date||"").startsWith(S.month) && j.operator).map(j=>j.operator) : [...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])].sort((a,b)=>monthRevOf(b)-monthRevOf(a) || a.localeCompare(b));
+    if (!isSupR()){ $("#dayRow").replaceChildren(); $("#dayRow").style.display = "none"; return; }
     const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send Day Summary" : "Share Day Summary",onclick:sendDaySummary});
     $("#dayRow").replaceChildren(
       el("div",{class:"dh"}, el("b",{text:"Leader Board"}), S.month!==thisMonth() ? el("span",{}) : btn),
@@ -3545,11 +3557,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const total = Object.values(cur).reduce((s,v)=>s+v,0), ptotal = Object.values(prev).reduce((s,v)=>s+v,0);
     if (S.catFilter && !cats.includes(S.catFilter)) S.catFilter = null;
     const box = $("#catBox");
-    const chg = ptotal ? Math.round((total-ptotal)/ptotal*100) : null;
-    const head = el("div",{class:"ch"},
-      el("div",{}, el("span",{class:"label",text:`Costs By Category · ${monthName(S.month)}`}), el("div",{class:"num",style:"font-size:20px",text:aed(total)})),
-      el("span",{class:"note",text: chg==null ? "" : `${chg>0?"▲":chg<0?"▼":""} ${Math.abs(chg)}% vs ${monthName(shiftMonth(S.month,-1),true)} (${aed(ptotal)})`, style: chg==null?null:`color:var(--${chg>0?"bad":"good"})`}));
-    if (!cats.length){ box.replaceChildren(head, el("div",{class:"note",text:"No costs this month or last. Log an expense and its category appears here."})); return; }
+    if (!cats.length){ box.replaceChildren(el("div",{class:"note",text:"No costs this month or last. Log an expense and its category appears here."})); return; }
     const max = Math.max(...cats.map(c=>Math.max(cur[c]||0, prev[c]||0)), 1);
     const mkRow = c=>{
       const v = cur[c]||0, p = prev[c]||0, share = total ? Math.round(v/total*100) : 0;
@@ -3565,17 +3573,22 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     if (isSupR()) parts = cats.map(mkRow);
     else {
       const gt = {fixed:0,oper:0,admin:0}; for (const c of cats) gt[catGroup(c)] += cur[c]||0;
-      const bar = el("div",{class:"gbar"}, ...GROUPS.filter(([k])=>gt[k]>0).map(([k])=>el("i",{class:k,style:`width:${total?gt[k]/total*100:0}%`})));
-      const lg = el("div",{class:"glg"}, ...GROUPS.map(([k,n])=>el("span",{}, el("u",{style:`background:${k==="fixed"?"#0e8a8c":k==="oper"?"#d9b300":"#7a7fd0"}`}), `${n} ${total?Math.round(gt[k]/total*100):0}%`)));
-      parts = [bar, lg];
+      let closed = {}; try { closed = JSON.parse(localStorage.getItem("dl_grp")||"{}") || {}; } catch(e){}
+      parts = [];
       for (const [k,name] of GROUPS){
         const inG = cats.filter(c=>catGroup(c)===k && (cur[c]||0)>0);
-        parts.push(el("div",{class:"ghd",style:"border:0;padding:12px 0 4px"}, grpIcon(k,15), el("b",{text:name}), el("span",{class:"gt",text:aed(gt[k])})));
-        if (inG.length) parts.push(...inG.map(mkRow)); else parts.push(el("div",{class:"sub",style:"padding:0 0 6px 40px",text:"Nothing Logged This Month"}));
+        const rows = inG.length ? inG.map(mkRow) : [el("div",{class:"sub",style:"padding:0 0 6px 40px",text:"Nothing Logged This Month"})];
+        const chev = el("span",{class:"accchev gch"}); chev.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+        const hd = el("button",{type:"button",class:"ghd ghbtn","aria-expanded":String(!closed[k])}, grpIcon(k,15), el("b",{text:name}), el("span",{class:"gt",text:aed(gt[k])}), chev);
+        const body = el("div",{class:"gbody"}, ...rows);
+        const set = c => { hd.classList.toggle("shut", c); hd.setAttribute("aria-expanded", String(!c)); body.hidden = c; };
+        set(!!closed[k]);
+        hd.addEventListener("click", ()=>{ const c = !hd.classList.contains("shut"); set(c); closed[k]=c; try { localStorage.setItem("dl_grp", JSON.stringify(closed)); } catch(e){} });
+        parts.push(hd, body);
       }
       if (gt.fixed>0) parts.push(el("div",{class:"fixneed"}, "Fixed costs to cover every month: ", el("b",{text:aed(gt.fixed)}), " before the first job earns anything."));
     }
-    box.replaceChildren(head, ...parts,
+    box.replaceChildren(...parts,
       el("div",{class:"note",style:"margin-top:6px",text: S.catFilter ? `Showing ${S.catFilter} only. Tap it again to show everything.` : "Bar = this month. Thin mark = last month. Tap a category to filter the list below."}));
   }
 
