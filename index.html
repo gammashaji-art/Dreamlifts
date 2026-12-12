@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797094814">
-<meta name="dl-version" content="1.17.0">
-<script>window.DL_VERSION="1.17.0";window.DL_BUILT="12 Dec 2026, 21:00";</script>
+<meta name="dl-build" content="1797115461">
+<meta name="dl-version" content="1.18.0">
+<script>window.DL_VERSION="1.18.0";window.DL_BUILT="13 Dec 2026, 02:44";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1170,6 +1170,16 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mpk .yr b{font-size:19px;min-width:64px;text-align:center}
 .mpk .rb{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:18px;cursor:pointer}
 .mpk .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mod-hero{background:var(--hdr);color:var(--hdr-fg);border-radius:20px;padding:16px 18px;margin-bottom:14px}.mod-hero small{display:block;letter-spacing:.1em;font-size:10.5px;font-weight:700;color:var(--hl);text-transform:uppercase}.mod-hero b{display:block;font-size:19px;margin:6px 0 4px}.mod-hero span{font-size:12px;opacity:.85}
+.mod-sec{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--muted);margin:4px 4px 8px;text-transform:uppercase}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mod-tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border-radius:18px;padding:13px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 24px -10px rgba(14,42,71,.14);display:flex;flex-direction:column;gap:3px;min-height:128px;transition:transform .15s}
+.mod-tile:active,.mod-row:active{transform:scale(.97)}.mod-tile:focus-visible,.mod-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mod-tile b{font-size:14.5px;margin-top:8px;color:var(--fg)}.mod-tile small{font-size:11.5px;color:var(--muted);line-height:1.3}
+.mod-ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--hdr);color:var(--hl);display:grid;place-items:center}
+.mod-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border-radius:16px;padding:10px 12px;margin-bottom:8px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05)}
+.mod-row .mod-ic{width:38px;height:38px;border-radius:12px}.mod-row .t{flex:1;display:flex;flex-direction:column;min-width:0}.mod-row b{font-size:14px;color:var(--fg)}.mod-row small{font-size:11.5px;color:var(--muted);margin-top:1px}.mod-row i{display:grid;color:var(--muted)}.mod-row.hot small{color:var(--accent-strong);font-weight:600}
+body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view="modules"] #monthWrap{display:none}
 .mwrap .rngtxt{display:inline-block;white-space:nowrap;border:1px solid var(--hdr-line);border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--hdr-fg)}
 .mwrap.rng input{display:none}
 .mpk .cdbtn{width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:14px;padding:14px;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
@@ -1323,6 +1333,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       <a href="#customers" data-v="customers"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l6-4 6 4v13M15 21h6V11l-6-3M7 12h4M7 16h4"/></svg><span class="lf">Customers</span><span class="ls">Clients</span></a>
       <a href="#leads" data-v="leads" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/></svg><span class="lf">Leads</span><span class="ls">Leads</span></a>
       <a href="#fleet" data-v="fleet"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/></svg><span class="lf">Fleet &amp; settings</span><span class="ls">Fleet</span></a>
+      <a href="#modules" data-v="modules" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="lf">Modules</span><span class="ls">Modules</span></a>
     </nav>
   </div>
 </header>
@@ -1456,6 +1467,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     </section>
 
     <!-- LEADS: operators add new prospects they meet on site -->
+    <section id="v-modules" data-view="modules" hidden><div id="modBox"></div></section>
     <section id="v-leads" data-view="leads" hidden>
       <div class="sechead">
         <h2><span id="leadTitle">My Leads</span> <span class="note" id="leadCount"></span></h2>
@@ -1900,7 +1912,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", S.view==="expenses" ? "Log An Expense" : "Log A Job"); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
-    document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !views().includes(a.dataset.v); if (a.dataset.v===S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !dockViews().includes(a.dataset.v); if (a.dataset.v===S.view || (a.dataset.v==="modules" && !dockViews().includes(S.view) && dockViews()!==views())) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
     { const w = $("#monthWrap"), on = !!(S.custom && ROLE()==="owner" && S.view==="dashboard"); let r = $("#rngTxt");
       if (on){ if (!r){ r = el("span",{id:"rngTxt",class:"rngtxt"}); w.append(r); } r.textContent = rangeLabel(S.custom.from, S.custom.to) + " ▾"; w.classList.add("rng"); }
@@ -1909,6 +1921,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const fab=$("#fab"); fab.hidden = !isStaffR() || !(S.view==="dashboard"||S.view==="jobs"||S.view==="expenses");
     fab.textContent = S.view==="expenses" ? "+ Log Expense" : "+ Log Job";
     if (S.view==="dashboard") renderDash();
+    if (S.view==="modules") renderModules();
     if (S.view==="jobs") renderJobs();
     if (S.view==="expenses") renderExp();
     if (S.view==="fleet") renderFleet();
@@ -1925,7 +1938,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   // Put the round + button in the middle of whichever menu items this login sees
   function placePlus(){
     const nav = $("nav.tabs"), plus = $("#navPlus"); if (!nav || !plus) return;
-    const vis = [...nav.querySelectorAll("a")].filter(a=>views().includes(a.dataset.v));
+    const vis = [...nav.querySelectorAll("a")].filter(a=>dockViews().includes(a.dataset.v));
     const after = vis[Math.max(0, Math.floor(vis.length/2)-1)];
     if (after && plus.previousElementSibling !== after) after.after(plus);
   }
@@ -1963,6 +1976,70 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const ic = el("span",{class:"qi"}); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QA_ICONS[key]}</svg>`;
     b.append(ic, el("span",{class:"qt",text:label}), el("span",{class:"qs",text:sub}));
     return b;
+  }
+  // ---------- Modules (owner): everything by department. Only screens that exist today are listed. ----------
+  const MOD_IC = {
+    sales:'<path d="M3 17l5-5 4 3 5-6 4 3"/><path d="M3 21h18"/>', fin:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',
+    ppl:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.5c2.5 0 4 1.7 4 4.5"/>',
+    ops:'<path d="M5 20V5h5l2 9h5"/><path d="M5 12h6"/><circle cx="8" cy="19" r="1.7"/><circle cx="16" cy="19" r="1.7"/><path d="M17 4v10"/>',
+    cust:'<path d="M3 21V8l6-4 6 4v13M15 21h6V11l-6-3M7 12h4M7 16h4"/>', jobs:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    enq:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M9 11h6M9 14h4"/>', cost:'<path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6"/>',
+    coll:'<rect x="3" y="7" width="18" height="11" rx="2.5"/><circle cx="12" cy="12.5" r="2.5"/>', inv:'<path d="M3 11l18-8-6 18-3-7z"/>', rep:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/>',
+    fleet:'<path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/>', serv:'<path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.5 2.5-2.2-.5-.5-2.2z"/>',
+    task:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', heart:'<path d="M12 20s-7-4.2-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.8-7 10-7 10z"/>',
+    pie:'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>', gauge:'<path d="M4.5 18a9 9 0 1115 0"/><path d="M12 14l4-5"/>', chev:'<path d="M9 6l6 6-6 6"/>'
+  };
+  const modSvg = (k, px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOD_IC[k]||""}</svg>`;
+  const modIc = (k, px) => { const i = el("span",{class:"mod-ic"}); i.innerHTML = modSvg(k, px||22); return i; };
+  function openDashAt(find, open){
+    goView("dashboard");
+    setTimeout(()=>{ const n = find(); if (!n) return; const b = open && n.matches?.(".acc") ? n.querySelector(":scope > .acchd") : null; if (b && !n.classList.contains("open")) b.click(); n.scrollIntoView({behavior:"smooth",block:"start"}); }, 450);
+  }
+  function modDepts(){
+    const recv = receivables(), owed = recv.reduce((s,r)=>s+r.amt,0), unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
+    const nTask = (S.tasks||[]).filter(t=>t.status!=="done").length;
+    const go = v => () => goView(v), unpaid = () => { S.jobFilter = "unpaid"; goView("jobs"); };
+    return [
+      {k:"sales", ic:"sales", t:"Sales", sub:"Clients, Jobs, Enquiries", items:[
+        {ic:"cust", t:"Clients", sub:"Companies, Contacts, Follow-Ups", go:go("customers")},
+        {ic:"jobs", t:"Jobs", sub:`${monthStats(S.month).jobs.length} This Month`, go:go("jobs")},
+        {ic:"enq", t:"New Enquiry", sub:`${enqMonth().length} Logged This Month`, go:()=>{ goView("dashboard"); setTimeout(()=>openEnq(),300); }}]},
+      {k:"fin", ic:"fin", t:"Finance", sub:"Costs, Collect, Reports", items:[
+        {ic:"cost", t:"Costs", sub:"Expenses, Categories, Expense Types", go:go("expenses")},
+        {ic:"coll", t:"Collect", sub: recv.length ? `${aed(owed)} Due` : "All Paid", go:unpaid, hot:recv.length>0},
+        {ic:"inv", t:"Invoices", sub: unsent ? `${unsent} To Send` : "All Sent", go:unpaid, hot:unsent>0},
+        {ic:"rep", t:"Reports", sub:"Profit, Margin, Monthly Report", go:()=>openDashAt(()=>document.querySelector('[data-acc="pl"]'), true)}]},
+      {k:"ppl", ic:"ppl", t:"People", sub:"Team And Salaries", items:[
+        {ic:"team", t:"Team", sub:"Operators, Salaries, Incentives", go:go("operators")}]},
+      {k:"ops", ic:"ops", t:"Operations", sub:"Fleet, Service, Tasks", items:[
+        {ic:"jobs", t:"Jobs", sub:"Log And Review Jobs", go:go("jobs")},
+        {ic:"fleet", t:"Fleet", sub:"Forklifts, Targets, Settings", go:go("fleet")},
+        {ic:"serv", t:"Service", sub:"Repairs And Maintenance", go:go("service")},
+        {ic:"task", t:"Tasks", sub:`${nTask} Open`, go:()=>{ goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }}]}
+    ];
+  }
+  function renderModules(){
+    const box = $("#modBox"); if (!box) return;
+    const depts = modDepts(), via = fn => () => { S.modFrom = S.dept || "_root"; fn(); };
+    const dept = S.dept && depts.find(d=>d.k===S.dept);
+    if (S.dept && !dept) S.dept = null;
+    const hb = $("#hdrBack"); if (hb) hb.hidden = false;
+    if (dept){
+      box.replaceChildren(
+        el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
+        ...dept.items.map(it=>el("button",{type:"button",class:"mod-row"+(it.hot?" hot":""),onclick:via(it.go)}, modIc(it.ic,20), el("span",{class:"t"}, el("b",{text:it.t}), el("small",{text:it.sub})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
+      return;
+    }
+    const intel = [["Customer Intelligence","heart",()=>openDashAt(()=>document.querySelector('[data-acc="cust"]'), true)],
+      ["Financial Intelligence","pie",()=>openDashAt(()=>document.querySelector('[data-acc="pl"]'), true)],
+      ["Fleet Intelligence","gauge",()=>openDashAt(()=>$("#score")?.closest(".panel"), false)]];
+    box.replaceChildren(
+      el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
+      el("div",{class:"mod-sec",text:"01 · Business Management"}),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
+      ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
   function renderQA(recv){
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
@@ -7442,8 +7519,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (r==="supervisor") return ["dashboard","jobs","expenses","customers","leads"];
     if (r==="technician") return ["service","machines"];
     if (r==="customer") return ["portal","service","machines","invoices"];
-    return ["dashboard","jobs","expenses","service","operators","customers","fleet"];
+    return ["dashboard","jobs","expenses","service","operators","customers","fleet","modules"];
   }
+  // The owner's bottom bar: Home, Jobs, +, Clients, Modules. Costs, Service, Team and Fleet are opened from Modules.
+  function dockViews(){ return window.DL_ROLE==="owner" || !window.DL_ROLE ? ["dashboard","jobs","customers","modules"] : views(); }
   function route(){ const h=(location.hash||"").slice(1), v=views(); S.view = v.includes(h)?h:v[0]; render(); }
   // History is kept flat: Home, then at most one screen on top (plus a step for an open popup).
   // So the phone's back button goes popup -> screen -> Home -> leaves the app.
@@ -7467,9 +7546,12 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules") S.dept = null; if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
-  $("#hdrBack").addEventListener("click", ()=>{ if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
+  $("#hdrBack").addEventListener("click", ()=>{
+    if (S.view==="modules" && S.dept){ S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
+    if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
     if (h && h!==homeView() && views().includes(h)) { try { history.replaceState(null,"","#"+homeView()); history.pushState({dlTab:1},"","#"+h); } catch(_){} } }
   try { $("#periodSel").setAttribute("data-compact",""); enhanceSelect($("#periodSel")); } catch(_){}
