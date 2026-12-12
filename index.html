@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797115461">
-<meta name="dl-version" content="1.18.0">
-<script>window.DL_VERSION="1.18.0";window.DL_BUILT="13 Dec 2026, 02:44";</script>
+<meta name="dl-build" content="1797119178">
+<meta name="dl-version" content="1.21.0">
+<script>window.DL_VERSION="1.21.0";window.DL_BUILT="13 Dec 2026, 03:46";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1170,6 +1170,25 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mpk .yr b{font-size:19px;min-width:64px;text-align:center}
 .mpk .rb{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:18px;cursor:pointer}
 .mpk .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#v-dashboard.ownhome #qa,#v-dashboard.ownhome #kpis{display:none}
+.oh-ic{flex:none;width:44px;height:44px;border-radius:30%;display:grid;place-items:center;color:var(--hl);background:var(--hdr);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(0,0,0,.18)}.oh-ic.sm{width:34px;height:34px}.oh-ic.lite{background:rgba(255,255,255,.14);box-shadow:none}.oh-ic.plain{background:none;box-shadow:none;color:var(--accent-strong);width:auto;height:auto}
+.oh-ic.sm.bad{color:#ff9d8a}.oh-ic.sm.warn{color:#ffd37a}
+.oh-hero{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;background:var(--hdr);color:var(--hdr-fg);border-radius:22px;padding:16px 18px;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+.oh-ht small{display:block;font-size:12px;opacity:.85}.oh-ht b{display:block;font-size:25px;line-height:1.15}.oh-pc{background:var(--hl);color:var(--hdr);font-weight:800;border-radius:12px;padding:4px 10px;font-size:14px}
+.oh-bar{grid-column:1/-1;height:9px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;display:block}.oh-bar i{display:block;height:100%;border-radius:9px;background:var(--hl)}.oh-bar.dark{background:var(--sunk);grid-column:auto}.oh-bar.dark i{background:var(--accent)}
+.oh-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oh-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:18px;padding:11px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 20px -10px rgba(14,42,71,.14);min-width:0}
+.oh-kt{min-width:0}.oh-kt small{display:block;font-size:11px;color:var(--muted)}.oh-kt b{font-size:15px;color:var(--fg);display:block}.oh-kt em{display:block;font-style:normal;font-size:10.5px;color:var(--good);font-weight:600}.oh-k.bad b{color:var(--bad)}.oh-k.good b{color:var(--fg)}
+.oh-k:active,.oh-row:active,.oh-hero:active{transform:scale(.98)}.oh-k:focus-visible,.oh-row:focus-visible,.oh-hero:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ownHome{display:grid;gap:14px;padding-top:14px}
+.oh-sec{font-size:15px;font-weight:700;margin:8px 4px -6px;color:var(--fg)}
+.oh-card{background:var(--surface);border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05);overflow:hidden}
+.oh-ops{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 6px;text-align:center}.oh-ops>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid var(--line)}.oh-ops>div:last-child{border:0}.oh-ops b{font-size:20px;color:var(--fg)}.oh-ops small{font-size:11.5px;color:var(--muted)}
+.oh-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--fg)}.oh-row:last-child{border:0}.oh-row .t{flex:1;min-width:0}.oh-row i{display:grid;color:var(--muted)}
+.oh-pill{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 10px}.oh-pill.wk{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.oh-pill.av{background:var(--accent-soft);color:var(--accent-strong)}
+.oh-cnt{background:var(--sunk);border-radius:9px;padding:2px 9px;font-size:13px}.oh-cnt.warn{background:color-mix(in srgb,var(--warn) 22%,transparent)}.oh-cnt.bad{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.oh-gt{display:flex;align-items:center;gap:10px;padding:12px 14px 2px;font-weight:700;font-size:15px}.oh-gl{padding:10px 14px}.oh-gl .gh{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:var(--fg)}.oh-gl .gh b{font-size:12px}
+.oh-empty{padding:16px;text-align:center;color:var(--muted);font-size:13px}
 .mod-hero{background:var(--hdr);color:var(--hdr-fg);border-radius:20px;padding:16px 18px;margin-bottom:14px}.mod-hero small{display:block;letter-spacing:.1em;font-size:10.5px;font-weight:700;color:var(--hl);text-transform:uppercase}.mod-hero b{display:block;font-size:19px;margin:6px 0 4px}.mod-hero span{font-size:12px;opacity:.85}
 .mod-sec{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--muted);margin:4px 4px 8px;text-transform:uppercase}
 .mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -1179,7 +1198,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mod-ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--hdr);color:var(--hl);display:grid;place-items:center}
 .mod-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border-radius:16px;padding:10px 12px;margin-bottom:8px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05)}
 .mod-row .mod-ic{width:38px;height:38px;border-radius:12px}.mod-row .t{flex:1;display:flex;flex-direction:column;min-width:0}.mod-row b{font-size:14px;color:var(--fg)}.mod-row small{font-size:11.5px;color:var(--muted);margin-top:1px}.mod-row i{display:grid;color:var(--muted)}.mod-row.hot small{color:var(--accent-strong);font-weight:600}
-body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view="modules"] #monthWrap{display:none}
+.salesbox{display:grid;gap:14px}.oh-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.oh-g3 .oh-k{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}
+.sl-cta{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:var(--hl);color:var(--hdr);font-weight:800;border-radius:16px;padding:13px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)}.sl-cta:active{transform:scale(.98)}
+#v-fleet [data-sec],#v-operators [data-sec]{display:none!important}
+body[data-sec="fleet"] #v-fleet [data-sec="fleet"],body[data-sec="types"] #v-fleet [data-sec="types"],body[data-sec="rules"] #v-fleet [data-sec="rules"],body[data-sec="targets"] #v-fleet [data-sec="targets"],body[data-sec="biz"] #v-fleet [data-sec="biz"],body[data-sec="backup"] #v-fleet [data-sec="backup"],body[data-sec="vcard"] #v-operators [data-sec="vcard"]{display:block!important}
+body[data-sec="look"] #v-fleet #looks:not([hidden]){display:grid!important}
+body[data-sec="types"] #v-fleet .lists2[data-sec="types"]{display:grid!important}
+body[data-sec="vcard"] #v-operators > *:not([data-sec="vcard"]){display:none!important}
+body[data-sec="targets"] #v-fleet #targets .accbody{display:block}
+body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mNext,body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #monthWrap,body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view="modules"] #monthWrap{display:none}
 .mwrap .rngtxt{display:inline-block;white-space:nowrap;border:1px solid var(--hdr-line);border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--hdr-fg)}
 .mwrap.rng input{display:none}
 .mpk .cdbtn{width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:14px;padding:14px;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
@@ -1345,6 +1372,7 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     <!-- DASHBOARD -->
     <section id="v-dashboard" data-view="dashboard">
       <div style="display:grid;gap:22px">
+        <div class="owner-only" id="ownHome"></div>
         <div class="qa writer-ui" id="qa" aria-label="Quick Actions"></div>
                 <div class="dayrow" id="dayRow"></div>
         <div class="tasksHost"></div>
@@ -1561,7 +1589,7 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
         <h2>Operators <span class="note" id="opsCount"></span></h2>
         <div class="actions"><button class="btn primary writer" id="addOp">+ Add Operator</button></div>
       </div>
-      <div class="owner-only" data-acc="vcard" style="margin-bottom:14px">
+      <div class="owner-only" data-acc="vcard" data-sec="vcard" style="margin-bottom:14px">
         <div class="sechead"><h2>Visiting Card</h2><span class="note" id="vcNote"></span></div>
         <div id="vcard"></div>
       </div>
@@ -1591,12 +1619,12 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     <!-- FLEET -->
     <section id="v-fleet" data-view="fleet" hidden>
       <div style="display:grid;gap:22px">
-        <div>
+        <div data-sec="fleet">
           <div class="sechead"><h2>Fleet Details</h2><button class="btn primary writer" id="addMachine">+ Add Forklift</button></div>
           <div class="opgrid" id="machTbl"></div>
           <p class="note">Recurring vehicle costs are charged to that forklift automatically every month, so don't also log them as expenses. Enter the full amount paid and the months it covers. Your plan says no new forklift before Q1 2028; mark a machine inactive instead of deleting it so its history stays.</p>
         </div>
-        <div class="lists2">
+        <div class="lists2" data-sec="types">
           <div data-acc="exptypes">
             <div class="sechead"><h2>Expense Types</h2></div>
             <div class="helpline"><span><b>Direct</b> = the cost of doing the work. <b>Overhead</b> = the cost of running the business.</span><button type="button" class="infopill" id="typeInfo" aria-label="Direct Or Overhead? Tap For Help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Info</button></div>
@@ -1604,8 +1632,8 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
             <div class="tbl" id="typeTbl"></div>
           </div>
         </div>
-        <p class="note" style="margin:-10px 0 0">Direct costs come off revenue to give gross profit; overheads then give net profit. Tap Direct / Overhead to switch a type. Anything spent on an operator always counts as direct. Your own expense types appear in every expense and recurring-cost dropdown. Removing a type only takes it off the dropdown; past entries keep it. Operators and customers have their own tabs.</p>
-        <div id="looks" style="display:grid;gap:22px">
+        <p class="note" data-sec="types" style="margin:-10px 0 0">Direct costs come off revenue to give gross profit; overheads then give net profit. Tap Direct / Overhead to switch a type. Anything spent on an operator always counts as direct. Your own expense types appear in every expense and recurring-cost dropdown. Removing a type only takes it off the dropdown; past entries keep it. Operators and customers have their own tabs.</p>
+        <div id="looks" data-sec="look" style="display:grid;gap:22px">
          <div data-acc="colours">
           <div class="sechead"><h2>Colours</h2><span class="note">Tap to try. Applies straight away.</span></div>
           <div id="dayPals" style="margin-bottom:12px"></div>
@@ -1620,11 +1648,11 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
           <p class="note">Only you (the admin) can change colours and font. Each change asks whether it is for everyone or only your phone. Everyone else always sees Gulf Petrol with Poppins unless you choose Everyone. Light/Dark is per device.</p>
          </div>
         </div>
-        <div class="owner-only" data-acc="rules">
+        <div class="owner-only" data-acc="rules" data-sec="rules">
           <div class="sechead"><h2>Business Rules</h2><span class="note">The Numbers The App Uses</span></div>
           <div class="panel" id="rulesBox"></div>
         </div>
-        <div id="targets" data-acc="targets">
+        <div id="targets" data-acc="targets" data-sec="targets">
           <div class="sechead"><h2>Monthly Targets</h2>
             <div class="month" style="background:var(--surface);border-radius:999px;box-shadow:var(--shadow)">
               <button class="iconbtn" type="button" id="tPrev" aria-label="Previous Year" style="color:var(--fg)">‹</button>
@@ -1635,7 +1663,7 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
           <div class="panel" id="tgtBox"></div>
           <p class="note">Net profit target for the whole fleet, month by month. The 12 months add up to the year goal on the dashboard. Leave a month empty to use the default (target per forklift × active forklifts). Plan lower targets for slow months like Ramadan or summer rather than pretending every month is the same.</p>
         </div>
-        <div data-acc="bizdet">
+        <div data-acc="bizdet" data-sec="biz">
           <div class="sechead"><h2>Business &amp; Invoice Details</h2></div>
           <form class="setgrid" id="setForm">
             <div class="grid2">
@@ -1661,7 +1689,9 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
             <label class="field"><span class="label">Bank Details Printed On Invoices</span><textarea id="s_bank"></textarea></label>
             <div class="actions"><button class="btn primary writer" type="submit" id="s_save">Save Details</button></div>
           </form>
-          <div class="sechead" style="margin-top:22px"><h2>Backup</h2></div>
+        </div>
+        <div data-sec="backup">
+          <div class="sechead"><h2>Backup</h2></div>
           <p class="note" style="margin:0 0 10px">One file with every job, expense, customer, operator, forklift and setting. Keep a copy each month, and use it to move your records into the DreamLifts app.</p>
           <button class="btn" type="button" id="backupBtn">Download Backup (.Json)</button>
         </div>
@@ -1921,6 +1951,10 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     const fab=$("#fab"); fab.hidden = !isStaffR() || !(S.view==="dashboard"||S.view==="jobs"||S.view==="expenses");
     fab.textContent = S.view==="expenses" ? "+ Log Expense" : "+ Log Job";
     if (S.view==="dashboard") renderDash();
+    if (S.modFrom==null || (S.view!=="fleet" && S.view!=="operators")) S.adminSec = null;
+    document.body.dataset.sec = S.view==="fleet" ? (S.adminSec || "fleet") : (S.view==="operators" && S.adminSec==="vcard" ? "vcard" : "");
+    if (S.view==="fleet" || (S.view==="operators" && S.adminSec==="vcard")) document.querySelectorAll('[data-sec="'+document.body.dataset.sec+'"].acc, [data-sec="'+document.body.dataset.sec+'"] .acc').forEach(b=>{ b.classList.add("open"); b.querySelector(":scope > .acchd")?.setAttribute("aria-expanded","true"); });
+    { const d = $("#v-dashboard"); if (d && ROLE()!=="owner"){ d.classList.remove("ownhome"); const h = $("#ownHome"); if (h && h.firstChild) h.replaceChildren(); } }
     if (S.view==="modules") renderModules();
     if (S.view==="jobs") renderJobs();
     if (S.view==="expenses") renderExp();
@@ -1988,7 +2022,14 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/>',
     fleet:'<path d="M5 20V5M5 16h9l3-5V6M17 20h3M3 20h5"/>', serv:'<path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.5 2.5-2.2-.5-.5-2.2z"/>',
     task:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', heart:'<path d="M12 20s-7-4.2-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.8-7 10-7 10z"/>',
-    pie:'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>', gauge:'<path d="M4.5 18a9 9 0 1115 0"/><path d="M12 14l4-5"/>', chev:'<path d="M9 6l6 6-6 6"/>'
+    pie:'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>', gauge:'<path d="M4.5 18a9 9 0 1115 0"/><path d="M12 14l4-5"/>', chev:'<path d="M9 6l6 6-6 6"/>',
+    adm:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+    tgt:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    rul:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/>',
+    typ:'<path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.5"/>',
+    look:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',
+    vcd:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.5-1.7 1.5-2.5 2.5-2.5S11 14.3 11.5 16M14 10h4M14 13h3"/>',
+    bak:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>'
   };
   const modSvg = (k, px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOD_IC[k]||""}</svg>`;
   const modIc = (k, px) => { const i = el("span",{class:"mod-ic"}); i.innerHTML = modSvg(k, px||22); return i; };
@@ -1999,9 +2040,9 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
   function modDepts(){
     const recv = receivables(), owed = recv.reduce((s,r)=>s+r.amt,0), unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
     const nTask = (S.tasks||[]).filter(t=>t.status!=="done").length;
-    const go = v => () => goView(v), unpaid = () => { S.jobFilter = "unpaid"; goView("jobs"); };
+    const go = v => () => { S.adminSec = null; goView(v); }, fl = sec => () => { S.adminSec = sec; goView("fleet"); }, unpaid = () => { S.jobFilter = "unpaid"; goView("jobs"); };
     return [
-      {k:"sales", ic:"sales", t:"Sales", sub:"Clients, Jobs, Enquiries", items:[
+      {k:"sales", ic:"sales", t:"Sales", sub:"Performance, Enquiries, Clients", items:[
         {ic:"cust", t:"Clients", sub:"Companies, Contacts, Follow-Ups", go:go("customers")},
         {ic:"jobs", t:"Jobs", sub:`${monthStats(S.month).jobs.length} This Month`, go:go("jobs")},
         {ic:"enq", t:"New Enquiry", sub:`${enqMonth().length} Logged This Month`, go:()=>{ goView("dashboard"); setTimeout(()=>openEnq(),300); }}]},
@@ -2014,9 +2055,18 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
         {ic:"team", t:"Team", sub:"Operators, Salaries, Incentives", go:go("operators")}]},
       {k:"ops", ic:"ops", t:"Operations", sub:"Fleet, Service, Tasks", items:[
         {ic:"jobs", t:"Jobs", sub:"Log And Review Jobs", go:go("jobs")},
-        {ic:"fleet", t:"Fleet", sub:"Forklifts, Targets, Settings", go:go("fleet")},
+        {ic:"fleet", t:"Fleet", sub:"Forklift Details And Costs", go:fl("fleet")},
         {ic:"serv", t:"Service", sub:"Repairs And Maintenance", go:go("service")},
-        {ic:"task", t:"Tasks", sub:`${nTask} Open`, go:()=>{ goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }}]}
+        {ic:"task", t:"Tasks", sub:`${nTask} Open`, go:()=>{ goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }}]},
+      {k:"adm", ic:"adm", t:"Administration", sub:"Business Details, Targets, Settings", items:[
+        {ic:"cust", t:"Business Details", sub:"Name, Phone, TRN, Bank, Invoice Prefix", go:fl("biz")},
+        {ic:"tgt", t:"Monthly Targets", sub:"Fleet Profit Target By Month", go:fl("targets")},
+        {ic:"rul", t:"Business Rules", sub:"Incentives, Salary, Cost Rules", go:fl("rules")},
+        {ic:"typ", t:"Expense Types", sub:"Direct Or Overhead", go:fl("types")},
+        {ic:"look", t:"Colours And Font", sub:"Look Of The App", go:fl("look")},
+        {ic:"vcd", t:"Visiting Card", sub:"Team Cards", go:()=>{ S.adminSec = "vcard"; goView("operators"); }},
+        {ic:"inv", t:"Offers And Posters", sub:"For Clients", go:()=>{ S.adminSec = null; openOffers(); }},
+        {ic:"bak", t:"Backup", sub:"Download All Records", go:fl("backup")}]}
     ];
   }
   function renderModules(){
@@ -2025,6 +2075,7 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     const dept = S.dept && depts.find(d=>d.k===S.dept);
     if (S.dept && !dept) S.dept = null;
     const hb = $("#hdrBack"); if (hb) hb.hidden = false;
+    if (dept && dept.k==="sales"){ renderSalesPage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2037,9 +2088,180 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
+  }
+  // ---------- Sales module (owner): built from the records the app already keeps ----------
+  function revTargetFor(m){   // revenue needed to reach that month's net-profit target (same model as the Profit Target Planner)
+    if (m !== thisMonth()) return null; const t = targetFor(m); if (!(t>0)) return null;
+    try { const r = planSolve(planModel(), t); return r && r.R>0 ? {R:r.R, t} : null; } catch(_){ return null; }
+  }
+  function salesNums(){
+    const m = S.month, ms = monthStats(m), rt = revTargetFor(m);
+    const by = new Map(); for (const j of ms.jobs){ const n = j.customer || "No Customer"; by.set(n, (by.get(n)||0) + jobAmount(j)); }
+    const pend = (S.enquiries||[]).filter(e=>e.status==="pending").length;
+    let fu = 0; try { fu = (S.cfu||[]).filter(t=>{ const b = ciTaskBucket(t); return b==="overdue" || b==="today"; }).length; } catch(_){}
+    return {m, ms, rt, by, clients:by.size, pend, fu};
+  }
+  function salesHero(label, N){
+    const rev = N.ms.rev, tgt = targetFor(N.m);
+    const pct = N.rt ? Math.round(rev/N.rt.R*1000)/10 : tgt>0 ? Math.round(Math.max(0,N.ms.np)/tgt*1000)/10 : 0;
+    const sub = N.rt ? `${pct}% Of ${aed(N.rt.R)} Needed For ${aed(N.rt.t)} Profit` : tgt>0 ? `Net Profit ${aed(N.ms.np)} Of ${aed(tgt)} Target` : "No Target Set";
+    return el("div",{class:"oh-hero"}, hIc("bars",24,"lite"), el("span",{class:"oh-ht"}, el("small",{text:label}), el("b",{text:aed(rev)}), el("small",{text:sub})),
+      (N.rt||tgt>0) ? el("span",{class:"oh-pc",text:`${Math.round(pct)}%`}) : null, el("span",{class:"oh-bar"}, el("i",{style:`width:${Math.max(0,Math.min(100,pct))}%`})));
+  }
+  function renderSalesPage(box){
+    const N = salesNums(), via = fn => () => { S.modFrom = "sales"; fn(); };
+    const row = (ic, t, sub, on, cnt, tone) => el("button",{type:"button",class:"oh-row",onclick:on}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), sub?el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"}):null),
+      cnt!=null ? el("b",{class:"oh-cnt"+(tone&&cnt?" "+tone:""),text:String(cnt)}) : null, hChev());
+    const sec = t => el("div",{class:"oh-sec",text:t}), wrap = (...k) => el("div",{class:"salesbox"}, ...k);
+    const tile = (ic,l,v,on) => el("button",{type:"button",class:"oh-k",onclick:on||null}, hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v})));
+    const dashAt = k => () => openDashAt(()=>document.querySelector(`[data-acc="${k}"]`), true);
+    if (S.salesSub==="reports"){
+      box.replaceChildren(wrap(el("div",{class:"mod-hero"}, el("small",{text:"Sales"}), el("b",{text:"Reports"}), el("span",{text:"Your Existing Reports, In One Place"})),
+        el("div",{class:"oh-card"},
+          row("tgt","Revenue Vs Target","Monthly Profit Target Planner", via(dashAt("plan"))),
+          row("pulse","Customer Tiers","Diamond, Gold, Silver, Bronze", via(dashAt("cust"))),
+          row("ppl","Customer Health","Scores And Warnings", via(()=>goView("customers"))),
+          row("user","Retention","Customers Not Returned, Revenue Change", via(dashAt("ret"))),
+          row("doc","Enquiries And Lost Demand","Reasons And Estimated Value", via(dashAt("enq"))),
+          row("warn","Money Owed","Overdue By Customer", via(dashAt("recv"))))));
+      return;
+    }
+    if (S.salesSub==="perf"){
+      const ms = N.ms, rev = ms.rev, R = N.rt ? N.rt.R : 0, jobs = ms.jobs.length, avg = jobs ? rev/jobs : 0;
+      const hero = salesHero("Revenue Achieved", N);
+      const kp = el("div",{class:"oh-g3"}, tile("jobs","Jobs",String(jobs)), tile("coin","Avg Job",jobs?aed(avg):"–"), tile("doc","Clients",String(N.clients)));
+      const act = ms.per.filter(p=>p.mc.active!==false);
+      const per = R && act.length ? R/act.length : 0;
+      const mach = el("div",{class:"oh-card"}, ...(act.length ? act.map(p=>{ const pc = per ? Math.round(p.rev/per*100) : null;
+        return el("div",{class:"oh-gl"}, el("div",{class:"gh"}, el("span",{text:`${mCode(p.mc)?mCode(p.mc)+" · ":""}${p.mc.name} ${p.mc.capacity||""}`.trim()}), el("b",{text:per?`${aed(p.rev)} · ${pc}%`:aed(p.rev)})), el("span",{class:"oh-bar dark"}, el("i",{style:`width:${Math.max(0,Math.min(100,pc||0))}%`}))); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
+      const top = [...N.by.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+      const cust = el("div",{class:"oh-card"}, ...(top.length ? top.map(([n,v])=>el("button",{type:"button",class:"oh-row",onclick:via(()=>openCustomer(n))}, hIc("doc",18,"sm"), el("span",{class:"t"}, el("b",{text:n}), el("small",{text:`${aed(v)} · ${rev?Math.round(v/rev*100):0}% Of Revenue`,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), hChev())) : [el("div",{class:"oh-empty",text:"No Jobs This Month Yet"})]));
+      let rec;
+      if (N.rt){ const gap = Math.max(0, R-rev), WD = (()=>{ try { return planPrefs().wd; } catch(_){ return 26; } })(), dim = daysIn(N.m), today = Number(todayISO().slice(8)), left = Math.max(1, Math.round(WD*(dim-today+1)/dim));
+        rec = el("div",{class:"oh-card"}, row("cal", gap<=0 ? "Target Reached" : `${aed(gap/left)} A Day Needed`, gap<=0 ? `Revenue is ${aed(rev-R)} above what the profit target needs` : `${left} Working Days Left To Earn ${aed(gap)} More`, null)); }
+      else rec = el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text: N.m!==thisMonth() ? "Recovery Plan Is For The Current Month" : "Set Monthly Targets In Administration To See The Gap"}));
+      box.replaceChildren(wrap(el("div",{class:"mod-hero"}, el("small",{text:"Sales"}), el("b",{text:"Performance"}), el("span",{text:`${monthName(N.m)} · Revenue Against The Profit Target`})),
+        hero, kp, sec("Machine Achievement"), mach, sec("Customer Revenue"), cust, sec("Recovery Plan"), rec));
+      return;
+    }
+    box.replaceChildren(wrap(
+      salesHero("Revenue This Month", N),
+      el("div",{class:"oh-g"}, tile("doc","Active Clients",String(N.clients),via(()=>goView("customers"))), tile("tgt","Open Enquiries",String(N.pend),via(dashAt("enq")))),
+      sec("Sales Tools"),
+      el("div",{class:"oh-card"},
+        row("tgt","Performance","Revenue, Target And Gap", ()=>{ S.salesSub = "perf"; render(); window.scrollTo(0,0); }),
+        row("doc","Enquiries","New Demand And Lost Business", via(dashAt("enq")), N.pend, "warn"),
+        row("user","Clients","Customer Directory, Tiers, Health", via(()=>goView("customers"))),
+        row("play","Follow-Ups","Today And Overdue", ()=>{ try { openCIQueue(); } catch(_){ goView("customers"); } }, N.fu, "warn"),
+        row("task","Data Check","Missing Contact And Site Details", ()=>{ try { openCICheck(); } catch(_){ goView("customers"); } }),
+        row("pulse","Reports","Tiers, Retention, Lost Demand", ()=>{ S.salesSub = "reports"; render(); window.scrollTo(0,0); })),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openEnq()}, "+ New Enquiry")));
+  }
+  // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
+  const HIC = {
+    bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    cash:'<rect x="3" y="7" width="18" height="11" rx="2.5"/><circle cx="12" cy="12.5" r="2.5"/>', doc:'<path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h6"/>',
+    shield:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>', pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+    ppl:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.5c2.5 0 4 1.7 4 4.5"/>',
+    fork:'<path d="M5 20V5h5l2 9h5"/><path d="M5 12h6"/><circle cx="8" cy="19" r="1.7"/><circle cx="16" cy="19" r="1.7"/><path d="M17 4v10"/>', tgt:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    flag:'<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>', warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>', user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
+    task:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>', jobs:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    chev:'<path d="M9 6l6 6-6 6"/>'
+  };
+  const hIc = (k, px, cls) => { const i = el("span",{class:"oh-ic"+(cls?" "+cls:"")}); i.innerHTML = `<svg viewBox="0 0 24 24" width="${px||22}" height="${px||22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HIC[k]||""}</svg>`; return i; };
+  const hChev = () => { const c = el("i"); c.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${HIC.chev}</svg>`; return c; };
+  function ownScores(X, recv, rev, np, tgt, collPaid){
+    const out = {fin:null, rel:null, util:null, opp:0, oppParts:[]};
+    // Financial Health: profit vs target 40, collections paid 30, nothing badly overdue 20, reserve vs target 10 (reserve only counts once Cash tracking is set up)
+    let pts = 0, max = 0;
+    if (rev > 0){
+      pts += (tgt>0 ? Math.max(0, Math.min(1, np/tgt)) : (np>0?1:0)) * 40; max += 40;
+      pts += Math.max(0, Math.min(1, collPaid/rev)) * 30; max += 30;
+      const owed = recv.reduce((a,r)=>a+r.amt,0), bad = recv.filter(r=>r.age>rules().overdue2).reduce((a,r)=>a+r.amt,0);
+      pts += (owed>0 ? 1 - Math.min(1, bad/owed) : 1) * 20; max += 20;
+      const su = cashSetup(); if (su.ok && su.target>0){ const rs = cashAt(cashEvents(), su, "9999-12-31").res; pts += Math.max(0, Math.min(1, rs/su.target)) * 10; max += 10; }
+      out.fin = Math.round(pts/max*100);
+    }
+    // Relationship Health: average of the customer scores in Customer Intelligence
+    try { const names = new Set(); for (const c of S.customers) if ((c.name||"").trim()) names.add(c.name.trim()); for (const j of S.jobs) if ((j.customer||"").trim()) names.add(j.customer.trim());
+      const sc = [...names].map(n=>ciHealth(n)).map(h=>h && h.score).filter(v=>typeof v==="number");
+      if (sc.length) out.rel = Math.round(sc.reduce((a,v)=>a+v,0)/sc.length); } catch(_){}
+    const act = X.per.filter(p=>p.mc.active!==false);
+    if (act.length) out.util = Math.round(act.reduce((a,p)=>a+p.util,0)/act.length*100);
+    // Market Opportunities: pending enquiries + follow-ups due + customers quiet 45+ days
+    const pend = (S.enquiries||[]).filter(e=>e.status==="pending").length;
+    let fu = 0; try { fu = (S.cfu||[]).filter(t=>{ const b = ciTaskBucket(t); return b==="overdue" || b==="today"; }).length; } catch(_){}
+    let quiet = 0; try { const last = new Map(); for (const j of S.jobs){ const k = ciKey(j.customer); if (k && j.date && (!last.has(k) || j.date>last.get(k))) last.set(k, j.date); }
+      for (const d of last.values()) if (daysBetween(d, todayISO()) > 45) quiet++; } catch(_){}
+    out.opp = pend + fu + quiet; out.oppParts = [["Pending Enquiries", pend], ["Follow-Ups Due", fu], ["Customers Quiet For 45+ Days", quiet]];
+    return out;
+  }
+  function renderOwnHome(ms, recv, fleetTarget, cu, ytd){
+    const host = $("#ownHome"), dash = $("#v-dashboard"); if (!host || !dash) return;
+    const on = ROLE()==="owner"; dash.classList.toggle("ownhome", on);
+    if (!on){ host.replaceChildren(); return; }
+    const vat = 1 + num(settings().vat)/100, td = todayISO();
+    const X = cu ? cu.stats : ms, tgt = cu ? cu.target : fleetTarget;
+    const jobsIn = cu ? S.jobs.filter(j=>j.date>=cu.from && j.date<=cu.to) : ms.jobs;
+    const paidIn = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j)*vat, 0), paidEx = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j), 0);
+    const owed = recv.reduce((a,r)=>a+r.amt,0), rev = X.rev, np = X.np;
+    const unpaid = () => { S.jobFilter = "unpaid"; goView("jobs"); };
+    const pl = () => openDashAt(()=>document.querySelector('[data-acc="pl"]'), true);
+    const rt = cu ? null : revTargetFor(S.month);
+    const pct = rt ? Math.round(rev/rt.R*1000)/10 : tgt>0 ? Math.round(Math.max(0,np)/tgt*1000)/10 : 0;
+    const heroSub = rt ? `${pct}% Of ${aed(rt.R)} Needed For ${aed(rt.t)} Profit` : tgt>0 ? `Net Profit ${aed(np)} Of ${aed(tgt)} Target` : "No Target Set";
+    const label = cu ? `Revenue · ${rangeLabel(cu.from, cu.to)}` : S.month===thisMonth() ? "Revenue This Month" : `Revenue · ${monthName(S.month)}`;
+    const hero = el("button",{type:"button",class:"oh-hero",onclick:pl},
+      hIc("bars",24,"lite"), el("span",{class:"oh-ht"}, el("small",{text:label}), el("b",{text:aed(rev)}), el("small",{text:heroSub})),
+      (rt||tgt>0) ? el("span",{class:"oh-pc",text:`${Math.round(pct)}%`}) : null,
+      el("span",{class:"oh-bar"}, el("i",{style:`width:${Math.max(0, Math.min(100, pct))}%`})));
+    const su = cashSetup(); let resv = null; if (su.ok) resv = cashAt(cashEvents(), su, "9999-12-31").res/100;
+    const tile = (ic, l, v, on, tone, sub) => el("button",{type:"button",class:"oh-k"+(tone?" "+tone:""),onclick:on}, hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v}), sub?el("em",{text:sub}):null));
+    const kpis = el("div",{class:"oh-g"},
+      tile("coin","Net Profit", aed(np), pl, np<0?"bad":null),
+      tile("cash","Collections", aed(paidIn), ()=>{ S.jobFilter = null; goView("jobs"); }),
+      tile("doc","Receivables", aed(owed), unpaid, owed>0?null:"good", owed>0?null:"All Paid"),
+      tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else openDashAt(()=>document.querySelector('[data-acc="cash"]'), true); }));
+    // today
+    const tj = S.jobs.filter(j=>j.date===td), act = machines().filter(m=>m.active!==false);
+    const monthlyOn = m => S.jobs.some(j=>j.machineId===m.id && j.unit==="Month" && (j.date||"").startsWith(td.slice(0,7)));
+    const state = m => tj.some(j=>j.machineId===m.id) ? "Working" : monthlyOn(m) ? "Monthly Hire" : "Available";
+    const nWork = act.filter(m=>state(m)!=="Available").length;
+    const stat = (ic, n, l) => el("div",{}, hIc(ic,22,"plain"), el("b",{text:String(n)}), el("small",{text:l}));
+    const today = el("div",{class:"oh-card oh-ops"}, stat("jobs", tj.length, "Jobs Today"), stat("play", nWork, "Working"), stat("user", act.length-nWork, "Available"));
+    const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
+    // action centre
+    const over = recv.filter(r=>r.age>rules().overdue2).length, unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
+    let fu = 0; try { fu = (S.cfu||[]).filter(t=>{ const b = ciTaskBucket(t); return b==="overdue" || b==="today"; }).length; } catch(_){}
+    const openT = (S.tasks||[]).filter(t=>t.status!=="done").length;
+    const arow = (ic, t, n, tone, on) => el("button",{type:"button",class:"oh-row",onclick:on}, hIc(ic,18,"sm "+(n&&tone?tone:"")), el("span",{class:"t",text:t}), el("b",{class:"oh-cnt"+(n&&tone?" "+tone:""),text:String(n)}), hChev());
+    const actions = el("div",{class:"oh-card"},
+      arow("warn","Overdue Collections", over, "bad", unpaid),
+      arow("user","Customer Follow-Ups", fu, "warn", ()=>{ try { openCIQueue(); } catch(_){ goView("customers"); } }),
+      arow("doc","Invoices To Send", unsent, "warn", unpaid),
+      arow("task","Open Tasks", openT, "warn", ()=>{ goView("dashboard"); const d = $("#v-dashboard"); d.classList.add("tasks-open"); setTimeout(()=>d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}),60); }));
+    // intelligence
+    const sc = ownScores(X, recv, rev, np, tgt, paidEx);
+    const why = (title, lines) => () => sheet(title, el("div",{class:"dinfo"}, ...lines.map(l=>el("p",{text:l}))));
+    const itile = (ic, l, v, on) => tile(ic, l, v, on);
+    const intel = el("div",{class:"oh-g"},
+      itile("pulse","Financial Health", sc.fin==null?"–":`${sc.fin}/100`, why("Financial Health", ["A score out of 100 for the period you are viewing.", "Profit against target: 40 points. Collections paid: 30. Nothing badly overdue: 20. Reserve against its target: 10 (counted once Cash tracking is set up).", sc.fin==null?"No revenue yet in this period, so there is no score.":`Now: ${sc.fin} out of 100.`])),
+      itile("ppl","Relationship Health", sc.rel==null?"–":`${sc.rel}/100`, why("Relationship Health", ["The average of every customer's health score in Customer Intelligence.", sc.rel==null?"Not enough dated job records yet to score customers.":`Now: ${sc.rel} out of 100.`, "Open a customer to see why their score is what it is."])),
+      itile("fork","Fleet Utilization", sc.util==null?"–":`${sc.util}%`, why("Fleet Utilization", ["Days on hire against days available, averaged across active forklifts. A monthly contract counts as fully used.", "Idle forklifts still cost their share of salaries and fixed costs."])),
+      itile("tgt","Market Opportunities", String(sc.opp), why("Market Opportunities", ["Work you could win or bring back right now:", ...sc.oppParts.map(([a,b])=>`${a}: ${b}`), "Open Enquiries or Customers to act on them."])));
+    // goals
+    const yr = S.month.slice(0,4), yt = yearTarget(yr), gl = [];
+    const grow = (l, a, b) => el("div",{class:"oh-gl"}, el("div",{class:"gh"}, el("span",{text:l}), el("b",{text:`${aed(a)} / ${aed(b)}`})), el("span",{class:"oh-bar dark"}, el("i",{style:`width:${Math.max(0,Math.min(100,b>0?a/b*100:0))}%`})));
+    if (yt>0) gl.push(grow("Net Profit", ytd, yt));
+    if (su.ok && su.target>0) gl.push(grow("Reserve", resv, su.target/100));
+    const goals = el("div",{class:"oh-card"}, el("div",{class:"oh-gt"}, hIc("flag",20,"plain"), el("span",{text:`${yr} Business Goals`})),
+      ...(gl.length ? gl : [el("div",{class:"oh-empty",text:"Set Monthly Targets In Administration To Track Your Year"})]));
+    const sec = t => el("div",{class:"oh-sec",text:t});
+    host.replaceChildren(hero, kpis, sec("Today's Operations"), today, sec("Fleet Status"), fleet, sec("Action Centre"), actions, sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
   }
   function renderQA(recv){
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
@@ -2364,6 +2586,7 @@ body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view
     renderQA(recv);
     renderDayRow();
     renderCEO(ms, recv, fleetTarget, t, cu);
+    try { renderOwnHome(ms, recv, fleetTarget, cu, ytd); } catch(err){ console.error("ownHome", err); }
 
     $("#targetNote").textContent = `Target ${aed(t)} Each · ${monthName(S.month)}`;
     const cards = $("#fleetCards"); cards.replaceChildren();
@@ -7546,10 +7769,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules") S.dept = null; if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.salesSub){ S.salesSub = null; render(); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
