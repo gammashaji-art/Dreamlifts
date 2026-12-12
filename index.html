@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797089165">
-<meta name="dl-version" content="1.15.1">
-<script>window.DL_VERSION="1.15.1";window.DL_BUILT="12 Dec 2026, 19:26";</script>
+<meta name="dl-build" content="1797090088">
+<meta name="dl-version" content="1.16.0">
+<script>window.DL_VERSION="1.16.0";window.DL_BUILT="12 Dec 2026, 19:41";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1161,6 +1161,22 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mpk .yr b{font-size:19px;min-width:64px;text-align:center}
 .mpk .rb{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:18px;cursor:pointer}
 .mpk .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mwrap .rngtxt{display:inline-block;white-space:nowrap;border:1px solid var(--hdr-line);border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--hdr-fg)}
+.mwrap.rng input{display:none}
+.mpk .cdbtn{width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:14px;padding:14px;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.mpk .cdbtn.on{background:var(--hl);color:var(--hdr);border-color:var(--hl)}
+.mpk .cdl{font-size:12px;letter-spacing:.08em;opacity:.7;margin-bottom:4px}.mpk .cdh{font-size:21px;font-weight:700;margin-bottom:12px}
+.mpk .cdchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mpk .cdchip{border:0;padding:8px 12px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.1);color:#fff;font-weight:500;font-family:inherit;cursor:pointer}
+.mpk .cdchip.on{background:var(--hl);color:var(--hdr);font-weight:700}
+.mpk .cdgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mpk .cdbox{position:relative;text-align:left;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:14px;padding:10px 14px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.mpk .cdbox small{font-size:11px;letter-spacing:.08em;opacity:.7}.mpk .cdbox b{font-size:15px}
+.mpk .cdin{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;top:0}
+.mpk .cdnote{font-size:12.5px;opacity:.75;margin:12px 0 14px}
+.mpk .cdact{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.mpk .cdcancel{border:0;background:transparent;color:#fff;opacity:.8;font:600 13px inherit;font-family:inherit;letter-spacing:.06em;padding:12px 8px;cursor:pointer}
+.mpk .cdok{border:0;background:var(--hl);color:var(--hdr);border-radius:99px;padding:12px 22px;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}
 .mpk .mc{border:0;text-align:center;padding:14px 0;border-radius:14px;font-size:14px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-family:inherit}
 .mpk .mc.on{background:var(--hl);color:var(--hdr);font-weight:700}
 .repcard{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:14px;background:var(--hdr);color:#fff;text-align:left;cursor:pointer;font-family:inherit}
@@ -1735,33 +1751,38 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   const grpIcon = (g, px) => { const n = el("span",{class:`gic ${g}`,"aria-hidden":"true"}); n.innerHTML = `<svg viewBox="0 0 24 24" width="${px||16}" height="${px||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GRP_IC[g]}</svg>`; return n; };
   function isDirect(e){ return !!(e.operator || e.opAuto) || typeClass(e.category||"Other")==="direct"; }
   function pct(a,b){ return b ? Math.round(a/b*100) : 0; }
-  function monthStats(m){
+  function monthStats(m, win){
     const ms = machines();
     const active = ms.filter(x=>x.active!==false);
-    const jobs = S.jobs.filter(j=>(j.date||"").startsWith(m));
-    const exps = S.expenses.map(e=>{ const sh = expShare(e, m); return sh ? Object.assign({}, e, {amount:sh, paidAmount:e.amount}) : null; }).filter(Boolean);
+    const mjobs = S.jobs.filter(j=>(j.date||"").startsWith(m));
+    // win = {from,to}: only the part of this month inside a custom date range. Costs that repeat monthly count by days; a logged one-off cost counts if its own date is inside.
+    const wlo = win && win.from > m+"-01" ? win.from : m+"-01", whi = win && win.to < `${m}-${pad(daysIn(m))}` ? win.to : `${m}-${pad(daysIn(m))}`;
+    const F = win ? Math.max(0, daysBetween(wlo, whi)+1) / daysIn(m) : 1;
+    const jobs = win ? mjobs.filter(j=>j.date>=wlo && j.date<=whi) : mjobs;
+    let exps = S.expenses.map(e=>{ const sh = expShare(e, m); return sh ? Object.assign({}, e, {amount:sh, paidAmount:e.amount}) : null; }).filter(Boolean);
+    if (win) exps = exps.map(e=> spreadOf(e)<=1 ? (e.date>=wlo && e.date<=whi ? e : null) : Object.assign({}, e, {amount:num(e.amount)*F})).filter(Boolean);
     // Basic salaries: counted automatically every month the operator is employed, shared across active forklifts
     for (const o of S.operators){
       if (!(num(o.salary)>0) || !o.fromMonth || m < o.fromMonth || (o.toMonth && m > o.toMonth)) continue;
-      exps.push({id:"sal-"+o.id, auto:true, opAuto:true, date:m+"-01", category:"Salaries (basic)", machineId:"shared", operator:o.name, amount:num(o.salary)});
+      exps.push({id:"sal-"+o.id, auto:true, opAuto:true, date:m+"-01", category:"Salaries (basic)", machineId:"shared", operator:o.name, amount:num(o.salary)*F});
     }
     for (const o of S.operators){
       for (const it of (o.recurring||[])){
         const per = itemMonthly(it); if (!per || !itemActive(o, it, m)) continue;
-        exps.push({id:"rec-"+o.id+"-"+it.id, auto:true, opAuto:true, date:m+"-01", category:it.category||"Other", machineId:"shared", operator:o.name, note:it.label||"", amount:per});
+        exps.push({id:"rec-"+o.id+"-"+it.id, auto:true, opAuto:true, date:m+"-01", category:it.category||"Other", machineId:"shared", operator:o.name, note:it.label||"", amount:per*F});
       }
     }
     // Operator incentive: earned on jobs worked this month and paid by the customer, charged to the forklifts that earned it
     { const st = settings(), base = num(st.incBase), rate = num(st.incRate)/100;
       if (rate > 0){
         const byOp = new Map();
-        for (const j of jobs){ if (!j.paid || !j.operator) continue;
+        for (const j of mjobs){ if (!j.paid || !j.operator) continue;
           const r = byOp.get(j.operator) || {total:0, byM:{}}; const a = jobAmount(j);
           r.total += a; r.byM[j.machineId] = (r.byM[j.machineId]||0) + a; byOp.set(j.operator, r); }
         for (const [name, r] of byOp){
           const inc = Math.max(0, r.total - base) * rate; if (!inc) continue;
           for (const [mid, a] of Object.entries(r.byM))
-            exps.push({id:`inc-${name}-${mid}`, auto:true, incAuto:true, date:m+"-01", category:"Incentive", machineId:mid, operator:name, note:"Calculated", amount: inc * a / r.total});
+            exps.push({id:`inc-${name}-${mid}`, auto:true, incAuto:true, date:m+"-01", category:"Incentive", machineId:mid, operator:name, note:"Calculated", amount: inc * a / r.total * F});
         }
       }
     }
@@ -1770,7 +1791,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     for (const mc of ms){
       for (const it of (mc.recurring||[])){
         const per = itemMonthly(it); if (!per || !plainActive(it, m)) continue;
-        exps.push({id:"mrec-"+mc.id+"-"+it.id, auto:true, machAuto:true, date:m+"-01", category:it.category||"Other", machineId:mc.id, note:it.label||"", amount:per});
+        exps.push({id:"mrec-"+mc.id+"-"+it.id, auto:true, machAuto:true, date:m+"-01", category:it.category||"Other", machineId:mc.id, note:it.label||"", amount:per*F});
       }
     }
     const salaries = exps.filter(e=>e.opAuto).reduce((s,e)=>s+e.amount,0); // salary + recurring operator costs
@@ -1786,7 +1807,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const days = new Set(mj.map(j=>j.date)).size;
       const monthly = mj.some(j=>j.unit==="Month");
       const isCur = m===thisMonth();
-      const denom = isCur ? Number(todayISO().slice(8)) : daysIn(m);
+      const denom = win ? Math.max(1, Number((isCur && todayISO()<whi ? todayISO() : whi).slice(8)) - Number(wlo.slice(8)) + 1) : isCur ? Number(todayISO().slice(8)) : daysIn(m);
       const util = monthly ? 1 : Math.min(1, days/denom);
       const sal = mc.active!==false ? salPer : 0;
       const nAct = active.length || 1, isAct = mc.active!==false;
@@ -1802,6 +1823,21 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const dCost = exps.filter(isDirect).reduce((s,e)=>s+num(e.amount),0), oCost = cost - dCost;
     return {per, svcRev, otherRev, rev, cost, dCost, oCost, gp:rev-dCost, np:rev-cost, surplus:rev-cost, jobs, exps, shared, sharePer, salaries, salPer, active};
   }
+  // Custom dates: the months a range touches, each limited to the range, added together
+  function rangeStats(from, to){
+    const parts = []; for (let m = from.slice(0,7); m <= to.slice(0,7); m = shiftMonth(m,1)) parts.push(monthStats(m, {from, to}));
+    const last = parts[parts.length-1], sum = (xs,k)=>xs.reduce((s,x)=>s+(x[k]||0),0);
+    const per = last.per.map((p,i)=>{ const xs = parts.map(s=>s.per[i]), o = Object.assign({}, p);
+      for (const k of ["rev","direct","fixed","alloc","sal","dCost","oCost","gp","np","cost","surplus","jobs","days","denom"]) o[k] = sum(xs,k);
+      o.monthly = xs.some(x=>x.monthly); o.util = o.monthly ? 1 : Math.min(1, o.days/Math.max(1,o.denom)); return o; });
+    const rev = sum(parts,"rev"), cost = sum(parts,"cost"), dCost = sum(parts,"dCost");
+    return {per, svcRev:sum(parts,"svcRev"), otherRev:sum(parts,"otherRev"), rev, cost, dCost, oCost:cost-dCost, gp:rev-dCost, np:rev-cost, surplus:rev-cost,
+      jobs:parts.flatMap(x=>x.jobs), exps:parts.flatMap(x=>x.exps), shared:sum(parts,"shared"), sharePer:sum(parts,"sharePer"), salaries:sum(parts,"salaries"), salPer:sum(parts,"salPer"), active:last.active};
+  }
+  // Same number of days, just before the range (what the cards compare with)
+  function prevRange(from, to){ const n = daysBetween(from, to)+1, sh = (iso,k)=>{ const [y,mo,d]=iso.split("-").map(Number), t=new Date(y,mo-1,d+k); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; }; return [sh(from,-n), sh(from,-1)]; }
+  const fmtShort = iso => { const [y,m,d] = iso.split("-").map(Number); return `${d} ${monthName(`${y}-${pad(m)}`,true)}`; };
+  const rangeLabel = (a,b) => a.slice(0,4)===b.slice(0,4) ? `${fmtShort(a)} – ${fmtShort(b)}` : `${fmtShort(a)} ${a.slice(2,4)} – ${fmtShort(b)} ${b.slice(2,4)}`;
   function monthDiff(a, b){ const [y1,m1]=a.split("-").map(Number), [y2,m2]=b.split("-").map(Number); return (y2-y1)*12 + (m2-m1); }
   function spreadOf(e){ const n = Math.round(num(e.spread)); return n>1 ? n : 1; }
   // Share of an expense that counts in month m (spread evenly from the month it was paid).
@@ -1856,6 +1892,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !views().includes(a.dataset.v); if (a.dataset.v===S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
+    { const w = $("#monthWrap"), on = !!(S.custom && ROLE()==="owner" && S.view==="dashboard"); let r = $("#rngTxt");
+      if (on){ if (!r){ r = el("span",{id:"rngTxt",class:"rngtxt"}); w.append(r); } r.textContent = rangeLabel(S.custom.from, S.custom.to) + " ▾"; w.classList.add("rng"); }
+      else { if (r) r.remove(); w.classList.remove("rng"); } }
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
     const fab=$("#fab"); fab.hidden = !isStaffR() || !(S.view==="dashboard"||S.view==="jobs"||S.view==="expenses");
     fab.textContent = S.view==="expenses" ? "+ Log Expense" : "+ Log Job";
@@ -2206,6 +2245,9 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   function renderDash(){
     if (isSupR()) return renderSupDash();
     const ms = monthStats(S.month);
+    const cu = (S.custom && ROLE()==="owner") ? (()=>{ const {from,to} = S.custom, stats = rangeStats(from,to), prev = rangeStats(...prevRange(from,to)); let tg = 0;
+      for (let m = from.slice(0,7); m <= to.slice(0,7); m = shiftMonth(m,1)){ const lo = from > m+"-01" ? from : m+"-01", hi = to < `${m}-${pad(daysIn(m))}` ? to : `${m}-${pad(daysIn(m))}`; tg += targetFor(m)*(daysBetween(lo,hi)+1)/daysIn(m); }
+      return {from, to, stats, prev, target:tg, t: stats.active.length ? tg/stats.active.length : tg}; })() : null;
     const recv = receivables();
     const owed = recv.reduce((s,r)=>s+r.amt,0);
     const fleetTarget = targetFor(S.month), t = ms.active.length ? fleetTarget/ms.active.length : fleetTarget;
@@ -2216,7 +2258,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const trev = tj.reduce((x,j)=>x+jobAmount(j),0);
       const coll = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((x,j)=>x+jobAmount(j)*(1+vat/100),0);
       const past = S.month !== thisMonth();
-      if (past){
+      if (cu){
+        const rj = S.jobs.filter(j=>j.date>=cu.from && j.date<=cu.to), rrev = rj.reduce((x,j)=>x+jobAmount(j),0), rcoll = rj.filter(j=>j.paid).reduce((x,j)=>x+jobAmount(j),0);
+        $("#hero").replaceChildren(el("div",{style:"width:100%"}, el("div",{class:"greet",text:"Custom Dates"}), el("div",{class:"hl",text:`${fmtShort(cu.from)} ${cu.from.slice(0,4)} – ${fmtShort(cu.to)} ${cu.to.slice(0,4)}`}),
+          el("div",{class:"tri"}, el("div",{}, "Jobs", el("b",{text:String(rj.length)})), el("div",{}, "Revenue", el("b",{text:aed(rrev,{bare:1})})), el("div",{}, "Collection", el("b",{text:aed(rcoll,{bare:1})})))));
+      } else if (past){
         const mj = S.jobs.filter(j=>(j.date||"").startsWith(S.month)), mrev = mj.reduce((x,j)=>x+jobAmount(j),0), mcoll = mj.filter(j=>j.paid).reduce((x,j)=>x+jobAmount(j),0);
         $("#hero").replaceChildren(el("div",{style:"width:100%"}, el("div",{class:"greet",text:monthName(S.month)}), el("div",{class:"hl",text:"Month Summary"}),
           el("div",{class:"tri"}, el("div",{}, "Jobs", el("b",{text:String(mj.length)})), el("div",{}, "Revenue", el("b",{text:aed(mrev,{bare:1})})), el("div",{}, "Collection", el("b",{text:aed(mcoll,{bare:1})})))));
@@ -2230,7 +2276,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     }
     renderQA(recv);
     renderDayRow();
-    renderCEO(ms, recv, fleetTarget, t);
+    renderCEO(ms, recv, fleetTarget, t, cu);
 
     $("#targetNote").textContent = `Target ${aed(t)} Each · ${monthName(S.month)}`;
     const cards = $("#fleetCards"); cards.replaceChildren();
@@ -2939,7 +2985,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
   }
   function deltaOf(cur, prev, unit){
     if (prev==null || (!cur && !prev)) return null;
-    const pm = monthName(shiftMonth(S.month,-1),true);
+    const pm = S._cmpLbl || monthName(shiftMonth(S.month,-1),true);
     if (unit==="pt"){ const d = Math.round(cur-prev); return {dir:d>0?"up":d<0?"down":"flat", text:`${d>0?"▲ +":d<0?"▼ −":""}${Math.abs(d)} pts vs ${pm}`}; }
     if (!prev) return {dir:cur>0?"up":"flat", text:`New Vs ${pm}`};
     const d = Math.round((cur-prev)/Math.abs(prev)*100);
@@ -2953,13 +2999,30 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const xs = S.jobs.filter(j=>j.paid && j.paidDate && j.date && j.paidDate >= cut).map(j=>Math.max(0, daysBetween(j.date, j.paidDate)));
     return xs.length ? Math.round(xs.reduce((a,b)=>a+b,0)/xs.length) : null;
   }
-  function renderCEO(ms, recv, fleetTarget, t){
+  function renderCEO(ms, recv, fleetTarget, t, cu){
     const months = []; for (let i=5;i>=0;i--) months.push(shiftMonth(S.month,-i));
     const hist = months.map(monthStats), prev = hist[4], labs = months.map(m=>`${monthName(m,true)} ${m.slice(2,4)}`);
     const gm = st => st.rev ? st.gp/st.rev*100 : 0;
     const over30 = recv.filter(r=>r.age>rules().overdue2), over30Amt = over30.reduce((s,r)=>s+r.amt,0);
     const collOf = m => S.jobs.filter(j=>j.paid && (j.date||"").startsWith(m)).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
     const fmtA = v=>aed(v), fmtP = v=>`${Math.round(v)}%`;
+    if (cu){   // custom dates: figures for the range, compared with the same number of days just before it
+      const X = cu.stats, P = cu.prev, nd = daysBetween(cu.from, cu.to)+1;
+      const coll = r => S.jobs.filter(j=>j.paid && j.date>=r[0] && j.date<=r[1]).reduce((x,j)=>x+jobAmount(j)*(1+num(settings().vat)/100),0);
+      const c1 = coll([cu.from, cu.to]), c0 = coll(prevRange(cu.from, cu.to));
+      S._cmpLbl = `Prev ${nd} Day${nd===1?"":"s"}`;
+      try {
+        $("#kpis").replaceChildren(
+          kpi("Revenue", aed(X.rev), deltaOf(X.rev, P.rev), `${X.jobs.length} job${X.jobs.length===1?"":"s"}`, null),
+          kpi("Total Collection", aed(c1), c0 ? deltaOf(c1, c0) : null, "Paid For These Jobs", null),
+          kpi("Gross Margin", `${Math.round(gm(X))}%`, P.rev?deltaOf(gm(X), gm(P), "pt"):null, `Gross Profit ${aed(X.gp)}`, null, X.gp<0?"bad":null),
+          kpi("Net Profit", aed(X.np), deltaOf(X.np, P.np), `Target ${aed(cu.target)}`, null, X.np<0?"bad":X.np>=cu.target&&X.rev?"good":null),
+          kpi("Fleet Utilisation", `${Math.round(fleetUtil(X))}%`, deltaOf(fleetUtil(X), fleetUtil(P), "pt"), "Days On Hire, Active Forklifts", null),
+          overdueKpi(rules().overdue2, kpi(`Overdue ${rules().overdue2}+ Days`, aed(over30Amt), null, over30.length ? `${over30.length} invoice${over30.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over30.length?(recv[0].age>rules().overdue2*2?"bad":"warn"):"good")),
+          kpi("Revenue Per Trip", rpt(X)==null ? "–" : aed(rpt(X)), rpt(X)!=null && rpt(P)!=null ? deltaOf(rpt(X), rpt(P)) : null, X.jobs.length ? "Total Revenue ÷ Total Trips" : "No Trips In These Dates", null),
+          lostKpi());
+      } finally { S._cmpLbl = null; }
+    } else
     $("#kpis").replaceChildren(
       kpi("Revenue", aed(ms.rev), deltaOf(ms.rev, prev.rev), `${ms.jobs.length} job${ms.jobs.length===1?"":"s"}`, spark(hist.map(h=>h.rev),{labels:labs,fmt:fmtA,label:"Revenue, Last 6 Months"})),
       kpi("Total Collection", aed(collOf(months[5])), collOf(months[4]) ? deltaOf(collOf(months[5]), collOf(months[4])) : null, `Paid For ${monthName(S.month,true)} Jobs`, spark(months.map(collOf),{labels:labs,fmt:fmtA,label:"Collection, Last 6 Months"})),
@@ -3004,9 +3067,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       : [el("div",{class:"empty",style:"padding:18px 8px"}, el("strong",{text:"All Clear"}), "No losses, overdue invoices or renewals need you right now.")]));
 
     // ---- fleet scorecard ----
-    $("#scoreNote").textContent = `Target ${aed(t)} Each`;
-    const rows = ms.per.filter(p=>p.mc.active!==false || p.jobs);
+    const sT = cu ? cu.t : t;
+    $("#scoreNote").textContent = cu ? `${rangeLabel(cu.from, cu.to)} · Target ${aed(sT)} Each` : `Target ${aed(t)} Each`;
+    const rows = (cu ? cu.stats : ms).per.filter(p=>p.mc.active!==false || p.jobs);
     $("#score").replaceChildren(...rows.map(p=>{
+      const t = sT;
       const sev = !p.rev && !p.cost ? ["idle","No Activity"] : p.np>=t ? ["good","On Target"] : p.np>=0 ? ["warn",`${aed(t-p.np,{bare:1})} short`] : ["bad","Loss"];
       return el("div",{class:"sc"},
         el("div",{style:"min-width:0"}, el("div",{class:"nm",text:mLabel(p.mc)}), el("div",{class:"sub",text:`Revenue ${aed(p.rev)}`})),
@@ -7401,7 +7466,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   })();
   (function(){ const b=$("#repBtn"); if(!b) return; b.addEventListener("click", async ()=>{ b.disabled=true; const sub=$("#repSub"); const old=sub.textContent; sub.textContent="Creating..."; try{ await window.dlMakeReport(S.month); } finally { b.disabled=false; sub.textContent=old; } }); })();
   $("#periodSel").addEventListener("change", e=>{ S.period = e.target.value; S.month = S.period==="lastmonth" ? shiftMonth(thisMonth(),-1) : thisMonth(); render(); });
-  $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.month=e.target.value; render();} });
+  $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.custom=null; S.month=e.target.value; render();} });
 
   // =====================================================================
   // FULL ANALYSIS REPORT (PDF, built in the app; no outside libraries)
@@ -7634,6 +7699,36 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
 
   (function(){
     const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    function openCustomDates(){
+      if(document.querySelector(".mpk"))return;
+      const td=todayISO(), plus=(iso,k)=>{const [y,m,d]=iso.split("-").map(Number),t=new Date(y,m-1,d+k);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+      let from=S.custom?S.custom.from:thisMonth()+"-01", to=S.custom?S.custom.to:td, chip="";
+      const ov=document.createElement("div");ov.className="mpk";
+      const sh=document.createElement("div");sh.className="sh";
+      const close=()=>{ov.remove();document.removeEventListener("keydown",key)};
+      const key=e=>{if(e.key==="Escape"&&!document.querySelector(".pk-scrim"))close()};
+      const DW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const fmt=iso=>{const [y,m,d]=iso.split("-").map(Number);return `${DW[new Date(y,m-1,d).getDay()]} ${d} ${monthName(`${y}-${pad(m)}`,true)} ${y}`};
+      const mk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
+      const inF=mk("input"), inT=mk("input"); inF.type=inT.type="date"; inF.className=inT.className="cdin"; inF.tabIndex=inT.tabIndex=-1;
+      const chips=[["Last 7 Days",()=>[plus(td,-6),td]],["Last 30 Days",()=>[plus(td,-29),td]],["This Week",()=>[plus(td,-((new Date().getDay()+6)%7)),td]],["This Year",()=>[td.slice(0,4)+"-01-01",td]]];
+      function draw(){
+        sh.textContent="";
+        sh.append(mk("div","gr"), mk("div","cdl","CUSTOM DATES"), mk("div","cdh", from>to ? "Pick The Dates" : rangeLabel(from,to)+" "+to.slice(0,4)));
+        const row=mk("div","cdchips"); chips.forEach(([n,f])=>{const b=mk("button","cdchip"+(chip===n?" on":""),n);b.type="button";b.onclick=()=>{[from,to]=f();chip=n;draw()};row.append(b)}); sh.append(row);
+        const bx=(lbl,val,inp,set)=>{ inp.value=val; const b=mk("button","cdbox"); b.type="button"; b.append(mk("small",null,lbl), mk("b",null,fmt(val)), inp);
+          b.onclick=()=>inp.click(); inp.onchange=()=>{ if(inp.value){set(inp.value);chip="";draw()} }; return b; };
+        const g=mk("div","cdgrid"); g.append(bx("FROM",from,inF,v=>{from=v;if(to<from)to=from}), bx("TO",to,inT,v=>{to=v;if(to<from)from=to})); sh.append(g);
+        sh.append(mk("p","cdnote","Applies to the Home screen, down to the Fleet Scorecard. Other screens stay month by month."));
+        const act=mk("div","cdact"); const c=mk("button","cdcancel","CANCEL"); c.type="button"; c.onclick=close;
+        const ok=mk("button","cdok","Apply Dates"); ok.type="button"; ok.onclick=()=>{ S.custom={from,to}; close(); render(); };
+        act.append(c,ok); sh.append(act);
+      }
+      draw(); ov.append(sh);
+      ov.addEventListener("click",e=>{if(e.target===ov)close()});
+      document.addEventListener("keydown",key);
+      document.body.append(ov);
+    }
     function openMonthPicker(){
       if(document.querySelector(".mpk"))return;
       let yr=+String(S.month||thisMonth()).slice(0,4);
@@ -7654,10 +7749,13 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
         MN.forEach((n,i)=>{
           const v=yr+"-"+String(i+1).padStart(2,"0");
           const b=document.createElement("button");b.type="button";b.className="mc"+(v===cur?" on":"");b.textContent=n;
-          b.onclick=()=>{S.month=v;if(S.period==="lastmonth"||S.period==="today"||S.period==="week"||S.period==="year")S.period="month";const ps=$("#periodSel");if(ps)ps.value=S.period;close();render()};
+          b.onclick=()=>{S.custom=null;S.month=v;if(S.period==="lastmonth"||S.period==="today"||S.period==="week"||S.period==="year")S.period="month";const ps=$("#periodSel");if(ps)ps.value=S.period;close();render()};
           g.append(b);
         });
-        sh.append(gr,y,g);
+        const cb=document.createElement("button");cb.type="button";cb.className="cdbtn"+(S.custom?" on":"");
+        cb.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Custom Dates';
+        cb.onclick=()=>{close();openCustomDates()};
+        sh.append(gr,y,g,...(ROLE()==="owner"&&S.view==="dashboard"?[cb]:[]));
       }
       draw();ov.append(sh);
       ov.addEventListener("click",e=>{if(e.target===ov)close()});
@@ -7665,11 +7763,11 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       document.body.append(ov);
     }
     const w=$("#monthWrap");
-    w.addEventListener("click",openMonthPicker);
-    w.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMonthPicker()}});
+    w.addEventListener("click",()=>{ if (S.custom && ROLE()==="owner" && S.view==="dashboard") openCustomDates(); else openMonthPicker(); });
+    w.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();w.click()}});
   })();
-  $("#mPrev").addEventListener("click", ()=>{S.month=shiftMonth(S.month,-1);render();});
-  $("#mNext").addEventListener("click", ()=>{S.month=shiftMonth(S.month,1);render();});
+  $("#mPrev").addEventListener("click", ()=>{S.custom=null;S.month=shiftMonth(S.month,-1);render();});
+  $("#mNext").addEventListener("click", ()=>{S.custom=null;S.month=shiftMonth(S.month,1);render();});
   $("#addOp").addEventListener("click", ()=>openOperator({}));
   $("#addCust").addEventListener("click", ()=>openCustomer(""));
   $("#offersBtn").addEventListener("click", ()=>openOffers());
