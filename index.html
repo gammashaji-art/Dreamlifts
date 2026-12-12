@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797090088">
-<meta name="dl-version" content="1.16.0">
-<script>window.DL_VERSION="1.16.0";window.DL_BUILT="12 Dec 2026, 19:41";</script>
+<meta name="dl-build" content="1797094814">
+<meta name="dl-version" content="1.17.0">
+<script>window.DL_VERSION="1.17.0";window.DL_BUILT="12 Dec 2026, 21:00";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -536,6 +536,15 @@ main section,main section>div,main section>div>div{min-width:0}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.bad{background:var(--bad-soft);color:var(--bad)}
 .pill.idle{background:var(--sunk);color:var(--muted)}
+.infopill{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);cursor:pointer;color:var(--fg);background:var(--surface);border-radius:99px;padding:6px 12px 6px 9px;font:700 12.5px/1 inherit;font-family:inherit}
+.helpline{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:12.5px;color:var(--muted);background:var(--soft,rgba(120,140,140,.1));border-radius:12px;padding:8px 10px;margin:0 0 10px;line-height:1.4}.helpline b{color:var(--fg)}
+.pill .dic{display:inline-flex;vertical-align:-2px;margin-right:5px}
+.dinfo{display:grid;gap:0}.dinfo p{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 10px}
+.dflow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;font-weight:700;font-size:14px;background:var(--soft,rgba(120,140,140,.12))}.dflow small{font-weight:500;font-size:11.5px;opacity:.85;text-align:right}
+.dflow.d{background:var(--dia-soft);color:var(--dia)}.dflow.o{background:rgba(120,140,140,.16)}.dflow.g{background:var(--accent-soft,#dff1ef);color:var(--fg)}.dflow.n{background:var(--hdr);color:var(--hl)}
+.dsym{text-align:center;color:var(--muted);font-size:13px;line-height:1.1;padding:1px 0}
+.dtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dtwo>div{border-radius:14px;padding:10px;font-size:12px;line-height:1.4;background:rgba(120,140,140,.1)}.dtwo .d{background:var(--dia-soft)}
+.dtwo b{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:13px}.dinfo .dnote{font-size:12px;margin:12px 0 2px}
 .pill.t-diamond{background:var(--dia-soft);color:var(--dia)}
 .pill.t-gold{background:var(--accent-soft);color:var(--warn)}
 .gic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;flex:none}.gic.fixed{background:color-mix(in srgb,var(--accent-strong) 14%,var(--surface));color:var(--accent-strong)}.gic.oper{background:var(--accent-soft);color:var(--warn)}.gic.admin{background:var(--sunk);color:var(--muted)}
@@ -1578,6 +1587,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
         <div class="lists2">
           <div data-acc="exptypes">
             <div class="sechead"><h2>Expense Types</h2></div>
+            <div class="helpline"><span><b>Direct</b> = the cost of doing the work. <b>Overhead</b> = the cost of running the business.</span><button type="button" class="infopill" id="typeInfo" aria-label="Direct Or Overhead? Tap For Help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Info</button></div>
             <form class="addrow writer-form" id="typeAdd"><input id="typeNew" placeholder="e.g. Tyres, Battery, Crane hire" aria-label="New Expense Type"><button class="btn primary writer" type="submit">Add</button></form>
             <div class="tbl" id="typeTbl"></div>
           </div>
@@ -4188,6 +4198,24 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       el("div",{class:"actions",style:"margin-top:12px;flex-wrap:wrap;gap:8px;align-items:center"},
         fillV, fill, el("span",{class:"sub",text:"or"}), yearV, split, copy, clear));
   }
+  const DIR_IC = {d:'<path d="M4 12h12M12 6l6 6-6 6"/><rect x="19" y="5" width="2" height="14" rx="1"/>', o:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-5h4v5"/>'};
+  function dirIcon(k, px){ const i = el("span",{class:"dic","aria-hidden":"true"}); i.innerHTML = `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DIR_IC[k]}</svg>`; return i; }
+  function openDirectInfo(){
+    const row = (cls, a, b) => el("div",{class:`dflow ${cls}`}, el("span",{text:a}), el("small",{text:b}));
+    const op = el("span",{class:"dsym",text:"−"}), eq = () => el("span",{class:"dsym",text:"="});
+    const box = el("div",{class:"dinfo"},
+      el("p",{text:"It decides where a cost sits in your profit. It does not change how much you spend."}),
+      row("", "Revenue", "What jobs billed"), el("span",{class:"dsym",text:"−"}),
+      row("d", "Direct Costs", "Cost of doing the work"), eq(),
+      row("g", "Gross Profit", "Gross Margin %"), el("span",{class:"dsym",text:"−"}),
+      row("o", "Overheads", "Cost of running the business"), eq(),
+      row("n", "Net Profit", "What you keep"),
+      el("div",{class:"dtwo"},
+        el("div",{class:"d"}, el("b",{}, dirIcon("d",13), "Direct"), "Fuel, Repairs, Wages, Salaries, Accommodation, Visa"),
+        el("div",{class:"o"}, el("b",{}, dirIcon("o",13), "Overhead"), "Insurance, Parking, Depreciation, Mobile Recharge")),
+      el("p",{class:"dnote",text:"Anything logged against an operator always counts as Direct. Tap a tag in the list to switch a type."}));
+    sheet("Direct Or Overhead?", box);
+  }
   function renderTypes(){
     const h = $("#typeTbl");
     const own = S.expenseTypes.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||""));
@@ -4197,9 +4225,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const toggle = n => {
       const cls = typeClass(n);
       return el("button",{type:"button",class:`pill ${cls==="direct"?"t-diamond":"idle"}`,style:"border:0;cursor:pointer",disabled:!S.canWrite,title:"Tap To Switch",
-        text: cls==="direct" ? "Direct" : "Overhead",
         onclick: async ()=>{ const st = settings(); const map = Object.assign({}, st.typeClass||{}); map[n] = cls==="direct" ? "overhead" : "direct";
-          try { await put("config","settings", Object.assign({}, st, {typeClass:map})); toast(`${n}: ${map[n]==="direct"?"direct cost":"overhead"}`); } catch(ex){ toast(writeErr(ex)); } }});
+          try { await put("config","settings", Object.assign({}, st, {typeClass:map})); toast(`${n}: ${map[n]==="direct"?"direct cost":"overhead"}`); } catch(ex){ toast(writeErr(ex)); } }}, dirIcon(cls==="direct"?"d":"o",14), cls==="direct" ? "Direct" : "Overhead");
     };
     const modeToggle = n => {
       const m = catMode(n);
@@ -5608,7 +5635,7 @@ function followupTransition(status,action){
       m._pkDraw && m._pkDraw();
     };
     f.category.sel.addEventListener("change", applyMode);
-    if (isNew) f.category.sel.addEventListener("change", () => { const c=f.category.getValue(); if (c==="Visa & labour") { f.spread.value="24"; updSpread(); } else if (["Insurance & registration","Medical insurance","Air ticket"].includes(c)) { f.spread.value="12"; updSpread(); } });
+    if (isNew && ROLE()==="owner") f.category.sel.addEventListener("change", () => { const c=f.category.getValue(); if (c==="Visa & labour") { f.spread.value="24"; updSpread(); } else if (["Insurance & registration","Medical insurance","Air ticket"].includes(c)) { f.spread.value="12"; updSpread(); } });
     updSpread();
     setTimeout(applyMode, 0);
     const opField = isSupR() ? null : field("For Operator (Optional)", f.operator);
@@ -5621,7 +5648,7 @@ function followupTransition(status,action){
     const form = el("form",{style:"display:grid;gap:12px"},
       el("div",{class:"grid2"}, field("Date", f.date), field("Amount (AED)", f.amount)),
       el("div",{class:"grid2"}, field("Category", f.category), field("Charge To", f.machine)), modeNote,
-      opField, el("div",{class:"field"}, el("span",{class:"label",text:"Counts Over"}), f.spread, perMonth),
+      opField, ...(ROLE()==="owner" ? [el("div",{class:"field"}, el("span",{class:"label",text:"Counts Over"}), f.spread, perMonth)] : []),
       field("Note", f.note), err, actions);
     form.addEventListener("submit", async ev => {
       ev.preventDefault();
@@ -7821,6 +7848,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     saveFile(`DreamLifts-backup-${todayISO()}.json`, new Blob([JSON.stringify(out, null, 1)], {type:"application/json"}), "Backup");
   });
   $("#csvExp").addEventListener("click", ()=>exportCSV("expenses"));
+  $("#typeInfo").addEventListener("click", openDirectInfo);
   for (const [formId, inputId, kind] of [["#typeAdd","#typeNew","expenseTypes"]]){
     $(formId).addEventListener("submit", async e => {
       e.preventDefault();
