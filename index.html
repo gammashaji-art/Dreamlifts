@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797087566">
-<meta name="dl-version" content="1.15.0">
-<script>window.DL_VERSION="1.15.0";window.DL_BUILT="12 Dec 2026, 18:59";</script>
+<meta name="dl-build" content="1797089165">
+<meta name="dl-version" content="1.15.1">
+<script>window.DL_VERSION="1.15.1";window.DL_BUILT="12 Dec 2026, 19:26";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -378,7 +378,6 @@ header.top{position:relative;z-index:5;background:var(--hdr);color:var(--hdr-fg)
 .brand h1{font-size:19px;line-height:1.1}
 .brand small{display:block;font-size:12px;color:var(--hdr-muted);font-family:var(--f-body)}
 .month{display:flex;align-items:center;gap:4px}
-.month.inhero{margin:12px 0 4px;gap:8px;width:100%}
 .month input{border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-fg);color-scheme:dark;border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px}
 .iconbtn{border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-fg);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px;line-height:1}
 nav.tabs{display:flex;gap:2px;overflow-x:auto}
@@ -1855,7 +1854,6 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", S.view==="expenses" ? "Log An Expense" : "Log A Job"); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
-    placeMonth();
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !views().includes(a.dataset.v); if (a.dataset.v===S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
@@ -1941,15 +1939,6 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
     const set = new Set(S.jobs.filter(j=>j.operator && (j.date||"")>=cut).map(j=>j.operator));
     for (const o of S.operators||[]) if (o.name && opActive(o, thisMonth())) set.add(o.name);
     return [...set].sort((a,b)=>a.localeCompare(b));
-  }
-  // Month selector lives in the top bar; on Home (owner) it sits above Today's numbers instead
-  function placeMonth(){
-    const m = document.querySelector("header .month, #hero .month"), hero = $("#hero"), bar = document.querySelector("header .bar");
-    if (!m || !hero || !bar) return;
-    if (!hero.__mp){ hero.__mp = 1; const rc = hero.replaceChildren.bind(hero); hero.replaceChildren = (...a)=>{ if (hero.contains(m)) bar.append(m); rc(...a); placeMonth(); }; }
-    const tri = !hero.hidden && S.view==="dashboard" && !isSupR() && hero.querySelector(".tri");
-    if (tri){ if (m.parentElement!==tri.parentElement) tri.parentElement.insertBefore(m, tri); m.classList.add("inhero"); }
-    else { if (m.parentElement!==bar) bar.append(m); m.classList.remove("inhero"); }
   }
   const lateHour = () => new Date().getHours() >= 18;
   // Today's logging strip + day summary button (owner and supervisor Home)
