@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797124311">
-<meta name="dl-version" content="1.23.0">
-<script>window.DL_VERSION="1.23.0";window.DL_BUILT="13 Dec 2026, 05:11";</script>
+<meta name="dl-build" content="1797125781">
+<meta name="dl-version" content="1.24.0">
+<script>window.DL_VERSION="1.24.0";window.DL_BUILT="13 Dec 2026, 05:36";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2076,7 +2076,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         {ic:"coll", t:"Collect", sub: recv.length ? `${aed(owed)} Due` : "All Paid", go:unpaid, hot:recv.length>0},
         {ic:"inv", t:"Invoices", sub: unsent ? `${unsent} To Send` : "All Sent", go:unpaid, hot:unsent>0},
         {ic:"rep", t:"Reports", sub:"Profit, Margin, Monthly Report", go:()=>openDashAt(()=>document.querySelector('[data-acc="pl"]'), true)}]},
-      {k:"ppl", ic:"ppl", t:"People", sub:"Team And Salaries", items:[
+      {k:"ppl", ic:"ppl", t:"People", sub:"Team, Pay, Access And Records", items:[
         {ic:"team", t:"Team", sub:"Operators, Salaries, Incentives", go:go("operators")}]},
       {k:"ops", ic:"ops", t:"Operations", sub:"Fleet, Service, Tasks", items:[
         {ic:"jobs", t:"Jobs", sub:"Log And Review Jobs", go:go("jobs")},
@@ -2106,6 +2106,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (dept && S.rep){ renderRepPage(box, dept); return; }
     if (dept && dept.k==="sales"){ renderSalesPage(box); return; }
     if (dept && dept.k==="fin"){ renderFinPage(box); return; }
+    if (dept && dept.k==="ppl"){ renderPeoplePage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2118,7 +2119,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -2588,6 +2589,307 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       ohRow("tgt","Budget","Budget Against Actual", finRep("budget")), ohRow("pulse","13-Week Cash Forecast","Weekly Cash Outlook", finRep("fcast")),
       ohRow("fork","Fixed Assets","Forklift Cost And Depreciation", finRep("assets")), ohRow("bars","Investment","Capital Recovery And Payback", finRep("invest")),
       ohRow("pulse","Financial Health","Score And What Drives It", ()=>finHealthSheet()))];
+  // ---------- People module (owner): employees are the team records you already keep, plus a few new records ----------
+  const empLabel = o => o.name || "Unnamed";
+  const empStatus = o => (o.status==="pending" || !o.fromMonth) ? "pending" : ((o.leftDate && o.leftDate<=todayISO()) || (o.toMonth && o.toMonth<thisMonth())) ? "left" : opActive(o, thisMonth()) ? "active" : "pending";
+  const EST = {active:["ok","Active"], pending:["wa","Pending"], left:["un","Left"]};
+  const pplMonth = () => S.pplMonth || thisMonth();
+  const selectOf = (opts, val) => { const s = el("select",{}, ...opts.map(o=>Array.isArray(o)?el("option",{value:o[0],text:o[1]}):el("option",{value:o,text:o}))); s.value = val; return s; };
+  function ensureEmpIds(){
+    if (S._empIds || !S.db || !S.canWrite || ROLE()!=="owner" || !(S.operators||[]).length) return;
+    const miss = S.operators.filter(o=>!o.empId); if (!miss.length) return; S._empIds = true;
+    let max = Math.max(0, ...S.operators.map(o=>parseInt(String(o.empId||"").replace(/\D/g,""),10)||0));
+    miss.sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")) || String(a.fromMonth||"").localeCompare(String(b.fromMonth||"")) || String(a.name).localeCompare(String(b.name)));
+    for (const o of miss){ max++; S.db.collection("operators").doc(o.id).update({empId:"DL-E"+String(max).padStart(3,"0")}).catch(()=>{}); }
+  }
+  function loadAllDocs(){
+    const key = (S.operators||[]).map(o=>o.id).join(","); if (!S.db || !key || S._docsKey===key) return; S._docsKey = key;
+    Promise.all(S.operators.map(o=>loadDocs("operators", o.id))).then(()=>render()).catch(()=>{});
+  }
+  const EXPIRING = ["Emirates ID","Passport","Visa","Labour Card","Driving Licence","Forklift Licence","Medical / Insurance"];
+  function docRows(){   // every document with an expiry, or an expiring type with no date
+    const out = [];
+    for (const o of S.operators||[]){ const L = (S.docs||{})["operators/"+o.id]; if (!L) continue;
+      for (const d of L){ const n = d.expiry ? docDaysLeft(d.expiry) : null; if (n!==null || EXPIRING.includes(d.type)) out.push({o, d, n}); } }
+    return out.sort((a,b)=>(a.n===null)-(b.n===null) || (a.n||0)-(b.n||0));
+  }
+  const attKey = (date, id) => `${date}_${id}`;
+  const attRec = (date, id) => (S.att||[]).find(a=>a.id===attKey(date,id)) || null;
+  const leaveCovers = (o, date) => (S.leaves||[]).some(l=>l.empId===o.id && l.status==="approved" && l.from<=date && l.to>=date);
+  const attStatus = (o, date) => { const r = attRec(date, o.id); return r ? r.status : leaveCovers(o,date) ? "leave" : "unknown"; };
+  const ATT = {present:["ok","Present"], leave:["wa","Approved Leave"], absent:["no","Absent"], unknown:["un","Unknown"]};
+  const workingOn = date => (S.operators||[]).filter(o=>o.status!=="pending" && o.fromMonth && o.fromMonth<=date.slice(0,7) && (!o.toMonth || o.toMonth>=date.slice(0,7)) && !(o.leftDate && o.leftDate<date));
+  const pplBar = (label, onPrev, onNext, nextOff) => el("div",{class:"fin-mb"}, el("button",{type:"button","aria-label":"Previous",text:"‹",onclick:()=>{ onPrev(); render(); }}), el("b",{text:label}), el("button",{type:"button","aria-label":"Next",text:"›",disabled:!!nextOff,onclick:()=>{ onNext(); render(); }}));
+  const stPill = (cls, t) => el("span",{class:"fin-pill "+cls,text:t});
+
+  // --- employee sheets
+  function saveOp(o, patch){ return S.db.collection("operators").doc(o.id).update(patch); }
+  function openEmpPersonal(o){
+    const f = {des:el("input",{value:o.designation||"Operator"}), typ:selectOf(["Full Time","Part Time","Contract","Other"], o.empType||"Full Time"), ph:el("input",{value:o.phone||"",placeholder:"Mobile"}), em:el("input",{type:"email",value:o.email||"",placeholder:"Email"}), jd:el("input",{type:"date",value:o.joinDate||""}), mg:el("input",{value:o.reportsTo||"",placeholder:"Manager"})};
+    const err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"grid2"}, field("Designation", f.des), field("Employment Type", f.typ)), el("div",{class:"grid2"}, field("Mobile", f.ph), field("Email", f.em)), el("div",{class:"grid2"}, field("Joining Date", f.jd), field("Reports To", f.mg)), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); try { await saveOp(o,{designation:f.des.value.trim(), empType:f.typ.value, phone:f.ph.value.trim(), email:f.em.value.trim().toLowerCase(), joinDate:f.jd.value, reportsTo:f.mg.value.trim()}); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`${empLabel(o)} · Personal`, form);
+  }
+  function openEmpAssign(o){
+    const f = {dept:selectOf(["Operations","Sales","Service","Administration"], o.dept||"Operations"), br:el("input",{value:o.branch||"Sajaa"}), mc:selectOf([["","No Fixed Forklift"], ...machines().filter(m=>m.active!==false).map(m=>[m.id, mLabel(m)])], o.machineId||"")};
+    const err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"grid2"}, field("Department", f.dept), field("Branch Or Zone", f.br)), field("Assigned Forklift", f.mc), el("p",{class:"note",style:"margin:0",text:"A forklift change is recorded in Employment History with its date. Past jobs are not changed."}), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      try { if ((o.machineId||"") !== f.mc.value) await put("empEvents", null, {empId:o.id, empName:o.name, kind:"transfer", date:todayISO(), fromMachine:o.machineId||"", toMachine:f.mc.value, note:"Assignment changed"});
+        await saveOp(o,{dept:f.dept.value, branch:f.br.value.trim(), machineId:f.mc.value}); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`${empLabel(o)} · Assignment`, form);
+  }
+  function empMonthLines(o, m){ const X = monthStats(m); const inc = X.exps.filter(e=>e.incAuto && e.operator===o.name).reduce((a,e)=>a+num(e.amount),0), fixed = opMonthly(o,m); return {fixed, inc, total:fixed+inc}; }
+  function openEmpComp(o){
+    const m = thisMonth(), L = empMonthLines(o,m), st = settings();
+    const lines = [["Basic Salary", num(o.salary)?aed(o.salary):"–"]];
+    for (const it of (o.recurring||[])) if (itemActive(o,it,m)) lines.push([it.category+(it.label?" · "+it.label:""), aed(itemMonthly(it))+" / month"]);
+    lines.push(["Fixed Cost This Month", aed(L.fixed)], ["Incentive This Month", aed(L.inc)], ["Total Employer Cost", aed(L.total)]);
+    const rowsEl = lines.map(([a,b],i)=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13px;"+(i>=lines.length-3?"font-weight:700":"")}, el("span",{text:a}), el("b",{text:b})));
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...rowsEl),
+      el("p",{class:"note",style:"margin:0",text:`Incentive policy: ${num(st.incRate)}% of what an operator bills and is paid above ${aed(num(st.incBase))} a month. This is employer cost, not cash paid. Paying salaries is recorded in Finance.`}));
+    box.append(el("button",{type:"button",class:"btn primary",text:"Edit Pay And Costs",onclick:()=>{ close(); S.modFrom = "ppl"; S.adminSec = null; goView("operators"); }}));
+    const close = sheet(`${empLabel(o)} · Compensation`, box);
+  }
+  function openEmpAccess(o){
+    const mem = (S.members||[]).filter(x=>(x.name||"").trim().toLowerCase()===(o.name||"").trim().toLowerCase() || (o.email && x.id===o.email));
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...(mem.length ? mem.map(x=>el("div",{style:"display:flex;justify-content:space-between;padding:7px 0;font-size:13px"}, el("span",{text:x.id}), el("b",{text:x.role||"operator"}))) : [el("div",{class:"oh-empty",text:"No Login Linked"})])),
+      el("p",{class:"note",style:"margin:0",text: o.access && o.access.enable ? `Requested: ${o.access.userType||"Operator"} login${o.access.loginEmail?" for "+o.access.loginEmail:""}. Create it the way you do now, using the same name so it links here.` : "This employee has no app login. Logins are created and removed the way you do today. Use the same name so it links here."}));
+    sheet(`${empLabel(o)} · User Access`, box);
+  }
+  function openEmpPerf(o){
+    const m = pplMonth(), X = monthStats(m), js = X.jobs.filter(j=>j.operator===o.name), rev = js.reduce((a,j)=>a+jobAmount(j),0), paid = js.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j),0);
+    sheet(`${empLabel(o)} · Performance`, el("div",{class:"dinfo"}, el("p",{text:`${monthName(m)}: ${js.length} jobs, ${aed(rev)} billed, ${aed(paid)} paid.`}), el("p",{text:`Average per job: ${js.length?aed(rev/js.length):"–"}.`}), el("p",{text:"Revenue is a shared business result, not only the operator's skill. Compare people on the same kind of forklift, and do not rank on incomplete data."})));
+  }
+  function openEmpAtt(o){
+    const m = pplMonth(), days = m===thisMonth() ? Number(todayISO().slice(8)) : daysIn(m), c = {present:0,leave:0,absent:0,unknown:0};
+    for (let d=1; d<=days; d++) c[attStatus(o, `${m}-${pad(d)}`)]++;
+    const lv = (S.leaves||[]).filter(l=>l.empId===o.id).sort((a,b)=>String(b.from).localeCompare(String(a.from))).slice(0,4);
+    sheet(`${empLabel(o)} · Attendance`, el("div",{class:"dinfo"}, el("p",{text:`${monthName(m)}: Present ${c.present}, Approved Leave ${c.leave}, Absent ${c.absent}, Unknown ${c.unknown} (of ${days} days).`}), ...lv.map(l=>el("p",{text:`${l.type}: ${fmtDate(l.from)} to ${fmtDate(l.to)} · ${l.status}`})), el("p",{text:"Unknown days are not counted as absent."})));
+  }
+  function openEmpHistory(o){
+    const ev = (S.empEvents||[]).filter(e=>e.empId===o.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const lines = [[o.joinDate || (o.fromMonth?o.fromMonth+"-01":""), "Joined"+(o.machineId?"":"")], ...ev.map(e=>[e.date, e.kind==="transfer" ? `Forklift: ${(machines().find(m=>m.id===e.toMachine)||{}).name||"none"}` : e.kind==="separation" ? "Left the company" : e.kind==="activation" ? "Activated" : e.kind])].filter(x=>x[0]);
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ...(lines.length ? lines.map(([d,t])=>el("div",{class:"oh-row"}, el("span",{class:"t",text:t}), el("b",{text:d?fmtDate(d)+" "+d.slice(0,4):""}))) : [el("div",{class:"oh-empty",text:"No History Yet"})])));
+    if (S.canWrite && empStatus(o)!=="left") box.append(el("button",{type:"button",class:"btn",text:"Offboarding",onclick:()=>{ close(); openOffboard(o); }}));
+    const close = sheet(`${empLabel(o)} · History`, box);
+  }
+  function openOffboard(o){
+    const st = {c:[false,false,false,false]}, labels = ["Open Jobs Reassigned","Forklift Keys And Tools Returned","Login Access Removed","Final Settlement Handled In Finance"];
+    const d = el("input",{type:"date",value:todayISO()}), note = el("input",{placeholder:"Optional"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Last Working Day", d),
+      el("div",{class:"oh-card"}, ...labels.map((t,i)=>{ const cb = el("input",{type:"checkbox"}); cb.addEventListener("change",()=>{ st.c[i] = cb.checked; }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); })), field("Note", note),
+      el("p",{class:"note",style:"margin:0",text:"Costs stop after the month of the last working day. Past jobs, costs and documents are kept. The employee is never deleted. Remove their login yourself as you do today."}), err,
+      el("div",{class:"actions"}, el("button",{class:"btn danger",type:"submit",text:"Confirm Leaving",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!d.value){ err.textContent = "Enter the last working day."; return; }
+      try { await put("empEvents", null, {empId:o.id, empName:o.name, kind:"separation", date:d.value, note:note.value.trim(), checklist:labels.map((t,i)=>({t, done:st.c[i]}))});
+        await saveOp(o,{toMonth:d.value.slice(0,7), leftDate:d.value}); close(); toast("Offboarding Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`Offboarding · ${empLabel(o)}`, form);
+  }
+  function openActivation(o){
+    const st = {a:false,b:false,c:false}, labels = [["a","Identity Verified"],["b","Role And Scope Approved"],["c","Documents And Licence Checked"]];
+    const err = el("div",{class:"err",role:"alert"}), go = el("button",{class:"btn primary",type:"submit",text:"Approve Activation",disabled:true});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:`${o.empId||""} · Pending Approval`}), el("small",{style:"display:block;color:var(--muted)",text:`${o.designation||"Operator"} · starts ${o.joinDate?fmtDate(o.joinDate)+" "+o.joinDate.slice(0,4):"–"}`})),
+      el("div",{class:"oh-card"}, ...labels.map(([k,t])=>{ const cb = el("input",{type:"checkbox"}); cb.addEventListener("change",()=>{ st[k] = cb.checked; go.disabled = !(st.a&&st.b&&st.c&&S.canWrite); }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); })),
+      el("p",{class:"note",style:"margin:0",text:"Nothing counts until you approve. Approving starts their salary and costs from the joining month. It does not create a login: create it the way you do today."}), err, el("div",{class:"actions"}, go));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      try { const jm = (o.joinDate||todayISO()).slice(0,7);
+        await saveOp(o,{status:"active", fromMonth:jm, activatedAt:new Date().toISOString(), activatedBy:myEmail()});
+        await put("empEvents", null, {empId:o.id, empName:o.name, kind:"activation", date:todayISO(), note:"Approved by owner"}); close(); toast("Employee Activated"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`Activation · ${empLabel(o)}`, form);
+  }
+
+  // --- Add Employee: six steps, saved as Pending
+  function openAddEmp(){
+    let W; try { W = JSON.parse(localStorage.getItem("dl_empdraft")||"null"); } catch(_){} W = Object.assign({step:1, name:"", des:"Operator", typ:"Full Time", jd:todayISO(), ph:"", em:"", acc:"No", utype:"Operator", lem:"", dept:"Operations", br:"Sajaa", mg:"", mc:"", sal:"", acm:"", visa:"", visaM:"24", lic:"", licM:"24", docs:["Emirates ID","Visa","Driving Licence"]}, W||{});
+    const save = () => { try { localStorage.setItem("dl_empdraft", JSON.stringify(W)); } catch(_){} };
+    const box = el("div",{style:"display:grid;gap:12px"}); let close;
+    const inp = (k, attrs) => { const i = el("input", Object.assign({value:W[k]||""}, attrs||{})); i.addEventListener("input", ()=>{ W[k] = i.value; save(); }); return i; };
+    const sel = (k, opts) => { const s = selectOf(opts, W[k]); s.addEventListener("change", ()=>{ W[k] = s.value; save(); }); return s; };
+    const err = el("div",{class:"err",role:"alert"});
+    const names = ["Identity","User Type","Assignment","Compensation","Documents","Review"];
+    const bar = () => el("div",{style:"display:flex;gap:5px"}, ...names.map((n,i)=>el("i",{style:`flex:1;height:6px;border-radius:6px;background:${i<W.step?"var(--accent-strong)":"var(--line)"}`})));
+    function check(){
+      if (W.step===1){ if (!W.name.trim()) return "Enter the employee's name."; if (!W.jd) return "Enter the joining date.";
+        const nm = W.name.trim().toLowerCase(); if ((S.operators||[]).some(x=>(x.name||"").trim().toLowerCase()===nm)) return "An employee with this name already exists. Open them from the directory instead.";
+        if (W.ph.trim() && (S.operators||[]).some(x=>x.phone && x.phone.replace(/\D/g,"")===W.ph.replace(/\D/g,""))) return "This mobile number already belongs to another employee."; }
+      if (W.step===2 && W.acc==="Yes" && !/^\S+@\S+\.\S+$/.test(W.lem.trim())) return "Enter the login email.";
+      if (W.step===4 && !(num(W.sal)>0)) return "Enter the basic salary.";
+      return "";
+    }
+    function paint(){
+      err.textContent = ""; const s = W.step, kids = [bar(), el("b",{text:`Step ${s} Of 6 · ${names[s-1]}`})];
+      if (s===1) kids.push(field("Full Name *", inp("name",{placeholder:"Employee Name"})), el("div",{class:"grid2"}, field("Designation", inp("des")), field("Employment Type", sel("typ",["Full Time","Part Time","Contract","Other"]))), el("div",{class:"grid2"}, field("Joining Date *", inp("jd",{type:"date"})), field("Mobile", inp("ph",{placeholder:"Optional"}))), field("Email", inp("em",{type:"email",placeholder:"Optional"})));
+      if (s===2) kids.push(field("Needs An App Login?", sel("acc",["No","Yes"])), field("User Type", sel("utype",["Operator","Supervisor","Technician"])), field("Login Email", inp("lem",{type:"email",placeholder:"Needed if Yes"})), el("p",{class:"note",style:"margin:0",text:"This only records the request. Logins are created the way you do today. Operators never see Finance or People."}));
+      if (s===3) kids.push(el("div",{class:"grid2"}, field("Department", sel("dept",["Operations","Sales","Service","Administration"])), field("Branch Or Zone", inp("br"))), field("Reports To", inp("mg",{placeholder:"Optional"})), field("Assigned Forklift", sel("mc",[["","No Fixed Forklift"], ...machines().filter(m=>m.active!==false).map(m=>[m.id,mLabel(m)])])));
+      if (s===4) kids.push(field("Basic Salary Per Month (AED) *", inp("sal",{type:"number",inputmode:"decimal",min:"0"})), field("Accommodation Per Month (AED)", inp("acm",{type:"number",inputmode:"decimal",min:"0"})), el("div",{class:"grid2"}, field("Visa And Labour Total (AED)", inp("visa",{type:"number",inputmode:"decimal",min:"0"})), field("Covers (Months)", inp("visaM",{type:"number",min:"1"}))), el("div",{class:"grid2"}, field("Licence / Insurance Total (AED)", inp("lic",{type:"number",inputmode:"decimal",min:"0"})), field("Covers (Months)", inp("licM",{type:"number",min:"1"}))),
+        (()=>{ const fx = num(W.sal)+num(W.acm)+(num(W.visa)/Math.max(1,num(W.visaM)))+(num(W.lic)/Math.max(1,num(W.licM))); return el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:`Fixed cost estimate: ${aed(fx)} a month`}), el("small",{style:"display:block;color:var(--muted)",text:`Incentive: ${num(settings().incRate)}% above ${aed(num(settings().incBase))} billed and paid. Cost allocation is not cash paid.`})); })());
+      if (s===5){ const types = DOC_TYPES.operators.filter(t=>t!=="Other"); kids.push(el("p",{class:"note",style:"margin:0",text:"Tick the documents this employee must provide. You attach the photos or PDFs from Employee 360 after saving."}), el("div",{class:"oh-card"}, ...types.map(t=>{ const cb = el("input",{type:"checkbox"}); cb.checked = W.docs.includes(t); cb.addEventListener("change",()=>{ W.docs = cb.checked ? [...new Set([...W.docs,t])] : W.docs.filter(x=>x!==t); save(); }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); }))); }
+      if (s===6) kids.push(el("div",{class:"oh-card",style:"padding:6px 14px"}, ...[["Name",W.name],["Designation",W.des+" · "+W.typ],["Joining Date",W.jd],["Login",W.acc==="Yes"?`${W.utype} · ${W.lem}`:"None"],["Department",W.dept+" · "+W.br],["Forklift",(machines().find(m=>m.id===W.mc)||{}).name||"None"],["Basic Salary",aed(num(W.sal))],["Documents Required",String(W.docs.length)]].map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:5px 0;font-size:13px"}, el("span",{text:a}), el("b",{text:b})))), el("p",{class:"note",style:"margin:0",text:"Saved as Pending. Nothing counts and no login exists until you approve activation."}));
+      kids.push(err);
+      const row = el("div",{class:"actions",style:"display:flex;gap:8px"});
+      if (s>1) row.append(el("button",{type:"button",class:"btn",text:"Back",onclick:()=>{ W.step--; save(); paint(); }}));
+      row.append(el("button",{type:"button",class:"btn primary",style:"flex:1",text: s<6 ? "Continue" : "Create Employee",disabled:!S.canWrite,onclick:async ev=>{ const e = check(); if (e){ err.textContent = e; return; }
+        if (s<6){ W.step++; save(); paint(); return; }
+        const b = ev.currentTarget; b.disabled = true;
+        try { const jm = W.jd.slice(0,7), recurring = [];
+          if (num(W.acm)>0) recurring.push({id:"r"+Date.now().toString(36)+"a", category:"Accommodation", amount:num(W.acm), freq:"month", every:1, from:jm, to:"", label:""});
+          if (num(W.visa)>0) recurring.push({id:"r"+Date.now().toString(36)+"v", category:"Visa & labour", amount:num(W.visa), freq:"custom", every:Math.max(1,Math.round(num(W.visaM))), from:jm, to:shiftMonth(jm, Math.max(1,Math.round(num(W.visaM)))-1), label:""});
+          if (num(W.lic)>0) recurring.push({id:"r"+Date.now().toString(36)+"l", category:"Medical / insurance", amount:num(W.lic), freq:"custom", every:Math.max(1,Math.round(num(W.licM))), from:jm, to:shiftMonth(jm, Math.max(1,Math.round(num(W.licM)))-1), label:""});
+          let max = Math.max(0, ...S.operators.map(o=>parseInt(String(o.empId||"").replace(/\D/g,""),10)||0));
+          await put("operators", null, {name:W.name.trim(), empId:"DL-E"+String(max+1).padStart(3,"0"), status:"pending", designation:W.des.trim(), empType:W.typ, joinDate:W.jd, phone:W.ph.trim(), email:W.em.trim().toLowerCase(), access:{enable:W.acc==="Yes", userType:W.utype, loginEmail:W.lem.trim().toLowerCase()}, dept:W.dept, branch:W.br.trim(), reportsTo:W.mg.trim(), machineId:W.mc, docsNeeded:W.docs, salary:num(W.sal), recurring, fromMonth:"", toMonth:""});
+          try { localStorage.removeItem("dl_empdraft"); } catch(_){} close(); toast("Employee Created As Pending"); S.pplSub = "dir"; S.pplTab = "pending"; render();
+        } catch(ex){ err.textContent = writeErr(ex); b.disabled = false; } }}));
+      kids.push(row); box.replaceChildren(...kids);
+    }
+    paint(); close = sheet("Add Employee", box);
+  }
+
+  // --- People pages
+  const PPL_SUBS = {};
+  function renderPeoplePage(box){
+    ensureEmpIds(); loadAllDocs();
+    const sub = S.pplSub || "", fn = PPL_SUBS[sub] || PPL_SUBS[""];
+    try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
+    catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("People","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
+  }
+  const pplGo = k => () => { S.pplSub = k; render(); window.scrollTo(0,0); };
+  PPL_SUBS[""] = () => {
+    const emps = S.operators||[], act = emps.filter(o=>empStatus(o)==="active"), pend = emps.filter(o=>empStatus(o)==="pending"), td = todayISO();
+    const present = workingOn(td).filter(o=>attStatus(o,td)==="present").length, due = docRows().filter(r=>r.n!==null && r.n<=30).length, openLv = (S.leaves||[]).filter(l=>l.status==="pending").length;
+    const fixed = act.reduce((a,o)=>a+opMonthly(o,thisMonth()),0);
+    return [ohHero("Working This Month", `${act.length} Employee${act.length===1?"":"s"}`, `Fixed People Cost ${aed(fixed)}`, null),
+      el("div",{class:"oh-g"}, ohTile("user","Present Today", String(present), pplGo("att")), ohTile("doc","Documents Due", String(due), pplGo("skills")), ohTile("task","Pending Approvals", String(pend.length), pplGo("dir")), ohTile("cal","Open Leave", String(openLv), pplGo("leave"))),
+      ohSec("People Tools"),
+      el("div",{class:"oh-card"}, ohRow("ppl","Employees","Directory And Employee 360", pplGo("dir"), act.length+pend.length, ""), ohRow("cal","Attendance And Leave","Shifts, Leave, Exceptions", pplGo("att"), openLv, "warn"), ohRow("coin","Payroll And Incentive","Employer Cost, Incentive Per Person", pplGo("pay")),
+        ohRow("coin","Team Costs","Salaries And Recurring Costs", ()=>{ S.modFrom = "ppl"; S.adminSec = null; goView("operators"); }),
+        ohRow("doc","Skills And Documents","Qualifications And Renewals", pplGo("skills"), due, "warn"), ohRow("shield","User Access","Logins And Roles", pplGo("access")), ohRow("bars","Performance","Jobs, Billing, Comparable Output", pplGo("perf"))),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAddEmp()}, "+ Add Employee")];
+  };
+  PPL_SUBS.dir = () => {
+    const tab = S.pplTab || "active", all = S.operators||[], cnt = {active:0,pending:0,left:0}; all.forEach(o=>cnt[empStatus(o)]++);
+    const q = (S.pplQ||"").trim().toLowerCase(), list = all.filter(o=>empStatus(o)===tab && (!q || (o.name||"").toLowerCase().includes(q) || (o.empId||"").toLowerCase().includes(q))).sort((a,b)=>String(a.empId||"~").localeCompare(String(b.empId||"~"))||String(a.name).localeCompare(String(b.name)));
+    const chip = (k,t) => el("button",{type:"button",class:"oh-pill "+(tab===k?"wk":"av"),text:`${t} ${cnt[k]}`,onclick:()=>{ S.pplTab = k; render(); }});
+    const qi = el("input",{type:"search",placeholder:"Search Name Or ID",value:S.pplQ||"",style:"width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit"});
+    qi.addEventListener("change", ()=>{ S.pplQ = qi.value; render(); });
+    return [finHead("People","Employees","Active, Pending And Left"), el("div",{style:"display:flex;gap:8px"}, chip("active","Active"), chip("pending","Pending"), chip("left","Left")), qi,
+      el("div",{class:"oh-card"}, ...(list.length ? list.map(o=>{ const mc = machines().find(m=>m.id===o.machineId); const s = empStatus(o);
+        return el("button",{type:"button",class:"oh-row",onclick:()=>{ S.empId = o.id; S.pplSub = "emp"; render(); window.scrollTo(0,0); }}, hIc("user",18,"sm"), el("span",{class:"t"}, el("b",{text:empLabel(o)}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:[o.empId, mc?mLabel(mc):"", o.designation].filter(Boolean).join(" · ")})), stPill(EST[s][0], EST[s][1]), hChev()); }) : [el("div",{class:"oh-empty",text: tab==="pending" ? "No Pending Employees" : tab==="left" ? "No Former Staff Yet" : "No Employees Found"})])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAddEmp()}, "+ Add Employee"), ohNote("Left staff stay linked to past jobs and costs. Nothing is deleted.")];
+  };
+  PPL_SUBS.emp = () => {
+    const o = (S.operators||[]).find(x=>x.id===S.empId); if (!o) return [finHead("People","Employee","Not found"), el("div",{class:"oh-card"}, w1Empty("Employee Not Found","Go back to the directory."))];
+    const s = empStatus(o), mc = machines().find(m=>m.id===o.machineId), m = pplMonth(), days = m===thisMonth() ? Number(todayISO().slice(8)) : daysIn(m);
+    let pr = 0; for (let d=1; d<=days; d++) if (attStatus(o, `${m}-${pad(d)}`)==="present") pr++;
+    const docs = (S.docs||{})["operators/"+o.id], nd = docs ? docs.length : null, X = monthStats(thisMonth()), nj = X.jobs.filter(j=>j.operator===o.name).length;
+    return [el("div",{class:"oh-card",style:"padding:14px;display:flex;gap:12px;align-items:center"}, hIc("user",24), el("span",{style:"flex:1"}, el("b",{style:"font-size:17px;display:block",text:empLabel(o)}), el("small",{style:"color:var(--muted)",text:[o.empId, mc?mLabel(mc):"", ].filter(Boolean).join(" · ")})), stPill(EST[s][0], EST[s][1])),
+      ...(s==="pending" ? [el("button",{type:"button",class:"sl-cta writer",onclick:()=>openActivation(o)}, "Review And Activate")] : []),
+      el("div",{class:"oh-card"},
+        ohRow("user","Personal And Employment",[o.designation||"Operator", o.joinDate?"Joined "+fmtDate(o.joinDate)+" "+o.joinDate.slice(0,4):""].filter(Boolean).join(" · "), ()=>openEmpPersonal(o)),
+        ohRow("fork","Assignment", [o.dept||"Operations", mc?mLabel(mc):"No Fixed Forklift"].join(" · "), ()=>openEmpAssign(o)),
+        ohRow("bars","Performance",`${nj} Jobs This Month`, ()=>openEmpPerf(o)),
+        ohRow("cal","Attendance And Leave",`Present ${pr} Of ${days} Days · ${monthName(m,true)}`, ()=>openEmpAtt(o)),
+        ohRow("coin","Compensation","Owner Only", ()=>openEmpComp(o)),
+        ohRow("doc","Skills And Documents", nd==null ? "Tap To Load" : `${nd} Document${nd===1?"":"s"}`, ()=>{ const b = el("div",{}, docsBlock("operators", o.id, "modules")); sheet(`${empLabel(o)} · Documents`, b); }),
+        ohRow("shield","User Access","Login And Role", ()=>openEmpAccess(o)),
+        ohRow("cal","Employment History","Transfers And Leaving", ()=>openEmpHistory(o)))];
+  };
+  PPL_SUBS.att = () => {
+    const date = S.attDate || todayISO(), tab = S.attTab || "today", m = date.slice(0,7), people = workingOn(date);
+    const chip = (k,t) => el("button",{type:"button",class:"oh-pill "+(tab===k?"wk":"av"),text:t,onclick:()=>{ S.attTab = k; render(); }});
+    const out = [finHead("People","Attendance", "Present, Leave, Absent Or Unknown"), el("div",{style:"display:flex;gap:8px"}, chip("today","Today"), chip("month","Month"), chip("exc","Exceptions"))];
+    if (tab==="today"){
+      const cnt = {present:0,leave:0,absent:0,unknown:0}; people.forEach(o=>cnt[attStatus(o,date)]++);
+      out.push(el("div",{class:"fin-mb"}, el("button",{type:"button","aria-label":"Previous Day",text:"‹",onclick:()=>{ S.attDate = addDaysISO(date,-1); render(); }}), el("b",{text:fmtDate(date)+" "+date.slice(0,4)}), el("button",{type:"button","aria-label":"Next Day",text:"›",disabled:date>=todayISO(),onclick:()=>{ S.attDate = addDaysISO(date,1); render(); }})),
+        el("div",{class:"oh-g"}, ohTile("task","Present", String(cnt.present)), ohTile("warn","Unknown", String(cnt.unknown))),
+        el("div",{class:"oh-card"}, ...(people.length ? people.map(o=>{ const s = attStatus(o,date); return el("button",{type:"button",class:"oh-row",onclick:()=>openAttSheet(o,date)}, hIc("user",18,"sm"), el("span",{class:"t"}, el("b",{text:empLabel(o)}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:(attRec(date,o.id)||{}).note||"Tap To Set"})), stPill(ATT[s][0], ATT[s][1]), hChev()); }) : [el("div",{class:"oh-empty",text:"No Working Employees On This Date"})])),
+        el("button",{type:"button",class:"sl-cta writer",onclick:()=>{ const todo = people.filter(o=>!attRec(date,o.id) && !leaveCovers(o,date)); if (!todo.length){ toast("Everyone already has a status."); return; }
+          askReason("Mark Present", `This marks ${todo.length} unrecorded employee${todo.length===1?"":"s"} as Present on ${fmtDate(date)}. You can change any of them afterwards.`, async r => { for (const o of todo) await put("attendance", attKey(date,o.id), {date, empId:o.id, empName:o.name, status:"present", note:"", reason:r}); }); }}, "Mark Unrecorded As Present"),
+        ohNote("Unknown is never counted as absent. No location tracking and no automatic penalty."));
+    } else if (tab==="month"){
+      const dm = m===thisMonth() ? Number(todayISO().slice(8)) : daysIn(m);
+      out.push(pplBar(monthName(m), ()=>{ const p = shiftMonth(m,-1); S.attDate = lastDayOf(p); }, ()=>{ const n = shiftMonth(m,1); S.attDate = n===thisMonth() ? todayISO() : lastDayOf(n); }, m>=thisMonth()));
+      out.push(el("div",{class:"oh-card"}, ...(people.length ? people.map(o=>{ const c = {present:0,leave:0,absent:0,unknown:0}; for (let d=1; d<=dm; d++) c[attStatus(o,`${m}-${pad(d)}`)]++; const rec = c.present+c.absent, rate = rec ? Math.round(c.present/rec*100)+"%" : "–";
+        return el("div",{class:"oh-row",style:"display:block"}, el("div",{style:"display:flex;justify-content:space-between"}, el("b",{text:empLabel(o)}), el("b",{text:rate})), el("small",{style:"display:block;color:var(--muted);font-weight:500",text:`Present ${c.present} · Leave ${c.leave} · Absent ${c.absent} · Unknown ${c.unknown} of ${dm} days`})); }) : [el("div",{class:"oh-empty",text:"No Employees"})])), ohNote("Rate = present days / (present + absent days). Leave and unknown days are left out, and shown beside it."));
+    } else {
+      const rows = (S.att||[]).filter(a=>a.status==="absent" && String(a.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      out.push(el("div",{class:"oh-card"}, ...(rows.length ? rows.map(a=>el("button",{type:"button",class:"oh-row",onclick:()=>{ const o = S.operators.find(x=>x.id===a.empId); if (o) openAttSheet(o,a.date); }}, hIc("warn",18,"sm"), el("span",{class:"t"}, el("b",{text:a.empName||"Employee"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(a.date)} · ${a.note||"No note"}`})), stPill("no","Absent"), hChev())) : [el("div",{class:"oh-empty",text:"No Absences This Month"})])));
+    }
+    out.push(el("div",{class:"oh-card"}, ohRow("cal","Leave Requests","Request, Review, Decide", pplGo("leave"), (S.leaves||[]).filter(l=>l.status==="pending").length, "warn")));
+    return out;
+  };
+  function openAttSheet(o, date){
+    const cur = attRec(date,o.id), note = el("input",{value:cur?cur.note||"":"",placeholder:"Optional"}), err = el("div",{class:"err",role:"alert"}), st = {s:cur?cur.status:"present"};
+    const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:`${empLabel(o)} · ${fmtDate(date)}`}), el("div",{class:"field-like"}, el("span",{class:"label",text:"Status"}), w1Chips(["Present","Approved Leave","Absent"], ATT[st.s]?ATT[st.s][1]:"Present", v=>{ st.s = v==="Present"?"present":v==="Absent"?"absent":"leave"; })), field("Note", note), err,
+      el("div",{class:"actions",style:"display:flex;gap:8px"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite}), ...(cur ? [el("button",{class:"btn",type:"button",text:"Clear (Unknown)",disabled:!S.canWrite,onclick:async()=>{ try { await S.db.collection("attendance").doc(cur.id).delete(); close(); toast("Cleared"); } catch(ex){ err.textContent = writeErr(ex); } }})] : [])));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); try { await put("attendance", attKey(date,o.id), {date, empId:o.id, empName:o.name, status:st.s, note:note.value.trim(), prev:cur?cur.status:"", updatedAt:new Date().toISOString(), updatedBy:myEmail()}); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Attendance", form);
+  }
+  PPL_SUBS.leave = () => {
+    const tab = S.lvTab || "open", L = S.leaves||[], list = L.filter(l=>tab==="open"?l.status==="pending":tab==="approved"?l.status==="approved":l.status==="rejected").sort((a,b)=>String(b.from).localeCompare(String(a.from)));
+    const chip = (k,t,n) => el("button",{type:"button",class:"oh-pill "+(tab===k?"wk":"av"),text:`${t} ${n}`,onclick:()=>{ S.lvTab = k; render(); }});
+    return [finHead("People","Leave Requests","Request, Review, Decide"), el("div",{style:"display:flex;gap:8px"}, chip("open","Open",L.filter(l=>l.status==="pending").length), chip("approved","Approved",L.filter(l=>l.status==="approved").length), chip("closed","Rejected",L.filter(l=>l.status==="rejected").length)),
+      el("div",{class:"oh-card"}, ...(list.length ? list.map(l=>el("button",{type:"button",class:"oh-row",onclick:()=>openLeave(l)}, hIc("cal",18,"sm"), el("span",{class:"t"}, el("b",{text:l.empName||"Employee"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${l.type} · ${fmtDate(l.from)} to ${fmtDate(l.to)}`})), stPill(l.status==="pending"?"wa":l.status==="approved"?"ok":"no", l.status==="pending"?"Pending":l.status==="approved"?"Approved":"Rejected"), hChev())) : [el("div",{class:"oh-empty",text:"Nothing Here"})])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openLeaveForm()}, "+ Request Leave"), ohNote("Leave types and days allowed are yours to set. Approving never cancels a booked job.")];
+  };
+  function openLeaveForm(){
+    const emps = workingOn(todayISO()); if (!emps.length){ toast("No working employees."); return; }
+    const f = {e:selectOf(emps.map(o=>[o.id,o.name]), emps[0].id), t:selectOf(["Annual Leave","Sick Leave","Unpaid Leave","Other"],"Annual Leave"), a:el("input",{type:"date",value:todayISO()}), b:el("input",{type:"date",value:todayISO()}), r:el("input",{placeholder:"Optional"})}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Employee", f.e), field("Type", f.t), el("div",{class:"grid2"}, field("From", f.a), field("To", f.b)), field("Reason", f.r), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Submit Request",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!f.a.value || !f.b.value || f.b.value<f.a.value){ err.textContent = "Check the dates."; return; }
+      const o = S.operators.find(x=>x.id===f.e.value); try { await put("leaves", null, {empId:o.id, empName:o.name, type:f.t.value, from:f.a.value, to:f.b.value, reason:f.r.value.trim(), status:"pending"}); close(); toast("Leave Requested"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Request Leave", form);
+  }
+  function openLeave(l){
+    const o = S.operators.find(x=>x.id===l.empId) || {}, js = S.jobs.filter(j=>j.operator===l.empName && j.date>=l.from && j.date<=l.to), mc = machines().find(m=>m.id===o.machineId);
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...[["Employee",l.empName],["Type",l.type],["From",fmtDate(l.from)+" "+l.from.slice(0,4)],["To",fmtDate(l.to)+" "+l.to.slice(0,4)],["Reason",l.reason||"–"],["Status",l.status==="pending"?"Pending":l.status==="approved"?"Approved":"Rejected"+(l.decisionNote?" · "+l.decisionNote:"")]].map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:5px 0;font-size:13px;gap:12px"}, el("span",{text:a}), el("b",{text:b})))),
+      el("div",{class:"oh-card",style:"padding:10px 14px;font-size:13px"}, el("b",{text:"Coverage Check"}), el("div",{text:`${js.length} job${js.length===1?"":"s"} logged under this employee in that period.`}), el("div",{text:mc?`${mLabel(mc)} will need cover.`:"No fixed forklift."})));
+    if (l.status==="pending" && S.canWrite){
+      box.append(el("div",{style:"display:flex;gap:8px"}, el("button",{type:"button",class:"btn primary",style:"flex:1",text:"Approve",onclick:async()=>{ try { await S.db.collection("leaves").doc(l.id).update({status:"approved", decidedBy:myEmail(), decidedAt:new Date().toISOString()}); close(); toast("Leave Approved"); } catch(ex){ toast(writeErr(ex)); } }}),
+        el("button",{type:"button",class:"btn",style:"flex:1",text:"Reject",onclick:()=>{ close(); askReason("Reject Leave","Give a reason for rejecting.", async r => { await S.db.collection("leaves").doc(l.id).update({status:"rejected", decisionNote:r, decidedBy:myEmail(), decidedAt:new Date().toISOString()}); }); }})));
+    }
+    const close = sheet("Leave Request", box);
+  }
+  PPL_SUBS.pay = () => {
+    const m = pplMonth(), act = (S.operators||[]).filter(o=>opActive(o,m) && o.status!=="pending"), rows = act.map(o=>Object.assign({o}, empMonthLines(o,m))), total = rows.reduce((a,r)=>a+r.total,0), fx = rows.reduce((a,r)=>a+r.fixed,0), inc = rows.reduce((a,r)=>a+r.inc,0);
+    const reg = (S.payroll||[]).find(p=>p.month===m && !p.voided), paid = (S.cash||[]).filter(c=>!c.voided && c.type==="out" && c.category==="Salaries Paid" && String(c.date).startsWith(m)).reduce((a,c)=>a+(c.amountFils|0),0)/100;
+    return [finHead("People","Payroll And Incentive","Owner Only"), pplBar(monthName(m), ()=>{ S.pplMonth = shiftMonth(m,-1); }, ()=>{ S.pplMonth = shiftMonth(m,1); }, m>=thisMonth()),
+      ohHero(`Employer Cost · ${monthName(m)}`, aed(total), `Fixed ${aed(fx)} + Incentive ${aed(inc)}`, null),
+      el("div",{class:"oh-card"}, ...(rows.length ? rows.map(r=>el("div",{class:"oh-row",style:"display:block"}, el("div",{style:"display:flex;justify-content:space-between"}, el("b",{text:empLabel(r.o)}), el("b",{text:aed(r.total)})), el("small",{style:"display:block;color:var(--muted);font-weight:500",text:`Salary + Costs ${aed(r.fixed)} · Incentive ${aed(r.inc)}`}))) : [el("div",{class:"oh-empty",text:"No Working Employees This Month"})])),
+      ohSec("Payroll Register"),
+      el("div",{class:"oh-card"}, ohRow("task", `${monthName(m)} Payroll`, reg ? `Approved ${aed((reg.totalFils|0)/100)}` : "Not Approved Yet", ()=>{ if (reg || !rows.length){ if (reg) sheet("Payroll Register", el("div",{class:"dinfo"}, ...(reg.lines||[]).map(l=>el("p",{text:`${l.name}: ${aed((l.totalFils|0)/100)}`})), el("p",{text:`Approved ${reg.approvedAt?fmtDate(reg.approvedAt.slice(0,10)):""}.`}))); return; }
+          askReason("Approve Payroll", `This records ${aed(total)} as the approved payroll for ${monthName(m)}: salary and costs ${aed(fx)} and incentive ${aed(inc)}. It does not move any cash.`, async r => { await put("payroll", null, {month:m, totalFils:Math.round(total*100), lines:rows.map(x=>({empId:x.o.id, name:x.o.name, fixedFils:Math.round(x.fixed*100), incFils:Math.round(x.inc*100), totalFils:Math.round(x.total*100)})), note:r, approvedAt:new Date().toISOString(), approvedBy:myEmail(), voided:false}); }); }),
+        ohRow("cash","Actual Payment", paid>0 ? `Salaries Paid ${aed(paid)} In Finance` : "Not Recorded In Finance", ()=>{ if (S.canWrite) openCashEntry("out"); })),
+      ohNote("Cost allocated is not cash paid. Record the actual salary payment once, in Finance, as Money Out with the category Salaries Paid.")];
+  };
+  PPL_SUBS.skills = () => {
+    const rows = docRows(), due = rows.filter(r=>r.n!==null && r.n>=0 && r.n<=30).length, exp = rows.filter(r=>r.n!==null && r.n<0).length, loaded = (S.operators||[]).every(o=>(S.docs||{})["operators/"+o.id]!==undefined);
+    const nm = thisMonth(), ren = []; for (const o of S.operators||[]) if (opActive(o,nm)) for (const it of (o.recurring||[])){ if (itemEvery(it)<=1) continue; const end = itemEnd(it); if (end<=shiftMonth(nm,3)) ren.push({o,it,end}); }
+    return [finHead("People","Skills And Documents","Renewals And Eligibility"), el("div",{class:"oh-g"}, ohTile("warn","Due In 30 Days", String(due)), ohTile("shield","Expired", String(exp))),
+      ohSec("Document Dates"), el("div",{class:"oh-card"}, ...(rows.length ? rows.map(r=>el("button",{type:"button",class:"oh-row",onclick:()=>{ const b = el("div",{}, docsBlock("operators", r.o.id, "modules")); sheet(`${empLabel(r.o)} · Documents`, b); }}, hIc("doc",18,"sm"), el("span",{class:"t"}, el("b",{text:`${empLabel(r.o)} · ${r.d.type||"Document"}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text: r.d.expiry ? `Expires ${fmtDate(r.d.expiry)} ${r.d.expiry.slice(0,4)}` : "No Expiry Date Entered"})), r.n===null ? stPill("un","Unknown") : r.n<0 ? stPill("no","Expired") : r.n<=30 ? stPill("wa",`${r.n} Days`) : stPill("ok","Valid"), hChev())) : [el("div",{class:"oh-empty",text: loaded ? "No Documents With Dates Yet" : "Loading Documents…"})])),
+      ...(ren.length ? [ohSec("Cost Renewals"), el("div",{class:"oh-card"}, ...ren.map(x=>el("div",{class:"oh-row"}, el("span",{class:"t"}, el("b",{text:`${x.o.name} · ${x.it.label||x.it.category}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`Cost period ends ${monthName(x.end,true)} ${x.end.slice(0,4)}`})), stPill(x.end<nm?"no":"wa", x.end<nm?"Ended":"Renew Soon"))))] : []),
+      ohNote("A missing date is shown as Unknown, never as expired or valid. Open an employee to add a document and its expiry date.")];
+  };
+  PPL_SUBS.access = () => {
+    const mem = (S.members||[]).filter(x=>["operator","technician","supervisor"].includes(x.role)), emps = S.operators||[], linked = new Set();
+    const rows = mem.map(x=>{ const o = emps.find(e=>(e.name||"").trim().toLowerCase()===(x.name||"").trim().toLowerCase()); if (o) linked.add(o.id); return {x,o}; });
+    const none = emps.filter(o=>!linked.has(o.id) && empStatus(o)!=="left");
+    return [finHead("People","User Access","Logins And Roles"), ohSec("App Logins"),
+      el("div",{class:"oh-card"}, ...(rows.length ? rows.map(({x,o})=>el("div",{class:"oh-row"}, hIc("shield",18,"sm"), el("span",{class:"t"}, el("b",{text:x.name||x.id}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${x.id} · ${o?"Linked To "+(o.empId||o.name):"Not Linked To An Employee"}`})), stPill("ok", x.role==="supervisor"?"Supervisor":x.role==="technician"?"Technician":"Operator"))) : [el("div",{class:"oh-empty",text:"No Logins Found"})])),
+      ...(none.length ? [ohSec("Employees Without A Login"), el("div",{class:"oh-card"}, ...none.map(o=>el("button",{type:"button",class:"oh-row",onclick:()=>openEmpAccess(o)}, hIc("user",18,"sm"), el("span",{class:"t"}, el("b",{text:empLabel(o)})), hChev())))] : []),
+      ohNote("Logins are created and removed the way you do today. Give the login the same name as the employee so it links here. Operators never see Finance or People.")];
+  };
+  PPL_SUBS.perf = () => {
+    const m = pplMonth(), X = monthStats(m), act = (S.operators||[]).filter(o=>opActive(o,m)), noOp = X.jobs.filter(j=>!j.operator).length;
+    const rows = act.map(o=>{ const js = X.jobs.filter(j=>j.operator===o.name), rev = js.reduce((a,j)=>a+jobAmount(j),0), mc = machines().find(x=>x.id===o.machineId); return {o,js,rev,mc}; });
+    return [finHead("People","Performance","Jobs And Billing, Not A Ranking"), pplBar(monthName(m), ()=>{ S.pplMonth = shiftMonth(m,-1); }, ()=>{ S.pplMonth = shiftMonth(m,1); }, m>=thisMonth()),
+      ohHero(`Completed Jobs · ${monthName(m)}`, String(X.jobs.length), `Billed ${aed(X.rev)}`, null),
+      el("div",{class:"oh-card"}, ...(rows.length ? rows.map(r=>el("button",{type:"button",class:"oh-row",onclick:()=>openEmpPerf(r.o)}, hIc("user",18,"sm"), el("span",{class:"t"}, el("b",{text:empLabel(r.o)}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${r.mc?mLabel(r.mc):"No Fixed Forklift"} · ${r.js.length} Jobs`})), el("b",{text:aed(r.rev)}), hChev())) : [el("div",{class:"oh-empty",text:"No Working Employees"})])),
+      ohNote((noOp ? `${noOp} job${noOp===1?" has":"s have"} no operator and ${noOp===1?"is":"are"} not counted above. ` : "") + "Revenue is a shared business result. Compare people on the same kind of forklift. Missing records are never treated as zero.")];
+  };
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
   const HIC = {
     bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
@@ -6557,7 +6859,7 @@ function followupTransition(status,action){
       if (!name){ err.textContent="Enter the operator's name."; return; }
       if (f.to.value && f.from.value && f.to.value < f.from.value){ err.textContent="The month they left can't be before the start month."; return; }
       if (isNew && S.operators.some(x=>x.name.toLowerCase()===name.toLowerCase())){ err.textContent="That operator is already on the list."; return; }
-      const data = {name, salary:num(f.salary.value), fromMonth:f.from.value||thisMonth(), toMonth:f.to.value||"", recurring:o.recurring||[]};
+      const keep = Object.assign({}, isNew ? {} : o); delete keep.id; const data = Object.assign(keep, {name, salary:num(f.salary.value), fromMonth:f.from.value||thisMonth(), toMonth:f.to.value||"", recurring:o.recurring||[]});
       save.disabled = true;
       try { await put("operators", isNew?null:o.id, data); close(); toast("Operator Saved"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
@@ -6613,7 +6915,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -8199,10 +8501,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
@@ -8698,6 +9000,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("payPayments").onSnapshot(s=>{ S.payPay=toList(s); render(); }, soft);
       db.collection("budgets").onSnapshot(s=>{ S.budgets=toList(s); render(); }, soft);
       db.collection("assets").onSnapshot(s=>{ S.assets=toList(s); render(); }, soft);
+      db.collection("attendance").onSnapshot(s=>{ S.att=toList(s); render(); }, soft);
+      db.collection("leaves").onSnapshot(s=>{ S.leaves=toList(s); render(); }, soft);
+      db.collection("empEvents").onSnapshot(s=>{ S.empEvents=toList(s); render(); }, soft);
+      db.collection("payroll").onSnapshot(s=>{ S.payroll=toList(s); render(); }, soft);
     }
     if (role==="owner" && CI_ON) db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
     if (role==="owner" && CI_ON) db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
