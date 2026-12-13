@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797188592">
-<meta name="dl-version" content="1.30.7">
-<script>window.DL_VERSION="1.30.7";window.DL_BUILT="13 Dec 2026, 23:03";</script>
+<meta name="dl-build" content="1797204606">
+<meta name="dl-version" content="1.31.0">
+<script>window.DL_VERSION="1.31.0";window.DL_BUILT="14 Dec 2026, 03:30";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1101,6 +1101,10 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 /* compact so Leader Board + the four tiles fit one phone screen */
 .dayrow.bleed{padding-block:10px 8px;gap:2px}.dayrow.bleed .dlist{margin-top:0}.dayrow.bleed .dl-h,.dayrow.bleed .dl-r{padding-block:5px}.dayrow.bleed .dl-h.g{padding-block:0 0}
 .dayrow.bleed .dl-r.tot{padding:6px 8px;margin-top:4px}.dayrow.bleed .sub{margin-top:2px!important}.dayrow.bleed .dh .btn{padding-block:5px}
+.fd{gap:0}.fd .dh{margin-bottom:6px}.fd-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:5px;padding:8px 0;border-bottom:1px solid var(--line);cursor:default;width:100%}button.fd-r{cursor:pointer}
+.fd-r .n{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd-r .v{text-align:right;font-size:13px}.fd-r .v b{font-weight:700}.fd-r .v small{color:var(--muted);font-size:11.5px}
+.fd-b{grid-column:1/2;height:7px;border-radius:7px;background:var(--line);align-self:center}.fd-b i{display:block;height:7px;border-radius:7px;background:var(--bad)}.fd-b.ok i{background:var(--accent)}
+.fd-r .p{grid-column:2/3;font-size:11px;font-weight:700;color:var(--bad);text-align:right}.fd-r .p.ok{color:var(--good)}.fd-r.tot{border-bottom:0;margin-top:2px;background:var(--accent-soft);padding:9px 8px;margin-inline:-8px;width:calc(100% + 16px);border-radius:10px}
 .dayrow.bleed .rk{width:18px;height:18px;font-size:11px}
 #v-dashboard.ownhome #ownHome>.oh-g.d4 .oh-k{min-height:66px!important;padding:8px 12px!important;gap:8px!important}.oh-g.d4 .oh-ic{width:36px!important;height:36px!important}.oh-g.d4 .oh-kt small{font-size:10.5px}
 @media (max-width:899px){body[data-view="dashboard"]:has(#v-dashboard.ownhome) header.top{padding-bottom:12px}}
@@ -1193,6 +1197,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 #ownHome{display:grid;gap:14px;padding-top:14px}
 /* Owner Home: every block runs the full width of the green header, like the Leader Board */
 #v-dashboard.ownhome #ownHome>*{margin-inline:-16px}
+#v-dashboard.ownhome #ownHome>:not(.oh-g):not(.dayrow):not(.oh-sec){width:calc(100% + 32px)}
 #v-dashboard.ownhome #ownHome>.oh-sec{padding-inline:30px}
 #v-dashboard.ownhome #ownHome>.oh-g{gap:8px}
 #v-dashboard.ownhome #ownHome .oh-k,#v-dashboard.ownhome #ownHome .oh-mp,#v-dashboard.ownhome #ownHome .oh-hl{border-radius:22px}
@@ -1220,6 +1225,17 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .tg-pm button,.tg-seg button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:12px;padding:8px 0;font-size:13px;font-weight:700;color:var(--muted)}.tg-pm button.on,.tg-seg button.on{background:var(--accent);color:var(--accent-ink)}
 .tg-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}.tg-lb{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .tg-f{display:flex;align-items:center;gap:8px;margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px}.tg-f small{color:var(--muted);font-size:11px}
+#tgtBox{margin-inline:-12px}
+.tg-snap{display:grid;grid-template-columns:1.25fr .9fr 1.05fr;gap:1px;margin-bottom:12px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--hdr),color-mix(in srgb,var(--hdr) 70%,#000));color:var(--hdr-fg)}
+.tg-snap .c{padding:12px 12px;display:grid;gap:2px;align-content:start;border-right:1px solid rgba(255,255,255,.08)}.tg-snap .c:last-child{border:0}.tg-snap b{white-space:nowrap}.tg-snap small{font-size:9.5px;white-space:nowrap;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--hdr-muted)}.tg-snap b{font-size:16px}.tg-snap em{white-space:nowrap;font-style:normal;font-size:10px;color:var(--hdr-muted)}.tg-snap .k b{color:var(--hl)}
+.tg-ch{display:flex;align-items:center;gap:10px}.tg-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}.tg-rev .tg-ico{background:color-mix(in srgb,#16b5a0 18%,transparent);color:#16b5a0}.tg-prof .tg-ico{background:color-mix(in srgb,#f2a33a 20%,transparent);color:#d98a14}
+.tg-ico .oh-ic{color:inherit!important;opacity:1!important;width:auto!important;height:auto!important;min-width:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;display:grid;place-items:center}.tg-ico .oh-ic svg{width:19px!important;height:19px!important;stroke:currentColor!important}
+.tg-rev{border-left:4px solid #16b5a0}.tg-prof{border-left:4px solid #f2a33a}
+.tg-calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,#16b5a0 9%,transparent);font-size:12.5px}.tg-calc em{font-style:normal;color:var(--muted)}.tg-calc b{color:#0f8f7e}.tg-calc .mut{color:var(--muted)}
+.tg-r{grid-template-columns:32px 1fr 108px!important;gap:9px!important}.tg-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--c)}.tg-r .tn{min-width:0}.tg-r .tn b{font-size:13.5px;line-height:1.25}.tg-r .tn small{white-space:nowrap}
+.tg-stack{display:flex;height:12px;border-radius:12px;overflow:hidden;background:var(--line);margin:10px 0 8px;gap:2px}.tg-stack i{display:block;height:12px}
+.tg-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--muted)}.tg-leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.tg-chip{display:inline-block;margin-top:10px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700}.tg-chip.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}.tg-chip.warn{background:color-mix(in srgb,#f2a33a 20%,transparent);color:#b57400}
 .tg-in{all:unset;box-sizing:border-box;flex:1;min-width:0;width:100%;padding:10px 0;font-size:17px;font-weight:700;color:var(--fg)}.tg-in::placeholder{color:var(--muted);font-weight:500}.tg-in{-moz-appearance:textfield;appearance:textfield}.tg-in::-webkit-inner-spin-button,.tg-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .tg-hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}.tg-hint.ok{color:var(--good)}.tg-hint.warn{color:#c98a12}
 .tg-rows{padding:2px 14px}.tg-r{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.tg-r:last-child{border:0}.tg-r b{display:block;font-size:14px}.tg-r small{color:var(--muted);font-size:11px}.tg-r .tg-f{margin:0;padding:0 10px}.tg-r .tg-in{font-size:14px;padding:8px 0}
@@ -1787,6 +1803,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function thisMonth(){return todayISO().slice(0,7);}
   function shiftMonth(m, k){let [y,mo]=m.split("-").map(Number);mo+=k;while(mo<1){mo+=12;y--;}while(mo>12){mo-=12;y++;}return `${y}-${pad(mo)}`;}
   function daysIn(m){const [y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate();}
+  // Sundays are the weekly holiday: daily targets are spread over the remaining (working) days only
+  function workDaysIn(m){ const [y,mo]=m.split("-").map(Number); let n = 0; for (let d=1; d<=daysIn(m); d++) if (new Date(y,mo-1,d).getDay()!==0) n++; return n; }
   function monthName(m, short){const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:short?"short":"long",year:short?undefined:"numeric"});}
   function fmtDate(d){if(!d) return "";const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
   function aed(n, opts={}){const v=Math.round(Number(n)||0);const s=Math.abs(v).toLocaleString("en-US");return (v<0?"−":"")+(opts.bare?"":"AED ")+s;}
@@ -4996,7 +5014,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const monthlyOn = m => S.jobs.some(j=>j.machineId===m.id && j.unit==="Month" && (j.date||"").startsWith(td.slice(0,7)));
     const state = m => tj.some(j=>j.machineId===m.id) ? "Working" : monthlyOn(m) ? "Monthly Hire" : "Available";
     const nWork = act.filter(m=>state(m)!=="Available").length;
-    const revTodayN = tj.reduce((a,j)=>a+jobAmount(j),0), R0 = revTargetFor(thisMonth()), dTarget = R0 ? R0.R/daysIn(thisMonth()) : 0;
+    const revTodayN = tj.reduce((a,j)=>a+jobAmount(j),0), R0 = revTargetFor(thisMonth()), sundayOff = new Date(td+"T12:00:00").getDay()===0, dTarget = (R0 && !sundayOff) ? R0.R/workDaysIn(thisMonth()) : 0;
     const collToday = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((a,j)=>a+jobAmount(j)*vat,0);
     const enqToday = (S.enquiries||[]).filter(e=>e.date===td).length, expToday = (S.expenses||[]).filter(e=>e.date===td).reduce((a,e)=>a+num(e.amount),0);
     const actOn = d => new Set(S.jobs.filter(j=>j.date===d || (j.unit==="Month" && (j.date||"").startsWith(d.slice(0,7)))).map(j=>(j.customer||"").trim()).filter(Boolean)).size;
@@ -5007,7 +5025,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const cmp = (cur, prev) => { if (!prev) return cur>0 ? ["New · No Jobs On "+pdLbl,"fl"] : ["No Data For "+pdLbl,"fl"]; const ch = (cur-prev)/prev*100; if (Math.abs(ch)<0.5) return ["0% vs "+pdLbl,"fl"]; return [(ch>0?"▲ +":"▼ ")+Math.abs(Math.round(ch))+"% vs "+pdLbl, ch>0?"":"dn"]; };
     const cJ = cmp(tj.length, S.jobs.filter(j=>j.date===pd).length), cC = cmp(actCust, actOn(pd));
     const dPct = dTarget>0 ? revTodayN/dTarget*100 : null;
-    const dayCard = rvCard("Daily Revenue", aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : "No Target Set", dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : "", dTarget>0 && revTodayN>=dTarget, ()=>{ S.jobFilter = null; goView("jobs"); });
+    const dayCard = rvCard("Daily Revenue", aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : (sundayOff ? "Sunday · Holiday" : "No Target Set"), dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : (sundayOff ? (revTodayN>0 ? "Bonus Revenue On A Holiday" : "No Target Today") : ""), dTarget>0 && revTodayN>=dTarget, ()=>{ S.jobFilter = null; goView("jobs"); });
     const dayTiles = el("div",{class:"oh-g d4"},
       tile("jobs","Jobs Today", String(tj.length), ()=>{ S.jobFilter = null; goView("jobs"); }, null, cJ[0], cJ[1]),
       tile("ppl","Active Customers", String(actCust), ()=>goView("customers"), null, cC[0], cC[1]),
@@ -5071,7 +5089,25 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       }
     }
     if (S.homeMode==="MTD") host.replaceChildren(kpis, sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
-    else host.replaceChildren(el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles);
+    else {
+      const FLEET_DAILY = false;   // Fleet Daily Revenue card: built, waiting for approval
+      const tm = thisMonth(), dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
+      const rows = act.map(m=>{
+        const rev = tj.filter(j=>j.machineId===m.id).reduce((a,j)=>a+jobAmount(j),0);
+        const mt = machTargetFor(m.id, tm), t = sundayOff ? 0 : (mt ? mt/workDaysIn(tm) : (!anyMT && dTarget>0 && act.length ? dTarget/act.length : 0));
+        const pc = t>0 ? rev/t*100 : 0;
+        return {m, rev, t, pc, even: !mt && t>0};
+      });
+      const totRev = rows.reduce((a,r)=>a+r.rev,0), totT = dTarget>0 ? dTarget : rows.reduce((a,r)=>a+r.t,0);
+      const line = (lab, rev, t, pc, bold, on, note) => el(on?"button":"div",{type:on?"button":null,class:"fd-r"+(bold?" tot":""),onclick:on||null},
+        el("span",{class:"n",text:lab}), el("span",{class:"v"}, el("b",{text:aed(rev)}), el("small",{text: t>0 ? ` / ${aed(t)}` : (sundayOff ? " · Holiday" : " · No Target Set")})),
+        t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
+        t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
+      host.replaceChildren(el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles,
+        !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), el("span",{class:"sub",text:"vs Daily Target"})),
+          ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, ()=>openMachine(r.m), r.even?"Even Share":"")),
+          line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")));
+    }
   }
   function renderQA(recv){
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
@@ -7325,21 +7361,36 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       try { await put("config","settings", st); S.tDirty = false; toast(`${y} targets saved`); renderTargets(true); }
       catch(ex){ toast(writeErr(ex)); save.disabled = false; }
     });
-    const parts = [switcher, seg], extra = [];
+    const parts = [switcher], extra = [];
+    if (mode==="Y") parts.push(seg);
     if (mode==="M"){
-      const card = (lab, input, hint) => el("div",{class:"tg-card"}, el("div",{class:"tg-lb",text:lab}), el("div",{class:"tg-f"}, input, el("small",{text:"AED"})), hint);
+      const wd = workDaysIn(mk), off = daysIn(mk)-wd, PAL = ["#16b5a0","#4f8cff","#f2a33a","#9b6bff","#ef6f8f","#6bbf4a"];
+      const sRev = el("b"), sDay = el("b");
+      parts.push(el("div",{class:"tg-snap"},
+        el("div",{class:"c"}, el("small",{text:"Month Target"}), sRev),
+        el("div",{class:"c"}, el("small",{text:"Work Days"}), el("b",{text:String(wd)}), el("em",{text:`${off} Sunday${off===1?"":"s"} Off`})),
+        el("div",{class:"c k"}, el("small",{text:"Daily Target"}), sDay)));
+      ups.push(()=>{ const v = D.rev[mi]||0; sRev.textContent = v>0 ? aed(v) : "Not Set"; sDay.textContent = v>0 ? aed(v/wd) : "–"; });
+      parts.push(seg);
+      const card = (ic, tone, lab, input, hint) => el("div",{class:"tg-card tg-"+tone}, el("div",{class:"tg-ch"}, el("i",{class:"tg-ico"}, hIc(ic,18)), el("div",{class:"tg-lb",text:lab})), el("div",{class:"tg-f"}, input, el("small",{text:"AED"})), hint);
       if (tab==="Overall"){
-        const h1 = el("div",{class:"tg-hint"}), h2 = el("div",{class:"tg-hint",text:`Leave empty to use the default: target per forklift × active forklifts (${aed(def)}).`});
-        ups.push(()=>{ const v = D.rev[mi]; h1.textContent = v>0 ? `Daily target: ${aed(v/daysIn(mk))} (${daysIn(mk)} days). Home uses this for Daily Revenue.` : "Leave empty to use the revenue the Profit Target Planner needs for your profit target."; });
-        parts.push(card("Monthly Revenue Target", mkInp(D.rev, mi, "e.g. 15000"), h1), card("Monthly Net Profit Target", mkInp(D.prof, mi, String(Math.round(def))), h2));
+        const calc = el("div",{class:"tg-calc"}), h2 = el("div",{class:"tg-hint",text:`Leave empty to use the default: target per forklift × active forklifts (${aed(def)}).`});
+        ups.push(()=>{ const v = D.rev[mi]; calc.replaceChildren(...(v>0 ? [el("span",{text:aed(v)}), el("em",{text:"÷"}), el("span",{text:`${wd} Working Days`}), el("em",{text:"="}), el("b",{text:`${aed(v/wd)} A Day`})] : [el("span",{class:"mut",text:"Leave empty to use the revenue the Profit Target Planner needs for your profit target."})])); });
+        parts.push(card("bars","rev","Monthly Revenue Target", mkInp(D.rev, mi, "e.g. 18000"), calc), card("coin","prof","Monthly Net Profit Target", mkInp(D.prof, mi, String(Math.round(def))), h2));
       } else if (!groups.length){
         parts.push(el("div",{class:"oh-empty",text: tab==="Machines" ? "No Active Forklifts" : "No Operators Yet"}));
       } else {
-        const rows = el("div",{class:"tg-card tg-rows"}, ...groups.map(g=>el("div",{class:"tg-r"}, el("span",{}, el("b",{text:g.label}), el("small",{text:"Revenue target"})), el("div",{class:"tg-f"}, mkInp(g.arr, mi, ""), el("small",{text:"AED"})))));
-        const al = el("div",{class:"tg-card"}), a1 = el("div",{class:"tg-a"}), bar = el("div",{class:"tg-bar"}, el("i",{})), a3 = el("div",{class:"tg-hint"});
-        al.append(a1, bar, a3);
-        ups.push(()=>{ const a = sumAt(mi), t = D.rev[mi]||0; a1.replaceChildren(el("span",{text:"Allocated"}), el("b",{text: t>0 ? `${aed(a)} Of ${aed(t)}` : aed(a)})); bar.firstChild.style.width = t>0 ? Math.min(100,a/t*100)+"%" : "0%";
-          a3.className = "tg-hint " + (t>0 && Math.round(a)===Math.round(t) ? "ok" : "warn"); a3.textContent = !(t>0) ? "Set the Overall revenue target to compare." : Math.round(a)===Math.round(t) ? "Fully Allocated" : a<t ? `${aed(t-a)} Left To Allocate` : `${aed(a-t)} Over The Overall Target`; });
+        const rows = el("div",{class:"tg-card tg-rows"}, ...groups.map((g,k)=>{ const sub = el("small");
+          ups.push(()=>{ const v = g.arr[mi]; sub.textContent = v>0 ? `≈ ${aed(v/wd)} / day` : "No target set"; });
+          return el("div",{class:"tg-r",style:`--c:${PAL[k%PAL.length]}`}, el("i",{class:"tg-dot",text: tab==="Machines" ? String(k+1) : g.label.slice(0,1).toUpperCase()}), el("span",{class:"tn"}, el("b",{text:g.label}), sub), el("div",{class:"tg-f"}, mkInp(g.arr, mi, ""), el("small",{text:"AED"}))); }));
+        const al = el("div",{class:"tg-card"}), a1 = el("div",{class:"tg-a"}), stack = el("div",{class:"tg-stack"}), leg = el("div",{class:"tg-leg"}), a3 = el("div",{class:"tg-chip"});
+        al.append(a1, stack, leg, a3);
+        ups.push(()=>{ const a = sumAt(mi), t = D.rev[mi]||0, den = Math.max(t, a) || 1;
+          a1.replaceChildren(el("span",{text:"Allocated"}), el("b",{text: t>0 ? `${aed(a)} Of ${aed(t)}` : aed(a)}));
+          stack.replaceChildren(...groups.map((g,k)=>el("i",{style:`width:${(g.arr[mi]||0)/den*100}%;background:${PAL[k%PAL.length]}`})));
+          leg.replaceChildren(...groups.map((g,k)=>el("span",{style:`--c:${PAL[k%PAL.length]}`,text:`${g.short} ${t>0 ? Math.round((g.arr[mi]||0)/t*100)+"%" : ""}`.trim()})));
+          const ok = t>0 && Math.round(a)===Math.round(t); a3.className = "tg-chip " + (ok ? "ok" : "warn");
+          a3.textContent = !(t>0) ? "Set the Overall revenue target to compare" : ok ? "Fully Allocated" : a<t ? `${aed(t-a)} Left To Allocate` : `${aed(a-t)} Over The Overall Target`; });
         const eq = el("button",{class:"btn small",type:"button",text:"Split Equally",onclick:()=>{ const t = D.rev[mi]||0; if (!(t>0)){ toast("Set the Overall revenue target first"); return; } const each = Math.round(t/groups.length); groups.forEach((g,k)=>{ g.arr[mi] = k<groups.length-1 ? each : t-each*(groups.length-1); }); S.tDirty = true; rerender(); }});
         parts.push(rows, al); extra.push(eq);
       }
@@ -7351,7 +7402,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         const head = el("div",{class:"tg-h"}, el("span",{})); if (tab!=="Overall") head.append(el("span",{text:"Overall"})); cols.forEach(c=>head.append(el("span",{text:c.short,title:c.short}))); grid.append(head);
         const labs = [];
         for (let i=0;i<12;i++){
-          const m = `${y}-${pad(i+1)}`, lab = el("b",{text:monthName(m,true)}), r = el("div",{class:"tg-rw"+(m===thisMonth()?" now":"")}, lab);
+          const m = `${y}-${pad(i+1)}`, lab = el("b",{text:monthName(m,true),title:workDaysIn(m)+" Working Days (Sundays Off)"}), r = el("div",{class:"tg-rw"+(m===thisMonth()?" now":"")}, lab);
           if (tab!=="Overall") r.append(el("span",{class:"tg-ro",text: D.rev[i]>0 ? Math.round(D.rev[i]).toLocaleString("en-US") : "–"}));
           cols.forEach(c=>r.append(mkInp(c.arr, i, c.ph, "tg-in sm")));
           labs.push([lab, i]); grid.append(r);
@@ -7361,7 +7412,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         cols.forEach((c,k)=>{ const sp = el("span",{class:"tg-ro"}); tot.append(sp); tv.push(()=>sp.textContent = Math.round(c.arr.reduce((a,v)=>a+(v||0),0)).toLocaleString("en-US")); });
         grid.append(tot);
         ups.push(()=>{ tv.forEach(f=>f()); if (tab!=="Overall") labs.forEach(([lab,i])=>{ const t = D.rev[i]||0, a = sumAt(i), bad = t>0 && Math.round(a)!==Math.round(t); lab.className = bad ? "bad" : ""; lab.title = bad ? `Does not add up to Overall: ${aed(a)} of ${aed(t)}` : ""; }); });
-        parts.push(grid, el("div",{class:"tg-hint",text: tab==="Overall" ? "Each month is set on its own. Year totals are added up for you. Empty profit months use the default." : "Each month must add up to the Overall figure. A month in red does not add up yet. You can still save."}));
+        parts.push(grid, el("div",{class:"tg-hint",text: tab==="Overall" ? "Each month is set on its own. Year totals are added up for you. Empty profit months use the default. Daily targets use working days, with every Sunday off." : "Each month must add up to the Overall figure. A month in red does not add up yet. You can still save."}));
         const copyBtn = tab==="Overall"
           ? ((()=>{ const ps = settings(), py = String(Number(y)-1), has = ((ps.revTargets||{})[py]) || ((ps.targets||{})[py]); return has ? el("button",{class:"btn small",type:"button",text:`Copy ${py}`,onclick:()=>{ const f = a => Array.from({length:12},(_,i)=>(a&&a[i]!=null&&a[i]!=="")?num(a[i]):null); D.rev = f((ps.revTargets||{})[py]); D.prof = f((ps.targets||{})[py]); S.tDirty = true; rerender(); }}) : null; })())
           : el("button",{class:"btn small",type:"button",text:"Copy Previous Month",onclick:()=>{ cols.forEach(c=>{ for (let i=1;i<12;i++) if (c.arr[i]==null && c.arr[i-1]!=null) c.arr[i] = c.arr[i-1]; }); S.tDirty = true; rerender(); }});
