@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797129729">
-<meta name="dl-version" content="1.26.0">
-<script>window.DL_VERSION="1.26.0";window.DL_BUILT="13 Dec 2026, 06:42";</script>
+<meta name="dl-build" content="1797131688">
+<meta name="dl-version" content="1.27.0">
+<script>window.DL_VERSION="1.27.0";window.DL_BUILT="13 Dec 2026, 07:14";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2112,6 +2112,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (dept && dept.k==="ppl"){ renderPeoplePage(box); return; }
     if (dept && dept.k==="ops"){ renderOpsPage(box); return; }
     if (dept && dept.k==="mkt"){ renderMktPage(box); return; }
+    if (dept && dept.k==="adm"){ renderAdmPage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2124,7 +2125,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -4031,6 +4032,403 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
     catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Marketing","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
   }
+  // ---------- Administration module: access, master data, policies, data quality, audit, backup, release, health ----------
+  // New records: adminEvents (add-only log), accessRequests, dupLinks, policyVersions, targetPlans, dqReviews, incidents. All owner only.
+  const ADM_SUBS = {};
+  const ADM_RULES_VERSION = "1.27";
+  const admSub = k => () => { S.admSub = k; render(); window.scrollTo(0,0); };
+  const ADM_BACK = {dups:"master", targets:"config", incidents:"health", release:"backup"};
+  async function admLog(kind, title, text, ref){ try { await put("adminEvents", null, {at:nowISO(), by:myEmail(), byName:myName(), kind, title, text:text||"", ref:ref||""}); } catch(_){} }
+  const ADM_ROLES = {
+    owner:{t:"Owner", allow:["All business records, money, team and settings","Give or remove access for other logins","Approve policies, targets and releases"], deny:["Nothing is blocked for the owner login"]},
+    supervisor:{t:"Supervisor", allow:["See every job and edit their own","Run service requests and assign technicians","See expenses and add their own","See leads and enquiries, research tasks if assigned"], deny:["Payroll, bank, reserve and Finance records","Team records and access settings","Editing other people's jobs or expenses"]},
+    operator:{t:"Operator", allow:["Own jobs, their own invoices (mark paid only)","Daily inspections they create","Leads they add, and a research task if assigned"], deny:["Other operators' jobs","Costs, pay, Finance and reports","Team records, access settings, marketing records of others"]},
+    technician:{t:"Technician", allow:["Assigned service and repair orders","Forklift details needed for repairs"], deny:["Jobs and invoices","Finance, pay, team and marketing","Other customers' machines"]},
+    customer:{t:"Customer", allow:["Own company's jobs, service requests and machines"], deny:["Any other company","Any team permission","Finance, fleet costs, marketing"]}
+  };
+  // Full / Limited (own or assigned) / None, per area. Mirrors the published Firebase rules; this page cannot change them.
+  const ADM_CAPS = {owner:["F","F","F","F","F"], supervisor:["L","L","L","N","L"], operator:["L","L","N","N","L"], technician:["N","L","N","N","N"], customer:["L","N","N","N","N"]};
+  const admMembers = () => (S.members||[]).filter(m=>m.id);
+  const admStatus = m => m.status==="suspended" || m.status==="revoked" ? "suspended" : "active";
+  const admReqs = () => (S.accessRequests||[]).filter(r=>r.status==="pending");
+  const admEmp = m => (S.operators||[]).find(o=>(o.name||"").trim().toLowerCase()===(m.name||"").trim().toLowerCase());
+  // --- Home
+  ADM_SUBS[""] = () => {
+    const ms = admMembers(), active = ms.filter(m=>admStatus(m)==="active").length + 1, pend = admReqs().length, dups = admDups().length, dq = admDQ(), inc = (S.incidents||[]).filter(i=>i.status!=="resolved").length;
+    const lastB = (S.adminEvents||[]).filter(e=>e.kind==="backup").sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
+    const attn = pend + (dups?1:0) + (dq.exceptions?1:0) + inc;
+    const adm = modDepts().find(d=>d.k==="adm"), items = adm ? adm.items : [];
+    return [ohHero("System Governance","Owner Workspace","Access, data and release controls", null),
+      el("div",{class:"oh-g"}, ohTile("user","Active Logins", String(active), admSub("users")), ohTile("warn","Needs Attention", String(attn)), ohTile("doc","Open Incidents", String(inc), admSub("incidents")), ohTile("shield","Last Backup", lastB ? (lastB.at.slice(0,10)===todayISO()?"Today":fmtDate(lastB.at.slice(0,10))) : "None Yet", admSub("backup"))),
+      ohSec("Administration"),
+      el("div",{class:"oh-card"}, ohRow("user","Users And Access","Logins, Requests, History", admSub("users"), pend||null, "warn"), ohRow("shield","Role Templates","What Each Role Can Do", admSub("roles")), ohRow("doc","Master Data","Companies, Fleet, Team, Lists", admSub("master"), dups||null, "warn"),
+        ohRow("shield","Configuration","Policies, Targets, Version History", admSub("config")), ohRow("task","Data Quality","Exceptions To Review", admSub("dq"), dq.exceptions||null, "warn"), ohRow("doc","Audit Trail","Who Changed What", admSub("audit")),
+        ohRow("bars","Backup And Release","Backups, Versions, Sign-Off", admSub("backup")), ohRow("pulse","System Health","Failed Saves, Incidents", admSub("health"), inc||null, "warn"), ohRow("doc","Reporting Rules","Periods, Formulas, Exports", admSub("report"))),
+      ohSec("Settings You Already Have"),
+      el("div",{class:"oh-card"}, ...items.map(it=>el("button",{type:"button",class:"oh-row",onclick:()=>{ S.modFrom = "adm"; it.go(); }}, modIc(it.ic,18), el("span",{class:"t"}, el("b",{text:it.t}), el("small",{text:it.sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), hChev()))),
+      ohNote("Only the owner login can open Administration. Nothing here is deleted or merged automatically.")];
+  };
+  // --- Users
+  ADM_SUBS.users = () => {
+    S.admU = S.admU || "active"; const q = (S.admQ||"").toLowerCase(), me = myEmail();
+    const rows = [];
+    if (S.admU==="active"){ rows.push({n:myName()||"Owner", sub:`${me} · Full Business Access`, st:["ok","Owner"], on:null});
+      for (const m of admMembers().filter(m=>admStatus(m)==="active")) rows.push({n:m.name||personName(m.id), sub:`${m.id} · ${(ADM_ROLES[m.role]||{t:m.role}).t}${m.scope?" · "+m.scope:""}`, st:[m.role==="supervisor"?"wa":"un", (ADM_ROLES[m.role]||{t:m.role||"Member"}).t], on:()=>openAdmUser(m)}); }
+    if (S.admU==="suspended") for (const m of admMembers().filter(m=>admStatus(m)==="suspended")) rows.push({n:m.name||personName(m.id), sub:`${m.id} · ${m.suspendReason||"Suspended"}`, st:["no","Suspended"], on:()=>openAdmUser(m)});
+    if (S.admU==="pending") for (const r of admReqs()) rows.push({n:r.name||r.email, sub:`${r.email} · ${(ADM_ROLES[r.role]||{t:r.role}).t} · ${r.scope||""}`, st:["wa","Pending"], on:()=>openAdmRequest(r)});
+    const list = rows.filter(r=>!q || (r.n+" "+r.sub).toLowerCase().includes(q));
+    const hist = (S.adminEvents||[]).filter(e=>e.kind==="access").length;
+    return [finHead("Administration","Users And Access","Logins And Scope"), w1Chips([["active","Active"],["pending",`Pending${admReqs().length?" · "+admReqs().length:""}`],["suspended","Suspended"]], S.admU, v=>{ S.admU = v; render(); }),
+      el("input",{type:"search",value:S.admQ||"",placeholder:"Search Name Or Login Email",style:"width:100%;box-sizing:border-box;margin:8px 0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit",oninput:e=>{ S.admQ = e.target.value; render(); const i = document.querySelector("#modBox input[type=search]"); if (i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }}),
+      el("div",{class:"oh-card"}, ...(list.length ? list.map(r=>el(r.on?"button":"div",{type:r.on?"button":null,class:"oh-row",onclick:r.on||null}, hIc("user",18,"sm"), el("span",{class:"t"}, el("b",{text:r.n}), el("small",{text:r.sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(r.st[0], r.st[1]), r.on?hChev():null)) : [w1Empty("None Here", S.admU==="pending"?"No access requests are waiting.":"No logins match.")])),
+      el("div",{class:"oh-card"}, ohRow("doc","Access History","Who, What, Why, When", ()=>{ S.admA = "access"; admSub("audit")(); }, hist||null)),
+      ohNote("Logins are shown apart from team records. A team member without a login stays a record only. Pay and bank values are never shown here."),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAdmGrant(null)}, "+ Request Access")];
+  };
+  function openAdmUser(m){
+    const emp = admEmp(m), st = admStatus(m), r = ADM_ROLES[m.role]||{t:m.role||"Member", allow:[], deny:[]};
+    const openTasks = (S.tasks||[]).filter(t=>t.assignee===m.id && t.status!=="done").length, openRes = (S.researchTasks||[]).filter(t=>t.assignee===m.id && t.status!=="closed").length;
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("dl",{class:"facts"}, [["Login", m.id], ["Name", m.name||""], ["Role", r.t], ["Scope", m.scope||"Standard For The Role"], ["Team Record", emp ? `${emp.name} · linked by name` : "None Linked"], ["Status", st==="active"?"Active":`Suspended${m.suspendedAt?" · "+fmtDate(m.suspendedAt.slice(0,10)):""}`], ["Reason", m.suspendReason||""], ["Open Tasks", String(openTasks)], ["Open Research Tasks", String(openRes)]].filter(x=>x[1]!=="").flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      el("div",{class:"oh-card"}, ...r.allow.map(t=>ohRow("shield","Allowed",t)), ...r.deny.map(t=>ohRow("warn","Not Allowed",t))),
+      el("div",{class:"actions"}, st==="active"
+        ? el("button",{type:"button",class:"btn danger",text:"Suspend Login",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>openAdmSuspend(m),30); }})
+        : el("button",{type:"button",class:"btn primary",text:"Reinstate Login",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>askReason("Reinstate Login",`${m.name||m.id} will be able to sign in again with the same role.`, async reason=>{ await S.db.collection("members").doc(m.id).update({status:"active", reinstatedAt:nowISO(), reinstatedBy:myEmail()}); await admLog("access","Login Reinstated",`${m.id} · ${reason}`, m.id); toast("Login Reinstated"); }),30); }}),
+        el("button",{type:"button",class:"btn",text:"Change Role Or Scope",onclick:()=>{ close(); setTimeout(()=>openAdmGrant(m),30); }})));
+    const close = sheet(m.name||m.id, body);
+  }
+  function openAdmSuspend(m){
+    const openTasks = (S.tasks||[]).filter(t=>t.assignee===m.id && t.status!=="done").length, openRes = (S.researchTasks||[]).filter(t=>t.assignee===m.id && t.status!=="closed").length, nm = m.name||"";
+    const openInsp = (S.inspections||[]).filter(i=>i.createdBy===m.id && !i.closedAt && (i.items||[]).some(x=>x.res==="fail")).length;
+    const r = el("input",{placeholder:"Reason (Required)"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:nm||m.id}), el("small",{style:"display:block;color:var(--muted)",text:`${(ADM_ROLES[m.role]||{t:m.role}).t} · ${m.id}`})),
+      el("div",{class:"oh-card"}, ohRow("shield","Suspend Login","Blocks sign-in and data access"), ohRow("task","Open Work To Reassign",`${openTasks} Task${openTasks===1?"":"s"} · ${openRes} Research · ${openInsp} Open Defect${openInsp===1?"":"s"}`), ohRow("doc","History Kept","Jobs, pay and records stay linked")),
+      field("Reason *", r),
+      el("p",{class:"note",style:"margin:0",text:"Suspending stops new reads and writes once the new rules are published. A phone that is offline may still show data it already saved until it reconnects. Nothing is deleted. Reassign open work from Tasks and Research."}), err,
+      el("div",{class:"actions"}, el("button",{class:"btn danger",type:"submit",text:"Confirm Suspension",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!r.value.trim()){ err.textContent = "Give a reason."; return; } if (m.id===myEmail()){ err.textContent = "You cannot suspend your own login."; return; }
+      try { await S.db.collection("members").doc(m.id).update({status:"suspended", suspendedAt:nowISO(), suspendedBy:myEmail(), suspendReason:r.value.trim()}); await admLog("access","Login Suspended",`${m.id} · ${r.value.trim()}`, m.id); close(); toast("Login Suspended"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Suspend Login", form);
+  }
+  // --- Access requests: the owner reviews exactly what a login can and cannot do before it starts
+  function openAdmGrant(m){
+    const isChange = !!m, emps = (S.operators||[]).map(o=>o.name).filter(Boolean);
+    const f = {email:el("input",{type:"email",value:m?m.id:"",placeholder:"login@email.com",disabled:isChange,autocomplete:"off"}), name:el("input",{value:m?m.name||"":"",list:"admEmps",placeholder:"Name as on jobs"}), role:selectOf([["operator","Operator"],["supervisor","Supervisor"],["technician","Technician"]], m && ["operator","supervisor","technician"].includes(m.role) ? m.role : "operator"),
+      scope:el("input",{value:m?m.scope||"":"",placeholder:"e.g. Own jobs, research task Sajaa A"}), why:el("input",{placeholder:"Why this access (Required)"}), eff:el("input",{type:"date",value:todayISO()})}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Login Email *", f.email), field("Name *", f.name), el("datalist",{id:"admEmps"}, ...emps.map(n=>el("option",{value:n}))), field("Role *", f.role), field("Scope", f.scope), field("Reason *", f.why), field("Effective From", f.eff),
+      el("p",{class:"note",style:"margin:0",text:"You review what the role allows and blocks on the next screen. Owner access cannot be given from here."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Review Request",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); const em = f.email.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ err.textContent = "Type a valid login email."; return; } if (!f.name.value.trim()){ err.textContent = "Type the name."; return; } if (!f.why.value.trim()){ err.textContent = "Give a reason."; return; }
+      if (em===myEmail()){ err.textContent = "You cannot change your own access."; return; }
+      if (!isChange && admMembers().some(x=>x.id===em && x.role!=="customer") && !confirm("This login already exists. Continue to change its role or scope?")) return;
+      try { const id = await put("accessRequests", null, {email:em, name:f.name.value.trim(), role:f.role.value, scope:f.scope.value.trim(), reason:f.why.value.trim(), effective:f.eff.value, status:"pending", change:isChange||admMembers().some(x=>x.id===em)});
+        close(); toast("Request Saved"); setTimeout(()=>{ const r = (S.accessRequests||[]).find(x=>x.id===id) || {id, email:em, name:f.name.value.trim(), role:f.role.value, scope:f.scope.value.trim(), reason:f.why.value.trim(), effective:f.eff.value, status:"pending"}; openAdmRequest(r); }, 500); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(isChange?"Change Role Or Scope":"Request Access", form);
+  }
+  function openAdmRequest(r){
+    const info = ADM_ROLES[r.role]||{t:r.role, allow:[], deny:[]}, pending = r.status==="pending", err = el("div",{class:"err",role:"alert"}), note = el("input",{placeholder:"Reason when returning"});
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("dl",{class:"facts"}, [["Login", r.email], ["Name", r.name], ["Role", info.t], ["Scope", r.scope||"Standard For The Role"], ["Reason", r.reason], ["Effective", r.effective?fmtDate(r.effective):""], ["Status", r.status==="approved"?"Approved":r.status==="returned"?`Returned: ${r.returnReason||""}`:"Waiting For Your Decision"]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      el("div",{class:"oh-card"}, ...info.allow.map(t=>ohRow("shield","Allowed",t)), ...info.deny.map(t=>ohRow("warn","Not Allowed",t))),
+      el("p",{class:"note",style:"margin:0",text:"Approving changes only this login. Who, why and when are recorded. The person signs in with this email through the normal sign-in."}), err,
+      pending ? el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:"Approve Scoped Access",disabled:!S.canWrite,onclick:async()=>{
+          try { const mref = S.db.collection("members").doc(r.email), mex = await mref.get(), mdata = {role:r.role, name:r.name, scope:r.scope||"", status:"active", grantedAt:nowISO(), grantedBy:myEmail(), grantReason:r.reason, effective:r.effective||""};
+            if (mex.exists) await mref.update(mdata); else await mref.set(mdata);
+            await admPut("accessRequests", r.id, Object.assign({}, r, {status:"approved", decidedAt:nowISO(), decidedBy:myEmail()}));
+            await admLog("access", r.change?"Role Or Scope Changed":"Access Granted", `${r.email} · ${info.t} · ${r.scope||"standard scope"} · ${r.reason}`, r.email); close(); toast("Access Approved"); } catch(ex){ err.textContent = writeErr(ex); } }}),
+        el("button",{type:"button",class:"btn",text:"Return Request",onclick:async()=>{ if (!note.value.trim()){ err.textContent = "Write why it is returned in the box."; note.focus(); return; }
+          try { await admPut("accessRequests", r.id, Object.assign({}, r, {status:"returned", returnReason:note.value.trim(), decidedAt:nowISO(), decidedBy:myEmail()})); await admLog("access","Access Request Returned",`${r.email} · ${note.value.trim()}`, r.email); close(); toast("Returned"); } catch(ex){ err.textContent = writeErr(ex); } }})) : null,
+      pending ? field("Return Reason", note) : null);
+    const close = sheet("Access Request", body);
+  }
+  // --- Role templates
+  ADM_SUBS.roles = () => {
+    const cols = ["Jobs","Fleet","Money","Team","Mktg"], cell = c => el("span",{style:`text-align:center;font-weight:800;font-size:11px;color:${c==="F"?"#1c6b2c":c==="N"?"#a13020":"#8a5a00"}`,text:c==="F"?"Full":c==="N"?"None":"Own"});
+    const grid = "display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:2px;padding:8px 12px;align-items:center;";
+    const rc = S.settings && S.settings.rulesConfirmed;
+    return [finHead("Administration","Role Templates","Capabilities By Role"),
+      el("div",{class:"oh-card",style:"padding:4px 0"}, el("div",{style:grid+"font-size:10.5px;color:var(--muted);font-weight:800"}, el("span"), ...cols.map(c=>el("span",{style:"text-align:center",text:c}))),
+        ...Object.keys(ADM_ROLES).map(k=>el("button",{type:"button",style:grid+"width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:inherit",onclick:()=>openAdmRole(k)}, el("b",{style:"font-size:12.5px",text:ADM_ROLES[k].t}), ...ADM_CAPS[k].map(cell)))),
+      ohNote("Full, Own Or Limited Scope, None. This matches your published Firebase rules, so this page cannot grant anything by itself. Tap a role to read what it can and cannot do."),
+      el("div",{class:"oh-card"}, ohRow("shield","Customer Role","Cannot Inherit Any Team Permission"), ohRow("doc","Rules Version", rc && rc.version ? `Confirmed ${rc.version} on ${fmtDate((rc.at||"").slice(0,10))}` : `Version ${ADM_RULES_VERSION} · Not Confirmed Yet`, admSub("release"))),
+      ohNote("Only the owner login can change roles. An administrator role is not a business-owner role, and Administration never includes pay or bank access unless the rules give it.")];
+  };
+  function openAdmRole(k){
+    const r = ADM_ROLES[k], close = sheet(r.t, el("div",{class:"oh-card"}, ...r.allow.map(t=>ohRow("shield","Allowed",t)), ...r.deny.map(t=>ohRow("warn","Not Allowed",t))));
+  }
+  const admPut = (coll, id, obj) => { const d = Object.assign({}, obj); delete d.id; return put(coll, id, d); };
+  // --- Master data: one company list, one machine list, one team list. Used values are never deleted.
+  ADM_SUBS.master = () => {
+    const cust = S.customers||[], pr = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected"), zones = new Set([...pr.map(p=>p.zone), ...cust.flatMap(c=>(c.sites||[]).map(s=>s.zone))].map(z=>(z||"").trim()).filter(Boolean));
+    const units = {}; for (const j of (S.jobs||[])) if (j.unit) units[j.unit] = (units[j.unit]||0)+1;
+    const dups = admDups().length, ex = (S.expenseTypes||[]).length;
+    return [finHead("Administration","Master Data","Reference Records"),
+      el("div",{class:"oh-card"}, ohRow("ppl","Companies And Sites",`${cust.length} Clients · ${pr.length} Prospects`, ()=>openAdmCompanies(), dups||null, "warn"), ohRow("fork","Fleet Assets","Stable Machine Codes", ()=>{ S.dept="ops"; S.opsSub="fleet"; render(); window.scrollTo(0,0); }, machines().length),
+        ohRow("user","Team Records","Employee Records Are Kept", ()=>{ S.dept="ppl"; S.pplSub="dir"; render(); window.scrollTo(0,0); }, (S.operators||[]).length), ohRow("coin","Expense Categories","Direct Or Overhead", ()=>{ S.modFrom = "adm"; S.adminSec = "types"; goView("fleet"); }, ex||null),
+        ohRow("cash","Units And Rates","Units Used On Jobs", ()=>{ const c = el("div",{class:"oh-card"}, ...(Object.keys(units).length ? Object.entries(units).sort((a,b)=>b[1]-a[1]).map(([u,n])=>ohRow("cash",u,`${n} Job${n===1?"":"s"}`)) : [w1Empty("No Jobs Yet","")])); const cl = sheet("Units Used On Jobs", c); }),
+        ohRow("tgt","Zones And Sectors","Used In Marketing", ()=>{ const zs = {}; for (const p of pr) if (p.zone) zs[p.zone.trim()] = (zs[p.zone.trim()]||0)+1; const c = el("div",{class:"oh-card"}, ...(Object.keys(zs).length ? Object.entries(zs).sort((a,b)=>b[1]-a[1]).map(([z,n])=>ohRow("tgt",z,`${n} Prospect${n===1?"":"s"}`)) : [w1Empty("No Zones Yet","Zones come from the companies you add in Marketing.")])); const cl = sheet("Zones", c); }, zones.size||null),
+        ohRow("ppl","Duplicate Review","Similar Companies, Link As Alias", admSub("dups"), dups||null, "warn"), ohRow("doc","Master Changes","Aliases, Links, Reasons", ()=>{ S.admA = "records"; admSub("audit")(); })),
+      ohNote("One company list, one machine list, one team list. Values in use are never deleted, so old jobs and invoices keep their meaning. Fleet, team and categories are edited on their own screens.")];
+  };
+  function openAdmCompanies(){
+    const cust = (S.customers||[]).slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"")), jobsBy = n => (S.jobs||[]).filter(j=>(j.customer||"").toLowerCase()===(n||"").toLowerCase()).length;
+    const close = sheet("Companies", el("div",{class:"oh-card"}, ...cust.map(c=>ohRow("ppl", c.name||"Client", `${c.code||""} ${(c.aliases||[]).length?"· Also: "+c.aliases.join(", "):""} · ${jobsBy(c.name)} Jobs`.trim(), ()=>{ close(); setTimeout(()=>{ S.modFrom = "adm"; openCustomer(c.name); },30); }))));
+  }
+  // --- Duplicate review: link as alias first, never merge or delete
+  function admDups(){
+    const dec = new Set((S.dupLinks||[]).map(d=>d.key)), out = [], C = S.customers||[], P = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected");
+    const pairKey = (a,b) => [a,b].sort().join("|");
+    const sim = (n1,p1,n2,p2) => { const a = mktNorm(n1), b = mktNorm(n2), pa = mktPhone(p1), pb = mktPhone(p2); if (a && a===b) return "Same Name"; if (pa && pa===pb) return "Same Phone"; if (a.length>=5 && b.length>=5 && (a.includes(b)||b.includes(a))) return "Similar Name"; return ""; };
+    for (let i=0;i<C.length;i++) for (let j=i+1;j<C.length;j++){ const w = sim(C[i].name,C[i].phone,C[j].name,C[j].phone); if (w && !dec.has(pairKey(C[i].id,C[j].id))) out.push({key:pairKey(C[i].id,C[j].id), A:{kind:"client",r:C[i]}, B:{kind:"client",r:C[j]}, why:w}); }
+    for (const p of P){ if (mktClient(p)) continue; for (const c of C){ const w = sim(p.name,p.phone,c.name,c.phone); if (w && !dec.has(pairKey(c.id,p.id))) out.push({key:pairKey(c.id,p.id), A:{kind:"client",r:c}, B:{kind:"prospect",r:p}, why:w}); } }
+    return out;
+  }
+  const admRecInfo = x => { const r = x.r, n = x.kind==="client" ? r.name : r.name, jobs = (S.jobs||[]).filter(j=>(j.customer||"").toLowerCase()===(n||"").toLowerCase()).length, enq = (S.enquiries||[]).filter(e=>(e.customer||"").toLowerCase()===(n||"").toLowerCase()).length, ord = (S.orders||[]).filter(o=>(o.customer||"").toLowerCase()===(n||"").toLowerCase()).length;
+    return {name:n, phone:r.phone||"", sites:(r.sites||[]).length||(r.zone?1:0), jobs, enq, ord, label:x.kind==="client"?"Client":"Research Prospect"}; };
+  ADM_SUBS.dups = () => {
+    const L = admDups();
+    return [finHead("Master Data","Duplicate Review","Similar Companies"),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(d=>{ const a = admRecInfo(d.A), b = admRecInfo(d.B); return ohRow("ppl", `${a.name} · ${b.name}`, `${d.why} · ${a.label} and ${b.label}`, ()=>openAdmDup(d), null); }) : [w1Empty("No Candidates","No similar company names or shared phone numbers need review.")])),
+      ohNote("Safe link first. The second company becomes an alias of the first. Nothing is deleted or merged, every job keeps its name and ID, and the job counts are shown before and after.")];
+  };
+  function openAdmDup(d){
+    const a = admRecInfo(d.A), b = admRecInfo(d.B), why = el("input",{placeholder:"Reason (Required)"}), err = el("div",{class:"err",role:"alert"}), jobsBefore = a.jobs;
+    const rec = (t, x) => el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:`${t}: ${x.name}`}), el("small",{style:"display:block;color:var(--muted)",text:`${x.label} · ${x.phone||"No Phone"} · ${x.sites} Site${x.sites===1?"":"s"}`}), el("small",{style:"display:block;color:var(--muted)",text:`${x.jobs} Jobs · ${x.enq} Enquiries · ${x.ord} Orders`}));
+    const done = async (decision) => { if (!why.value.trim()){ err.textContent = "Give a reason."; return; }
+      try { if (decision==="alias"){
+          if (d.A.kind==="client" && d.B.kind==="client"){ const al = Array.from(new Set((d.A.r.aliases||[]).concat([d.B.r.name]))); await S.db.collection("customers").doc(d.A.r.id).update({aliases:al}); }
+          else if (d.B.kind==="prospect"){ await mktSave(d.B.r, {customerId:d.A.r.id, trail:mktTrail(d.B.r,"Linked","Linked to client "+d.A.r.name)}); } }
+        await admPut("dupLinks", null, {key:d.key, aId:d.A.r.id, bId:d.B.r.id, aName:a.name, bName:b.name, decision, reason:why.value.trim()});
+        await admLog("record", decision==="alias"?"Linked As Alias":"Marked Not A Duplicate", `${a.name} and ${b.name} · ${why.value.trim()}`, d.A.r.id); close(); toast(decision==="alias"?"Linked. Jobs unchanged.":"Marked Separate"); } catch(ex){ err.textContent = writeErr(ex); } };
+    const body = el("div",{style:"display:grid;gap:12px"}, rec("Record A", a), rec("Record B", b),
+      el("div",{class:"oh-card"}, ohRow("shield","Evidence", d.why), ohRow("doc","Jobs Under A", `${jobsBefore} before · ${jobsBefore} after (unchanged)`)),
+      field("Reason *", why), el("p",{class:"note",style:"margin:0",text:"Similar names alone are not proof. Check the phone, site and what each company does. Alias means B is another name for A. No record is deleted."}), err,
+      el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:"Link As Alias",disabled:!S.canWrite,onclick:()=>done("alias")}), el("button",{type:"button",class:"btn",text:"Not A Duplicate",disabled:!S.canWrite,onclick:()=>done("separate")})));
+    const close = sheet("Duplicate Review", body);
+  }
+  // --- Configuration and versioned policies
+  const ADM_POLICIES = [
+    {k:"tier", t:"Customer Tier Policy", ic:"shield", sub:"Diamond, Gold, Silver Thresholds", edit:"rules", pick:()=>{ const R = rules(); return {Diamond:R.tierDiamond, Gold:R.tierGold, Silver:R.tierSilver}; }},
+    {k:"rules", t:"Business Rules", ic:"coin", sub:"Overdue, Credit, Incentive, Site Distance", edit:"rules", pick:()=>{ const R = rules(), st = settings(); return {OverdueWarningDays:R.overdue1, OverdueAlertDays:R.overdue2, DefaultCreditDays:R.credit, SiteDistanceMetres:R.siteRadius, IncentiveStartsAbove:st.incBase, IncentivePercent:st.incRate}; }},
+    {k:"monthly", t:"Monthly Profit Targets", ic:"tgt", sub:"Target By Month", edit:"targets", pick:()=>{ const y = todayISO().slice(0,4); return {Year:y, Months:(settings().targets||{})[y]||[], DefaultMonthly:defaultTarget()}; }}];
+  const admPolV = k => (S.policyVersions||[]).filter(v=>v.key===k).sort((a,b)=>(b.version||0)-(a.version||0));
+  ADM_SUBS.config = () => {
+    const lastPlan = (S.targetPlans||[]).slice().sort((a,b)=>(b.at||b.createdAt||"").localeCompare(a.at||a.createdAt||""))[0];
+    return [finHead("Administration","Configuration","Versioned Policies"),
+      el("div",{class:"oh-card"}, ...ADM_POLICIES.map(p=>{ const v = admPolV(p.k)[0]; return ohRow(p.ic, p.t, v ? `${p.sub} · Version ${v.version} · From ${fmtDate(v.effective)}` : `${p.sub} · No Version Recorded`, ()=>openAdmPolicy(p)); }),
+        ohRow("tgt","Annual Target Plan", lastPlan ? `${lastPlan.year} · Version ${lastPlan.version} · ${aed(lastPlan.revenue)}` : "No Plan Approved Yet", admSub("targets")),
+        ohRow("cal","Working Schedule","Asia/Dubai · Mon–Sat · 8 Hours A Day", ()=>{ const c = el("div",{class:"oh-card"}, ohRow("cal","Time Zone","Asia/Dubai (UTC+4)"), ohRow("cal","Periods","Calendar months"), ohRow("fork","Scheduled Hours","8 hours a day, Monday to Saturday"), ohRow("doc","Used By","Utilization and availability reports")); const cl = sheet("Working Schedule", c); }),
+        ohRow("doc","Policy History","Earlier Versions Are Kept", ()=>{ S.admA = "policy"; admSub("audit")(); })),
+      ohNote("A change is a new version with an effective date and a reason. Months already closed keep the rules they were worked out with. A policy with no recorded version shows No Version Recorded, not a guess.")];
+  };
+  function openAdmPolicy(p){
+    const vs = admPolV(p.k), cur = p.pick(), fmt = o => Object.entries(o).map(([k,v])=>[k.replace(/([A-Z])/g," $1").trim(), Array.isArray(v) ? (v.length?`${v.filter(x=>x!==""&&x!=null).length} months set`:"Not Set") : String(v)]);
+    const eff = el("input",{type:"date",value:todayISO()}), why = el("input",{placeholder:"Reason (Required)"}), err = el("div",{class:"err",role:"alert"});
+    const body = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-sec",text:"Current Values"}), el("dl",{class:"facts"}, ...fmt(cur).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      el("div",{class:"oh-sec",text:`Versions · ${vs.length}`}), el("div",{class:"oh-card"}, ...(vs.length ? vs.map(v=>ohRow("doc",`Version ${v.version} · From ${fmtDate(v.effective)}`, `${v.reason||""} · ${v.byName||""}`, ()=>{ const c = el("dl",{class:"facts"}, ...fmt(v.snapshot||{}).flatMap(([k,x])=>[el("dt",{text:k}), el("dd",{text:x})])); const cl = sheet(`${p.t} v${v.version}`, c); })) : [w1Empty("Nothing Recorded","Record the current values as version 1 to start the history.")])),
+      el("div",{class:"oh-sec",text:"Record A Version"}), field("Effective From", eff), field("Reason *", why), err,
+      el("p",{class:"note",style:"margin:0",text:"This saves a copy of today's values with the date and reason. Change the values on their own screen first, then record the new version."}),
+      el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:"Record Version",disabled:!S.canWrite,onclick:async()=>{ if (!why.value.trim()){ err.textContent = "Give a reason."; return; }
+        try { const n = (vs[0]?vs[0].version:0)+1; await admPut("policyVersions", null, {key:p.k, version:n, effective:eff.value, reason:why.value.trim(), snapshot:JSON.parse(JSON.stringify(cur)), by:myEmail(), byName:myName()}); await admLog("policy", `${p.t} Version ${n}`, why.value.trim(), p.k); close(); toast(`Version ${n} Recorded`); } catch(ex){ err.textContent = writeErr(ex); } }}),
+        el("button",{type:"button",class:"btn",text:"Open Editor",onclick:()=>{ close(); setTimeout(()=>{ S.modFrom = "adm"; S.adminSec = p.edit; goView("fleet"); },30); }})));
+    const close = sheet(p.t, body);
+  }
+  // --- Annual target plan: one approved hierarchy; every breakdown plus unallocated equals the total
+  const admPlans = () => (S.targetPlans||[]).slice().sort((a,b)=>String(b.year).localeCompare(String(a.year)) || (b.version||0)-(a.version||0));
+  ADM_SUBS.targets = () => {
+    const L = admPlans(), cur = L[0];
+    return [finHead("Configuration","Annual Target Plan","One Approved Plan Per Version"),
+      cur ? ohHero(`${cur.year} Revenue Plan · Version ${cur.version}`, aed(cur.revenue), `Even Base ${aed(cur.revenue/12)} A Month`, null) : el("div",{class:"oh-card"}, w1Empty("No Plan Approved","Approve a plan to set revenue, surplus and reserve goals.")),
+      cur ? el("div",{class:"oh-g"}, ohTile("coin","Surplus Plan", aed(cur.surplus)), ohTile("cash","Reserve Contribution", aed(cur.reserve))) : null,
+      cur ? el("div",{class:"oh-card"}, ohRow("fork","Machine Allocation", Object.entries(cur.machines||{}).map(([id,pc])=>`${mLabel(machines().find(m=>m.id===id))||"Machine"} ${pc}%`).join(" · ")+(cur.machUn?` · Unallocated ${cur.machUn}%`:"")), ohRow("ppl","Customer Allocation", `Existing ${cur.custEx||0}% · New ${cur.custNew||0}% · Unallocated ${cur.custUn||0}%`), ohRow("shield","Total Check","Parts plus unallocated equal the total", null, "Matches")) : null,
+      ohSec(`Versions · ${L.length}`), el("div",{class:"oh-card"}, ...(L.length ? L.map(v=>ohRow("doc",`${v.year} · Version ${v.version} · ${aed(v.revenue)}`, `From ${fmtDate(v.effective)} · ${v.reason||""}`, ()=>{ const c = el("dl",{class:"facts"}, ...[["Revenue",aed(v.revenue)],["Surplus",aed(v.surplus)],["Reserve Contribution",aed(v.reserve)],["Reason",v.reason],["Approved By",v.byName],["Effective",fmtDate(v.effective)]].flatMap(([k,x])=>[el("dt",{text:k}), el("dd",{text:x||""})])); const cl = sheet(`Plan ${v.year} v${v.version}`, c); })) : [w1Empty("None Yet","")])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAdmPlan(cur)}, cur ? "+ New Version" : "+ Create Plan"),
+      ohNote("Reserve contribution is money set aside during the year, not the reserve balance. Targets are plans, not promises. A new version never changes past actuals.")];
+  };
+  function openAdmPlan(prev){
+    const ms = machines().filter(m=>m.active!==false), y = prev ? String(prev.year) : String(Number(todayISO().slice(0,4))+1);
+    const f = {year:el("input",{type:"number",inputmode:"numeric",value:y}), rev:el("input",{type:"number",inputmode:"decimal",min:"0",value:prev?prev.revenue:"",placeholder:"AED for the year"}), sur:el("input",{type:"number",inputmode:"decimal",min:"0",value:prev?prev.surplus:""}), res:el("input",{type:"number",inputmode:"decimal",min:"0",value:prev?prev.reserve:""}),
+      ex:el("input",{type:"number",min:"0",max:"100",value:prev?prev.custEx||0:0}), nw:el("input",{type:"number",min:"0",max:"100",value:prev?prev.custNew||0:0}), why:el("input",{placeholder:"Reason for this version (Required)"}), eff:el("input",{type:"date",value:todayISO()})};
+    const mi = ms.map(m=>({m, i:el("input",{type:"number",min:"0",max:"100",value:prev&&prev.machines&&prev.machines[m.id]!=null?prev.machines[m.id]:Math.floor(100/ms.length)})}));
+    const chk = el("div",{class:"note",style:"margin:0"}), err = el("div",{class:"err",role:"alert"});
+    const calc = () => { const mu = 100 - mi.reduce((a,x)=>a+num(x.i.value),0), cu = 100 - num(f.ex.value) - num(f.nw.value); chk.textContent = `Machines: ${mu<0?"over by "+(-mu):"unallocated "+mu}% · Customers: ${cu<0?"over by "+(-cu):"unallocated "+cu}%. Each view plus unallocated equals 100% of the plan.`; return {mu, cu}; };
+    [...mi.map(x=>x.i), f.ex, f.nw].forEach(i=>i.addEventListener("input", calc)); calc();
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"grid2"}, field("Year", f.year), field("Revenue Plan (AED) *", f.rev)), el("div",{class:"grid2"}, field("Surplus Plan (AED)", f.sur), field("Reserve Contribution (AED)", f.res)),
+      el("div",{class:"oh-sec",text:"Machine Share %"}), ...mi.map(x=>field(mLabel(x.m), x.i)), el("div",{class:"oh-sec",text:"Customer Share %"}), el("div",{class:"grid2"}, field("Existing Clients", f.ex), field("New Clients", f.nw)), chk,
+      field("Reason *", f.why), field("Effective From", f.eff), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Approve Version",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); const {mu, cu} = calc();
+      if (!(num(f.rev.value)>0)){ err.textContent = "Enter the revenue plan."; return; } if (mu<0 || cu<0){ err.textContent = "An allocation is over 100%."; return; } if (!f.why.value.trim()){ err.textContent = "Give a reason."; return; }
+      const yr = Number(f.year.value), n = (S.targetPlans||[]).filter(p=>Number(p.year)===yr).length+1, machines2 = {}; mi.forEach(x=>{ machines2[x.m.id] = num(x.i.value); });
+      try { await admPut("targetPlans", null, {year:yr, version:n, revenue:num(f.rev.value), surplus:num(f.sur.value), reserve:num(f.res.value), machines:machines2, machUn:mu, custEx:num(f.ex.value), custNew:num(f.nw.value), custUn:cu, effective:f.eff.value, reason:f.why.value.trim(), by:myEmail(), byName:myName(), at:nowISO()});
+        await admLog("policy", `Annual Plan ${yr} Version ${n}`, `${aed(num(f.rev.value))} · ${f.why.value.trim()}`, "plan"+yr); close(); toast(`Plan Version ${n} Approved`); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(prev?"New Plan Version":"Create Annual Plan", form);
+  }
+  // --- Data quality: complete fields over applicable fields. Not Applicable (with a reason) leaves the count. Missing is never zero.
+  function admDQ(){
+    const rv = new Map((S.dqReviews||[]).map(r=>[r.key,r])), cats = [];
+    const add = (id, name, ic, items) => { let ok = 0, na = 0, total = 0; const ex = []; for (const it of items){ const r = rv.get(it.key); if (it.ok){ ok++; total++; } else if (r && r.status==="na"){ na++; } else { total++; ex.push(it); } } cats.push({id, name, ic, ok, na, total, ex}); };
+    const C = S.customers||[], J = S.jobs||[], M = machines().filter(m=>m.active!==false && !(m.fstatus==="pending")), P = (S.pays||[]).filter(p=>!p.voided), O = S.operators||[];
+    const cit = []; for (const c of C){ const cts = (typeof ciActive==="function" ? ciActive(c) : []), ph = (c.phone||"").trim() || cts.some(x=>(x.phone||"").trim()); cit.push({key:`cl:phone:${c.id}`, ok:!!ph, label:c.name||"Client", sub:"Phone missing", rec:()=>{ S.modFrom = "adm"; openCustomer(c.name); }}); cit.push({key:`cl:site:${c.id}`, ok:(c.sites||[]).length>0, label:c.name||"Client", sub:"No site recorded", rec:()=>{ S.modFrom = "adm"; openCustomer(c.name); }}); }
+    add("clients","Client Details","ppl",cit);
+    const names = new Set(C.map(c=>(c.name||"").toLowerCase())), ids = new Set(C.map(c=>c.id)), mids = new Set(machines().map(m=>m.id)), jit = [];
+    for (const j of J){ jit.push({key:`jb:cust:${j.id}`, ok:!!(j.customerId && ids.has(j.customerId)) || names.has((j.customer||"").toLowerCase()), label:`${j.customer||"No Company"} · ${fmtDate(j.date||"")}`, sub:"Company not found in the client list", rec:()=>{ S.modFrom = "adm"; try { openJob(j); } catch(_){} }});
+      jit.push({key:`jb:mach:${j.id}`, ok:!!j.machineId && (mids.has(j.machineId)||["shared","service"].includes(j.machineId)), label:`${j.customer||"Job"} · ${fmtDate(j.date||"")}`, sub:"Machine missing or unknown", rec:()=>{ S.modFrom = "adm"; try { openJob(j); } catch(_){} }}); }
+    add("jobs","Job Integrity","jobs",jit);
+    const mit = []; for (const m of M){ mit.push({key:`mc:meter:${m.id}`, ok:!!(m.meter && num(m.meter.value)>0) || (S.inspections||[]).some(i=>i.machineId===m.id && num(i.meter)>0), label:mLabel(m), sub:"No meter reading recorded", rec:()=>{ S.dept="ops"; S.opsSub="m360"; S.opsMach=m.id; render(); window.scrollTo(0,0); }}); }
+    add("assets","Asset Evidence","fork",mit);
+    add("finance","Finance Links","cash",P.map(p=>({key:`fn:due:${p.id}`, ok:!!p.dueDate, label:p.supplier||"Bill", sub:"No due date", rec:null})));
+    add("team","Team Records","user",O.filter(o=>o.status!=="pending").map(o=>({key:`tm:phone:${o.id}`, ok:!!(o.phone||"").trim(), label:o.name||"Employee", sub:"Mobile number missing", rec:null})));
+    const total = cats.reduce((a,c)=>a+c.total,0), ok = cats.reduce((a,c)=>a+c.ok,0), na = cats.reduce((a,c)=>a+c.na,0), dup = admDups().length;
+    return {cats, total, ok, na, exceptions:cats.reduce((a,c)=>a+c.ex.length,0), dup};
+  }
+  ADM_SUBS.dq = () => {
+    const d = admDQ(), pct = d.total ? Math.round(d.ok/d.total*100) : null;
+    return [finHead("Administration","Data Quality","Complete Fields Over Applicable Fields"),
+      ohHero("Fields Checked And Complete", d.total ? `${d.ok} Of ${d.total}` : "Nothing To Check", d.total ? `${pct}% · ${d.na} Marked Not Applicable · ${d.exceptions} To Review` : "Add records to measure", pct),
+      el("div",{class:"oh-card"}, ...d.cats.map(c=>ohRow(c.ic, c.name, c.total ? `${c.ok} Of ${c.total} Complete${c.na?` · ${c.na} Not Applicable`:""}` : "No Records Yet", ()=>openAdmDQ(c), c.ex.length||null, "warn")), ohRow("ppl","Duplicates","Candidates To Review", admSub("dups"), d.dup||null, "warn")),
+      ohNote("Missing is never counted as zero. Mark an item Not Applicable with a reason and it leaves the count. The score always shows how many fields were checked."),
+      d.exceptions ? el("button",{type:"button",class:"sl-cta writer",onclick:()=>{ const c = d.cats.find(x=>x.ex.length); openAdmDQItem(c.ex[0], c); }}, "Review Next Exception") : null].filter(Boolean);
+  };
+  function openAdmDQ(c){
+    const body = el("div",{class:"oh-card"}, ...(c.ex.length ? c.ex.slice(0,80).map(it=>ohRow("warn", it.label, it.sub, ()=>{ close(); setTimeout(()=>openAdmDQItem(it, c),30); })) : [w1Empty("Nothing To Review", c.total?"Every applicable field is complete.":"No records yet.")]));
+    const close = sheet(c.name, body);
+  }
+  function openAdmDQItem(it, c){
+    const body = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ohRow("warn", it.label, it.sub), ohRow("doc","Category", c.name)),
+      el("div",{class:"actions"}, it.rec ? el("button",{type:"button",class:"btn primary",text:"Open Record",onclick:()=>{ close(); setTimeout(it.rec,30); }}) : null,
+        el("button",{type:"button",class:"btn",text:"Mark Not Applicable",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>askReason("Not Applicable","This item will leave the count. Say why it does not apply.", async reason=>{ await admPut("dqReviews", null, {key:it.key, status:"na", reason, label:it.label, by:myEmail()}); await admLog("record","Marked Not Applicable",`${it.label} · ${it.sub} · ${reason}`, it.key); toast("Marked Not Applicable"); }),30); }})),
+      el("p",{class:"note",style:"margin:0",text:"Fix the value on its own screen, or mark it Not Applicable with a reason. No value is filled in for you."}));
+    const close = sheet("Review Exception", body);
+  }
+  // --- Audit trail: your existing logs plus Administration events, in one add-only list
+  function admEvents(){
+    const out = [], K = {access:"access", policy:"policy", record:"records", master:"records"};
+    for (const e of (S.adminEvents||[])) out.push({at:e.at||e.createdAt||"", cat:K[e.kind]||"system", title:e.title, text:e.text, by:e.byName||e.by, ref:e.ref});
+    for (const e of (S.jobLog||[])) out.push({at:e.at||"", cat:"records", title:`${e.invoiceNo?"Invoice "+e.invoiceNo:"Job"} Edited`, text:`${(e.changes||[]).length} change${(e.changes||[]).length===1?"":"s"}`, by:e.byName||e.by, ref:e.jobId});
+    for (const e of (S.empEvents||[])) out.push({at:e.at||e.createdAt||"", cat:"records", title:`Team: ${e.type||e.kind||"Event"}`, text:e.note||e.text||"", by:e.byName||e.createdByName||e.by||"", ref:e.empId||""});
+    for (const e of (S.fleetEv||[])) out.push({at:e.at||"", cat:"records", title:`Fleet: ${e.kind||"Event"}`, text:e.note||"", by:e.by||"", ref:e.machineId});
+    for (const [arr,lbl] of [[S.cash,"Cash Entry"],[S.xfers,"Transfer"],[S.pays,"Bill"],[S.payPay,"Bill Payment"]]) for (const e of (arr||[])) if (e.voided) out.push({at:e.voidedAt||e.createdAt||"", cat:"records", title:`${lbl} Voided`, text:e.voidReason||"", by:e.voidedBy||"", ref:e.id});
+    for (const r of (S.recon||[])) if (r.kind==="close" && !r.voided) out.push({at:r.createdAt||"", cat:"records", title:`Period Closed: ${r.month||""}`, text:"", by:r.createdByName||r.createdBy||"", ref:r.id});
+    return out.filter(e=>e.at).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  }
+  ADM_SUBS.audit = () => {
+    S.admA = S.admA || "all"; const all = admEvents(), L = all.filter(e=>S.admA==="all" || e.cat===S.admA).slice(0,100);
+    return [finHead("Administration","Audit Trail","Events And Approvals"), w1Chips([["all","All"],["access","Access"],["records","Records"],["policy","Policy"],["system","System"]], S.admA, v=>{ S.admA = v; render(); }),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(e=>ohRow("doc", e.title, `${fmtDate(e.at.slice(0,10))} ${e.at.slice(11,16)} · ${e.by||"System"}${e.text?" · "+e.text:""}`.slice(0,150), ()=>{ const c = el("dl",{class:"facts"}, ...[["Event",e.title],["When",e.at.replace("T"," ").slice(0,16)],["By",e.by||""],["Detail",e.text||""],["Reference",e.ref||""]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])); const cl = sheet("Event", c); })) : [w1Empty("No Events","Nothing matches this filter yet.")])),
+      el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"Export Filtered Log (CSV)",onclick:()=>{ const rows = [["When","Category","Event","Detail","By","Reference"]].concat(all.filter(e=>S.admA==="all"||e.cat===S.admA).map(e=>[e.at,e.cat,e.title,e.text||"",e.by||"",e.ref||""])); saveFile(`DreamLifts-audit-${todayISO()}.csv`, new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")],{type:"text/csv"}), "Audit Log"); }})),
+      ohNote("Shows who, what, when and why. It does not show pay, bank numbers or full records. Administration entries are add-only and cannot be edited from the app. The latest 100 are shown.")];
+  };
+  // --- Backup: the app can create and check a backup file. It never restores, and it never overwrites live data.
+  const ADM_COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","leads","offers","tasks","enquiries","cashLog","cashTransfers","cashRecon","payables","payPayments","budgets","assets","attendance","leaves","empEvents","payroll","inspections","fleetEvents","fleetFin","prospects","researchTasks","mktObs","jobLog","counters","members","adminEvents","accessRequests","dupLinks","policyVersions","targetPlans","dqReviews","incidents"];
+  async function admSha(text){ try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); } catch(_){ return ""; } }
+  async function admReadAll(){ const data = {}, counts = {}; for (const c of ADM_COLLS){ try { const s = await S.db.collection(c).get(); data[c] = {}; s.docs.forEach(d=>{ data[c][d.id] = d.data(); }); counts[c] = s.docs.length; } catch(_){ counts[c] = null; } } return {data, counts}; }
+  async function admBackup(btn){
+    if (btn) btn.disabled = true; toast("Reading records…");
+    try { const {data, counts} = await admReadAll(); const cfg = {}; try { const a = await S.db.doc("config/settings").get(); if (a.exists) cfg.settings = a.data(); } catch(_){} try { const b = await S.db.doc("cashSetup/main").get(); if (b.exists) cfg.cashSetup = b.data(); } catch(_){}
+      const body = JSON.stringify(data), fp = await admSha(body), total = Object.values(counts).reduce((a,n)=>a+(n||0),0), file = {app:"DreamLifts", appVersion:window.DL_VERSION||"", at:nowISO(), counts, fingerprint:fp, config:cfg, data};
+      await saveFile(`DreamLifts-full-backup-${todayISO()}.json`, new Blob([JSON.stringify(file)],{type:"application/json"}), "Backup");
+      await admLog("backup","Backup Downloaded", `${Object.keys(counts).filter(k=>counts[k]!=null).length} collections · ${total} records · fingerprint ${fp.slice(0,16)}`, fp.slice(0,16)); } catch(ex){ toast("Backup stopped. Check your connection and try again."); }
+    if (btn) btn.disabled = false;
+  }
+  function openAdmCheck(){
+    const inp = el("input",{type:"file",accept:"application/json,.json"}), out = el("div",{style:"display:grid;gap:10px"});
+    inp.addEventListener("change", async () => { const f = inp.files[0]; if (!f) return; out.replaceChildren(el("p",{class:"note",text:"Checking…"}));
+      try { const file = JSON.parse(await f.text()); if (file.app!=="DreamLifts" || !file.data) throw new Error("not a backup");
+        const fp = await admSha(JSON.stringify(file.data)), intact = fp && fp===file.fingerprint, live = await admReadAll(), rows = [], diff = [];
+        for (const c of ADM_COLLS){ const b = file.counts && file.counts[c] != null ? file.counts[c] : Object.keys(file.data[c]||{}).length, l = live.counts[c]; if (l==null) continue; if (b!==l) diff.push([c,b,l]); }
+        out.replaceChildren(el("div",{class:"oh-card"}, ohRow("shield","File Intact", intact?"Fingerprint matches the data in the file":"Fingerprint does not match. Do not rely on this file.", null, intact?"Yes":"No"), ohRow("doc","Backup Date", (file.at||"").replace("T"," ").slice(0,16)+" · "+(file.appVersion||"")), ohRow("task","Compared With Live", diff.length?`${diff.length} collection${diff.length===1?"":"s"} differ`:"Same record counts everywhere", null, diff.length?"Differs":"Same")),
+          diff.length ? el("div",{class:"oh-card"}, ...diff.map(([c,b,l])=>ohRow("doc",c,`Backup ${b} · Live ${l}`))) : null,
+          el("p",{class:"note",style:"margin:0",text:"Differences are normal if records were added or removed after the backup. This check never changes live data."}));
+        await admLog("backup","Backup File Checked", `${f.name} · ${intact?"intact":"NOT intact"} · ${diff.length} differences`, ""); } catch(ex){ out.replaceChildren(el("p",{class:"note",style:"color:var(--bad,#a13020)",text:"This is not a DreamLifts backup file, or it could not be read."})); } });
+    const close = sheet("Check A Backup File", el("div",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:"Choose a full backup file from this app. It is compared with live data and nothing is changed."}), inp, out));
+  }
+  ADM_SUBS.backup = () => {
+    const bs = (S.adminEvents||[]).filter(e=>e.kind==="backup" && /Downloaded/.test(e.title)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    return [finHead("Administration","Backup And Restore","Protect Data Before Changes"),
+      ohHero("Last Backup Downloaded", bs[0] ? (bs[0].at.slice(0,10)===todayISO()?"Today "+bs[0].at.slice(11,16):fmtDate(bs[0].at.slice(0,10))) : "None Yet", bs[0] ? bs[0].text : "Download one before any release", null),
+      el("div",{class:"oh-card"}, ohRow("bars","Download Full Backup","Saves A File To Your Phone", ()=>admBackup()), ohRow("shield","Check A Backup File","Compare It With Live Data", ()=>openAdmCheck()),
+        ohRow("flag","Release And Migration","Checklist And Sign-Off", admSub("release")),
+        ohRow("doc","Backup History", `${bs.length} Downloaded`, ()=>{ const c = el("div",{class:"oh-card"}, ...(bs.length ? bs.map(e=>ohRow("doc", `${fmtDate(e.at.slice(0,10))} ${e.at.slice(11,16)}`, e.text)) : [w1Empty("None Yet","")])); const cl = sheet("Backup History", c); }),
+        ohRow("warn","Restore","Only With Your Written Approval", ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("p",{class:"note",style:"margin:0",text:"Restoring replaces records, so the app never does it by itself. The safe steps are: 1) download a backup now, 2) check the backup file here, 3) tell Claude the cut-off date and what must come back, 4) approve the exact list before anything is written. Changes made after the backup would be lost, so they are listed first."})); const cl = sheet("Restore", c); })),
+      ohNote("Firebase Spark has no automatic backups, so this is a backup you take. It covers the main records. Photos and attached document files are not included. Never overwrite production without a fresh backup first.")];
+  };
+  // --- Release and migration
+  ADM_SUBS.release = () => {
+    const ver = window.DL_VERSION||"", built = window.DL_BUILT||"", rc = S.settings && S.settings.rulesConfirmed, rk = S.settings && S.settings.releaseCheck;
+    const bk = (S.adminEvents||[]).some(e=>e.kind==="backup" && /Downloaded/.test(e.title) && e.at.slice(0,10)===todayISO()), rulesOk = !!(rc && rc.version===ADM_RULES_VERSION), repOk = !!(rk && rk.version===ver && rk.reports), signed = (S.adminEvents||[]).find(e=>e.kind==="release" && e.title==="Release Signed Off" && e.ref===ver);
+    const hist = (S.adminEvents||[]).filter(e=>e.kind==="release").sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    const ck = (t, on, act) => el(act?"button":"div",{type:act?"button":null,class:"oh-row",onclick:act||null,style:"cursor:"+(act?"pointer":"default")}, hIc(on?"task":"warn",18,"sm"), el("span",{class:"t"}, el("b",{text:t})), stPill(on?"ok":"wa", on?"Done":"Open"), act?hChev():null);
+    const save = async patch => { try { const st = Object.assign({}, S.settings||{}, patch); await put("config","settings",st); S.settings = st; render(); } catch(ex){ toast(writeErr(ex)); } };
+    return [finHead("Administration","Release And Migration","Versions And Sign-Off"),
+      el("div",{class:"oh-card"}, ohRow("doc","Current Version", `${ver||"Unknown"}${built?" · Built "+String(built):""}`), ohRow("shield","Rules Version", `Needed: ${ADM_RULES_VERSION}${rc?" · Confirmed "+rc.version:""}`)),
+      ohSec("Release Checklist"),
+      el("div",{class:"oh-card"}, ck("Backup Taken Today", bk, bk?null:admSub("backup")), ck(`Firebase Rules ${ADM_RULES_VERSION} Published`, rulesOk, rulesOk?null:()=>askReason("Confirm Rules Published",`Only confirm this after you pasted the rules and pressed Publish in the Firebase console.`, async reason=>{ await save({rulesConfirmed:{version:ADM_RULES_VERSION, at:nowISO(), by:myEmail()}}); await admLog("release","Rules Confirmed",`Version ${ADM_RULES_VERSION} · ${reason}`, ADM_RULES_VERSION); })),
+        ck("Old Reports Still Match", repOk, repOk?null:()=>askReason("Reports Checked","Open a few old months and compare totals with before. Confirm only if they match.", async reason=>{ await save({releaseCheck:{version:ver, reports:true, at:nowISO(), by:myEmail()}}); await admLog("release","Reports Checked",`${ver} · ${reason}`, ver); })),
+        ck("Owner Sign-Off", !!signed, null)),
+      !signed ? el("button",{type:"button",class:"sl-cta writer",onclick:async()=>{ if (!(bk&&rulesOk&&repOk)){ toast("Finish the three checks first."); return; } await admLog("release","Release Signed Off", `${ver}`, ver); toast("Release Signed Off"); }}, "Sign Off Release") : ohNote(`Signed off ${fmtDate(signed.at.slice(0,10))}.`),
+      ohSec("Release History"), el("div",{class:"oh-card"}, ...(hist.length ? hist.slice(0,15).map(e=>ohRow("doc",e.title,`${fmtDate(e.at.slice(0,10))} · ${e.text}`)) : [w1Empty("No Releases Recorded","Sign-offs appear here.")])),
+      ohNote("Upload one file, run the workflow once, then reopen the app. Nothing is migrated automatically. New fields are added, existing records are never rewritten.")];
+  };
+  // --- System health: failures noticed on this phone, integrity checks, incidents
+  function admNoteFail(kind, code, msg){ try { const a = JSON.parse(localStorage.getItem("dl_health")||"[]"); a.push({at:nowISO(), kind, code:code||"", msg:String(msg||"").slice(0,120), where:S.view||""}); localStorage.setItem("dl_health", JSON.stringify(a.slice(-50))); } catch(_){} }
+  try { window.addEventListener("error", e=>admNoteFail("script", "", e && e.message)); window.addEventListener("unhandledrejection", e=>admNoteFail("promise", e && e.reason && e.reason.code, e && e.reason && (e.reason.message||e.reason))); } catch(_){}
+  const admFails = () => { try { return JSON.parse(localStorage.getItem("dl_health")||"[]").slice().reverse(); } catch(_){ return []; } };
+  function admIntegrity(){
+    const C = S.customers||[], names = new Set(C.map(c=>(c.name||"").toLowerCase())), ids = new Set(C.map(c=>c.id)), mids = new Set(machines().map(m=>m.id)), J = S.jobs||[], inv = {}; const out = [];
+    const orphan = J.filter(j=>!(j.customerId && ids.has(j.customerId)) && !names.has((j.customer||"").toLowerCase()));
+    out.push(["Jobs Without A Client Record", orphan.length, orphan.slice(0,5).map(j=>`${j.customer||"?"} ${j.date||""}`)]);
+    for (const j of J) if (j.invoiceNo) inv[j.invoiceNo] = (inv[j.invoiceNo]||0)+1;
+    const dupInv = Object.entries(inv).filter(([,n])=>n>1); out.push(["Repeated Invoice Numbers", dupInv.length, dupInv.slice(0,5).map(([k,n])=>`${k} ×${n}`)]);
+    const badM = J.filter(j=>j.machineId && !mids.has(j.machineId) && !["shared","service"].includes(j.machineId)); out.push(["Jobs With An Unknown Machine", badM.length, badM.slice(0,5).map(j=>`${j.customer||"?"} ${j.date||""}`)]);
+    const badP = (S.prospects||[]).filter(p=>p.customerId && !ids.has(p.customerId)); out.push(["Prospects Linked To A Missing Client", badP.length, badP.slice(0,5).map(p=>p.name)]);
+    const badO = (S.orders||[]).filter(o=>o.type==="hire" && !(o.customer||"").trim()); out.push(["Bookings With No Company", badO.length, badO.slice(0,5).map(o=>o.no||"")]);
+    return out;
+  }
+  ADM_SUBS.health = () => {
+    const f = admFails(), wk = f.filter(x=>x.at>=addDaysISO(todayISO(),-7)), perm = wk.filter(x=>x.code==="permission-denied").length, integ = admIntegrity(), bad = integ.reduce((a,x)=>a+x[1],0), inc = (S.incidents||[]).filter(i=>i.status!=="resolved").length;
+    return [finHead("Administration","System Health","Failures, Integrity, Incidents"),
+      el("div",{class:"oh-g"}, ohTile("warn","Failed Saves (7 Days)", String(wk.length)), ohTile("pulse","Connection", navigator.onLine?"Online":"Offline"), ohTile("shield","Permission Errors", String(perm)), ohTile("doc","Open Incidents", String(inc), admSub("incidents"))),
+      el("div",{class:"oh-card"}, ohRow("warn","Failed Saves On This Phone",`Last ${f.length} Remembered`, ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("div",{class:"oh-card"}, ...(f.length ? f.slice(0,30).map(x=>ohRow("warn",`${x.kind}${x.code?" · "+x.code:""}`,`${fmtDate(x.at.slice(0,10))} ${x.at.slice(11,16)} · ${x.where||""} · ${x.msg||""}`.slice(0,140))) : [w1Empty("None","No failures remembered on this phone.")])), f.length ? el("button",{type:"button",class:"btn",text:"Clear This Phone's List",onclick:()=>{ try { localStorage.removeItem("dl_health"); } catch(_){} cl(); render(); }}) : null); const cl = sheet("Failed Saves", c); }, wk.length||null, "warn"),
+        ohRow("ppl","Integrity Checks","Missing Links, Repeats", ()=>{ const c = el("div",{class:"oh-card"}, ...integ.map(([t,n,ex])=>ohRow(n?"warn":"shield", t, n ? ex.join(" · ") : "None Found", null, n)) ); const cl = sheet("Integrity Checks", c); }, bad||null, "warn"),
+        ohRow("pulse","Sync",`${navigator.onLine?"Online":"Offline"} · Checked ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`),
+        ohRow("doc","Incident History","Priority, Owner, Status", admSub("incidents"), inc||null, "warn")),
+      ohNote("Waiting to save is not the same as saved. This page never shows passwords or full records, and it never gives itself extra rights to fix a permission error. Failed saves are remembered per phone."),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAdmIncident(null)}, "Log Incident")];
+  };
+  ADM_SUBS.incidents = () => {
+    const L = (S.incidents||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    return [finHead("System Health","Incidents","Log, Triage, Resolve"),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(i=>el("button",{type:"button",class:"oh-row",onclick:()=>openAdmIncident(i)}, hIc("warn",18,"sm"), el("span",{class:"t"}, el("b",{text:i.title}), el("small",{text:`${i.priority||"Normal"} · ${fmtDate((i.createdAt||"").slice(0,10))}${i.ref?" · "+i.ref:""}`,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(i.status==="resolved"?"ok":"no", i.status==="resolved"?"Resolved":"Open"), hChev())) : [w1Empty("No Incidents","Log one when something goes wrong.")])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAdmIncident(null)}, "+ Log Incident"),
+      ohNote("Write what happened and where. Do not paste passwords or customer bank details.")];
+  };
+  function openAdmIncident(i){
+    const isNew = !i; i = i || {}; const f = {title:el("input",{value:i.title||"",placeholder:"What happened"}), ref:el("input",{value:i.ref||"",placeholder:"Job, invoice or record (optional)"}), pri:selectOf(["High","Normal","Low"], i.priority||"Normal"), notes:el("textarea",{placeholder:"What you tried, what fixed it"},i.notes||"")}, err = el("div",{class:"err",role:"alert"});
+    f.notes.value = i.notes||"";
+    const form = el("form",{style:"display:grid;gap:12px"}, field("What Happened *", f.title), field("Related Record", f.ref), field("Priority", f.pri), field("Notes", f.notes), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:isNew?"Save Incident":"Save Changes",disabled:!S.canWrite}), !isNew && i.status!=="resolved" ? el("button",{type:"button",class:"btn",text:"Mark Resolved",disabled:!S.canWrite,onclick:async()=>{ try { await admPut("incidents", i.id, Object.assign({}, i, {status:"resolved", resolvedAt:nowISO(), resolvedBy:myEmail(), notes:f.notes.value.trim()})); await admLog("incident","Incident Resolved", i.title, i.id); close(); toast("Resolved"); } catch(ex){ err.textContent = writeErr(ex); } }}) : null));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!f.title.value.trim()){ err.textContent = "Say what happened."; return; }
+      try { const d = Object.assign({}, i, {title:f.title.value.trim(), ref:f.ref.value.trim(), priority:f.pri.value, notes:f.notes.value.trim(), status:i.status||"open", owner:i.owner||myEmail(), version:window.DL_VERSION||""}); const id = await admPut("incidents", isNew?null:i.id, d); if (isNew) await admLog("incident","Incident Logged", d.title, id); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(isNew?"Log Incident":"Incident", form);
+  }
+  // --- Reporting rules
+  const ADM_FORMULAS = [["Utilization","Billed hours ÷ scheduled hours (8 h a day, Monday to Saturday). Jobs with no times show Unknown."],["Availability","Serviceable hours ÷ scheduled hours."],["Net Profit","Billed amount before VAT minus recorded costs for the month."],["Customer Tier","Billed in a month against the Diamond, Gold and Silver thresholds in Business Rules."],["Overdue","Unpaid jobs older than the warning and alert days in Business Rules."],["Operator Incentive","Percent of monthly billing above the incentive start amount."],["Market Coverage","Verified companies ÷ your own coverage target."],["Potential Per Month","Jobs a month × average job value. An estimate, not revenue."],["Funnel Rate","Stage count ÷ identified companies in the same group."],["Market Share","Your billed amount or plan ÷ your own market size scenario. Indicative only."],["Data Quality","Complete fields ÷ applicable fields. Not Applicable items leave the count."],["Target Plan","Revenue plan ÷ 12. Machine and customer shares plus unallocated equal 100%."]];
+  ADM_SUBS.report = () => {
+    const ex = (S.adminEvents||[]).filter(e=>e.kind==="export").sort((a,b)=>String(b.at).localeCompare(String(a.at))), closed = [...closedMonths()].sort().reverse();
+    return [finHead("Administration","Reporting Rules","One Basis For Every Report"),
+      el("div",{class:"oh-card"}, ohRow("cal","Period And Time Zone","Asia/Dubai · Calendar Months · AED", ()=>{ const c = el("div",{class:"oh-card"}, ohRow("cal","Time Zone","Asia/Dubai (UTC+4)"), ohRow("cal","Periods","Calendar months"), ohRow("coin","Currency","AED, amounts before VAT unless marked")); const cl = sheet("Period And Time Zone", c); }),
+        ohRow("doc","Calculation Versions","Formula Registry", ()=>{ const c = el("div",{class:"oh-card"}, ...ADM_FORMULAS.map(([t,d])=>ohRow("doc",t,d))); const cl = sheet("Formula Registry · Version 1", c); }, ADM_FORMULAS.length),
+        ohRow("shield","Evidence Coverage","Missing And N/A Rules", ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("p",{class:"note",style:"margin:0",text:"Every report shows if a figure is Actual, Estimate or Target. Missing data shows as Unknown or N/A with how much is covered, never as zero. Data Quality shows how many fields were checked."}), el("div",{class:"oh-card"}, ohRow("task","Data Quality Now", (()=>{ const d = admDQ(); return d.total ? `${d.ok} Of ${d.total} Fields Complete` : "Nothing To Check"; })()))); const cl = sheet("Evidence Coverage", c); }),
+        ohRow("bars","Export History","Date, File, Who", ()=>{ const c = el("div",{class:"oh-card"}, ...(ex.length ? ex.slice(0,40).map(e=>ohRow("doc",e.title,`${fmtDate(e.at.slice(0,10))} ${e.at.slice(11,16)} · ${e.byName||""}`)) : [w1Empty("No Exports Yet","Each file you export from now on is logged.")])); const cl = sheet("Export History", c); }, ex.length||null),
+        ohRow("doc","Closed Periods", closed.length?closed.slice(0,3).map(m=>monthName(m,true)).join(", "):"None Closed", ()=>{ const c = el("div",{class:"oh-card"}, ...(closed.length ? closed.map(m=>ohRow("doc",monthName(m),"Closed In Finance")) : [w1Empty("None","")])); const cl = sheet("Closed Periods", c); })),
+      ohNote("An export can only contain what your login is allowed to read, and each export is logged. Sharing a file is your own action.")];
+  };
+  function renderAdmPage(box){
+    const sub = S.admSub || "", fn = ADM_SUBS[sub] || ADM_SUBS[""];
+    try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
+    catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Administration","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
+  }
+
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
   const HIC = {
     bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
@@ -8050,6 +8448,7 @@ function followupTransition(status,action){
   // ---------- data writes ----------
   function writeErr(ex){
     const c = ex && ex.code;
+    try { admNoteFail("save", c, ex && ex.message); } catch(_){}
     if (c==="permission-denied") return "Your login isn't allowed to change this. Ask the owner.";
     if (c==="invalid_argument") { S.canWrite=false; render(); return "You have view-only access, so changes can't be saved."; }
     if (c==="quota_exceeded") return "Storage is full. Delete old entries, then try again.";
@@ -8057,7 +8456,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents","prospects","researchTasks","mktObs"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents","prospects","researchTasks","mktObs","adminEvents","accessRequests","dupLinks","policyVersions","targetPlans","dqReviews","incidents"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -8319,7 +8718,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   }
   async function saveFile(filename, data, what){
     if (!S.downloads){ toast("Downloads aren't available in this view. Open the app on claude.ai."); return; }
-    try { await S.downloads.save({filename, data}); toast(`${what} saved`); }
+    try { await S.downloads.save({filename, data}); toast(`${what} saved`); if (ROLE()==="owner" && what!=="Backup" && S.db) admLog("export", `${what}: ${filename}`, "", filename); }
     catch(ex){ toast(`${what} wasn't saved.`); }
   }
 
@@ -9643,10 +10042,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="mkt" && S.mktSub){ S.mktSub = S.mktSub==="p360" ? (S.mktPrev||"dir") : ["funnel","demand","comp","size"].includes(S.mktSub) ? "reports" : null; S.mktSel = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="adm" && S.admSub){ S.admSub = ADM_BACK[S.admSub] || null; render(); window.scrollTo(0,0); return; } if (S.dept==="mkt" && S.mktSub){ S.mktSub = S.mktSub==="p360" ? (S.mktPrev||"dir") : ["funnel","demand","comp","size"].includes(S.mktSub) ? "reports" : null; S.mktSel = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
@@ -10155,6 +10554,15 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("prospects").onSnapshot(s=>{ S.prospects=toList(s); render(); }, soft);
       db.collection("researchTasks").onSnapshot(s=>{ S.researchTasks=toList(s); render(); }, soft);
       db.collection("mktObs").onSnapshot(s=>{ S.mktObs=toList(s); render(); }, soft);
+      db.collection("adminEvents").onSnapshot(s=>{ S.adminEvents=toList(s); render(); }, soft);
+      db.collection("accessRequests").onSnapshot(s=>{ S.accessRequests=toList(s); render(); }, soft);
+      db.collection("dupLinks").onSnapshot(s=>{ S.dupLinks=toList(s); render(); }, soft);
+      db.collection("policyVersions").onSnapshot(s=>{ S.policyVersions=toList(s); render(); }, soft);
+      db.collection("targetPlans").onSnapshot(s=>{ S.targetPlans=toList(s); render(); }, soft);
+      db.collection("dqReviews").onSnapshot(s=>{ S.dqReviews=toList(s); render(); }, soft);
+      db.collection("incidents").onSnapshot(s=>{ S.incidents=toList(s); render(); }, soft);
+      db.collection("jobLog").onSnapshot(s=>{ S.jobLog=toList(s); render(); }, soft);
+      db.collection("fleetEvents").onSnapshot(s=>{ S.fleetEv=toList(s); render(); }, soft);
     }
     if (role==="owner" && CI_ON) db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
     if (role==="owner" && CI_ON) db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
