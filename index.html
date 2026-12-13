@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797184980">
-<meta name="dl-version" content="1.30.2">
-<script>window.DL_VERSION="1.30.2";window.DL_BUILT="13 Dec 2026, 22:03";</script>
+<meta name="dl-build" content="1797185960">
+<meta name="dl-version" content="1.30.5">
+<script>window.DL_VERSION="1.30.5";window.DL_BUILT="13 Dec 2026, 22:19";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1097,6 +1097,8 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .kpi.click{cursor:pointer}.kpi.click:hover{transform:translateY(-2px)}
 .kpi.click .s::after{content:" ›";font-weight:700}
 .dayrow{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:10px}
+.dayrow.bleed{margin-inline:-16px;border-radius:26px;padding-inline:30px}
+.oh-g.d4{grid-auto-rows:1fr}.oh-g.d4 .oh-k{min-height:84px;padding:10px 12px;gap:9px}.oh-g.d4 .oh-ic{width:40px;height:40px}.oh-g.d4 .oh-kt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oh-g.d4 .oh-kt b{font-size:17px}
 .dayrow .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .dayrow .dh b{font-size:15px}
 .dayrow .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1182,6 +1184,16 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .oh-kt{min-width:0}.oh-kt small{display:block;font-size:11px;color:var(--muted)}.oh-kt b{font-size:15px;color:var(--fg);display:block}.oh-kt em{display:block;font-style:normal;font-size:10.5px;color:var(--good);font-weight:600}.oh-kt em.dn{color:var(--bad)}.oh-kt em.fl{color:var(--muted)}.oh-k.bad b{color:var(--bad)}.oh-k.good b{color:var(--fg)}
 .oh-k:active,.oh-row:active,.oh-hero:active{transform:scale(.98)}.oh-k:focus-visible,.oh-row:focus-visible,.oh-hero:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #ownHome{display:grid;gap:14px;padding-top:14px}
+/* Owner Home: every block runs the full width of the green header, like the Leader Board */
+#v-dashboard.ownhome #ownHome>*{margin-inline:-16px}
+#v-dashboard.ownhome #ownHome>.oh-sec{padding-inline:30px}
+#v-dashboard.ownhome #ownHome>.oh-g{gap:8px}
+#v-dashboard.ownhome #ownHome .oh-k,#v-dashboard.ownhome #ownHome .oh-mp,#v-dashboard.ownhome #ownHome .oh-hl{border-radius:22px}
+#v-dashboard.ownhome #ownHome>.oh-g .oh-k{padding-inline:20px}
+#v-dashboard.ownhome #ownHome>:not(.oh-sec):not(.dayrow):not(.oh-g){padding-inline:30px}
+#v-dashboard.ownhome .divider{margin-inline:-16px;padding-inline:30px}
+#v-dashboard.ownhome [data-rep]{margin-inline:-16px!important}
+#v-dashboard.ownhome .repcard{border-radius:26px;padding:16px 30px}
 .oh-sec{font-size:15px;font-weight:700;margin:8px 4px -6px;color:var(--fg)}
 .oh-card{background:var(--surface);border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05);overflow:hidden}
 .oh-ops{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 6px;text-align:center}.oh-ops>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid var(--line)}.oh-ops>div:last-child{border:0}.oh-ops b{font-size:20px;color:var(--fg)}.oh-ops small{font-size:11.5px;color:var(--muted)}
@@ -4989,7 +5001,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const cJ = cmp(tj.length, S.jobs.filter(j=>j.date===pd).length), cC = cmp(actCust, actOn(pd));
     const dPct = dTarget>0 ? revTodayN/dTarget*100 : null;
     const dayCard = rvCard("Daily Revenue", aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : "No Target Set", dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : "", dTarget>0 && revTodayN>=dTarget, ()=>{ S.jobFilter = null; goView("jobs"); });
-    const dayTiles = el("div",{class:"oh-g"},
+    const dayTiles = el("div",{class:"oh-g d4"},
       tile("jobs","Jobs Today", String(tj.length), ()=>{ S.jobFilter = null; goView("jobs"); }, null, cJ[0], cJ[1]),
       tile("ppl","Active Customers", String(actCust), ()=>goView("customers"), null, cC[0], cC[1]),
       tile("cash","Today's Receipts", aed(collToday), ()=>{ S.jobFilter = null; goView("jobs"); }),
@@ -5051,8 +5063,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         wrap.append(el("div",{class:"oh-hcard"}, S.homeMode==="MTD" ? hero : dayCard));
       }
     }
-    if (S.homeMode==="MTD") host.replaceChildren(kpis, sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, el("div",{class:"dayrow"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
-    else host.replaceChildren(el("div",{class:"dayrow"}, ...dayBoardNodes("day")), dayTiles);
+    if (S.homeMode==="MTD") host.replaceChildren(kpis, sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
+    else host.replaceChildren(el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles);
   }
   function renderQA(recv){
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
