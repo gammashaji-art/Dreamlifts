@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797119178">
-<meta name="dl-version" content="1.21.0">
-<script>window.DL_VERSION="1.21.0";window.DL_BUILT="13 Dec 2026, 03:46";</script>
+<meta name="dl-build" content="1797121689">
+<meta name="dl-version" content="1.22.0">
+<script>window.DL_VERSION="1.22.0";window.DL_BUILT="13 Dec 2026, 04:28";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1198,6 +1198,11 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mod-ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--hdr);color:var(--hl);display:grid;place-items:center}
 .mod-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border-radius:16px;padding:10px 12px;margin-bottom:8px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05)}
 .mod-row .mod-ic{width:38px;height:38px;border-radius:12px}.mod-row .t{flex:1;display:flex;flex-direction:column;min-width:0}.mod-row b{font-size:14px;color:var(--fg)}.mod-row small{font-size:11.5px;color:var(--muted);margin-top:1px}.mod-row i{display:grid;color:var(--muted)}.mod-row.hot small{color:var(--accent-strong);font-weight:600}
+.fin-mb{display:flex;align-items:center;justify-content:space-between;background:var(--surface,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:6px 10px}.fin-mb b{font-size:14px}.fin-mb button{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 12px;color:var(--accent-strong)}.fin-mb button:disabled{opacity:.3;cursor:default}
+.fin-acc{display:block;text-align:left;width:100%;box-sizing:border-box;padding:14px;font:inherit;color:inherit}.fin-acc .h,.fin-acc .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}.fin-acc .r input{width:46%;text-align:right;font:inherit;padding:8px 10px;border:1px solid var(--line,#d6dae1);border-radius:10px;background:transparent;color:inherit}.fin-acc .sub{font-size:12px;color:var(--muted);margin-top:4px}
+button.oh-pill{border:1.5px solid transparent;cursor:pointer;font-family:inherit}button.oh-pill.av{background:transparent;border-color:var(--line,#d6dae1);color:var(--muted)}button.oh-pill.wk{border-color:var(--good)}
+.fin-pill{font-size:11px;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--accent-soft);color:var(--accent-strong)}.fin-pill.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.fin-pill.no{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.fin-pill.nv{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
+.fc-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:6px;padding:7px 0;font-size:12.5px;border-bottom:1px solid var(--line,#eef0f3)}.fc-row:last-child{border:0}.fc-row.h{font-weight:700;color:var(--muted);font-size:11px}.fc-row span:not(:first-child),.fc-row b{text-align:right}.fc-row .neg{color:var(--bad)}
 .salesbox{display:grid;gap:14px}.oh-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.oh-g3 .oh-k{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}
 .sl-cta{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:var(--hl);color:var(--hdr);font-weight:800;border-radius:16px;padding:13px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)}.sl-cta:active{transform:scale(.98)}
 #v-fleet [data-sec],#v-operators [data-sec]{display:none!important}
@@ -2046,7 +2051,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         {ic:"cust", t:"Clients", sub:"Companies, Contacts, Follow-Ups", go:go("customers")},
         {ic:"jobs", t:"Jobs", sub:`${monthStats(S.month).jobs.length} This Month`, go:go("jobs")},
         {ic:"enq", t:"New Enquiry", sub:`${enqMonth().length} Logged This Month`, go:()=>{ goView("dashboard"); setTimeout(()=>openEnq(),300); }}]},
-      {k:"fin", ic:"fin", t:"Finance", sub:"Costs, Collect, Reports", items:[
+      {k:"fin", ic:"fin", t:"Finance", sub:"Cash, Payables, Budget, Forecast", items:[
         {ic:"cost", t:"Costs", sub:"Expenses, Categories, Expense Types", go:go("expenses")},
         {ic:"coll", t:"Collect", sub: recv.length ? `${aed(owed)} Due` : "All Paid", go:unpaid, hot:recv.length>0},
         {ic:"inv", t:"Invoices", sub: unsent ? `${unsent} To Send` : "All Sent", go:unpaid, hot:unsent>0},
@@ -2076,6 +2081,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (S.dept && !dept) S.dept = null;
     const hb = $("#hdrBack"); if (hb) hb.hidden = false;
     if (dept && dept.k==="sales"){ renderSalesPage(box); return; }
+    if (dept && dept.k==="fin"){ renderFinPage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2088,7 +2094,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -2160,6 +2166,374 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         row("pulse","Reports","Tiers, Retention, Lost Demand", ()=>{ S.salesSub = "reports"; render(); window.scrollTo(0,0); })),
       el("button",{type:"button",class:"sl-cta writer",onclick:()=>openEnq()}, "+ New Enquiry")));
   }
+  // ---------- Finance module (owner): accounts, transfers, reconciliation, payables, budget, forecast, assets ----------
+  const ACCTS = [["bank","Business Bank"],["hand","Cash In Hand"]];
+  const acctName = k => (ACCTS.find(a=>a[0]===k)||ACCTS[0])[1];
+  const defAcct = () => (S.cashSetup && (S.cashSetup.defAcct==="hand"||S.cashSetup.defAcct==="bank")) ? S.cashSetup.defAcct : "bank";
+  const lastDayOf = m => `${m}-${pad(daysIn(m))}`;
+  const addDaysISO = (iso, n) => { const [y,m,d] = iso.split("-").map(Number), t = new Date(y, m-1, d+n); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+  function acctBalances(upto){      // fils per account, up to and including a date. Paid jobs and expenses count in the default account unless an entry names one.
+    const su = cashSetup(); if (!su.ok) return null;
+    const lim = upto || "9999-12-31", def = defAcct();
+    const bankOpen = (S.cashSetup && S.cashSetup.bankOpenFils!=null) ? (S.cashSetup.bankOpenFils|0) : su.open;
+    const b = {bank:bankOpen, hand:su.open-bankOpen};
+    for (const x of cashEvents()){ if (x.dir===0 || x.date>lim) continue; const a = (x.kind==="man" && x.c && (x.c.account==="hand"||x.c.account==="bank")) ? x.c.account : def; b[a] += x.dir*x.f; }
+    for (const t of (S.xfers||[])){ if (t.voided || !t.date || t.date<su.openDate || t.date>lim) continue; const f = t.amountFils|0; if (b[t.from]!=null && b[t.to]!=null){ b[t.from] -= f; b[t.to] += f; } }
+    return b;
+  }
+  const closedMonths = () => { const s = new Set(); for (const r of (S.recon||[])) if (r.kind==="close" && !r.voided && r.month) s.add(r.month); return s; };
+  const isClosed = iso => !!iso && closedMonths().has(String(iso).slice(0,7));
+  const reconFor = (month, acct) => (S.recon||[]).filter(r=>r.kind==="verify" && !r.voided && r.month===month && r.account===acct).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0] || null;
+  const voidDoc = (coll, id, reason) => S.db.collection(coll).doc(id).update({voided:true, voidReason:reason, voidedAt:new Date().toISOString(), voidedBy:myEmail()});
+  function askReason(title, msg, go){
+    const r = el("input",{placeholder:"Reason (Required)"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:msg}), field("Reason", r), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Confirm",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!r.value.trim()){ err.textContent = "Give a reason."; return; } try { await go(r.value.trim()); close(); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(title, form);
+  }
+  // --- small building blocks shared by the Finance pages
+  const ohSec = t => el("div",{class:"oh-sec",text:t});
+  const ohRow = (ic, t, sub, on, cnt, tone) => el(on?"button":"div",{type:on?"button":null,class:"oh-row",onclick:on||null}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), sub?el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"}):null),
+    cnt!=null ? el("b",{class:"oh-cnt"+(tone&&cnt?" "+tone:""),text:String(cnt)}) : null, on?hChev():null);
+  const ohTile = (ic, l, v, on) => el(on?"button":"div",{type:on?"button":null,class:"oh-k",onclick:on||null}, hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v})));
+  const ohHero = (l, v, sub, pct) => el("div",{class:"oh-hero"}, hIc("bars",24,"lite"), el("span",{class:"oh-ht"}, el("small",{text:l}), el("b",{text:v}), sub?el("small",{text:sub}):null), pct!=null?el("span",{class:"oh-pc",text:`${Math.round(pct)}%`}):null,
+    pct!=null ? el("span",{class:"oh-bar"}, el("i",{style:`width:${Math.max(0,Math.min(100,pct))}%`})) : null);
+  const ohBar = (l, right, pct, over) => el("div",{class:"oh-gl"}, el("div",{class:"gh"}, el("span",{text:l}), el("b",{text:right})), el("span",{class:"oh-bar dark"+(over?" over":"")}, el("i",{style:`width:${Math.max(0,Math.min(100,pct||0))}%`})));
+  const ohNote = t => el("p",{class:"note",style:"margin:0 4px",text:t});
+  const finMonth = () => S.finMonth || thisMonth();
+  const monthBar = maxAhead => { const m = finMonth(), lim = shiftMonth(thisMonth(), maxAhead||0);
+    return el("div",{class:"fin-mb"}, el("button",{type:"button","aria-label":"Previous Month",onclick:()=>{ S.finMonth = shiftMonth(m,-1); render(); }, text:"‹"}), el("b",{text:monthName(m)}), el("button",{type:"button","aria-label":"Next Month",disabled:m>=lim,onclick:()=>{ S.finMonth = shiftMonth(m,1); render(); }, text:"›"})); };
+
+  // --- transfers
+  function openTransfer(){
+    const su = cashSetup(); if (!su.ok){ openCashSetup(); return; }
+    const st = {from:"bank"}, other = () => st.from==="bank" ? "hand" : "bank";
+    const amt = el("input",{type:"number",inputmode:"decimal",min:"0",step:"0.01",placeholder:"AED"});
+    const date = el("input",{type:"date",value:todayISO(),min:su.openDate,max:todayISO()});
+    const ref = el("input",{placeholder:"Slip or voucher number (optional)"});
+    const prev = el("div",{class:"oh-card",style:"padding:6px 14px"}), toBox = el("div",{class:"sub"}), err = el("div",{class:"err",role:"alert"});
+    const line = (a,b,cls) => el("div",{class:"w1r"+(cls?" "+cls:""),style:"display:flex;justify-content:space-between;padding:6px 0"}, el("span",{text:a}), el("b",{text:b}));
+    const paint = () => { const f = toFils(amt.value), bal = acctBalances() || {bank:0,hand:0};
+      toBox.textContent = `To: ${acctName(other())}. ${acctName(st.from)} holds ${fmtFils(bal[st.from])}.`;
+      prev.replaceChildren(line(acctName(st.from), "−"+fmtFils(f)), line(acctName(other()), "+"+fmtFils(f)), line("Company Cash Impact", fmtFils(0), "tot")); };
+    amt.addEventListener("input", paint);
+    const fromBox = el("div",{class:"field-like"}, el("span",{class:"label",text:"From Account"}), w1Chips(ACCTS.map(a=>a[1]), acctName(st.from), v=>{ st.from = (ACCTS.find(a=>a[1]===v)||ACCTS[0])[0]; paint(); }));
+    const form = el("form",{style:"display:grid;gap:12px"},
+      el("p",{class:"note",style:"margin:0",text:"Moving money between your own accounts is never income or expense. Total cash stays the same."}),
+      fromBox, toBox, el("div",{class:"grid2"}, field("Amount (AED)", amt), field("Transfer Date", date)), field("Reference", ref), prev, err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Confirm Transfer",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault(); const f = toFils(amt.value), bal = acctBalances();
+      if (!(f>0)){ err.textContent = "Enter an amount above zero."; return; }
+      if (!date.value || date.value < su.openDate){ err.textContent = `The date cannot be before tracking started (${fmtDate(su.openDate)}).`; return; }
+      if (date.value > todayISO()){ err.textContent = "The date cannot be in the future."; return; }
+      if (isClosed(date.value)){ err.textContent = `${monthName(date.value.slice(0,7))} is closed. Pick a date in an open month.`; return; }
+      if (f > bal[st.from]){ err.textContent = `${acctName(st.from)} only holds ${fmtFils(bal[st.from])}.`; return; }
+      try { await put("cashTransfers", null, {date:date.value, from:st.from, to:other(), amountFils:f, ref:ref.value.trim(), voided:false}); close(); toast("Transfer Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); }
+    });
+    paint(); const close = sheet("Account Transfer", form);
+  }
+  function openTransferDetail(t){
+    const box = el("div",{style:"display:grid;gap:10px"},
+      el("div",{class:"oh-card",style:"padding:6px 14px"}, ...[["Date",fmtDate(t.date)],["From",acctName(t.from)],["To",acctName(t.to)],["Amount",fmtFils(t.amountFils|0)],["Reference",t.ref||"–"],["Status",t.voided?`Voided · ${t.voidReason||""}`:"Posted"]].map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13px"}, el("span",{text:a}), el("b",{text:b})))));
+    addCreated(box, t);
+    if (!t.voided && S.canWrite) box.append(el("button",{type:"button",class:"btn danger",text:"Void Transfer",onclick:()=>{ if (isClosed(t.date)){ toast("That month is closed."); return; } close(); askReason("Void Transfer","The transfer stays on record as voided. Both accounts go back as if it never happened.", r=>voidDoc("cashTransfers", t.id, r)); }}));
+    const close = sheet("Transfer", box);
+  }
+  function openAcctSettings(){
+    const su = cashSetup(); if (!su.ok){ openCashSetup(); return; }
+    const bankOpen = (S.cashSetup && S.cashSetup.bankOpenFils!=null) ? S.cashSetup.bankOpenFils : su.open, st = {def:defAcct()};
+    const bank = el("input",{type:"number",inputmode:"decimal",step:"0.01",value:String(bankOpen/100),placeholder:"AED"});
+    const buf = el("input",{type:"number",inputmode:"decimal",step:"100",value:String(((S.cashSetup && S.cashSetup.minBufferFils!=null) ? S.cashSetup.minBufferFils : 500000)/100),placeholder:"AED"});
+    const err = el("div",{class:"err",role:"alert"}), hand = el("div",{class:"sub"});
+    const paint = () => { hand.textContent = `Cash In Hand opening: ${fmtFils(su.open - toFils(bank.value))} (opening cash ${fmtFils(su.open)} minus the bank share).`; }; bank.addEventListener("input", paint); paint();
+    const form = el("form",{style:"display:grid;gap:12px"},
+      el("p",{class:"note",style:"margin:0",text:"Split your opening cash between the two accounts. Paid jobs and logged expenses count in the account chosen below unless a new entry names another account."}),
+      field("Opening Cash In Business Bank (AED)", bank), hand,
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Default Account"}), w1Chips(ACCTS.map(a=>a[1]), acctName(st.def), v=>{ st.def = (ACCTS.find(a=>a[1]===v)||ACCTS[0])[0]; })),
+      field("Minimum Cash Buffer For The Forecast (AED)", buf), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); const b = toFils(bank.value);
+      if (b<0 || b>su.open){ err.textContent = `The bank share must be between zero and ${fmtFils(su.open)}.`; return; }
+      try { await put("cashSetup","main",Object.assign({}, S.cashSetup||{}, {bankOpenFils:b, defAcct:st.def, minBufferFils:Math.max(0,toFils(buf.value)), updatedAt:new Date().toISOString(), updatedBy:myEmail()})); close(); toast("Accounts Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Account Settings", form);
+  }
+
+  // --- payables
+  const payPaid = p => (S.payPay||[]).filter(x=>x.payableId===p.id && !x.voided).reduce((a,x)=>a+(x.amountFils|0),0);
+  const payBal = p => Math.max(0, (p.amountFils|0) - payPaid(p));
+  const liveBills = () => (S.pays||[]).filter(p=>!p.voided);
+  const openBills = () => liveBills().filter(p=>payBal(p)>0);
+  function openBillForm(){
+    const f = {sup:el("input",{placeholder:"Who is owed"}), ref:el("input",{placeholder:"Bill number (optional)"}), bd:el("input",{type:"date",value:todayISO()}), dd:el("input",{type:"date",value:addDaysISO(todayISO(),30)}), amt:el("input",{type:"number",inputmode:"decimal",min:"0",step:"0.01",placeholder:"AED"}), note:el("input",{placeholder:"Optional"})};
+    const st = {inExp:"Yes"}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"},
+      field("Supplier", f.sup), el("div",{class:"grid2"}, field("Bill Number", f.ref), field("Amount (AED)", f.amt)), el("div",{class:"grid2"}, field("Bill Date", f.bd), field("Due Date", f.dd)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Already Logged In Expenses?"}), w1Chips(["Yes","No"], st.inExp, v=>{ st.inExp = v; })),
+      el("p",{class:"note",style:"margin:0",text:"Yes: the cost is already in your profit and cash, so paying this bill will not reduce cash again. No: paying it reduces cash and the cost is not in your profit. Do not also log it in Expenses, or cash drops twice."}),
+      field("Note", f.note), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Bill",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); const a = toFils(f.amt.value);
+      if (!f.sup.value.trim()){ err.textContent = "Enter the supplier."; return; } if (!(a>0)){ err.textContent = "Enter an amount above zero."; return; } if (!f.dd.value){ err.textContent = "Enter the due date."; return; }
+      try { await put("payables", null, {supplier:f.sup.value.trim(), ref:f.ref.value.trim(), billDate:f.bd.value||todayISO(), dueDate:f.dd.value, amountFils:a, inExpenses:st.inExp==="Yes", note:f.note.value.trim(), voided:false}); close(); toast("Bill Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Add Bill", form);
+  }
+  function openBill(p){
+    const bal = payBal(p), pays = (S.payPay||[]).filter(x=>x.payableId===p.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const box = el("div",{style:"display:grid;gap:12px"},
+      el("div",{class:"oh-card",style:"padding:6px 14px"}, ...[["Supplier",p.supplier],["Bill",p.ref||"–"],["Bill Date",fmtDate(p.billDate)],["Due",fmtDate(p.dueDate)],["Amount",fmtFils(p.amountFils|0)],["Paid",fmtFils(payPaid(p))],["Balance",fmtFils(bal)],["In Expenses Already",p.inExpenses?"Yes":"No"]].map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:5px 0;font-size:13px"}, el("span",{text:a}), el("b",{text:b})))));
+    if (pays.length) box.append(el("div",{class:"oh-card"}, ...pays.map(x=>el("div",{class:"oh-row",style:x.voided?"opacity:.5":""}, el("span",{class:"t",text:`${fmtDate(x.date)} · ${acctName(x.account)}${x.voided?" · Voided":""}`}), el("b",{text:fmtFils(x.amountFils|0)})))));
+    if (bal>0 && S.canWrite){
+      const amt = el("input",{type:"number",inputmode:"decimal",min:"0",step:"0.01",value:String(bal/100)}), date = el("input",{type:"date",value:todayISO(),max:todayISO()}), ref = el("input",{placeholder:"Transfer or receipt number (optional)"});
+      const st = {acct:defAcct()}, err = el("div",{class:"err",role:"alert"}), after = el("div",{class:"sub"});
+      const paint = () => { const a = toFils(amt.value); after.textContent = `Balance before ${fmtFils(bal)}. After ${fmtFils(Math.max(0,bal-a))}.${p.inExpenses?" Cash is not reduced again (already in Expenses).":" Cash goes down by this payment."}`; }; amt.addEventListener("input", paint); paint();
+      const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"grid2"}, field("Pay Now (AED)", amt), field("Date Paid", date)),
+        el("div",{class:"field-like"}, el("span",{class:"label",text:"Paid From"}), w1Chips(ACCTS.map(a=>a[1]), acctName(st.acct), v=>{ st.acct = (ACCTS.find(a=>a[1]===v)||ACCTS[0])[0]; })), field("Reference", ref), after, err,
+        el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Post Payment"})));
+      form.addEventListener("submit", async ev => { ev.preventDefault(); const a = toFils(amt.value);
+        if (!(a>0)){ err.textContent = "Enter an amount above zero."; return; } if (a>bal){ err.textContent = `That is more than the balance (${fmtFils(bal)}).`; return; }
+        if (!date.value || date.value>todayISO()){ err.textContent = "Pick a date that is not in the future."; return; }
+        if (!p.inExpenses && isClosed(date.value)){ err.textContent = `${monthName(date.value.slice(0,7))} is closed. Pick a date in an open month.`; return; }
+        const su = cashSetup(); if (!p.inExpenses && su.ok && date.value < su.openDate){ err.textContent = "That date is before cash tracking started."; return; }
+        try {
+          await put("payPayments", null, {payableId:p.id, date:date.value, amountFils:a, account:st.acct, ref:ref.value.trim(), voided:false});
+          if (!p.inExpenses && su.ok) await put("cashLog", null, {type:"out", date:date.value, amountFils:a, category:"Supplier Payment", bucket:"operating", note:`${p.supplier}${p.ref?" · "+p.ref:""}`, account:st.acct, payableId:p.id});
+          close(); toast("Payment Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+      box.append(form);
+    }
+    if (!pays.length && !p.voided && S.canWrite) box.append(el("button",{type:"button",class:"btn danger",text:"Void Bill",onclick:()=>{ close(); askReason("Void Bill","The bill stays on record as voided and drops out of what you owe.", r=>voidDoc("payables", p.id, r)); }}));
+    const close = sheet(`Bill · ${p.supplier}`, box);
+  }
+
+  // --- budget
+  const budgetFor = m => (S.budgets||[]).filter(b=>b.month===m).sort((a,b)=>(b.version|0)-(a.version|0))[0] || null;
+  function actualByGroup(m){ const g = {fixed:0,oper:0,admin:0}; for (const e of monthStats(m).exps) g[catGroup(e.category||"Other")] += num(e.amount); return g; }
+  function openBudgetForm(m){
+    const cur = budgetFor(m), prev = cur || (S.budgets||[]).filter(b=>b.month<m).sort((a,b)=>String(b.month).localeCompare(String(a.month))||(b.version|0)-(a.version|0))[0];
+    const mk = k => el("input",{type:"number",inputmode:"decimal",min:"0",step:"100",value:prev?String((prev[k]|0)/100):"",placeholder:"AED"});
+    const f = {fixed:mk("fixedFils"), oper:mk("operFils"), admin:mk("adminFils")}, why = el("input",{placeholder: cur ? "Why is it changing? (Required)" : "Optional"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text: cur ? `This saves version ${(cur.version|0)+1}. Version ${cur.version|0} stays on record.` : `First budget for ${monthName(m)}.`}),
+      field("Fixed Costs (AED)", f.fixed), field("Operational Costs (AED)", f.oper), field("Admin And Other (AED)", f.admin), field("Reason", why), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:cur?"Save Revision":"Save Budget",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      if (cur && !why.value.trim()){ err.textContent = "Say why the budget is changing."; return; }
+      try { await put("budgets", null, {month:m, version:(cur?(cur.version|0):0)+1, fixedFils:toFils(f.fixed.value), operFils:toFils(f.oper.value), adminFils:toFils(f.admin.value), reason:why.value.trim()}); close(); toast("Budget Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`Budget · ${monthName(m)}`, form);
+  }
+  function openBudgetHistory(m){
+    const vs = (S.budgets||[]).filter(b=>b.month===m).sort((a,b)=>(b.version|0)-(a.version|0));
+    sheet("Budget Versions", el("div",{class:"oh-card"}, ...(vs.length ? vs.map(b=>el("div",{class:"oh-row",style:"display:block"}, el("b",{text:`Version ${b.version|0} · ${fmtFils((b.fixedFils|0)+(b.operFils|0)+(b.adminFils|0))}`}), el("small",{style:"display:block;color:var(--muted);font-weight:500",text:`Fixed ${fmtFils(b.fixedFils|0)} · Operational ${fmtFils(b.operFils|0)} · Admin ${fmtFils(b.adminFils|0)}${b.reason?" · "+b.reason:""}`}))) : [el("div",{class:"oh-empty",text:"No Budget Saved For This Month"})])));
+  }
+
+  // --- 13-week forecast
+  function fcModel(mode){
+    const su = cashSetup(); if (!su.ok) return null;
+    const today = todayISO(), W = 13, weekOf = iso => Math.max(0, Math.floor(daysBetween(today, iso)/7));
+    const paid = S.jobs.filter(j=>j.paid && j.paidDate && j.date), dd = j => Math.max(0, Math.min(120, daysBetween(j.date, j.paidDate)));
+    const gAvg = paid.length ? paid.reduce((a,j)=>a+dd(j),0)/paid.length : 30, byC = new Map();
+    for (const j of paid){ const k = ciKey(j.customer); if (!k) continue; const o = byC.get(k) || [0,0]; o[0] += dd(j); o[1]++; byC.set(k,o); }
+    const avgFor = n => { const o = byC.get(ciKey(n)); return o && o[1]>=2 ? o[0]/o[1] : gAvg; };
+    const rin = Array(W).fill(0), rnew = Array(W).fill(0), pout = Array(W).fill(0), run = Array(W).fill(0);
+    for (const r of receivables()){ const w = weekOf(addDaysISO(r.j.date, Math.round(avgFor(r.j.customer)))); if (w<W) rin[w] += r.amt; }
+    const since = addDaysISO(today,-84), ev = cashEvents();
+    const wkNew = ev.filter(x=>x.kind==="job" && x.date>=since).reduce((a,x)=>a+x.f,0)/100/12;
+    const wkRun = ev.filter(x=>x.dir<0 && x.date>=since && x.cat!=="Supplier Payment" && (x.kind==="exp" || (x.kind==="man" && x.bucket==="operating"))).reduce((a,x)=>a+x.f,0)/100/12;
+    const startNew = Math.max(1, Math.ceil(gAvg/7)); for (let w=startNew; w<W; w++) rnew[w] = wkNew;
+    for (const p of openBills()){ if (p.inExpenses) continue; const w = weekOf(p.dueDate); if (w<W) pout[w] += payBal(p)/100; }
+    for (let w=0; w<W; w++) run[w] = wkRun;
+    let cash = cashAt(ev, su, "9999-12-31").cash/100; const start = cash, rows = [], buf = ((S.cashSetup && S.cashSetup.minBufferFils!=null) ? S.cashSetup.minBufferFils : 500000)/100;
+    for (let w=0; w<W; w++){ const inn = rin[w] + (mode==="usual" ? rnew[w] : 0), out = pout[w] + run[w]; cash += inn - out; rows.push({w, from:addDaysISO(today,w*7), inn, out, close:cash, below:cash<buf}); }
+    return {rows, start, buf, gAvg, wkNew, wkRun};
+  }
+
+  // --- assets and investment
+  const assetOf = mid => (S.assets||[]).find(a=>a.id===mid || a.machineId===mid) || null;
+  function assetCalc(a){
+    const cost = (a.costFils|0)/100, res = (a.residualFils|0)/100, life = Math.max(1, Number(a.lifeYears)||1);
+    const nowM = thisMonth(), buyM = String(a.buyDate||"").slice(0,7); if (!buyM) return null;
+    let months = Math.max(0, monthDiff(buyM, nowM)); if (Number(todayISO().slice(8)) < Number(String(a.buyDate).slice(8))) months = Math.max(0, months-1);
+    const perMonth = Math.max(0, cost-res)/(life*12), acc = Math.min(Math.max(0,cost-res), perMonth*months);
+    return {cost, res, life, perMonth, acc, book:cost-acc, months};
+  }
+  function openAsset(m){
+    const a = assetOf(m.id) || {};
+    const f = {cost:el("input",{type:"number",inputmode:"decimal",min:"0",step:"100",value:a.costFils!=null?String(a.costFils/100):"",placeholder:"AED"}), date:el("input",{type:"date",value:a.buyDate||"",max:todayISO()}), life:el("input",{type:"number",inputmode:"decimal",min:"1",step:"0.5",value:a.lifeYears!=null?String(a.lifeYears):"",placeholder:"Years"}), res:el("input",{type:"number",inputmode:"decimal",min:"0",step:"100",value:a.residualFils!=null?String(a.residualFils/100):"0",placeholder:"AED"})};
+    const err = el("div",{class:"err",role:"alert"}), out = el("div",{class:"sub"});
+    const paint = () => { const c = assetCalc({costFils:toFils(f.cost.value), buyDate:f.date.value, lifeYears:f.life.value, residualFils:toFils(f.res.value)}); out.textContent = c ? `Depreciation ${aed(c.perMonth)} a month · Book value now ${aed(c.book)}` : ""; };
+    for (const k of Object.keys(f)) f[k].addEventListener("input", paint); paint();
+    const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:"Straight-line depreciation: (cost − residual value) spread over the useful life. For information only; it does not change your Net Profit."}),
+      el("div",{class:"grid2"}, field("Purchase Cost (AED)", f.cost), field("Purchase Date", f.date)), el("div",{class:"grid2"}, field("Useful Life (Years)", f.life), field("Residual Value (AED)", f.res)), out, err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      if (!(toFils(f.cost.value)>0)){ err.textContent = "Enter the purchase cost."; return; } if (!f.date.value){ err.textContent = "Enter the purchase date."; return; } if (!(Number(f.life.value)>0)){ err.textContent = "Enter the useful life in years."; return; }
+      if (toFils(f.res.value) > toFils(f.cost.value)){ err.textContent = "Residual value cannot be more than the cost."; return; }
+      try { await put("assets", m.id, {machineId:m.id, costFils:toFils(f.cost.value), buyDate:f.date.value, lifeYears:Number(f.life.value), residualFils:toFils(f.res.value), method:"straight-line", updatedAt:new Date().toISOString(), updatedBy:myEmail()}); close(); toast("Asset Saved"); }
+      catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`${mLabel(m)} · Asset Details`, form);
+  }
+  function investRows(){
+    const out = [];
+    for (const m of machines()){ const a = assetOf(m.id); if (!a || !a.buyDate) continue; const cost = (a.costFils|0)/100; let rec = 0, n = 0;
+      for (let mo = String(a.buyDate).slice(0,7); mo <= thisMonth(); mo = shiftMonth(mo,1)){ const p = monthStats(mo).per.find(x=>x.mc.id===m.id); if (p){ rec += p.rev - p.direct; } n++; }
+      const avg = n ? rec/n : 0; out.push({m, cost, rec, n, avg, left: Math.max(0,cost-rec), months: avg>0 ? Math.max(0,(cost-rec)/avg) : null, pct: cost ? rec/cost*100 : 0}); }
+    return out;
+  }
+
+  // --- Finance pages
+  const FIN_SUBS = {};
+  function renderFinPage(box){
+    const sub = S.finSub || "", fn = FIN_SUBS[sub] || FIN_SUBS[""];
+    box.replaceChildren(el("div",{class:"salesbox"}, ...fn()));
+  }
+  const finHead = (kick, t, s) => el("div",{class:"mod-hero"}, el("small",{text:kick}), el("b",{text:t}), el("span",{text:s}));
+  const finVia = fn => () => { S.modFrom = "fin"; fn(); };
+  const finRep = k => () => { S.finMonth = null; S.finFromRep = true; S.finSub = k; render(); window.scrollTo(0,0); };
+  const finGo = k => () => { S.finMonth = null; S.finFromRep = false; S.finSub = k; render(); window.scrollTo(0,0); };
+  const finDash = k => finVia(()=>openDashAt(()=>document.querySelector(`[data-acc="${k}"]`), true));
+  function finQuick(){
+    const box = el("div",{class:"oh-card"}); let close;
+    const it = (ic,t,sub,fn) => el("button",{type:"button",class:"oh-row",onclick:()=>{ close(); fn(); }}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), hChev());
+    box.append(it("cash","Money In","Customer payment or other receipt",()=>openCashEntry("in")), it("coin","Money Out","Salaries paid, loans, withdrawals",()=>openCashEntry("out")),
+      it("doc","Log Expense","A cost that counts in profit",()=>openExp()), it("doc","Add Bill","Supplier bill with a due date",()=>openBillForm()),
+      it("play","Account Transfer","Bank to cash, or cash to bank",()=>openTransfer()), it("shield","Move To Reserve","Ring-fence cash",()=>openCashEntry("toReserve")),
+      it("task","Reconcile","Match with statement or cash count",()=>{ S.finSub = "recon"; render(); }),
+      it("jobs","Unpaid Jobs","Collect and invoice",()=>{ S.jobFilter = "unpaid"; goView("jobs"); }));
+    close = sheet("Quick Action", box);
+  }
+  FIN_SUBS[""] = () => {
+    const ms = monthStats(S.month), recv = receivables(), owed = recv.reduce((a,r)=>a+r.amt,0), over = recv.filter(r=>r.age>rules().overdue2).reduce((a,r)=>a+r.amt,0);
+    const su = cashSetup(), bal = su.ok ? cashAt(cashEvents(), su, "9999-12-31") : null, bills = openBills(), due = bills.reduce((a,p)=>a+payBal(p),0);
+    const margin = ms.rev ? Math.round(ms.np/ms.rev*1000)/10 : 0;
+    let health = "–"; try { const paidEx = ms.jobs.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j),0); const sc = ownScores(ms, recv, ms.rev, ms.np, targetFor(S.month), paidEx); if (sc.fin!=null) health = `${sc.fin} / 100`; } catch(_){}
+    return [ohHero(`Net Profit · ${monthName(S.month)}`, aed(ms.np), `Revenue ${aed(ms.rev)} · Margin ${margin}%`, null),
+      el("div",{class:"oh-g"}, ohTile("cash","Cash And Bank", bal?aed(bal.cash/100):"Set Up", finGo("cash")), ohTile("doc","Payables Due", aed(due/100), finGo("pay")), ohTile("doc","Receivables", aed(owed), finVia(()=>{ S.jobFilter="unpaid"; goView("jobs"); })), ohTile("warn","Overdue", aed(over), finVia(()=>{ S.jobFilter="unpaid"; goView("jobs"); }))),
+      ohSec("Finance Tools"),
+      el("div",{class:"oh-card"},
+        ohRow("cash","Cash And Bank","Accounts, Transfers, Reconciliation", finGo("cash")),
+        ohRow("doc","Receivables And Invoices","Collection Queue", finVia(()=>{ S.jobFilter="unpaid"; goView("jobs"); }), recv.length, "warn"),
+        ohRow("doc","Payables","Supplier Bills And Due Dates", finGo("pay"), bills.length, "warn"),
+        ohRow("coin","Expenses","Costs And Categories", finVia(()=>goView("expenses"))),
+        ohRow("pulse","Financial Health", health, ()=>finHealthSheet()),
+        ohRow("bars","Reports","P&L, Planner, Budget, Forecast, Assets", finGo("reports"))),
+      el("button",{type:"button",class:"sl-cta writer",onclick:finQuick}, "+ Quick Action")];
+  };
+  function finHealthSheet(){
+    const ms = monthStats(S.month), recv = receivables(), tgt = targetFor(S.month), paidEx = ms.jobs.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j),0);
+    const sc = ownScores(ms, recv, ms.rev, ms.np, tgt, paidEx), su = cashSetup(), lines = [];
+    lines.push(sc.fin==null ? "No revenue yet in this period, so there is no score." : `Score ${sc.fin} out of 100 for ${monthName(S.month)}.`);
+    if (ms.rev>0){ const owed = recv.reduce((a,r)=>a+r.amt,0), bad = recv.filter(r=>r.age>rules().overdue2).reduce((a,r)=>a+r.amt,0);
+      lines.push(`Profit against target (40 points): ${aed(ms.np)} of ${aed(tgt)}.`, `Collections paid (30 points): ${Math.round(Math.min(1,paidEx/ms.rev)*100)}% of this period's revenue is paid.`, `Nothing badly overdue (20 points): ${aed(bad)} is more than ${rules().overdue2} days late out of ${aed(owed)} owed.`,
+        su.ok ? `Reserve against target (10 points): ${fmtFils(cashAt(cashEvents(), su, "9999-12-31").res)} of ${fmtFils(su.target)}.` : "Reserve (10 points): not counted until Cash tracking is set up."); }
+    lines.push("It is a signal, not an official rating. Unpaid obligations and cash gaps always need their own review.");
+    sheet("Financial Health", el("div",{class:"dinfo"}, ...lines.map(l=>el("p",{text:l}))));
+  }
+  FIN_SUBS.cash = () => {
+    const su = cashSetup(); if (!su.ok) return [finHead("Finance","Cash And Bank","Accounts And Balances"), el("div",{class:"oh-card"}, w1Empty("Start Tracking Your Cash","Enter the money the business holds on the day you start. Then your accounts, transfers and reconciliation work.", el("div",{style:"margin-top:10px"}, el("button",{type:"button",class:"btn primary",text:"Set Up Cash Tracking",disabled:!S.canWrite,onclick:()=>openCashSetup()}))))];
+    const now = cashAt(cashEvents(), su, "9999-12-31"), b = acctBalances(), m = thisMonth();
+    const stat = a => { const r = reconFor(m, a); return !r ? ["Not Verified","nv"] : (r.diffFils|0)===0 ? ["Matched","ok"] : ["Unmatched","no"]; };
+    const accCard = a => { const [t,c] = stat(a); return el("button",{type:"button",class:"oh-card fin-acc",onclick:finGo("recon")}, el("div",{class:"h"}, el("b",{text:acctName(a)}), el("span",{class:"fin-pill "+c,text:t})), el("div",{class:"r"}, el("span",{text:"App Balance"}), el("b",{text:fmtFils(b[a])}))); };
+    const xf = (S.xfers||[]).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.createdAt||"").localeCompare(String(x.createdAt||""))).slice(0,6);
+    return [ohHero("Total Cash And Bank", fmtFils(now.cash), `Reserve ${fmtFils(now.res)} Set Aside · Unrestricted ${fmtFils(now.cash-now.res)}`, null), accCard("bank"), accCard("hand"),
+      el("div",{class:"oh-card"},
+        ohRow("play","Account Transfer","Move Money Between Accounts", ()=>openTransfer()),
+        ohRow("task","Reconciliation","Match With Statement And Cash Count", finGo("recon")),
+        ohRow("coin","Money In And Out","Your Cash Entries And Reserve", finDash("cash")),
+        ohRow("bars","Cash Flow","This Month, In And Out", finDash("cash")),
+        ohRow("pulse","Account Settings","Opening Split, Default Account, Buffer", ()=>openAcctSettings())),
+      ...(xf.length ? [ohSec("Recent Transfers"), el("div",{class:"oh-card"}, ...xf.map(t=>el("button",{type:"button",class:"oh-row",style:t.voided?"opacity:.55":"",onclick:()=>openTransferDetail(t)}, hIc("play",18,"sm"), el("span",{class:"t"}, el("b",{text:`${acctName(t.from)} → ${acctName(t.to)}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(t.date)}${t.ref?" · "+t.ref:""}${t.voided?" · Voided":""}`})), el("b",{text:fmtFils(t.amountFils|0)}), hChev())))] : []),
+      ohNote("Reserve is part of your cash, not extra. Transfers never change total cash.")];
+  };
+  FIN_SUBS.recon = () => {
+    const su = cashSetup(); if (!su.ok) return [finHead("Finance","Reconciliation","Match Your Records"), el("div",{class:"oh-card"}, w1Empty("Set Up Cash Tracking First","Reconciliation compares your app balance with the bank statement and the cash you count."))];
+    const m = finMonth(), asOf = m===thisMonth() ? todayISO() : lastDayOf(m), bals = acctBalances(asOf), closed = closedMonths().has(m), out = [finHead("Finance","Reconciliation",`Balances As Of ${fmtDate(asOf)}`), monthBar(0)];
+    const states = {};
+    for (const [a,name] of ACCTS){
+      const rec = reconFor(m,a), book = bals[a];
+      const inp = el("input",{type:"number",inputmode:"decimal",step:"0.01",value:rec?String((rec.verifiedFils|0)/100):"",placeholder:"AED",disabled:closed||!S.canWrite});
+      const diff = el("b"), pill = el("span",{class:"fin-pill"}), note = el("div",{class:"sub"});
+      const paint = () => { if (inp.value===""){ diff.textContent = "–"; pill.className = "fin-pill nv"; pill.textContent = "Not Verified"; note.textContent = ""; states[a] = null; return; }
+        const d = toFils(inp.value) - book; diff.textContent = (d<0?"−":d>0?"+":"")+fmtFils(Math.abs(d)); diff.style.color = d? "var(--bad)":""; pill.className = "fin-pill "+(d===0?"ok":"no"); pill.textContent = d===0 ? "Matched" : "Unmatched";
+        note.textContent = d===0 ? "" : "Find the missing entry, or post a correction with a reason. The app never forces a match."; states[a] = {d}; };
+      inp.addEventListener("input", paint);
+      const save = el("button",{type:"button",class:"btn small primary",text:"Save Verification",disabled:closed||!S.canWrite,onclick:async()=>{
+        if (inp.value===""){ toast("Enter the verified balance first."); return; }
+        const v = toFils(inp.value); try { await put("cashRecon", null, {kind:"verify", account:a, month:m, asOf, bookFils:book, verifiedFils:v, diffFils:v-book, voided:false}); toast("Verification Saved"); } catch(ex){ toast(writeErr(ex)); } }});
+      const fix = el("button",{type:"button",class:"btn small",text:"Post Correction",disabled:closed||!S.canWrite,onclick:()=>{ const d = toFils(inp.value) - book; if (!d){ toast("Nothing to correct."); return; }
+        askReason("Post Correction", `This adds a ${d>0?"money in":"money out"} entry of ${fmtFils(Math.abs(d))} to ${name}, dated ${fmtDate(asOf)}, so the app matches what you verified.`, async r => {
+          if (isClosed(asOf)) throw {code:"closed"};
+          await put("cashLog", null, {type:d>0?"in":"out", date:asOf, amountFils:Math.abs(d), category:"Reconciliation Difference", bucket:"operating", note:r, account:a});
+          await put("cashRecon", null, {kind:"verify", account:a, month:m, asOf, bookFils:book+d, verifiedFils:book+d, diffFils:0, note:"After correction: "+r, voided:false}); toast("Correction Posted"); }); }});
+      out.push(el("div",{class:"oh-card fin-acc"}, el("div",{class:"h"}, el("b",{text:name}), pill), el("div",{class:"r"}, el("span",{text:"App Balance"}), el("b",{text:fmtFils(book)})),
+        el("label",{class:"r"}, el("span",{text:a==="hand"?"Cash Counted":"Bank Statement Balance"}), inp), el("div",{class:"r"}, el("span",{text:"Difference"}), diff), note, el("div",{class:"actions",style:"display:flex;gap:8px;margin-top:8px"}, save, fix)));
+      paint();
+    }
+    const okAll = ACCTS.every(([a])=>{ const r = reconFor(m,a); return r && (r.diffFils|0)===0; }), canClose = okAll && m < thisMonth() && !closed;
+    const cl = (S.recon||[]).find(r=>r.kind==="close" && !r.voided && r.month===m);
+    out.push(el("div",{class:"oh-card fin-acc"}, el("div",{class:"h"}, el("b",{text:"Month-End Close"}), el("span",{class:"fin-pill "+(closed?"ok":"nv"),text:closed?"Closed":"Open"})),
+      el("div",{class:"sub",text: closed ? "New cash entries and transfers dated in this month are blocked." : m>=thisMonth() ? "A month can be closed after it ends, once both accounts match." : okAll ? "Both accounts match. You can close the month." : "Verify both accounts and match them to close."}),
+      closed ? (S.canWrite ? el("button",{type:"button",class:"btn small",style:"margin-top:8px",text:"Reopen Month",onclick:()=>askReason("Reopen Month","Cash entries and transfers can be added to this month again. The reopening is recorded.", r=>voidDoc("cashRecon", cl.id, r))}) : null)
+             : el("button",{type:"button",class:"btn small primary",style:"margin-top:8px",text:`Close ${monthName(m)} (Owner Approval)`,disabled:!canClose||!S.canWrite,onclick:()=>{ const ok = el("div",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:`Closing ${monthName(m)} blocks new cash entries and transfers dated in it. You can reopen it later with a reason.`}), el("button",{type:"button",class:"btn primary",text:"Approve And Close",onclick:async()=>{ try { await put("cashRecon", null, {kind:"close", month:m, bankFils:bals.bank, handFils:bals.hand, voided:false}); c2(); toast("Month Closed"); } catch(ex){ toast(writeErr(ex)); } }})); const c2 = sheet("Close Month", ok); }})));
+    out.push(ohNote("Balances come from your records. If the app and the statement differ, find the cause or post a correction with a reason. Nothing is forced to zero."));
+    return out;
+  };
+  FIN_SUBS.pay = () => {
+    const bills = liveBills(), open = openBills(), today = todayISO(), f = S.payF || "open", tot = open.reduce((a,p)=>a+payBal(p),0);
+    const d7 = open.filter(p=>daysBetween(today,p.dueDate)<=7).reduce((a,p)=>a+payBal(p),0), d30 = open.filter(p=>daysBetween(today,p.dueDate)<=30).reduce((a,p)=>a+payBal(p),0);
+    const list = bills.filter(p => f==="paid" ? payBal(p)===0 : f==="overdue" ? payBal(p)>0 && p.dueDate<today : payBal(p)>0).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
+    const chip = (k,t) => el("button",{type:"button",class:"oh-pill "+(f===k?"wk":"av"),text:t,onclick:()=>{ S.payF = k; render(); }});
+    return [ohHero("Approved And Unpaid", fmtFils(tot), `Due In 7 Days ${fmtFils(d7)} · In 30 Days ${fmtFils(d30)}`, null), el("div",{style:"display:flex;gap:8px"}, chip("open","Open"), chip("overdue","Overdue"), chip("paid","Paid")),
+      el("div",{class:"oh-card"}, ...(list.length ? list.map(p=>{ const od = payBal(p)>0 && p.dueDate<today; return el("button",{type:"button",class:"oh-row",onclick:()=>openBill(p)}, hIc("doc",18,"sm"), el("span",{class:"t"}, el("b",{text:p.supplier}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${p.ref?p.ref+" · ":""}Due ${fmtDate(p.dueDate)}${od?" · Overdue":""}`})), el("b",{text:fmtFils(payBal(p)||p.amountFils|0)}), hChev()); }) : [el("div",{class:"oh-empty",text: f==="paid"?"No Paid Bills Yet":"No Bills Here"})])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openBillForm()}, "+ Add Bill"), ohNote("Paying a bill never counts the cost twice in profit.")];
+  };
+  FIN_SUBS.budget = () => {
+    const m = finMonth(), b = budgetFor(m), act = actualByGroup(m), actT = act.fixed+act.oper+act.admin, out = [finHead("Finance","Budget",b?`Version ${b.version|0}`:"No Budget Yet"), monthBar(2)];
+    if (!b){ out.push(el("div",{class:"oh-card"}, w1Empty("No Budget For This Month","Set a budget for Fixed, Operational and Admin costs and compare it with actual."))); }
+    else { const tot = (b.fixedFils|0)+(b.operFils|0)+(b.adminFils|0), over = actT*100 - tot;
+      out.push(ohHero("Total Budget", fmtFils(tot), `Actual ${fmtAed(actT)} · ${over>0?fmtFils(over)+" Over":over<0?fmtFils(-over)+" Under":"On Budget"}`, tot? actT*100/tot*100 : null));
+      out.push(el("div",{class:"oh-card"}, ...[["Fixed","fixedFils","fixed"],["Operational","operFils","oper"],["Admin And Other","adminFils","admin"]].map(([l,k,g])=>{ const bv = (b[k]|0)/100, av = act[g]; return ohBar(l, `${aed(av)} / ${aed(bv)}`, bv? av/bv*100 : (av?100:0), av>bv); })));
+      out.push(el("div",{class:"oh-card"}, ohRow("doc","Revision History","Original And Revised Versions", ()=>openBudgetHistory(m)))); }
+    out.push(el("button",{type:"button",class:"sl-cta writer",onclick:()=>openBudgetForm(m)}, b?"Revise Budget":"Set Budget"), ohNote("Actual cost is what is recorded in Costs for the month, in the same groups you use there."));
+    return out;
+  };
+  const fmtAed = v => aed(v);
+  FIN_SUBS.fcast = () => {
+    const su = cashSetup(); if (!su.ok) return [finHead("Finance","Cash Forecast","Next 13 Weeks"), el("div",{class:"oh-card"}, w1Empty("Set Up Cash Tracking First","The forecast starts from the cash you hold today."))];
+    const mode = S.fcMode || "usual", M = fcModel(mode), low = M.rows.find(r=>r.below), minR = M.rows.reduce((a,r)=>r.close<a.close?r:a, M.rows[0]);
+    const chip = (k,t) => el("button",{type:"button",class:"oh-pill "+(mode===k?"wk":"av"),text:t,onclick:()=>{ S.fcMode = k; render(); }});
+    return [ohHero("Cash Today", aed(M.start), `Lowest Week: Week ${minR.w+1} · ${aed(minR.close)}`, null), el("div",{style:"display:flex;gap:8px"}, chip("known","Known Receipts Only"), chip("usual","With Usual New Work")),
+      el("div",{class:"oh-card",style:"padding:8px 12px"}, el("div",{class:"fc-row h"}, el("span",{text:"Week"}), el("span",{text:"In"}), el("span",{text:"Out"}), el("span",{text:"Closing"})),
+        ...M.rows.map(r=>el("div",{class:"fc-row"}, el("span",{text:`${r.w+1} · ${fmtShort(r.from)}`}), el("span",{text:Math.round(r.inn).toLocaleString("en-US")}), el("span",{text:Math.round(r.out).toLocaleString("en-US")}), el("b",{class:r.below?"neg":"",text:Math.round(r.close).toLocaleString("en-US")})))),
+      low ? el("div",{class:"oh-card fin-acc"}, el("div",{class:"h"}, el("b",{text:"Cash Shortage Alert"}), el("span",{class:"fin-pill no",text:`Week ${low.w+1}`})), el("div",{class:"sub",text:`Projected cash falls below your ${aed(M.buf)} minimum buffer. Review spending before committing more.`})) : el("div",{class:"oh-card fin-acc"}, el("div",{class:"h"}, el("b",{text:"Above Your Buffer"}), el("span",{class:"fin-pill ok",text:"13 Weeks"})), el("div",{class:"sub",text:`Projected cash stays above ${aed(M.buf)}.`})),
+      ohNote(`Known receipts: unpaid jobs placed by each customer's usual days to pay (${Math.round(M.gAvg)} days on average). Usual new work: about ${aed(M.wkNew)} a week from recent history, starting once new jobs would be paid. Payments: bills not yet in Expenses on their due dates, plus about ${aed(M.wkRun)} a week of usual running costs. An estimate, not a promise. Change the buffer in Cash And Bank, Account Settings.`)];
+  };
+  FIN_SUBS.assets = () => {
+    const ms = machines(); let cost = 0, book = 0, dep = 0;
+    const rows = ms.map(m => { const a = assetOf(m.id), c = a && a.buyDate ? assetCalc(a) : null; if (c){ cost += c.cost; book += c.book; dep += c.acc; }
+      return ohRow("fork", mLabel(m), c ? `Cost ${aed(c.cost)} · Book ${aed(c.book)}` : "Details Needed", ()=>openAsset(m)); });
+    return [ohHero("Book Value Of Fleet", cost?aed(book):"–", cost ? `Cost ${aed(cost)} · Depreciation ${aed(dep)}` : "Add each forklift's cost to start", null), el("div",{class:"oh-card"}, ...rows),
+      ohNote("Nothing is estimated. Enter the cost, purchase date, life and residual value from your own records. Depreciation is for information and does not change Net Profit.")];
+  };
+  FIN_SUBS.invest = () => {
+    const rows = investRows(), cost = rows.reduce((a,r)=>a+r.cost,0), rec = rows.reduce((a,r)=>a+r.rec,0), su = cashSetup();
+    if (!rows.length) return [finHead("Finance","Investment","Return On Each Forklift"), el("div",{class:"oh-card"}, w1Empty("Add Forklift Costs First","Open Fixed Assets and enter each forklift's purchase cost and date.", el("div",{style:"margin-top:10px"}, el("button",{type:"button",class:"btn primary",text:"Open Fixed Assets",onclick:finGo("assets")}))))];
+    return [ohHero("Capital Recovered", aed(rec), `Of ${aed(cost)} Invested`, cost? rec/cost*100 : null),
+      el("div",{class:"oh-card"}, ...rows.map(r=>ohBar(mLabel(r.m), `${aed(r.rec)} / ${aed(r.cost)}`, r.pct, false))),
+      el("div",{class:"oh-card"},
+        ohRow("cal","Payback Estimate","At each forklift's average monthly contribution", ()=>sheet("Payback Estimate", el("div",{class:"dinfo"}, ...rows.map(r=>el("p",{text: r.months==null ? `${mLabel(r.m)}: no payback yet. Contribution has not been positive.` : `${mLabel(r.m)}: about ${Math.ceil(r.months)} more months at ${aed(r.avg)} a month (${r.n} months of history).`}), ), el("p",{text:"A scenario from past results, not a guarantee."})))),
+        ohRow("tgt","Expansion Readiness","Reserve, Utilization, Profit", ()=>{ const ms = monthStats(thisMonth()), act = ms.per.filter(p=>p.mc.active!==false), ut = act.length ? Math.round(act.reduce((a,p)=>a+p.util,0)/act.length*100) : 0, rs = su.ok ? cashAt(cashEvents(), su, "9999-12-31").res : null;
+          sheet("Expansion Readiness", el("div",{class:"dinfo"}, el("p",{text:`Reserve: ${rs==null?"cash tracking not set up":fmtFils(rs)+" of "+fmtFils(su.target)+" goal"}.`}), el("p",{text:`Fleet utilization this month: ${ut}%.`}), el("p",{text:`Net profit this month: ${aed(ms.np)}.`}), el("p",{text:"These are signals to review with your own policy. This screen never approves a purchase."}))); })),
+      ohNote("Contribution = revenue minus the costs logged against that forklift since purchase. Shared costs are not split, so figures are provisional. Resale value is not included.")];
+  };
+  FIN_SUBS.reports = () => [finHead("Finance","Reports","Control, Profitability, Planning"),
+    el("div",{class:"oh-card"},
+      ohRow("coin","Profit And Loss","Revenue, Costs, Net Profit", finDash("pl")), ohRow("tgt","Profit Target Planner","Required Revenue And Daily Pace", finDash("plan")),
+      ohRow("bars","Cash Flow","In, Out And Reserve", finDash("cash")), ohRow("doc","Costs By Category","Fixed, Operational, Admin", finVia(()=>goView("expenses"))),
+      ohRow("tgt","Budget","Budget Against Actual", finRep("budget")), ohRow("pulse","13-Week Cash Forecast","Weekly Cash Outlook", finRep("fcast")),
+      ohRow("fork","Fixed Assets","Forklift Cost And Depreciation", finRep("assets")), ohRow("bars","Investment","Capital Recovery And Payback", finRep("invest")),
+      ohRow("pulse","Financial Health","Score And What Drives It", ()=>finHealthSheet()))];
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
   const HIC = {
     bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
@@ -2184,7 +2558,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       const owed = recv.reduce((a,r)=>a+r.amt,0), bad = recv.filter(r=>r.age>rules().overdue2).reduce((a,r)=>a+r.amt,0);
       pts += (owed>0 ? 1 - Math.min(1, bad/owed) : 1) * 20; max += 20;
       const su = cashSetup(); if (su.ok && su.target>0){ const rs = cashAt(cashEvents(), su, "9999-12-31").res; pts += Math.max(0, Math.min(1, rs/su.target)) * 10; max += 10; }
-      out.fin = Math.round(pts/max*100);
+      out.fin = Math.round(pts/max*100); out.pts = pts; out.max = max;
     }
     // Relationship Health: average of the customer scores in Customer Intelligence
     try { const names = new Set(); for (const c of S.customers) if ((c.name||"").trim()) names.add(c.name.trim()); for (const j of S.jobs) if ((j.customer||"").trim()) names.add(j.customer.trim());
@@ -2781,7 +3155,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       if (!f.date.value){ err.textContent = "Choose the start date."; return; }
       if (f.open.value===""){ err.textContent = "Enter the opening cash, even if it is zero."; return; }
       if (num(f.resOpen.value) > num(f.open.value)){ err.textContent = "The reserve cannot be more than the opening cash."; return; }
-      try { await put("cashSetup","main",{openDate:f.date.value, openFils:toFils(f.open.value), reserveOpenFils:toFils(f.resOpen.value), reserveTargetFils:toFils(f.target.value), reserveBy:f.by.value||"2027-12", updatedAt:new Date().toISOString(), updatedBy:myEmail()}); close(); toast("Cash Tracking Saved"); }
+      try { await put("cashSetup","main",Object.assign({}, S.cashSetup||{}, {openDate:f.date.value, openFils:toFils(f.open.value), reserveOpenFils:toFils(f.resOpen.value), reserveTargetFils:toFils(f.target.value), reserveBy:f.by.value||"2027-12", updatedAt:new Date().toISOString(), updatedBy:myEmail()})); close(); toast("Cash Tracking Saved"); }
       catch(ex){ err.textContent = writeErr(ex); }
     });
     const close = sheet(isNew?"Set Up Cash Tracking":"Cash Settings", form);
@@ -2790,7 +3164,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const su = cashSetup(); if (!su.ok){ openCashSetup(); return; }
     const isRes = type==="toReserve" || type==="fromReserve";
     const cats = type==="in" ? CASH_IN : type==="out" ? CASH_OUT : [];
-    const st = {cat: cats[0] ? cats[0][0] : ""};
+    const st = {cat: cats[0] ? cats[0][0] : "", acct: defAcct()};
     const title = {in:"Money In", out:"Money Out", toReserve:"Move To Reserve", fromReserve:"Take From Reserve"}[type];
     const date = el("input",{type:"date",value:todayISO(),min:su.openDate,max:todayISO()});
     const amt = el("input",{type:"number",inputmode:"decimal",min:"0",step:"0.01",placeholder:"AED"});
@@ -2799,11 +3173,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const hints = {"Salaries Paid":"Salaries are already counted in profit. Record the cash paid here. Do not also log it as an expense.","Loan Principal":"Principal reduces cash but is not a cost. Only the interest is a cost to the business.","Owner Withdrawal":"Money you took out. It is not an expense.","Owner Contribution":"Your own money put into the business. It is not income.","Customer Deposit (Refundable)":"A deposit is held for the customer. It is not earned revenue."};
     const catBox = cats.length ? el("div",{class:"field-like"}, el("span",{class:"label",text:"What Was It?"}), w1Chips(cats.map(c=>c[0]), st.cat, v=>{ st.cat=v; hint.textContent = hints[v]||""; })) : null;
     hint.textContent = hints[st.cat]||"";
+    const acctBox = isRes ? null : el("div",{class:"field-like"}, el("span",{class:"label",text:"Account"}), w1Chips(ACCTS.map(a=>a[1]), acctName(st.acct), v=>{ st.acct = (ACCTS.find(a=>a[1]===v)||ACCTS[0])[0]; }));
     const err = el("div",{class:"err",role:"alert"});
     const res = cashAt(cashEvents(), su, "9999-12-31");
     const form = el("form",{style:"display:grid;gap:12px"},
       isRes ? el("p",{class:"note",style:"margin:0",text: type==="toReserve" ? "Moving cash to the reserve does not change profit or total cash. It only ring-fences money." : `Reserve balance now ${fmtFils(res.res)}. A withdrawal needs a reason and does not change profit.`}) : null,
-      el("div",{class:"grid2"}, field("Date", date), field("Amount (AED)", amt)), catBox, catBox?hint:null, field("Note", note), err,
+      el("div",{class:"grid2"}, field("Date", date), field("Amount (AED)", amt)), catBox, catBox?hint:null, acctBox, field("Note", note), err,
       el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Entry",disabled:!S.canWrite})));
     form.addEventListener("submit", async ev => {
       ev.preventDefault();
@@ -2811,10 +3186,11 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       if (!(f>0)){ err.textContent = "Enter an amount above zero."; return; }
       if (!date.value || date.value < su.openDate){ err.textContent = `The date cannot be before tracking started (${fmtDate(su.openDate)}).`; return; }
       if (date.value > todayISO()){ err.textContent = "The date cannot be in the future."; return; }
+      if (isClosed(date.value)){ err.textContent = `${monthName(date.value.slice(0,7))} is closed. Pick a date in an open month.`; return; }
       if (type==="fromReserve"){ if (!note.value.trim()){ err.textContent = "Say why the reserve is being used."; return; } if (f > res.res){ err.textContent = `The reserve only holds ${fmtFils(res.res)}.`; return; } }
       if (type==="toReserve"){ const a = cashAt(cashEvents(), su, "9999-12-31"); if (f > a.cash - a.res){ err.textContent = "That is more than the available cash."; return; } }
       const bucket = cats.find(c=>c[0]===st.cat)?.[1] || "operating";
-      try { await put("cashLog", null, {type, date:date.value, amountFils:f, category: isRes ? (type==="toReserve"?"To Reserve":"From Reserve") : st.cat, bucket: isRes?"financing":bucket, note:note.value.trim()}); close(); toast("Entry Saved"); }
+      try { await put("cashLog", null, {type, date:date.value, amountFils:f, category: isRes ? (type==="toReserve"?"To Reserve":"From Reserve") : st.cat, bucket: isRes?"financing":bucket, note:note.value.trim(), ...(isRes?{}:{account:st.acct})}); close(); toast("Entry Saved"); }
       catch(ex){ err.textContent = writeErr(ex); }
     });
     const close = sheet(title, form);
@@ -6183,7 +6559,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -7769,10 +8145,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.salesSub){ S.salesSub = null; render(); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="fin" && S.finSub){ S.finSub = S.finSub==="recon" ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
@@ -8262,6 +8638,12 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("cashLog").onSnapshot(s=>{ S.cash=toList(s); render(); }, soft);
       db.doc("cashSetup/main").onSnapshot(s=>{ S.cashSetup = s.exists ? s.data() : null; render(); }, soft);
       db.collection("enquiries").onSnapshot(s=>{ S.enquiries=toList(s); render(); }, soft);
+      db.collection("cashTransfers").onSnapshot(s=>{ S.xfers=toList(s); render(); }, soft);
+      db.collection("cashRecon").onSnapshot(s=>{ S.recon=toList(s); render(); }, soft);
+      db.collection("payables").onSnapshot(s=>{ S.pays=toList(s); render(); }, soft);
+      db.collection("payPayments").onSnapshot(s=>{ S.payPay=toList(s); render(); }, soft);
+      db.collection("budgets").onSnapshot(s=>{ S.budgets=toList(s); render(); }, soft);
+      db.collection("assets").onSnapshot(s=>{ S.assets=toList(s); render(); }, soft);
     }
     if (role==="owner" && CI_ON) db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
     if (role==="owner" && CI_ON) db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
