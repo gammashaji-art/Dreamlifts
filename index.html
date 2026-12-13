@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797185960">
-<meta name="dl-version" content="1.30.5">
-<script>window.DL_VERSION="1.30.5";window.DL_BUILT="13 Dec 2026, 22:19";</script>
+<meta name="dl-build" content="1797187274">
+<meta name="dl-version" content="1.30.6">
+<script>window.DL_VERSION="1.30.6";window.DL_BUILT="13 Dec 2026, 22:41";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -413,7 +413,7 @@ body[data-role="owner"] .gone-owner{display:none}
 .dlist.past .dl-h:not(.g) span:nth-child(2),.dlist.past .dl-h:not(.g) span:nth-child(3),.dlist.past .dl-h.g .grp:nth-child(2),.dlist.past .dl-r>span:nth-child(2),.dlist.past .dl-r>span:nth-child(3){display:none}
 .dlist.past .dl-h.g .grp:nth-child(3){grid-column:2/4}
 .dl-r .n{flex:1;min-width:0;font-weight:600}.dl-r .c{font-size:12px;color:var(--muted)}.dl-r .v{min-width:64px;text-align:right;font-weight:700}
-.dl-r.miss .n,.dl-r.miss .c{color:var(--bad)}.dl-r.tot{border-bottom:0;background:var(--accent-soft);margin:6px -8px 0;padding:10px 8px;border-radius:10px}.dl-r.tot .v{font-size:16px}
+.dl-r.miss .n,.dl-r.miss .c{color:var(--bad)}.dl-r .wi{display:inline-flex;flex:none;color:var(--bad);margin-left:2px}.dl-r.tot{border-bottom:0;background:var(--accent-soft);margin:6px -8px 0;padding:10px 8px;border-radius:10px}.dl-r.tot .v{font-size:16px}
 .hero .tri{display:flex;gap:10px;margin-top:10px}.hero .tri>div{flex:1;min-width:0;white-space:nowrap;font-size:12px;color:var(--hdr-muted)}.hero .tri b{display:block;margin-top:2px;color:var(--hdr-fg);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hero .side{display:flex;gap:18px;font-size:13px;color:var(--hdr-muted)}
 .hero .side b{display:block;color:var(--hdr-fg);font-size:16px;font-variant-numeric:tabular-nums}
@@ -5093,6 +5093,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   }
   const lateHour = () => new Date().getHours() >= 18;
   // Today's logging strip + day summary button (owner and supervisor Home)
+  const warnIc = () => { const w = el("span",{class:"wi",title:"No job logged today","aria-label":"No job logged today"}); w.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'; return w; };
   function dayBoardNodes(mode){   // mode: "day" (today only), "month" (month total only) or "both" (supervisor Home)
     mode = mode || "both";
     const td = todayISO(), ops = expectedOps(), isNow = S.month===thisMonth(), showDay = isNow && mode!=="month", cls = mode==="both" ? (isNow?"":" past") : (mode==="day" && isNow ? " dayonly" : " past");
@@ -5108,13 +5109,11 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const tgtLine = names2.map(n=>[n, opTargetFor(n, S.month)]).filter(x=>x[1]).map(([n,t])=>`${n} ${Math.round(monthRevOf(n)/t*100)}% Of ${aed(t)}`).join(" · ");
     return [
       el("div",{class:"dh"}, el("b",{text:"Leader Board"}), !showDay ? el("span",{}) : btn),
-      !showDay ? el("span",{}) :
-      el("div",{class:"sub",style:miss.length&&late?"color:var(--bad);font-weight:600":null,text: !ops.length ? "No Operators Yet" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `${ops.length-miss.length} of ${ops.length} operators logged today · ranked by ${monthName(S.month,true)} revenue`}),
       el("div",{class:"dlist"+cls},
         el("div",{class:"dl-h g"}, el("span",{}), el("span",{class:"grp",text:"Today"}), el("span",{class:"grp",text:"Total"})),
         el("div",{class:"dl-h"}, el("span",{text:"Operator"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"})),
         ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
-          return el("div",{class:`dl-r ${c?"ok":(late&&showDay)?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&((mode==="day"&&isNow)?revOf(n):monthRevOf(n))>0?i+1:0}`,text:String(i+1)}), n), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})})); }),
+          return el("div",{class:`dl-r ${c?"ok":showDay?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&((mode==="day"&&isNow)?revOf(n):monthRevOf(n))>0?i+1:0}`,text:String(i+1)}), n, (showDay && !c) ? warnIc() : null), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})})); }),
         el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Total"}), el("span",{class:"num",text:String(S.jobs.filter(j=>j.date===td).length)}), el("span",{class:"num",text:aed(todayRev,{bare:1})}), el("span",{class:"num",text:String(S.jobs.filter(j=>(j.date||"").startsWith(S.month)).length)}), el("span",{class:"num",text:aed(monthRev,{bare:1})}))),
       el("div",{class:"sub",style:"margin-top:8px",text: cls===" dayonly" ? `Today · ${fmtDate(td)}` : `Total = ${monthName(S.month)}`}),
       ...(tgtLine && cls!==" dayonly" ? [el("div",{class:"sub",text:`Operator Targets: ${tgtLine}`})] : [])];
