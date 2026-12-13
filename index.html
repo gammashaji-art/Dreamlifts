@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797187274">
-<meta name="dl-version" content="1.30.6">
-<script>window.DL_VERSION="1.30.6";window.DL_BUILT="13 Dec 2026, 22:41";</script>
+<meta name="dl-build" content="1797188592">
+<meta name="dl-version" content="1.30.7">
+<script>window.DL_VERSION="1.30.7";window.DL_BUILT="13 Dec 2026, 23:03";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1098,6 +1098,13 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .kpi.click .s::after{content:" ›";font-weight:700}
 .dayrow{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:10px}
 .dayrow.bleed{margin-inline:-16px;border-radius:26px;padding-inline:30px}
+/* compact so Leader Board + the four tiles fit one phone screen */
+.dayrow.bleed{padding-block:10px 8px;gap:2px}.dayrow.bleed .dlist{margin-top:0}.dayrow.bleed .dl-h,.dayrow.bleed .dl-r{padding-block:5px}.dayrow.bleed .dl-h.g{padding-block:0 0}
+.dayrow.bleed .dl-r.tot{padding:6px 8px;margin-top:4px}.dayrow.bleed .sub{margin-top:2px!important}.dayrow.bleed .dh .btn{padding-block:5px}
+.dayrow.bleed .rk{width:18px;height:18px;font-size:11px}
+#v-dashboard.ownhome #ownHome>.oh-g.d4 .oh-k{min-height:66px!important;padding:8px 12px!important;gap:8px!important}.oh-g.d4 .oh-ic{width:36px!important;height:36px!important}.oh-g.d4 .oh-kt small{font-size:10.5px}
+@media (max-width:899px){body[data-view="dashboard"]:has(#v-dashboard.ownhome) header.top{padding-bottom:12px}}
+#v-dashboard.ownhome #ownHome{gap:10px;padding-top:10px}
 .oh-g.d4{grid-auto-rows:1fr}.oh-g.d4 .oh-k{min-height:84px;padding:10px 12px;gap:9px}.oh-g.d4 .oh-ic{width:40px;height:40px}.oh-g.d4 .oh-kt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oh-g.d4 .oh-kt b{font-size:17px}
 .dayrow .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .dayrow .dh b{font-size:15px}
@@ -5115,7 +5122,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
           return el("div",{class:`dl-r ${c?"ok":showDay?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&((mode==="day"&&isNow)?revOf(n):monthRevOf(n))>0?i+1:0}`,text:String(i+1)}), n, (showDay && !c) ? warnIc() : null), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})})); }),
         el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Total"}), el("span",{class:"num",text:String(S.jobs.filter(j=>j.date===td).length)}), el("span",{class:"num",text:aed(todayRev,{bare:1})}), el("span",{class:"num",text:String(S.jobs.filter(j=>(j.date||"").startsWith(S.month)).length)}), el("span",{class:"num",text:aed(monthRev,{bare:1})}))),
-      el("div",{class:"sub",style:"margin-top:8px",text: cls===" dayonly" ? `Today · ${fmtDate(td)}` : `Total = ${monthName(S.month)}`}),
+      ...(cls===" dayonly" ? [] : [el("div",{class:"sub",style:"margin-top:8px",text:`Total = ${monthName(S.month)}`})]),
       ...(tgtLine && cls!==" dayonly" ? [el("div",{class:"sub",text:`Operator Targets: ${tgtLine}`})] : [])];
   }
   function renderDayRow(){
