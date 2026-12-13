@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797125781">
-<meta name="dl-version" content="1.24.0">
-<script>window.DL_VERSION="1.24.0";window.DL_BUILT="13 Dec 2026, 05:36";</script>
+<meta name="dl-build" content="1797128521">
+<meta name="dl-version" content="1.25.0">
+<script>window.DL_VERSION="1.25.0";window.DL_BUILT="13 Dec 2026, 06:22";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1561,6 +1561,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         <h2>Jobs <span class="note" id="jobsCount"></span></h2>
         <div class="actions">
           <button class="btn" id="csvJobs">Export CSV</button>
+          <button class="btn writer" id="addInsp">Daily Inspection</button>
           <button class="btn primary writer" id="addJob">+ Log Job</button>
         </div>
       </div>
@@ -2107,6 +2108,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (dept && dept.k==="sales"){ renderSalesPage(box); return; }
     if (dept && dept.k==="fin"){ renderFinPage(box); return; }
     if (dept && dept.k==="ppl"){ renderPeoplePage(box); return; }
+    if (dept && dept.k==="ops"){ renderOpsPage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2119,7 +2121,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -2890,6 +2892,568 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"oh-card"}, ...(rows.length ? rows.map(r=>el("button",{type:"button",class:"oh-row",onclick:()=>openEmpPerf(r.o)}, hIc("user",18,"sm"), el("span",{class:"t"}, el("b",{text:empLabel(r.o)}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${r.mc?mLabel(r.mc):"No Fixed Forklift"} · ${r.js.length} Jobs`})), el("b",{text:aed(r.rev)}), hChev())) : [el("div",{class:"oh-empty",text:"No Working Employees"})])),
       ohNote((noOp ? `${noOp} job${noOp===1?" has":"s have"} no operator and ${noOp===1?"is":"are"} not counted above. ` : "") + "Revenue is a shared business result. Compare people on the same kind of forklift. Missing records are never treated as zero.")];
   };
+  // ---------- Operations module: fleet, jobs, dispatch, service, inspections, reports ----------
+  const nowISO = () => new Date().toISOString();
+  const hhmm = iso => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); };
+  const isoDay = iso => { if (!iso) return ""; const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+  const opsMonth = () => S.opsMonth || thisMonth();
+  const opsSub = k => () => { S.opsSub = k; S.opsMonth = null; render(); window.scrollTo(0,0); };
+  const OPS_SUBS = {};
+  const mById = id => machines().find(x=>x.id===id);
+  const mPending = m => m && m.fstatus==="pending";
+  const ownWOs = () => (S.orders||[]).filter(o=>o.type==="repair" && o.machineKind==="own");
+  const blockersOf = id => {
+    const out = [];
+    for (const o of ownWOs()) if (o.machineId===id && isOpen(o) && o.blocks===true) out.push({kind:"wo", o, t:`${o.no||"Work Order"} · ${o.failure||"Repair"}`});
+    for (const i of (S.inspections||[])) if (i.machineId===id && i.safety && !i.clearedAt) out.push({kind:"insp", i, t:`Inspection ${fmtDate(i.date)} · Safety Defect`});
+    return out;
+  };
+  const jobsToday = id => (S.jobs||[]).filter(j=>j.machineId===id && j.date===todayISO());
+  const machStatus = m => {
+    if (mPending(m)) return ["un","Pending"];
+    if (blockersOf(m.id).length) return ["no","Blocked"];
+    if (m.active===false) return ["un","Inactive"];
+    return jobsToday(m.id).length ? ["wa","Working Today"] : ["ok","Available"];
+  };
+  const pmDue = m => {            // preventive service due by date or meter, from the schedule saved on the machine
+    const p = m.pm; if (!p || (!num(p.everyDays) && !num(p.everyHours))) return null;
+    const lastD = p.lastDate || "", out = {m, due:false, text:""};
+    if (num(p.everyDays) && lastD){ const dd = addDaysISO(lastD, Math.round(num(p.everyDays))); const left = daysBetween(todayISO(), dd); out.date = dd; out.left = left; if (left <= 14){ out.due = true; out.text = left<0 ? `Overdue By ${-left} Days` : `Due ${fmtDate(dd)}`; } }
+    const cur = lastMeter(m);
+    if (num(p.everyHours) && cur && num(p.lastMeter)>=0 && p.lastMeter!=="" ){ const dueAt = num(p.lastMeter)+num(p.everyHours); out.meterLeft = dueAt - cur.value; if (out.meterLeft <= 50){ out.due = true; out.text = out.text || (out.meterLeft<0 ? `Overdue By ${Math.round(-out.meterLeft)} h` : `Due In ${Math.round(out.meterLeft)} h`); } }
+    return out;
+  };
+  const lastMeter = m => {        // latest verified reading: machine record or the newest inspection
+    const c = []; if (m.meter && num(m.meter.value)>0) c.push({value:num(m.meter.value), unit:m.meter.unit||"h", asOf:m.meter.asOf||""});
+    for (const i of (S.inspections||[])) if (i.machineId===m.id && num(i.meter)>0) c.push({value:num(i.meter), unit:(m.meter&&m.meter.unit)||"h", asOf:i.date});
+    c.sort((a,b)=>String(b.asOf).localeCompare(String(a.asOf))); return c[0]||null;
+  };
+  const canSign = () => ROLE()==="owner" || isSupR();
+  async function fleetEvent(machineId, kind, note){ try { await put("fleetEvents", null, {machineId, kind, date:todayISO(), at:nowISO(), by:myEmail(), note:note||""}); } catch(_){} }
+  const opsKick = t => finHead("Operations", t[0], t[1]);
+  const opsNote = ohNote;
+  const ptile = (ic,l,v,on) => ohTile(ic,l,String(v),on);
+
+  // --- Jobs: today / running / upcoming / history, with honest step status
+  const stepsOf = j => j.steps || {};
+  const jobState = j => {
+    const s = stepsOf(j);
+    if (s.completedAt) return ["ok","Closed"];
+    if (s.startedAt) return ["wa","Running"];
+    if (s.arrivedAt) return ["wa","Arrived"];
+    if (s.dispatchedAt) return ["wa","On The Way"];
+    if (s.assignedAt) return ["un","Assigned"];
+    if (j.date > todayISO()) return ["un","Planned"];
+    return ["un","Logged"];
+  };
+  const stepTimesKnown = j => { const s = stepsOf(j); return !!(s.startedAt && s.completedAt); };
+  function jobRow(j, onclick){
+    const st = jobState(j), mc = mById(j.machineId), s = stepsOf(j);
+    const when = s.startedAt ? hhmm(s.startedAt) : s.arrivedAt ? hhmm(s.arrivedAt) : "";
+    const sub = [mc ? `${mc.name} ${mc.capacity||""}`.trim() : mName(j.machineId), when || (stepTimesKnown(j)?"":"Times Unknown"), aed(jobAmount(j))].filter(Boolean).join(" · ");
+    return el("button",{type:"button",class:"oh-row",onclick}, hIc("task",18,"sm"), el("span",{class:"t"}, el("b",{text:`${j.invoiceNo ? j.invoiceNo+" · " : ""}${j.customer||"Customer"}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:sub})), stPill(st[0], st[1]), hChev());
+  }
+  OPS_SUBS.jobs = () => {
+    const tab = S.opsJobTab || "today", q = (S.opsQ||"").trim().toLowerCase(), t = todayISO();
+    let L = (S.jobs||[]).slice(), orders = (S.orders||[]).filter(o=>o.type==="hire" && ["cancelled","declined"].includes(o.status));
+    const run = j => { const s = stepsOf(j); return s.startedAt && !s.completedAt; };
+    const sel = tab==="today" ? L.filter(j=>j.date===t) : tab==="running" ? L.filter(run) : tab==="upcoming" ? L.filter(j=>j.date>t) : L.filter(j=>j.date<t && !run(j));
+    const match = j => !q || [j.customer, j.invoiceNo, j.operator, j.site, mName(j.machineId)].join(" ").toLowerCase().includes(q);
+    const list = sel.filter(match).sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0, 60);
+    const cnt = {today:L.filter(j=>j.date===t).length, running:L.filter(run).length, upcoming:L.filter(j=>j.date>t).length};
+    const chip = (k,tt,n) => el("button",{type:"button",class:"oh-pill "+(tab===k?"wk":"av"),text:n!=null?`${tt} ${n}`:tt,onclick:()=>{ S.opsJobTab = k; render(); }});
+    const qi = el("input",{type:"search",placeholder:"Search Company, Machine Or Job",value:S.opsQ||"",style:"width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit"});
+    qi.addEventListener("change", ()=>{ S.opsQ = qi.value; render(); });
+    const cancelled = tab==="history" ? orders.filter(o=>!q || (o.customer||"").toLowerCase().includes(q)).slice(0,10) : [];
+    return [opsKick(["Jobs","Today, Running, Upcoming, History"]), el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"}, chip("today","Today",cnt.today), chip("running","Running",cnt.running), chip("upcoming","Upcoming",cnt.upcoming), chip("history","History")), qi,
+      el("div",{class:"oh-card"}, ...(list.length||cancelled.length ? [...list.map(j=>jobRow(j, ()=>openJobSteps(j))), ...cancelled.map(o=>el("div",{class:"oh-row"}, hIc("task",18,"sm"), el("span",{class:"t"}, el("b",{text:`${o.no||"Booking"} · ${o.customer||""}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:o.status==="declined"?"Declined":"Cancelled"})), stPill("no", o.status==="declined"?"Declined":"Cancelled")))] : [el("div",{class:"oh-empty",text:"No Jobs Here"})])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openJob()}, "+ Log Job"),
+      opsNote("Jobs with no recorded steps show Logged and Times Unknown. Closed means completion was recorded. Completed does not mean paid.")];
+  };
+
+  // --- Job Steps: real times only, corrections keep the original
+  const STEP_KEYS = [["assignedAt","Assigned"],["dispatchedAt","Dispatched"],["arrivedAt","Arrived"],["startedAt","Started"],["completedAt","Completed"]];
+  function openJobSteps(j0){
+    let cur = (S.jobs||[]).find(x=>x.id===j0.id) || j0;
+    const fresh = () => { const f = (S.jobs||[]).find(x=>x.id===cur.id); if (f && (f.stepLog||[]).length >= (cur.stepLog||[]).length) cur = f; return cur; };
+    const box = el("div",{style:"display:grid;gap:12px"});
+    const paint = () => {
+      const jj = fresh(), st = stepsOf(jj), log = jj.stepLog||[];
+      const next = STEP_KEYS.find(([k])=>k!=="assignedAt" && !st[k]), canEdit = S.canWrite && (ROLE()==="owner" || isSupR() || (isOpR() && jj.operator===opName()));
+      const tl = el("div",{class:"oh-card tl",style:"padding:6px 14px"}, ...STEP_KEYS.map(([k,t])=>el("div",{style:"display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"},
+        el("b",{text:t}), el("span",{style:"display:flex;gap:8px;align-items:center"}, el("span",{text:st[k] ? `${hhmm(st[k])}${isoDay(st[k])!==jj.date?" · "+fmtDate(isoDay(st[k])):""}` : "Not Recorded",style:st[k]?"":"color:var(--muted)"}),
+          (st[k] && canEdit) ? el("button",{type:"button",class:"btn small",text:"Correct",onclick:()=>correctStep(jj,k,t,()=>setTimeout(()=>openJobSteps(jj),350))}) : null))));
+      const kids = [el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:`${jj.invoiceNo?jj.invoiceNo+" · ":""}${jj.customer}`}), el("small",{style:"display:block;color:var(--muted)",text:`${mName(jj.machineId)} · ${jj.operator||"No Operator"} · ${fmtDate(jj.date)}`})), tl];
+      if (next && canEdit){
+        const tm = el("input",{type:"time",value:hhmm(nowISO())}), err = el("div",{class:"err",role:"alert"});
+        const go = el("button",{type:"button",class:"btn primary",text:`Mark ${next[1]}`,onclick:async()=>{
+          const hh = tm.value; if (!hh){ err.textContent = "Enter the time."; return; }
+          const day = (next[0]==="assignedAt" || !jj.date) ? todayISO() : (jj.date > todayISO() ? todayISO() : jj.date);
+          const at = new Date(`${day}T${hh}:00`).toISOString();
+          if (new Date(at).getTime() > Date.now()+60000){ err.textContent = "That time is in the future."; return; }
+          const prev = STEP_KEYS.slice(0, STEP_KEYS.findIndex(([k])=>k===next[0])).map(([k])=>st[k]).filter(Boolean).pop();
+          if (prev && at < prev){ err.textContent = "This time is before the previous step."; return; }
+          try { const upd = {steps:Object.assign({}, st, {[next[0]]:at}), stepLog:log.concat([{k:next[0], at, rec:nowISO(), by:myEmail(), kind:"set"}])}; await S.db.collection("jobs").doc(jj.id).update(upd); cur = Object.assign({}, jj, upd); toast(`${next[1]} Recorded`); paint(); } catch(ex){ err.textContent = writeErr(ex); } }});
+        kids.push(el("div",{class:"oh-card",style:"padding:12px 14px;display:grid;gap:10px"}, field(`${next[1]} Time Today`, tm), err, go,
+          el("small",{style:"color:var(--muted)",text:"Use the real time. Steps can be skipped by leaving them Not Recorded, nothing is guessed."})));
+      }
+      if (ROLE()==="owner" || isSupR()) kids.push(el("button",{type:"button",class:"btn",text:"Open Job Details",onclick:()=>{ close(); openJob(jj); }}));
+      if (log.length) kids.push(el("div",{class:"oh-card",style:"padding:8px 14px"}, el("small",{style:"color:var(--muted);font-weight:700",text:"History"}), ...log.slice().reverse().slice(0,8).map(e=>el("div",{style:"font-size:12.5px;padding:3px 0"}, `${(STEP_KEYS.find(x=>x[0]===e.k)||[])[1]||e.k}: ${hhmm(e.at)} · recorded ${hhmm(e.rec)}${e.kind==="correct"?" · corrected from "+hhmm(e.from)+" · "+e.reason:""}`))));
+      box.replaceChildren(...kids);
+    };
+    paint(); const close = sheet("Job Steps", box);
+  }
+  function correctStep(j, k, label, after){
+    const st = stepsOf(j), log = j.stepLog||[], cur = st[k];
+    const tm = el("input",{type:"time",value:hhmm(cur)}), why = el("input",{placeholder:"Why is the time being corrected?"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field(`${label} Time`, tm), field("Reason *", why), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Correction"})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!why.value.trim()){ err.textContent = "A reason is needed."; return; } if (!tm.value){ err.textContent = "Enter the time."; return; }
+      const day = isoDay(cur) || j.date, at = new Date(`${day}T${tm.value}:00`).toISOString();
+      try { const upd = {steps:Object.assign({}, st, {[k]:at}), stepLog:log.concat([{k, at, from:cur, rec:nowISO(), by:myEmail(), kind:"correct", reason:why.value.trim()}])}; await S.db.collection("jobs").doc(j.id).update(upd); Object.assign(j, upd); close(); toast("Time Corrected"); after && after(); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`Correct ${label}`, form);
+  }
+
+  // --- Fleet directory and Fleet 360
+  const modeNow = m => { const L = (m.modes||[]).filter(x=>x.from<=todayISO()).sort((a,b)=>String(b.from).localeCompare(String(a.from))); return L[0] ? L[0].mode : ""; };
+  OPS_SUBS.fleet = () => {
+    const tab = S.opsFleetTab || "all", ms = machines();
+    const info = ms.map(m=>({m, st:machStatus(m)}));
+    const pass = ({m,st}) => tab==="all" || (tab==="working" && st[1]==="Working Today") || (tab==="available" && st[1]==="Available") || (tab==="service" && (st[1]==="Blocked" || ownWOs().some(o=>o.machineId===m.id && isOpen(o)))) || (tab==="pending" && st[1]==="Pending");
+    const chip = (k,t) => el("button",{type:"button",class:"oh-pill "+(tab===k?"wk":"av"),text:t,onclick:()=>{ S.opsFleetTab = k; render(); }});
+    const L = info.filter(pass);
+    return [opsKick(["Fleet", `${ms.length} Forklift${ms.length===1?"":"s"}`]), el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"}, chip("all","All"), chip("working","Working"), chip("available","Available"), chip("service","Service"), chip("pending","Pending")),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(({m,st})=>el("button",{type:"button",class:"oh-row",onclick:()=>{ S.opsMach = m.id; S.opsSub = "m360"; render(); window.scrollTo(0,0); }}, hIc("fork",18,"sm"), el("span",{class:"t"}, el("b",{text:`${m.name} ${m.capacity||""}`.trim()}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:[mCode(m), modeNow(m)].filter(Boolean).join(" · ")})), stPill(st[0], st[1]), hChev())) : [el("div",{class:"oh-empty",text:"No Machines Here"})])),
+      el("div",{class:"oh-card"}, ohRow("bars","Fleet Reports","Utilization, Availability, Reliability", opsSub("reports")), ohRow("shield","Costs And Edit","Recurring Costs, Documents", ()=>{ S.modFrom = "ops"; S.adminSec = "fleet"; goView("fleet"); })),
+      el("button",{type:"button",class:"sl-cta writer",disabled:ROLE()!=="owner",onclick:()=>openAddFleet()}, "+ Add Fleet"),
+      opsNote("Only a genuinely new physical machine is added here. Switching the Toyota from monthly rental to on-demand is a dated mode change on the same machine.")];
+  };
+  OPS_SUBS.m360 = () => {
+    const m = mById(S.opsMach); if (!m) return [opsKick(["Fleet","Machine"]), el("div",{class:"oh-card"}, w1Empty("Machine Not Found","Go back to Fleet."))];
+    const st = machStatus(m), mo = thisMonth(), X = monthStats(mo), per = X.per.find(p=>p.mc.id===m.id) || {rev:0, fixed:0, direct:0, jobs:0};
+    const nAct = machines().filter(x=>x.active!==false).length || 1, share = targetFor(mo)/nAct;
+    const bl = blockersOf(m.id), wos = ownWOs().filter(o=>o.machineId===m.id), li = (S.inspections||[]).filter(i=>i.machineId===m.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+    const mt = lastMeter(m), pm = pmDue(m), owner = ROLE()==="owner";
+    const rows = [
+      ohRow("task","Job History",`${per.jobs} Jobs ${monthName(mo,true)}`, ()=>openMachineJobs(m)),
+      ohRow("shield","Service History",`${wos.length} Work Order${wos.length===1?"":"s"}${pm&&pm.due?" · Service "+pm.text:""}`, ()=>openMachineService(m)),
+      ohRow("doc","Inspection Status", li ? `${fmtDate(li.date)} · ${(li.items||[]).some(x=>x.res==="fail")?"Defect Found":"No Defect Found"}` : "No Inspection Yet", ()=>{ S.opsInspMach = m.id; opsSub("insp")(); }),
+      ohRow("pulse","Meter And Downtime", mt ? `${num(mt.value).toLocaleString("en-US")} ${mt.unit} · ${mt.asOf?fmtDate(mt.asOf):""}` : "No Reading Yet", ()=>openMeterDown(m)),
+      ohRow("doc","Documents And Renewals","Registration, Insurance, Inspection", ()=>sheet(`${m.name} · Documents`, el("div",{}, docsBlock("machines", m.id, "modules")))),
+      ohRow("cal","Rental Mode", modeNow(m) || "Not Set", ()=>openMode(m))];
+    if (owner) rows.push(ohRow("coin","Finance Profile","Cost And Contribution, Owner Only", ()=>openFleetFin(m, per)));
+    rows.push(ohRow("bars","Utilization And Reliability",monthName(mo,true), ()=>openMachineReport(m)));
+    rows.push(ohRow("fork","Edit Machine","Name, Code, Plate", ()=>openMachine(m)));
+    return [el("div",{class:"oh-card",style:"padding:14px;display:flex;gap:12px;align-items:center"}, hIc("fork",24), el("span",{style:"flex:1"}, el("b",{style:"font-size:17px;display:block",text:`${m.name} ${m.capacity||""}`.trim()}), el("small",{style:"color:var(--muted)",text:[mCode(m), modeNow(m)].filter(Boolean).join(" · ")})), stPill(st[0], st[1])),
+      ...bl.map(b=>el("div",{class:"oh-card",style:"padding:10px 14px;border-left:4px solid #c0392b"}, el("b",{text:"Blocked"}), el("small",{style:"display:block;color:var(--muted)",text:b.t}))),
+      ...(mPending(m) && owner ? [el("button",{type:"button",class:"sl-cta writer",onclick:()=>openFleetActivation(m)}, "Review And Activate")] : []),
+      el("div",{class:"oh-g"}, ohTile("coin","Revenue", aed(per.rev)), ohTile("tgt","Target Share", aed(share))), el("div",{class:"oh-card"}, ...rows),
+      ohNote("Capacity shown is the nominal rating, not a safe load at every height. Always check the load chart for the job.")];
+  };
+  function openMachineJobs(m){
+    const L = (S.jobs||[]).filter(j=>j.machineId===m.id).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+    sheet(`${m.name} · Jobs`, el("div",{class:"oh-card"}, ...(L.length ? L.map(j=>jobRow(j, ()=>openJobSteps(j))) : [el("div",{class:"oh-empty",text:"No Jobs Yet"})])));
+  }
+  function openMachineService(m){
+    const L = ownWOs().filter(o=>o.machineId===m.id).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))), pm = pmDue(m);
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ...(L.length ? L.map(o=>woRow(o, ()=>openWorkOrder(o))) : [el("div",{class:"oh-empty",text:"No Work Orders"})])),
+      el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:"Next Preventive Service"}), el("small",{style:"display:block;color:var(--muted)",text: m.pm ? (pm&&pm.text ? pm.text : `Every ${m.pm.everyDays||"–"} days / ${m.pm.everyHours||"–"} h`) : "No Schedule Set"})),
+      ROLE()==="owner" ? el("button",{type:"button",class:"btn",text:"Set Service Schedule",onclick:()=>openPmSchedule(m)}) : null);
+    sheet(`${m.name} · Service`, box);
+  }
+  function openPmSchedule(m){
+    const p = m.pm||{}, f = {d:el("input",{type:"number",min:"0",inputmode:"numeric",value:p.everyDays||""}), h:el("input",{type:"number",min:"0",inputmode:"numeric",value:p.everyHours||""}), ld:el("input",{type:"date",value:p.lastDate||""}), lm:el("input",{type:"number",min:"0",inputmode:"decimal",value:p.lastMeter??""})}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"grid2"}, field("Every (Days)", f.d), field("Or Every (Hours)", f.h)), el("div",{class:"grid2"}, field("Last Service Date", f.ld), field("Meter At Last Service", f.lm)), el("p",{class:"note",style:"margin:0",text:"Use the maker's service schedule. Leave a box empty if it does not apply."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); try { await S.db.collection("machines").doc(m.id).update({pm:{everyDays:num(f.d.value)||0, everyHours:num(f.h.value)||0, lastDate:f.ld.value, lastMeter:f.lm.value===""?"":num(f.lm.value)}}); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Service Schedule", form);
+  }
+  const downIntervals = id => ownWOs().filter(o=>o.machineId===id && o.downAt && o.blocks===true).map(o=>({from:new Date(o.downAt).getTime(), to:o.clearedAt?new Date(o.clearedAt).getTime():Date.now(), open:!o.clearedAt, label:o.no||"Work Order", o})).filter(x=>!isNaN(x.from));
+  const dtxt = ms => { const iso = new Date(ms).toISOString(); return `${fmtDate(isoDay(iso))} ${hhmm(iso)}`; };
+  function openMeterDown(m){
+    const mt = lastMeter(m), dts = downIntervals(m.id).sort((a,b)=>b.from-a.from).slice(0,6);
+    const f = {v:el("input",{type:"number",min:"0",inputmode:"decimal",placeholder:"Verified Reading"}), u:el("input",{value:(m.meter&&m.meter.unit)||"h"}), d:el("input",{type:"date",value:todayISO()})}, err = el("div",{class:"err",role:"alert"});
+    const save = el("button",{type:"button",class:"btn primary",text:"Save Reading",disabled:ROLE()!=="owner"||!S.canWrite,onclick:async()=>{ if (!(num(f.v.value)>0)){ err.textContent = "Enter the reading from the meter."; return; }
+      try { await S.db.collection("machines").doc(m.id).update({meter:{value:num(f.v.value), unit:f.u.value.trim()||"h", asOf:f.d.value, by:myEmail()}}); await fleetEvent(m.id,"meter",`${f.v.value} ${f.u.value}`); close(); toast("Reading Saved"); } catch(ex){ err.textContent = writeErr(ex); } }});
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:mt?`${num(mt.value).toLocaleString("en-US")} ${mt.unit}`:"No Reading Yet"}), el("small",{style:"display:block;color:var(--muted)",text:mt?`As of ${fmtDate(mt.asOf)}`:"Enter the meter reading from the machine."})),
+      ROLE()==="owner" ? el("div",{style:"display:grid;gap:10px"}, el("div",{class:"grid2"}, field("Reading", f.v), field("Unit", f.u)), field("As Of", f.d), err, save) : null,
+      el("div",{class:"oh-card"}, el("div",{class:"oh-row",style:"font-weight:800"}, "Downtime"), ...(dts.length ? dts.map(d=>el("div",{class:"oh-row"}, el("span",{class:"t"}, el("b",{text:d.label}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${dtxt(d.from)} → ${d.open?"Still Down":dtxt(d.to)}`})), el("b",{text:d.open?"Open":`${Math.round((d.to-d.from)/36e5*10)/10} h`}))) : [el("div",{class:"oh-empty",text:"No Downtime Recorded"})])));
+    const close = sheet(`${m.name} · Meter And Downtime`, box);
+  }
+  function openMode(m){
+    const list = (m.modes||[]).slice().sort((a,b)=>String(b.from).localeCompare(String(a.from)));
+    const mode = selectOf(["On Demand","Monthly Rental"], modeNow(m)||"On Demand"), d = el("input",{type:"date",value:todayISO()}), err = el("div",{class:"err",role:"alert"});
+    const save = el("button",{type:"button",class:"btn primary",text:"Save Mode Change",disabled:ROLE()!=="owner"||!S.canWrite,onclick:async()=>{ if (!d.value){ err.textContent = "Pick the date it starts."; return; }
+      try { await S.db.collection("machines").doc(m.id).update({modes:(m.modes||[]).filter(x=>x.from!==d.value).concat([{from:d.value, mode:mode.value, by:myEmail()}])}); await fleetEvent(m.id,"mode",`${mode.value} from ${d.value}`); close(); toast("Mode Saved"); } catch(ex){ err.textContent = writeErr(ex); } }});
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...(list.length ? list.map(x=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13px"}, el("span",{text:fmtDate(x.from)+" "+x.from.slice(0,4)}), el("b",{text:x.mode}))) : [el("div",{class:"oh-empty",text:"No Mode History Yet"})])),
+      ROLE()==="owner" ? el("div",{style:"display:grid;gap:10px"}, el("div",{class:"grid2"}, field("New Mode", mode), field("Starts On", d)), err, save, el("p",{class:"note",style:"margin:0",text:"This is a dated change on the same machine. It does not create a new machine or change past jobs."})) : null);
+    const close = sheet(`${m.name} · Rental Mode`, box);
+  }
+  function openFleetFin(m, per){
+    const F = (S.fleetFin||[]).find(x=>x.id===m.id) || {};
+    const fixed = per.fixed||0, rev = per.rev||0, direct = per.direct||0;
+    const rows = [["Revenue This Month", aed(rev)], ["Fixed Costs On This Machine", aed(fixed)], ["Other Direct Costs Logged", aed(Math.max(0,direct-fixed))], ["Operating Contribution", aed(rev-direct)]];
+    if (F.cost) rows.push(["Purchase Cost", aed(num(F.cost))], ["Ownership", F.ownType||"–"]);
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...rows.map(([a,b],i)=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13px"+(i===3?";font-weight:800":"")}, el("span",{text:a}), el("b",{text:b})))),
+      el("p",{class:"note",style:"margin:0",text:"Operating contribution is revenue less costs charged to this machine. It is not net profit, and it does not include shared costs or depreciation. Purchase details are visible to the owner only."}),
+      el("button",{type:"button",class:"btn",text:"Edit Purchase Details",disabled:!S.canWrite,onclick:()=>{ close(); openFleetFinForm(m); }}));
+    const close = sheet(`${m.name} · Finance`, box);
+  }
+  function openFleetFinForm(m){
+    const F = (S.fleetFin||[]).find(x=>x.id===m.id) || {};
+    const f = {own:selectOf(["Owned","Financed","Leased"], F.ownType||"Owned"), dt:el("input",{type:"date",value:F.buyDate||""}), cost:el("input",{type:"number",min:"0",inputmode:"decimal",value:F.cost||""}), tgt:el("input",{type:"number",min:"0",inputmode:"decimal",value:F.revTarget||""})}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"grid2"}, field("Ownership", f.own), field("Purchase Date", f.dt)), el("div",{class:"grid2"}, field("Purchase Cost (AED)", f.cost), field("Monthly Revenue Target (AED)", f.tgt)),
+      el("p",{class:"note",style:"margin:0",text:"Saving this does not post any cash or expense. Record the purchase in Finance if you want it there."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); try { await put("fleetFin", m.id, {ownType:f.own.value, buyDate:f.dt.value, cost:num(f.cost.value)||0, revTarget:num(f.tgt.value)||0, updatedAt:nowISO(), updatedBy:myEmail()}); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(`${m.name} · Purchase Details`, form);
+  }
+
+  // --- Service and work orders (repair orders on your own machines, with downtime and sign-off)
+  const woKindOf = o => o.wkind==="pm" ? "Preventive Service" : (o.failure||"Repair");
+  function woRow(o, on){
+    const blk = isOpen(o) && o.blocks===true, st = !isOpen(o) ? ["ok","Closed"] : blk ? ["no","Blocked"] : ["wa", stLabel(o)];
+    const sub = [woKindOf(o), o.downAt ? `Down ${fmtDate(isoDay(o.downAt))} ${hhmm(o.downAt)}` : (o.createdAt?fmtDate(isoDay(o.createdAt)):"")].filter(Boolean).join(" · ");
+    return el("button",{type:"button",class:"oh-row",onclick:on}, hIc("shield",18,"sm"), el("span",{class:"t"}, el("b",{text:`${o.no||"WO"} · ${mName(o.machineId)}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:sub})), stPill(st[0], st[1]), hChev());
+  }
+  OPS_SUBS.service = () => {
+    const own = ownWOs(), open = own.filter(isOpen), closed = own.filter(o=>!isOpen(o)).sort((a,b)=>String(b.clearedAt||b.updatedAt||"").localeCompare(String(a.clearedAt||a.updatedAt||""))).slice(0,5);
+    const pms = machines().filter(m=>mPending(m)===false && m.active!==false).map(pmDue).filter(x=>x && x.due);
+    return [opsKick(["Service","Work Orders And Downtime"]), el("div",{class:"oh-g"}, ohTile("pulse","Service Due",String(pms.length)), ohTile("warn","Open Repairs",String(open.length))),
+      ohSec("Open Work Orders"), el("div",{class:"oh-card"}, ...(open.length ? open.sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).map(o=>woRow(o, ()=>openWorkOrder(o))) : [el("div",{class:"oh-empty",text:"No Open Work Orders"})])),
+      ...(pms.length ? [ohSec("Preventive Service Due"), el("div",{class:"oh-card"}, ...pms.map(p=>el("button",{type:"button",class:"oh-row",onclick:()=>openWOForm({machineId:p.m.id, wkind:"pm"})}, hIc("cal",18,"sm"), el("span",{class:"t"}, el("b",{text:p.m.name+" "+(p.m.capacity||"")}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:p.text})), stPill(p.left<0?"no":"wa", p.left<0||p.meterLeft<0?"Overdue":"Soon"), hChev())))] : []),
+      ...(closed.length ? [ohSec("Recently Closed"), el("div",{class:"oh-card"}, ...closed.map(o=>woRow(o, ()=>openWorkOrder(o))))] : []),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openWOForm({})}, "+ New Work Order"),
+      el("div",{class:"oh-card"}, ohRow("serv" in HIC ? "serv" : "shield","Customer Repair Requests","Customer Machines And Bookings", ()=>{ S.modFrom = "ops"; S.adminSec = null; goView("service"); })),
+      opsNote("A blocked machine stays blocked until someone signs it off. Marking the repair finished does not unblock it.")];
+  };
+  function openWOForm(pre){
+    const ms = machines().filter(m=>!mPending(m));
+    const f = {m:selectOf([["","Choose Machine"], ...ms.map(m=>[m.id, mLabel(m)])], pre.machineId||""), k:selectOf([["breakdown","Breakdown Repair"],["pm","Preventive Service"]], pre.wkind||"breakdown"), fail:selectOf(FAILURES, "Mechanical"), pri:selectOf(PRIORITIES,"High"),
+      down:el("input",{type:"datetime-local",value:dtLocal()}), blk:el("input",{type:"checkbox"}), desc:el("textarea",{placeholder:"What happened? Noises, leaks, error codes…"}), tech:selectOf([["","Not Assigned"], ...techList().map(t=>[t.id, techName(t.id)])], "")};
+    f.blk.checked = (pre.wkind||"breakdown")!=="pm";
+    f.k.addEventListener("change", ()=>{ f.blk.checked = f.k.value!=="pm"; });
+    const err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Machine *", f.m), el("div",{class:"grid2"}, field("Type", f.k), field("Fault", f.fail)), el("div",{class:"grid2"}, field("Priority", f.pri), field("Down Since", f.down)),
+      el("label",{class:"check"}, f.blk, "Machine Cannot Be Used Until Signed Off"), field("Technician", f.tech), field("Details", f.desc), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Create Work Order",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!f.m.value){ err.textContent = "Choose the machine."; return; }
+      const now = nowISO(), pm = f.k.value==="pm", blocks = f.blk.checked;
+      const data = {no:orderNo("repair"), type:"repair", status:f.tech.value?"assigned":"requested", customer:"DreamLifts Own Fleet", machineKind:"own", machineId:f.m.value, wkind:pm?"pm":"breakdown", failure:pm?"Preventive Service":f.fail.value, priority:f.pri.value, description:f.desc.value.trim(),
+        failedAt:f.down.value, blocks, downAt: blocks && f.down.value ? new Date(f.down.value).toISOString() : null, createdAt:now, createdBy:myEmail(), createdRole:ROLE(), history:[{s:"requested", at:now, by:myEmail()}]};
+      if (f.tech.value){ data.tech = f.tech.value; data.techName = techName(f.tech.value); }
+      try { await put("orders", null, data); if (blocks) await fleetEvent(f.m.value, "blocked", `${data.no} ${data.failure}`); close(); toast(blocks?"Work Order Created · Machine Blocked":"Work Order Created"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(pre.wkind==="pm" ? "Preventive Service" : "New Work Order", form);
+  }
+  function openWorkOrder(o0){
+    const box = el("div",{style:"display:grid;gap:12px"}), again = () => setTimeout(()=>openWorkOrder(o0), 350);
+    const paint = () => {
+      const o = (S.orders||[]).find(x=>x.id===o0.id) || o0, open = isOpen(o), sign = canSign() && S.canWrite;
+      const steps = [["Reported", o.createdAt?`${fmtDate(isoDay(o.createdAt))} ${hhmm(o.createdAt)}`:""], ["Machine Down", o.downAt?`${fmtDate(isoDay(o.downAt))} ${hhmm(o.downAt)}`:(o.blocks===true?"Not Recorded":"Not Blocked")], ["Repair", o.repair?(o.repair.note||"Recorded"):"Not Recorded"], ["Sign-Off", o.clearedAt?`${fmtDate(isoDay(o.clearedAt))} ${hhmm(o.clearedAt)}`:"Waiting"], ["Back In Service", o.clearedAt?"Yes":"No"]];
+      const kids = [el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:`${o.no||"Work Order"} · ${mName(o.machineId)}`}), el("small",{style:"display:block;color:var(--muted)",text:`${woKindOf(o)} · ${open?(o.blocks===true?"Machine Blocked":stLabel(o)):"Closed"}${o.techName?" · "+o.techName:""}`}), o.description?el("small",{style:"display:block;margin-top:4px",text:o.description}):null),
+        el("div",{class:"oh-card tl",style:"padding:6px 14px"}, ...steps.map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;gap:12px"}, el("b",{text:a}), el("span",{style:b==="Not Recorded"||b==="Waiting"||b==="No"?"color:var(--muted)":"",text:b}))))];
+      const r = o.repair||{}, parts = num(r.parts), lab = num(r.labour);
+      kids.push(el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:"Parts And Labour"}), el("small",{style:"display:block;color:var(--muted)",text:(parts||lab) ? `Parts ${aed(parts)} · Labour ${aed(lab)}${r.expenseId?" · Posted To Expenses":""}` : "Not Recorded"})));
+      if (open && S.canWrite){
+        kids.push(el("button",{type:"button",class:"btn",text:"Record Repair Work",onclick:()=>openRepairRecord(o, again)}));
+        if (o.blocks!==true) kids.push(el("button",{type:"button",class:"btn",text:"Block The Machine",onclick:()=>askReason("Block Machine","This machine will not be offered for dispatch until someone signs it off.", async why=>{ const upd = {blocks:true, downAt:nowISO(), blockNote:why}; await S.db.collection("orders").doc(o.id).update(upd); Object.assign(o, upd); await fleetEvent(o.machineId,"blocked",`${o.no}: ${why}`); again(); })}));
+        if (sign) kids.push(el("button",{type:"button",class:"btn primary",text:o.blocks===true?"Sign Off And Return To Service":"Close Work Order",onclick:()=>openSignOff(o, again)}));
+        else kids.push(el("p",{class:"note",style:"margin:0",text:"Only the owner or a supervisor can sign off and return a machine to service."}));
+      }
+      kids.push(el("button",{type:"button",class:"btn",text:"Open Full Request",onclick:()=>{ close(); openOrder(o); }}));
+      box.replaceChildren(...kids);
+    };
+    paint(); const close = sheet("Work Order", box);
+  }
+  function openRepairRecord(o, after){
+    const r = o.repair||{}, f = {n:el("textarea",{placeholder:"Diagnosis and work done"}), p:el("input",{type:"number",min:"0",inputmode:"decimal",value:r.parts||""}), l:el("input",{type:"number",min:"0",inputmode:"decimal",value:r.labour||""}), mt:el("input",{type:"number",min:"0",inputmode:"decimal",value:r.meter||"",placeholder:"Optional"}), post:el("input",{type:"checkbox"})};
+    f.n.value = r.note||""; f.post.checked = !r.expenseId && ROLE()==="owner";
+    const err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Diagnosis And Work Done", f.n), el("div",{class:"grid2"}, field("Parts (AED)", f.p), field("Outside Labour (AED)", f.l)), field("Meter At Repair", f.mt),
+      ROLE()==="owner" && !r.expenseId ? el("label",{class:"check"}, f.post, "Add This Cost To Expenses (Repairs And Maintenance)") : (r.expenseId ? el("p",{class:"note",style:"margin:0",text:"The cost is already in Expenses, so it will not be added again."}) : null),
+      err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      try { const rec = Object.assign({}, r, {note:f.n.value.trim(), parts:num(f.p.value)||0, labour:num(f.l.value)||0, meter:f.mt.value===""?"":num(f.mt.value), at:nowISO(), by:myEmail()});
+        const total = rec.parts + rec.labour;
+        if (f.post.checked && !r.expenseId && total>0){ const eid = await put("expenses", null, {date:todayISO(), machineId:o.machineId, category:"Repairs & maintenance", amount:total, note:`${o.no} ${woKindOf(o)}`, woId:o.id}); rec.expenseId = eid; }
+        await S.db.collection("orders").doc(o.id).update({repair:rec}); Object.assign(o, {repair:rec}); close(); toast("Saved"); after && after(); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Repair Work", form);
+  }
+  function openSignOff(o, after){
+    const items = ["Repair Checked By A Qualified Person","Inspection After Repair Passed","No Open Safety Defect Remains"], st = items.map(()=>false), note = el("input",{placeholder:"Optional"});
+    const err = el("div",{class:"err",role:"alert"}), go = el("button",{class:"btn primary",type:"submit",text:"Confirm Sign-Off",disabled:true});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ...items.map((t,i)=>{ const cb = el("input",{type:"checkbox"}); cb.addEventListener("change",()=>{ st[i] = cb.checked; go.disabled = !st.every(Boolean); }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); })), field("Note", note),
+      el("p",{class:"note",style:"margin:0",text:"This records who cleared it and when. Downtime ends now. Only sign off when a qualified person has checked the machine."}), err, el("div",{class:"actions"}, go));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      try { const now = nowISO(), upd = {status:"done", clearedAt:now, clearedBy:myEmail(), clearNote:note.value.trim(), history:(o.history||[]).concat([{s:"done", at:now, by:myEmail()}]), updatedAt:now};
+        await S.db.collection("orders").doc(o.id).update(upd); Object.assign(o, upd);
+        for (const i of (S.inspections||[])) if (i.woId===o.id && !i.clearedAt){ try { await S.db.collection("inspections").doc(i.id).update({clearedAt:now, clearedBy:myEmail(), closedAt:now, closedBy:myEmail()}); i.clearedAt = now; } catch(_){} }
+        await fleetEvent(o.machineId,"cleared",`${o.no} signed off`); close(); toast("Signed Off · Back In Service"); after && after(); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Sign-Off", form);
+  }
+
+  // --- Daily inspections
+  const CHECK_DEFAULT = ["Tyres And Wheels","Forks And Mast","Brakes And Steering","Lights, Horn And Seat Belt","Hydraulic Leaks","Fuel, Oil And Battery"];
+  const checklist = () => { const c = (S.settings||{}).opsChecklist; return (c && c.items && c.items.length) ? c : {items:CHECK_DEFAULT, version:1, approved:false}; };
+  const inspsToday = id => (S.inspections||[]).filter(i=>i.machineId===id && i.date===todayISO());
+  OPS_SUBS.insp = () => {
+    const ms = machines().filter(m=>m.active!==false && !mPending(m)), all = (S.inspections||[]).slice().sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
+    const openD = all.filter(i=>(i.items||[]).some(x=>x.res==="fail") && !i.closedAt);
+    return [opsKick(["Inspections","Daily Checks And Defects"]), el("div",{class:"oh-g"}, ohTile("task","Done Today", `${ms.filter(m=>inspsToday(m.id).length).length} / ${ms.length}`), ohTile("warn","Defects Open", String(openD.length))),
+      ohSec("Today By Machine"), el("div",{class:"oh-card"}, ...ms.map(m=>{ const d = inspsToday(m.id); return el("button",{type:"button",class:"oh-row",onclick:()=>openInspForm(m.id)}, hIc("fork",18,"sm"), el("span",{class:"t"}, el("b",{text:`${m.name} ${m.capacity||""}`.trim()})), stPill(d.length?"ok":"un", d.length?"Done":"Not Done"), hChev()); })),
+      ...(openD.length ? [ohSec("Open Defects"), el("div",{class:"oh-card"}, ...openD.slice(0,10).map(i=>inspRow(i)))] : []),
+      ohSec("Recent"), el("div",{class:"oh-card"}, ...(all.length ? all.slice(0,12).map(i=>inspRow(i)) : [el("div",{class:"oh-empty",text:"No Inspections Yet"})])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openInspForm(S.opsInspMach||"")}, "+ New Inspection"),
+      ...(ROLE()==="owner" ? [el("div",{class:"oh-card"}, ohRow("task","Checklist Items", checklist().approved?`Version ${checklist().version} · Approved`:`Version ${checklist().version} · Not Yet Approved`, ()=>openChecklistEdit()))] : []),
+      opsNote("The checklist wording is yours to approve. It does not replace the manufacturer's requirements or a qualified person. The app records what was checked, it does not certify a machine.")];
+  };
+  function inspRow(i){
+    const fails = (i.items||[]).filter(x=>x.res==="fail").length, st = i.safety && !i.clearedAt ? ["no","Blocked"] : fails && !i.closedAt ? ["wa","Defect"] : fails ? ["ok","Resolved"] : ["ok","Passed"];
+    return el("button",{type:"button",class:"oh-row",onclick:()=>openInspView(i)}, hIc("task",18,"sm"), el("span",{class:"t"}, el("b",{text:`${mName(i.machineId)}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(i.date)} · ${i.operator||personName(i.createdBy)}`})), stPill(st[0], st[1]), hChev());
+  }
+  function openInspView(i){
+    const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:mName(i.machineId)}), el("small",{style:"display:block;color:var(--muted)",text:`${fmtDate(i.date)} · ${i.operator||personName(i.createdBy)}${i.meter?" · Meter "+i.meter:""} · Checklist V${i.cv||1}`})),
+      el("div",{class:"oh-card",style:"padding:6px 14px"}, ...(i.items||[]).map(x=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px"}, el("span",{text:x.label}), stPill(x.res==="pass"?"ok":x.res==="fail"?"no":"un", x.res==="pass"?"Pass":x.res==="fail"?(x.safety?"Fail · Safety":"Fail"):x.res==="na"?"Not Applicable":"Not Checked")))),
+      i.note ? el("div",{class:"oh-card",style:"padding:10px 14px;font-size:13px",text:i.note}) : null);
+    if (canSign() && S.canWrite && (i.items||[]).some(x=>x.res==="fail") && !i.closedAt && !(i.safety && !i.clearedAt))
+      box.append(el("button",{type:"button",class:"btn primary",text:"Mark Defect Resolved",onclick:()=>askReason("Defect Resolved","Say how it was fixed or why it is closed.", async why=>{ await S.db.collection("inspections").doc(i.id).update({closedAt:nowISO(), closedBy:myEmail(), closeNote:why}); Object.assign(i,{closedAt:nowISO()}); close(); })}));
+    if (i.safety && !i.clearedAt){ const wo = (S.orders||[]).find(o=>o.id===i.woId); box.append(el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:"Machine Blocked"}), el("small",{style:"display:block;color:var(--muted)",text:"Sign off the work order to clear it."})), ...(wo?[el("button",{type:"button",class:"btn",text:"Open Work Order",onclick:()=>{ close(); openWorkOrder(wo); }})]:[])); }
+    const close = sheet("Inspection", box);
+  }
+  function openInspForm(machineId){
+    const ms = machines().filter(m=>m.active!==false && !mPending(m)); if (!ms.length){ toast("No active machines."); return; }
+    const cl = checklist(), res = {}, safe = {};
+    cl.items.forEach(t=>{ res[t] = "unknown"; });
+    const msel = selectOf(ms.map(m=>[m.id, mLabel(m)]), machineId && ms.some(m=>m.id===machineId) ? machineId : ms[0].id);
+    if (isOpR() && !isSupR()){ const mine = (S.jobs||[]).filter(j=>j.operator===opName()).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if (mine && !machineId && ms.some(m=>m.id===mine.machineId)) msel.value = mine.machineId; }
+    const mt = el("input",{type:"number",min:"0",inputmode:"decimal",placeholder:"Meter Reading"}), note = el("textarea",{placeholder:"Photo not needed. Describe what you saw."}), err = el("div",{class:"err",role:"alert"});
+    const list = el("div",{class:"oh-card"});
+    const paint = () => list.replaceChildren(...cl.items.map(t=>{ const v = res[t];
+      const row = el("div",{style:"padding:9px 14px;border-bottom:1px solid var(--line)"}, el("div",{style:"font-weight:700;font-size:13.5px;margin-bottom:6px",text:t}), w1Chips(["Pass","Fail","Not Applicable","Not Checked"], v==="pass"?"Pass":v==="fail"?"Fail":v==="na"?"Not Applicable":"Not Checked", pk=>{ res[t] = pk==="Pass"?"pass":pk==="Fail"?"fail":pk==="Not Applicable"?"na":"unknown"; paint(); }));
+      if (v==="fail"){ const cb = el("input",{type:"checkbox"}); cb.checked = !!safe[t]; cb.addEventListener("change",()=>{ safe[t] = cb.checked; }); row.append(el("label",{class:"check",style:"margin-top:6px"}, cb, "Safety Critical: Machine Must Not Be Used")); }
+      return row; })); paint();
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Machine", msel), field("Meter Reading", mt), list, field("Notes", note), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Submit Inspection",disabled:!S.canWrite})),
+      el("p",{class:"note",style:"margin:0",text:"A safety critical defect blocks the machine and opens a work order. Items you did not check stay Not Checked."}));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      const items = cl.items.map(t=>({label:t, res:res[t], safety:res[t]==="fail" && !!safe[t]}));
+      if (items.every(x=>x.res==="unknown")){ err.textContent = "Mark at least one item."; return; }
+      const fails = items.filter(x=>x.res==="fail"), safety = fails.some(x=>x.safety);
+      if (fails.length && !note.value.trim()){ err.textContent = "Describe the defect in the notes."; return; }
+      const data = {machineId:msel.value, date:todayISO(), at:nowISO(), operator:isOpR()?opName():myName(), createdBy:myEmail(), items, note:note.value.trim(), meter:mt.value===""?"":num(mt.value), safety, cv:cl.version||1};
+      try { let wid = null;
+        if (safety){ wid = await put("orders", null, {no:orderNo("repair"), type:"repair", status:"requested", customer:"DreamLifts Own Fleet", machineKind:"own", machineId:msel.value, wkind:"breakdown", failure:"Mechanical", priority:"Urgent", description:`Safety defect from inspection: ${fails.filter(x=>x.safety).map(x=>x.label).join(", ")}. ${note.value.trim()}`, blocks:true, downAt:nowISO(), failedAt:dtLocal(), createdAt:nowISO(), createdBy:myEmail(), createdRole:ROLE(), history:[{s:"requested", at:nowISO(), by:myEmail()}]}); data.woId = wid; }
+        const id = await put("inspections", null, data);
+        if (safety){ try { await S.db.collection("orders").doc(wid).update({inspId:id}); } catch(_){} await fleetEvent(msel.value,"blocked","Safety defect found in inspection"); }
+        close(); toast(safety ? "Inspection Saved · Machine Blocked" : fails.length ? "Inspection Saved · Defect Logged" : "Inspection Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Daily Inspection", form);
+  }
+  function openChecklistEdit(){
+    const cl = checklist(), ta = el("textarea",{rows:"8",style:"width:100%;box-sizing:border-box"}), who = el("input",{value:cl.approvedBy||"",placeholder:"Name of the person who approved it"}), err = el("div",{class:"err",role:"alert"});
+    ta.value = cl.items.join("\n");
+    const form = el("form",{style:"display:grid;gap:12px"}, field("One Check Per Line", ta), field("Approved By", who), el("p",{class:"note",style:"margin:0",text:"Have a competent safety person approve the list. Saving makes a new version and it is recorded on every inspection."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save New Version",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); const items = ta.value.split("\n").map(x=>x.trim()).filter(Boolean); if (items.length<3){ err.textContent = "Add at least 3 checks."; return; }
+      try { const st = Object.assign({}, S.settings||{}, {opsChecklist:{items, version:(cl.version||1)+1, approved:!!who.value.trim(), approvedBy:who.value.trim(), at:nowISO()}}); await put("config","settings", st); S.settings = st; close(); toast("Checklist Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Checklist Items", form);
+  }
+
+  // --- Dispatch: accepted bookings wait here for a machine and an operator
+  const hireQueue = () => (S.orders||[]).filter(o=>o.type==="hire" && o.status==="requested");
+  OPS_SUBS.dispatch = () => {
+    const q = hireQueue().sort((a,b)=>String(a.start||"").localeCompare(String(b.start||""))), free = machines().filter(m=>machStatus(m)[1]==="Available").length;
+    const done = (S.orders||[]).filter(o=>o.type==="hire" && o.status==="confirmed" && (o.dispatch||o.jobId)).sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))).slice(0,5);
+    const ret = (S.orders||[]).filter(o=>o.type==="hire" && o.status==="declined").sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))).slice(0,5);
+    const row = (o, tone, label, on) => el("button",{type:"button",class:"oh-row",onclick:on}, hIc("task",18,"sm"), el("span",{class:"t"}, el("b",{text:`${o.no||"Booking"} · ${o.customer}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:[o.size, o.start?fmtDate(o.start):"", o.site].filter(Boolean).join(" · ")})), stPill(tone,label), hChev());
+    return [opsKick(["Dispatch","Accepted Bookings"]), el("div",{class:"oh-g"}, ohTile("task","Waiting", String(q.length)), ohTile("fork","Free Machines", String(free))),
+      el("div",{class:"oh-card"}, ...(q.length ? q.map(o=>row(o,"wa","Assign",()=>openAssign(o))) : [el("div",{class:"oh-empty",text:"No Bookings Waiting"})])),
+      ...(done.length ? [ohSec("Dispatched"), el("div",{class:"oh-card"}, ...done.map(o=>row(o,"ok","Assigned",()=>{ const j=(S.jobs||[]).find(x=>x.id===o.jobId); if (j) openJobSteps(j); else openOrder(o); })))] : []),
+      ...(ret.length ? [ohSec("Returned To Sales"), el("div",{class:"oh-card"}, ...ret.map(o=>row(o,"un","Returned",()=>openOrder(o))))] : []),
+      opsNote("Dispatch only assigns a machine and an operator and creates one linked job. It never completes a job or counts income. Bookings come from the Service requests screen.")];
+  };
+  const elig = (m, date) => {
+    if (mPending(m)) return {ok:false, why:"Pending Activation"};
+    if (m.active===false) return {ok:false, why:"Inactive"};
+    const b = blockersOf(m.id); if (b.length) return {ok:false, why:"Blocked: "+b[0].t};
+    const n = (S.jobs||[]).filter(j=>j.machineId===m.id && j.date===date).length;
+    return {ok:true, why: n ? `${n} Other Job${n===1?"":"s"} That Day` : "Free That Day", warn:n>0};
+  };
+  const opElig = (o, date) => {
+    if ((S.leaves||[]).some(l=>l.empId===o.id && l.status==="approved" && l.from<=date && l.to>=date)) return {ok:false, why:"On Approved Leave"};
+    const a = (S.att||[]).find(x=>x.id===`${date}_${o.id}`); if (a && a.status==="absent") return {ok:false, why:"Marked Absent"};
+    if (!opActive(o, date.slice(0,7)) || o.status==="pending") return {ok:false, why:"Not Working That Month"};
+    return {ok:true, why:"No Conflict Recorded"};
+  };
+  function openAssign(o){
+    const date = o.start || todayISO(), ms = machines(), ops = (S.operators||[]).filter(x=>x.status!=="pending" && opActive(x, date.slice(0,7)));
+    const msel = selectOf([["","Choose Machine"], ...ms.map(m=>{ const e = elig(m, date); return [m.id, `${mLabel(m)} · ${e.why}`]; })], "");
+    const osel = selectOf([["","Choose Operator"], ...ops.map(x=>{ const e = opElig(x, date); return [x.id, `${x.name} · ${e.why}`]; })], "");
+    const rate = el("input",{type:"number",min:"0",step:"1",inputmode:"decimal",placeholder:"AED"}), tm = el("input",{type:"time"}), info = el("div",{class:"note",style:"margin:0"}), err = el("div",{class:"err",role:"alert"});
+    const upd = () => { const m = mById(msel.value), x = ops.find(z=>z.id===osel.value), a = m && elig(m,date), b = x && opElig(x,date); info.textContent = [a&&(a.ok?(a.warn?"Machine: "+a.why:"Machine Eligible"):"Machine: "+a.why), b&&(b.ok?"Operator Eligible":"Operator: "+b.why)].filter(Boolean).join(" · "); };
+    msel.addEventListener("change", upd); osel.addEventListener("change", upd);
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:`${o.no} · ${o.customer}`}), el("small",{style:"display:block;color:var(--muted)",text:[o.size, `${fmtDate(date)} · ${o.days||1} ${(o.unit||"Day").toLowerCase()}(s)`, o.site, o.notes||o.description].filter(Boolean).join(" · ")})),
+      field("Machine *", msel), field("Operator *", osel), el("div",{class:"grid2"}, field(`Rate Per ${(o.unit||"Day").toLowerCase()} (AED) *`, rate), field("Promised Arrival", tm)), info,
+      el("p",{class:"note",style:"margin:0",text:"Check the machine's load chart and the site before you confirm. A blocked or pending machine cannot be assigned."}), err,
+      el("div",{class:"actions",style:"display:flex;gap:8px"}, el("button",{class:"btn primary",type:"submit",style:"flex:1",text:"Confirm Dispatch",disabled:!S.canWrite}), el("button",{class:"btn danger",type:"button",text:"Return To Sales",disabled:!S.canWrite,onclick:()=>{ close(); returnBooking(o); }})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      const m = mById(msel.value), x = ops.find(z=>z.id===osel.value); if (!m){ err.textContent = "Choose the machine."; return; } if (!x){ err.textContent = "Choose the operator."; return; } if (!(num(rate.value)>0)){ err.textContent = "Enter the rate."; return; }
+      const e1 = elig(m,date), e2 = opElig(x,date); if (!e1.ok){ err.textContent = "This machine cannot be assigned: "+e1.why+"."; return; } if (!e2.ok){ err.textContent = "This operator cannot be assigned: "+e2.why+"."; return; }
+      const now = nowISO(), job = {date, customer:o.customer, machineId:m.id, operator:x.name, unit:o.unit||"Day", qty:num(o.days)||1, rate:num(rate.value), site:o.site||"", loc:hasPin(o.loc)?o.loc:null, notes:`Booking ${o.no}${o.notes?" · "+o.notes:""}`, paid:false, createdAt:now, promised:tm.value||"", steps:{assignedAt:now}, stepLog:[{k:"assignedAt", at:now, rec:now, by:myEmail(), kind:"set"}]};
+      const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+      try { { const mn = await makeMemoNo(job.date, true); if (mn) job.invoiceNo = mn; } const id = await put("jobs", null, job);
+        await setStatus(o, "confirmed", {jobId:id, machineId:m.id, rate:num(rate.value), dispatch:{machineId:m.id, operator:x.name, promised:tm.value||"", at:now, by:myEmail()}}); close(); toast("Dispatched · Job Created"); } catch(ex){ err.textContent = writeErr(ex); btn.disabled = false; } });
+    const close = sheet("Assign Booking", form);
+  }
+  function returnBooking(o){
+    const why = selectOf(ENQ_REASONS, "Machine Busy"), note = el("input",{placeholder:"Optional"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:"The booking goes back to Sales as a request that could not be served. It is not counted as a job or income."}), field("Reason", why), field("Note", note), err, el("div",{class:"actions"}, el("button",{class:"btn danger",type:"submit",text:"Return To Sales",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      try { await setStatus(o, "declined", {declineReason:why.value, declineNote:note.value.trim()});
+        await put("enquiries", null, {date:todayISO(), capacity:/7/.test(o.size||"")?"7 Ton":/3/.test(o.size||"")?"3 Ton":"Other", status:"lost", reason:why.value, customer:o.customer, value:"", note:`Booking ${o.no} returned by Operations. ${note.value.trim()}`.trim(), createdBy:myEmail()});
+        close(); toast("Returned To Sales"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Return To Sales", form);
+  }
+
+  // --- Reports: utilization, availability, downtime, reliability. Unknown is never zero.
+  const schedHours = () => num((settings().opsDayHours)) || 8;
+  const isSched = d => new Date(d+"T12:00:00").getDay() !== 0;       // Monday to Saturday
+  function repStats(mo){
+    const H = schedHours(), t = todayISO(), last = mo===thisMonth() ? t : lastDayOf(mo), days = []; for (let d=1; d<=daysIn(mo); d++){ const iso = `${mo}-${pad(d)}`; if (iso<=last && isSched(iso)) days.push(iso); }
+    const out = [];
+    for (const m of machines().filter(x=>x.active!==false && !mPending(x))){
+      const jobs = (S.jobs||[]).filter(j=>j.machineId===m.id && (j.date||"").startsWith(mo));
+      let meas = 0, nMeas = 0, worked = 0, nTimed = 0;
+      for (const j of jobs){ const q = num(j.qty); let h = null; if (j.unit==="Hour") h = q; else if (j.unit==="Day") h = q*H; else if (j.unit==="Week") h = q*6*H; else if (j.unit==="Month") h = days.length*H;
+        if (h!=null){ meas += h; nMeas++; } const s = stepsOf(j); if (s.startedAt && s.completedAt && s.completedAt>s.startedAt){ worked += (new Date(s.completedAt)-new Date(s.startedAt))/36e5; nTimed++; } }
+      const sched = days.length*H;
+      const iv = downIntervals(m.id).map(x=>[x.from,x.to]).sort((a,b)=>a[0]-b[0]), merged = []; for (const x of iv){ const l = merged[merged.length-1]; if (l && x[0]<=l[1]) l[1] = Math.max(l[1], x[1]); else merged.push(x.slice()); }
+      let lost = 0, downH = 0; for (const [a,b] of merged){ for (const d of days){ const w0 = new Date(`${d}T08:00:00`).getTime(), w1 = w0 + H*36e5; lost += Math.max(0, Math.min(b,w1) - Math.max(a,w0))/36e5; }
+        const ms0 = new Date(`${mo}-01T00:00:00`).getTime(), ms1 = new Date(`${lastDayOf(mo)}T23:59:59`).getTime(); downH += Math.max(0, Math.min(b,ms1) - Math.max(a,ms0))/36e5; }
+      const wos = ownWOs().filter(o=>o.machineId===m.id), fails = wos.filter(o=>o.wkind!=="pm" && (o.createdAt||"").startsWith(mo)), closed = wos.filter(o=>o.clearedAt && o.downAt && o.blocks===true && isoDay(o.clearedAt).startsWith(mo)), noTimes = wos.filter(o=>o.blocks===true && !o.downAt && (o.createdAt||"").startsWith(mo)).length;
+      const mttr = closed.length ? closed.reduce((a,o)=>a+(new Date(o.clearedAt)-new Date(o.downAt))/36e5,0)/closed.length : null;
+      const mtbf = (fails.length && meas>0) ? meas/fails.length : null;
+      const rev = jobs.reduce((a,j)=>a+jobAmount(j),0);
+      out.push({m, jobs:jobs.length, nMeas, meas, worked, nTimed, sched, lost, down:downH, ivs:merged.length, fails:fails.length, mttr, mtbf, noTimes, rev,
+        util: sched ? Math.min(1, meas/sched) : null, avail: sched ? Math.max(0, (sched-lost)/sched) : null});
+    }
+    const sum = k => out.reduce((a,r)=>a+(r[k]||0),0), sched = sum("sched"), jobs = sum("jobs"), nMeas = sum("nMeas");
+    const timed = (S.jobs||[]).filter(j=>(j.date||"").startsWith(mo)), nT = timed.filter(stepTimesKnown).length;
+    const lostDemand = (S.enquiries||[]).filter(e=>e.status==="lost" && (e.date||"").startsWith(mo)).length + (S.orders||[]).filter(o=>o.type==="hire" && o.status==="declined" && (o.updatedAt||"").startsWith(mo)).length;
+    return {rows:out, jobs, nMeas, sched, util: sched ? Math.min(1, sum("meas")/sched) : null, avail: sched ? Math.max(0,(sched-sum("lost"))/sched) : null, down:sum("down"), ivs:sum("ivs"), fails:sum("fails"), lostDemand,
+      cover: timed.length ? nT/timed.length : null, nTimed:nT, nAll:timed.length, rev:sum("rev")};
+  }
+  const opPct = v => v==null ? "N/A" : `${Math.round(v*100)}%`;
+  OPS_SUBS.reports = () => {
+    const mo = opsMonth(), R = repStats(mo), X = monthStats(mo), tgt = targetFor(mo);
+    const rel = R.rows.map(r=>r.mttr).filter(v=>v!=null);
+    const row = (ic,t,s,v,on) => { const r = ohRow(ic,t,s,on); r.insertBefore(el("b",{class:"oh-cnt",text:v}), r.lastChild); return r; };
+    return [opsKick(["Reports","Fleet Performance"]), pplBar(monthName(mo), ()=>{ S.opsMonth = shiftMonth(mo,-1); }, ()=>{ S.opsMonth = shiftMonth(mo,1); }, mo>=thisMonth()),
+      el("div",{class:"oh-card"},
+        row("bars","Utilization",`${R.nMeas} Of ${R.jobs} Jobs Measured In Hours Or Days`, opPct(R.util), ()=>openMetric("util",R)),
+        row("shield","Availability","Serviceable Hours / Scheduled Hours", opPct(R.avail), ()=>openMetric("avail",R)),
+        row("warn","Downtime",`${R.ivs} Interval${R.ivs===1?"":"s"}`, R.ivs||R.down ? `${Math.round(R.down*10)/10} h` : "None", ()=>openMetric("down",R)),
+        row("pulse","Reliability","Time Between Failures, Time To Repair", R.fails ? "See" : "N/A", ()=>openMetric("rel",R)),
+        row("coin","Machine Target","Revenue Vs Profit Target Share", R.rev ? aed(R.rev) : "N/A", ()=>openMetric("tgt",R)),
+        row("ppl","Unserved Demand","Requests We Could Not Serve", String(R.lostDemand), ()=>{ const b = (S.enquiries||[]).filter(e=>e.status==="lost" && (e.date||"").startsWith(mo)); sheet("Unserved Demand", el("div",{class:"oh-card"}, ...(b.length ? b.map(e=>el("div",{class:"oh-row"}, el("span",{class:"t"}, el("b",{text:e.customer||"Enquiry"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(e.date)} · ${e.capacity||""} · ${e.reason||""}`})))) : [el("div",{class:"oh-empty",text:"None Logged"})]))); }),
+        row("doc","Time Coverage","Jobs With Real Start And End Times", opPct(R.cover), ()=>openMetric("cov",R))),
+      opsNote(`Based on ${schedHours()} scheduled hours a day, Monday to Saturday. Booked hours are not worked hours. Jobs without real times are Unknown, never zero. Reliability shows N/A until there are failures to measure.`)];
+  };
+  function openMetric(kind, R){
+    const th = {util:"Utilization",avail:"Availability",down:"Downtime",rel:"Reliability",tgt:"Machine Target",cov:"Time Coverage"}[kind];
+    const line = (r) => { const m = r.m;
+      if (kind==="util") return [m.name, r.sched?`Measured ${Math.round(r.meas)} h of ${r.sched} h · ${r.nMeas} of ${r.jobs} jobs`:"No Scheduled Days", opPct(r.util)];
+      if (kind==="avail") return [m.name, `Lost ${Math.round(r.lost*10)/10} h of ${r.sched} h`, opPct(r.avail)];
+      if (kind==="down") return [m.name, `${r.ivs} interval${r.ivs===1?"":"s"}${r.noTimes?` · ${r.noTimes} repair${r.noTimes===1?"":"s"} without times`:""}`, r.ivs? `${Math.round(r.down*10)/10} h`:"None"];
+      if (kind==="rel") return [m.name, `${r.fails} failure${r.fails===1?"":"s"} · MTBF ${r.mtbf!=null?Math.round(r.mtbf)+" h":"N/A"} · MTTR ${r.mttr!=null?Math.round(r.mttr*10)/10+" h":"N/A"}`, r.fails?"":"N/A"];
+      if (kind==="tgt"){ const nA = R.rows.length||1, sh = targetFor(opsMonth())/nA; return [m.name, `Revenue ${aed(r.rev)} · Profit Target Share ${aed(sh)}`, ""]; }
+      return [m.name, `${r.nTimed} of ${r.jobs} jobs timed · Worked ${Math.round(r.worked*10)/10} h`, r.jobs?opPct(r.nTimed/r.jobs):"N/A"]; };
+    const notes = {util:"Hour, Day, Week and Month jobs are converted to scheduled hours. Trip jobs cannot be measured in hours and are left out, and the count is shown.", avail:"Hours lost are the work-order downtime that falls inside scheduled hours.", down:"Only blocked work orders with a recorded start time are counted. Repairs without a start time are shown separately, not guessed.", rel:"MTBF = measured billed hours / failures. MTTR = average time to sign off. Zero failures or no hours means N/A.", tgt:"The target is your fleet profit target divided across active machines. Revenue is not profit.", cov:"A job is timed when both a start and a completion were recorded."};
+    sheet(th, el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ...R.rows.map(r=>{ const [a,b,c] = line(r); return el("div",{class:"oh-row"}, el("span",{class:"t"}, el("b",{text:a}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:b})), c?el("b",{text:c}):null); })), el("p",{class:"note",style:"margin:0",text:notes[kind]})));
+  }
+  function openMachineReport(m){
+    const mo = thisMonth(), R = repStats(mo), r = R.rows.find(x=>x.m.id===m.id);
+    if (!r){ sheet(`${m.name} · Report`, el("div",{class:"oh-empty",text:"This machine is not active yet, so it has no report."})); return; }
+    const rows = [["Utilization", `${opPct(r.util)} · ${r.nMeas} of ${r.jobs} jobs measured`], ["Availability", opPct(r.avail)], ["Downtime", r.ivs?`${Math.round(r.down*10)/10} h in ${r.ivs} interval(s)`:"None Recorded"], ["Failures", String(r.fails)], ["MTBF", r.mtbf!=null?Math.round(r.mtbf)+" h":"N/A"], ["MTTR", r.mttr!=null?Math.round(r.mttr*10)/10+" h":"N/A"], ["Worked Hours Recorded", r.nTimed?`${Math.round(r.worked*10)/10} h (${r.nTimed} jobs)`:"Unknown"]];
+    sheet(`${m.name} · ${monthName(mo,true)}`, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...rows.map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13px;gap:10px"}, el("span",{text:a}), el("b",{text:b})))));
+  }
+
+  // --- Add Fleet wizard (owner): five steps, saved as a Pending machine
+  function openAddFleet(){
+    if (ROLE()!=="owner") return;
+    let W; try { W = JSON.parse(localStorage.getItem("dl_fleetdraft")||"null"); } catch(_){} W = Object.assign({step:1, name:"", make:"", cap:"3 ton", serial:"", year:"", plate:"", fuel:"Diesel", mast:"", lift:"", lc:"", tyres:"", attach:"", meter:"", unit:"h", mode:"On Demand", own:"Owned", buy:"", cost:"", tgt:"", docs:["Registration (Mulkiya)","Insurance","Inspection"], lead:"30"}, W||{});
+    const save = () => { try { localStorage.setItem("dl_fleetdraft", JSON.stringify(W)); } catch(_){} };
+    const box = el("div",{style:"display:grid;gap:12px"}); let close;
+    const inp = (k, a) => { const i = el("input", Object.assign({value:W[k]||""}, a||{})); i.addEventListener("input", ()=>{ W[k] = i.value; save(); }); return i; };
+    const sel = (k, o) => { const s = selectOf(o, W[k]); s.addEventListener("change", ()=>{ W[k] = s.value; save(); }); return s; };
+    const err = el("div",{class:"err",role:"alert"}), names = ["Identity","Technical","Finance","Documents","Review"];
+    const bar = () => el("div",{style:"display:flex;gap:5px"}, ...names.map((n,i)=>el("i",{style:`flex:1;height:6px;border-radius:6px;background:${i<W.step?"var(--accent-strong)":"var(--line)"}`})));
+    const check = () => {
+      if (W.step===1){ if (!W.name.trim() || !W.make.trim()) return "Enter the machine name and make."; if (!W.serial.trim()) return "Enter the serial or chassis number. If it is unknown, ask the owner to check the plate first.";
+        const sn = W.serial.trim().toLowerCase(); if (machines().some(m=>[m.serial,m.reg, m.spec&&m.spec.serial].filter(Boolean).some(x=>String(x).trim().toLowerCase()===sn))) return "A machine with this serial or plate already exists."; }
+      if (W.step===2 && !W.cap.trim()) return "Enter the rated capacity.";
+      return "";
+    };
+    const paint = () => { err.textContent = ""; const s = W.step, k = [bar(), el("b",{text:`Step ${s} Of 5 · ${names[s-1]}`})];
+      if (s===1) k.push(field("Machine Name *", inp("name",{placeholder:"e.g. Toyota"})), field("Make And Model *", inp("make",{placeholder:"Read from the plate"})), field("Serial / Chassis No. *", inp("serial",{placeholder:"Checked against existing machines"})), el("div",{class:"grid2"}, field("Year Of Manufacture", inp("year",{placeholder:"Optional"})), field("Plate Number", inp("plate",{placeholder:"Optional"}))));
+      if (s===2) k.push(el("div",{class:"grid2"}, field("Rated Capacity *", inp("cap",{placeholder:"3 ton"})), field("Fuel Or Power", sel("fuel",["Diesel","LPG","Electric","Petrol"]))), el("div",{class:"grid2"}, field("Mast / Lift Height", inp("mast")), field("Load Centre / Chart Ref", inp("lc"))), el("div",{class:"grid2"}, field("Tyres", inp("tyres")), field("Attachments", inp("attach"))), el("div",{class:"grid2"}, field("Meter Reading", inp("meter",{type:"number",inputmode:"decimal"})), field("Meter Unit", inp("unit"))), field("Rental Mode", sel("mode",["On Demand","Monthly Rental"])), el("p",{class:"note",style:"margin:0",text:"Enter only what is on the plate or in the manual. Capacity alone does not say what is safe to lift."}));
+      if (s===3) k.push(el("div",{class:"grid2"}, field("Ownership", sel("own",["Owned","Financed","Leased"])), field("Purchase Date", inp("buy",{type:"date"}))), el("div",{class:"grid2"}, field("Purchase Cost (AED)", inp("cost",{type:"number",inputmode:"decimal"})), field("Monthly Revenue Target (AED)", inp("tgt",{type:"number",inputmode:"decimal"}))), el("p",{class:"note",style:"margin:0",text:"Owner only. This posts no cash and no expense. Buying a machine is not a monthly cost."}));
+      if (s===4){ const types = DOC_TYPES.machines.filter(t=>t!=="Other"); k.push(el("p",{class:"note",style:"margin:0",text:"Tick what this machine must have. Attach the papers from Fleet 360 after it is created. Uploaded is not the same as checked."}), el("div",{class:"oh-card"}, ...types.map(t=>{ const cb = el("input",{type:"checkbox"}); cb.checked = W.docs.includes(t); cb.addEventListener("change",()=>{ W.docs = cb.checked ? [...new Set([...W.docs,t])] : W.docs.filter(x=>x!==t); save(); }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); })), field("Remind Before Expiry (Days)", sel("lead",["30","60","90"]))); }
+      if (s===5) k.push(el("div",{class:"oh-card",style:"padding:6px 14px"}, ...[["Machine",`${W.name} · ${W.make}`],["Serial",W.serial],["Capacity",W.cap],["Fuel",W.fuel],["Mode",W.mode],["Cost",W.cost?aed(num(W.cost)):"Not Entered"],["Documents Needed",String(W.docs.length)]].map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:5px 0;font-size:13px"}, el("span",{text:a}), el("b",{text:b})))), el("p",{class:"note",style:"margin:0",text:"Saved as Pending. It cannot be booked or dispatched until you approve activation."}));
+      k.push(err); const row = el("div",{class:"actions",style:"display:flex;gap:8px"});
+      if (s>1) row.append(el("button",{type:"button",class:"btn",text:"Back",onclick:()=>{ W.step--; save(); paint(); }}));
+      row.append(el("button",{type:"button",class:"btn primary",style:"flex:1",text:s<5?"Continue":"Create Pending Machine",disabled:!S.canWrite,onclick:async ev=>{ const e = check(); if (e){ err.textContent = e; return; } if (s<5){ W.step++; save(); paint(); return; }
+        const b = ev.currentTarget; b.disabled = true;
+        try { const ms = machines(), id = "m"+Date.now().toString(36); let n = 1; const used = new Set(ms.map(mCode)); while (used.has(`DLF-${String(n).padStart(2,"0")}`)) n++;
+          if (!S.machines || !S.machines.length) for (const d of DEFAULT_MACHINES){ const {id:_, ...rest} = d; await put("machines", d.id, rest); }
+          const data = {name:W.name.trim(), capacity:W.cap.trim(), code:`DLF-${String(n).padStart(2,"0")}`, reg:W.plate.trim(), serial:W.serial.trim(), active:false, fstatus:"pending", order:Math.max(0,...ms.map(x=>x.order||0))+1, recurring:[],
+            spec:{make:W.make.trim(), year:W.year.trim(), fuel:W.fuel, mast:W.mast.trim(), loadChart:W.lc.trim(), tyres:W.tyres.trim(), attach:W.attach.trim()}, modes:[{from:todayISO(), mode:W.mode, by:myEmail()}], docsNeeded:W.docs, remindDays:num(W.lead)||30, createdAt:nowISO(), createdBy:myEmail()};
+          if (num(W.meter)>0) data.meter = {value:num(W.meter), unit:W.unit.trim()||"h", asOf:todayISO(), by:myEmail()};
+          await put("machines", id, data);
+          if (W.cost || W.tgt || W.buy) await put("fleetFin", id, {ownType:W.own, buyDate:W.buy, cost:num(W.cost)||0, revTarget:num(W.tgt)||0, updatedAt:nowISO(), updatedBy:myEmail()});
+          await fleetEvent(id,"created","Created as Pending"); try { localStorage.removeItem("dl_fleetdraft"); } catch(_){} close(); toast("Machine Created As Pending"); S.opsSub = "fleet"; S.opsFleetTab = "pending"; render();
+        } catch(ex){ err.textContent = writeErr(ex); b.disabled = false; } }}));
+      k.push(row); box.replaceChildren(...k); };
+    paint(); close = sheet("Add Fleet", box);
+  }
+  function openFleetActivation(m){
+    const labels = ["Identity Verified","Specs And Load Chart Checked","Documents Reviewed","First Inspection Passed","Operator Approved"], st = labels.map(()=>false), dt = el("input",{type:"date",value:todayISO()});
+    const err = el("div",{class:"err",role:"alert"}), go = el("button",{class:"btn primary",type:"submit",text:"Approve Activation",disabled:true});
+    const li = (S.inspections||[]).filter(i=>i.machineId===m.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0], bl = blockersOf(m.id);
+    const form = el("form",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:12px 14px"}, el("b",{text:`${m.name} ${m.capacity||""} · Pending`}), el("small",{style:"display:block;color:var(--muted)",text:`${mCode(m)} · ${li?`Last inspection ${fmtDate(li.date)}`:"No inspection recorded yet"}`})),
+      el("div",{class:"oh-card"}, ...labels.map((t,i)=>{ const cb = el("input",{type:"checkbox"}); cb.addEventListener("change",()=>{ st[i] = cb.checked; go.disabled = !st.every(Boolean) || bl.length>0 || !S.canWrite; }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); })), field("Effective Date", dt),
+      ...(bl.length ? [el("p",{class:"note",style:"margin:0;color:#c0392b",text:"An open safety defect blocks activation."})] : []),
+      el("p",{class:"note",style:"margin:0",text:"Activating makes the machine available for dispatch and counts it in targets and shared costs from now on."}), err, el("div",{class:"actions"}, go));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); try { await S.db.collection("machines").doc(m.id).update({fstatus:"active", active:true, activeFrom:dt.value, activatedAt:nowISO(), activatedBy:myEmail()}); await fleetEvent(m.id,"activated",`Effective ${dt.value}`); close(); toast("Machine Activated"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Activation", form);
+  }
+
+  // --- Repairs for customers (switched off until you turn it on)
+  OPS_SUBS.repairs = () => {
+    const on = !!settings().repairService, list = (S.orders||[]).filter(o=>o.type==="repair" && o.machineKind!=="own").sort((a,b)=>(isOpen(b)-isOpen(a)) || String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    if (!on) return [opsKick(["Repairs","Customer Machines"]), el("div",{class:"oh-card",style:"padding:16px;text-align:center"}, hIc("shield",24), el("b",{style:"display:block;margin-top:6px",text:"Switched Off"}), el("small",{style:"display:block;color:var(--muted);margin:4px 0 10px",text:"You do not offer a repair service to customers today. Switch it on when staffing, pricing and capability are ready."}),
+        ROLE()==="owner" ? el("button",{type:"button",class:"btn primary",text:"Switch On Repair Requests",disabled:!S.canWrite,onclick:async()=>{ try { const st = Object.assign({}, S.settings||{}, {repairService:true}); await put("config","settings", st); S.settings = st; toast("Repair Requests Switched On"); render(); } catch(ex){ toast(writeErr(ex)); } }}) : null),
+      el("div",{class:"oh-card",style:"padding:6px 14px"}, ...["Repair Enquiry","Estimate And Customer Approval","Repair Order","Test And Sign-Off","Invoice And Warranty"].map(t=>el("div",{style:"padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)",text:t}))),
+      opsNote("Customer machines are kept apart from your own fleet and are never added to the fleet register.")];
+    return [opsKick(["Repairs","Customer Machines"]), el("div",{class:"oh-card"}, ...(list.length ? list.slice(0,25).map(o=>el("button",{type:"button",class:"oh-row",onclick:()=>openOrder(o)}, hIc("shield",18,"sm"), el("span",{class:"t"}, el("b",{text:`${o.no||"Repair"} · ${o.customer}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:orderTitle(o)})), stPill(isOpen(o)?"wa":"ok", stLabel(o)), hChev())) : [el("div",{class:"oh-empty",text:"No Customer Repairs Yet"})])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openOrderForm({type:"repair"})}, "+ Create Repair Enquiry"),
+      ROLE()==="owner" ? el("button",{type:"button",class:"btn",text:"Switch Off Repair Requests",onclick:async()=>{ try { const st = Object.assign({}, S.settings||{}, {repairService:false}); await put("config","settings", st); S.settings = st; render(); } catch(ex){ toast(writeErr(ex)); } }}) : null,
+      opsNote("Customer machines are kept apart from your own fleet.")];
+  };
+
+  // --- Operations Home
+  OPS_SUBS[""] = () => {
+    const ms = machines().filter(m=>!mPending(m)), st = ms.map(machStatus), work = st.filter(x=>x[1]==="Working Today").length, avail = st.filter(x=>x[1]==="Available").length, blocked = st.filter(x=>x[1]==="Blocked").length, pend = machines().filter(mPending).length;
+    const jt = (S.jobs||[]).filter(j=>j.date===todayISO()).length, dq = hireQueue().length, open = ownWOs().filter(isOpen).length + machines().filter(m=>{ const p = pmDue(m); return p && p.due; }).length;
+    const defects = (S.inspections||[]).filter(i=>(i.items||[]).some(x=>x.res==="fail") && !i.closedAt).length, nTask = (S.tasks||[]).filter(t=>t.status!=="done").length;
+    return [ohHero("Fleet Today", `${ms.length} Machine${ms.length===1?"":"s"}`, [`${work} Working`, `${avail} Available`, blocked?`${blocked} Blocked`:"", pend?`${pend} Pending`:""].filter(Boolean).join(" · "), null),
+      el("div",{class:"oh-g"}, ohTile("task","Jobs Today", String(jt), opsSub("jobs")), ohTile("jobs","Dispatch Queue", String(dq), opsSub("dispatch")), ohTile("shield","Open Service", String(open), opsSub("service")), ohTile("warn","Defects Open", String(defects), opsSub("insp"))),
+      ohSec("Operations"),
+      el("div",{class:"oh-card"}, ohRow("task","Jobs","Today, Running, Upcoming, History", opsSub("jobs"), jt, ""), ohRow("jobs","Dispatch","Accepted Bookings To Assign", opsSub("dispatch"), dq, "warn"), ohRow("fork","Fleet","Machines, Status, Costs", opsSub("fleet")),
+        ohRow("shield","Service","Work Orders, Breakdowns, Downtime", opsSub("service"), open, "warn"), ohRow("doc","Inspections","Daily Checks And Defects", opsSub("insp"), defects, "warn"), ohRow("bars","Reports","Utilization, Availability, Reliability", opsSub("reports")),
+        ohRow("doc","Data Check","Jobs Missing Details", ()=>{ S.modFrom = "ops"; repAt("ops","dq"); }), ohRow("task","Tasks",`${nTask} Open`, ()=>{ S.modFrom = "ops"; goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }),
+        ohRow("shield","Repairs", settings().repairService ? "Customer Machines" : "Switched Off", opsSub("repairs"))),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openJob()}, "+ Log Job"),
+      ohNote("No live tracking is shown. Every status comes from something you or your team recorded.")];
+  };
+  function renderOpsPage(box){
+    const sub = S.opsSub || "", fn = OPS_SUBS[sub] || OPS_SUBS[""];
+    try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
+    catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Operations","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
+  }
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
   const HIC = {
     bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
@@ -6569,6 +7133,7 @@ function followupTransition(status,action){
       actions.append(el("button",{class:"btn",type:"button",text:"Send On WhatsApp",onclick:()=>{ close(); openWhatsAppInvoice(j); }}));
       prewarmMemo(j);
       actions.append(el("button",{class:"btn",type:"button",text:"Download Cash Memo",onclick:()=>downloadInvoice(j)}));
+      actions.append(el("button",{class:"btn",type:"button",text:"Job Steps",onclick:()=>{ close(); openJobSteps(j); }}));
       if (ROLE()==="owner") actions.append(el("button",{class:"btn",type:"button",text:"History",onclick:()=>openJobHistory(j)}));
       if (S.canWrite && !isOpR()){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job Deleted"); }); actions.append(del); }
     }
@@ -6893,7 +7458,7 @@ function followupTransition(status,action){
       let code = f.code.value.trim().toUpperCase();
       if (!code){ const used = new Set(ms.filter(x=>x.id!==id).map(mCode)); let n = 1; while (used.has(`DLF-${String(n).padStart(2,"0")}`)) n++; code = `DLF-${String(n).padStart(2,"0")}`; }
       if (ms.some(x=>x.id!==id && mCode(x).toUpperCase()===code)){ err.textContent=`${code} is already used by another forklift.`; f.code.focus(); return; }
-      const data = {name:f.name.value.trim(), capacity:f.cap.value.trim(), code, reg:f.reg.value.trim(), active:f.active.checked, order: isNew ? (Math.max(0,...ms.map(x=>x.order||0))+1) : (m.order||0), recurring: m.recurring||[]};
+      const data = Object.assign(isNew ? {} : (()=>{ const k = Object.assign({}, m); delete k.id; return k; })(), {name:f.name.value.trim(), capacity:f.cap.value.trim(), code, reg:f.reg.value.trim(), active:f.active.checked, order: isNew ? (Math.max(0,...ms.map(x=>x.order||0))+1) : (m.order||0), recurring: m.recurring||[]});
       save.disabled = true;
       try {
         // first edit: persist defaults so the fleet lives in the store
@@ -6915,7 +7480,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -8501,10 +9066,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
@@ -8852,6 +9417,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#expQ").addEventListener("input", e=>{ S.expQ = e.target.value; renderExp(); });
   $("#jobQ").addEventListener("input", e=>{ S.jobQ = e.target.value; renderJobs(); });
   $("#addJob").addEventListener("click", ()=>openJob());
+  $("#addInsp").addEventListener("click", ()=>openInspForm(""));
   $("#addExp").addEventListener("click", ()=>openExp());
   $("#addMachine").addEventListener("click", ()=>openMachine());
   $("#fab").addEventListener("click", ()=> S.view==="expenses" ? openExp() : openJob());
@@ -8961,6 +9527,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
       (role==="supervisor" ? db.collection("leads") : db.collection("leads").where("by","==",myEmail())).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
       if (role==="supervisor") db.collection("enquiries").onSnapshot(s=>{ S.enquiries=toList(s); render(); }, soft);
+      (role==="supervisor" ? db.collection("inspections") : db.collection("inspections").where("createdBy","==",myEmail())).onSnapshot(s=>{ S.inspections=toList(s); render(); }, soft);
       if (role==="supervisor"){ subStaff(db);
         S.loaded.expenses = false;
         db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, soft);
@@ -9004,6 +9571,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("leaves").onSnapshot(s=>{ S.leaves=toList(s); render(); }, soft);
       db.collection("empEvents").onSnapshot(s=>{ S.empEvents=toList(s); render(); }, soft);
       db.collection("payroll").onSnapshot(s=>{ S.payroll=toList(s); render(); }, soft);
+      db.collection("inspections").onSnapshot(s=>{ S.inspections=toList(s); render(); }, soft);
+      db.collection("fleetFin").onSnapshot(s=>{ S.fleetFin=toList(s); render(); }, soft);
     }
     if (role==="owner" && CI_ON) db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
     if (role==="owner" && CI_ON) db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
