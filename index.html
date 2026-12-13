@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797128521">
-<meta name="dl-version" content="1.25.0">
-<script>window.DL_VERSION="1.25.0";window.DL_BUILT="13 Dec 2026, 06:22";</script>
+<meta name="dl-build" content="1797129729">
+<meta name="dl-version" content="1.26.0">
+<script>window.DL_VERSION="1.26.0";window.DL_BUILT="13 Dec 2026, 06:42";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2038,7 +2038,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     typ:'<path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.5"/>',
     look:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',
     vcd:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.5-1.7 1.5-2.5 2.5-2.5S11 14.3 11.5 16M14 10h4M14 13h3"/>',
-    bak:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>'
+    bak:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
+    mkt:'<path d="M3 10v4l11 4V6L3 10z"/><path d="M14 8.5c2.4 0 4.2 1.6 4.2 3.5s-1.8 3.5-4.2 3.5M6 15l1 5h3l-1-4.2"/>'
   };
   const modSvg = (k, px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOD_IC[k]||""}</svg>`;
   const modIc = (k, px) => { const i = el("span",{class:"mod-ic"}); i.innerHTML = modSvg(k, px||22); return i; };
@@ -2085,6 +2086,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         {ic:"serv", t:"Service", sub:"Repairs And Maintenance", go:go("service")},
         {ic:"task", t:"Data Check", sub:"Jobs Missing Details", go:()=>repAt("ops","dq")},
         {ic:"task", t:"Tasks", sub:`${nTask} Open`, go:()=>{ goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }}]},
+      {k:"mkt", ic:"mkt", t:"Marketing", sub:"Prospects, Research, Market Reports", items:[]},
       {k:"adm", ic:"adm", t:"Administration", sub:"Business Details, Targets, Settings", items:[
         {ic:"cust", t:"Business Details", sub:"Name, Phone, TRN, Bank, Invoice Prefix", go:fl("biz")},
         {ic:"tgt", t:"Monthly Targets", sub:"Fleet Profit Target By Month", go:fl("targets")},
@@ -2109,6 +2111,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (dept && dept.k==="fin"){ renderFinPage(box); return; }
     if (dept && dept.k==="ppl"){ renderPeoplePage(box); return; }
     if (dept && dept.k==="ops"){ renderOpsPage(box); return; }
+    if (dept && dept.k==="mkt"){ renderMktPage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2121,7 +2124,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -3453,6 +3456,580 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const sub = S.opsSub || "", fn = OPS_SUBS[sub] || OPS_SUBS[""];
     try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
     catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Operations","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
+  }
+  // ---------- Marketing module: companies, research, qualification, opportunities, market reports ----------
+  // prospects/{id}: one company a researcher or the owner found. Clients stay in customers; the Directory shows both as one list.
+  // {name, sector, zone, siteNote, sites[{id,label,zone,loc}], phone, email, contactName, contactRole, source, sourceNote, sourceDate, loc,
+  //  review{status:"draft|submitted|correction|approved|rejected", by, at, reason, checks}, trail[{at,by,t,text}], taskId, fromLead, customerId,
+  //  qual{own,ext,rtype,cap,jobs,avg,evidence,evidenceDate,conf,temp,pref,next,at,by}, fups[{id,due,note,owner,ownerName,done,doneAt,outcome}], handover{at,by,enquiryId}}
+  const MKT_SUBS = {};
+  const mktSub = k => () => { S.mktSub = k; S.mktSel = null; render(); window.scrollTo(0,0); };
+  const MKT_SRC = ["Research","Referral","Campaign","Operator Lead","Walk-In","Other"];
+  const MKT_OWN = [["unknown","Unknown"],["yes","Yes"],["no","No"]];
+  const MKT_EXT = [["unknown","Unknown"],["confirmed","Confirmed"],["occasional","Occasional"],["backup","Backup Only"],["none","None"]];
+  const MKT_RT = [["unknown","Unknown"],["ondemand","On-Demand"],["monthly","Monthly"]];
+  const MKT_CAP = [["unknown","Unknown"],["3T","3T"],["7T","7T"],["other","Other"]];
+  const MKT_CONF = [["confirmed","Confirmed"],["told","Told"],["estimate","Estimate"]];
+  const MKT_PREF = [["any","Any"],["whatsapp","WhatsApp"],["call","Call"],["declined","Do Not Contact"]];
+  const MKT_TEMP = [["hot","Hot"],["warm","Warm"],["cold","Cold"],["unknown","Unknown"]];
+  const MKT_STAT_TXT = {draft:"Draft", submitted:"In Review", correction:"Correction", approved:"Verified", rejected:"Rejected"};
+  const mktLbl = (list, v) => (list.find(x=>x[0]===v)||[0,"Unknown"])[1];
+  const mktNorm = s => { const a = (s||"").toLowerCase().replace(/[^a-z0-9 ]+/g," "); const b = a.replace(/\b(llc|l l c|fze|fzc|fzco|co|company|trading|est|establishment|ltd|limited|the|and)\b/g," ").replace(/\s+/g,""); return b || a.replace(/\s+/g,""); };
+  const mktPhone = p => { const d = (p||"").replace(/\D/g,""); return d.length>=8 ? d.slice(-8) : ""; };
+  const mktRev = p => (p && p.review && p.review.status) || "draft";
+  const mktMe = () => ROLE()==="owner";
+  function mktTier(pot){ if (pot==null) return "Unclassified"; return pot>=2000 ? "Platinum" : pot>=1000 ? "Gold" : pot>=500 ? "Silver" : pot>0 ? "Bronze" : "Unclassified"; }
+  function mktPot(q){ q = q||{}; return num(q.jobs)>0 && num(q.avg)>0 ? num(q.jobs)*num(q.avg) : null; }
+  const mktVerified = p => mktRev(p)==="approved";
+  const mktQualified = p => mktVerified(p) && p.qual && p.qual.ext==="confirmed" && p.qual.rtype==="ondemand";
+  function mktTemp(p){ const q = p.qual; if (!mktVerified(p) || !q || !q.ext || q.ext==="unknown") return "unknown"; if (q.temp && q.temp!=="auto") return q.temp; return q.ext==="confirmed" ? "hot" : (q.ext==="occasional"||q.ext==="backup") ? "warm" : "cold"; }
+  // The client record of a prospect: the one it was linked to, or the customer with the same company name
+  function mktClient(p){ if (!p) return null; return (p.customerId && (S.customers||[]).find(c=>c.id===p.customerId)) || (S.customers||[]).find(c=>mktNorm(c.name)===mktNorm(p.name)) || null; }
+  // First completed rental by that client, counted only if it came after the company was found (older clients are Existing Clients)
+  function mktAcq(p){
+    const c = mktClient(p); if (!p || !c) return null;
+    const js = (S.jobs||[]).filter(j=>(j.customerId && j.customerId===c.id) || (j.customer||"").toLowerCase()===(c.name||"").toLowerCase()).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    if (!js.length) return {first:null, repeat:null, existing:false};
+    const f = js[0], found = (p.createdAt||"").slice(0,10), rep = js.find(j=>j.date>f.date);
+    return {first:f.date, jobId:f.id, repeat: rep?rep.date:null, existing: !!found && f.date<found, n:js.length};
+  }
+  const mktAcquired = p => { const a = mktAcq(p); return !!(a && a.first && !a.existing); };
+  function mktStage(e){
+    if (e.kind==="client") return ["ok","Client"]; if (e.kind==="lead") return ["wa","Lead"];
+    const p = e.p, r = mktRev(p);
+    if (mktAcquired(p)) return ["ok","Client"];
+    if (r!=="approved") return [r==="rejected"||r==="correction"?"no":r==="draft"?"un":"wa", MKT_STAT_TXT[r]];
+    if (p.handover) return ["wa","Handed Over"];
+    if (mktQualified(p)) return ["wa","Qualified"];
+    return ["un","Verified"];
+  }
+  // One list for the Directory: prospects, clients and unconverted operator leads, each company once
+  function mktDir(){
+    const P = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected"), C = S.customers||[], L = S.leads||[], out = [], used = new Set();
+    for (const p of P){ const c = mktClient(p); if (c) used.add(c.id); out.push({kind:"prospect", id:p.id, p, c, name:p.name||"Company"}); }
+    const pk = new Set(P.map(p=>mktNorm(p.name)));
+    for (const c of C) if (!used.has(c.id)) out.push({kind:"client", id:c.id, c, name:c.name||"Client"});
+    for (const l of L) if (l.status!=="customer" && !P.some(p=>p.fromLead===l.id) && !pk.has(mktNorm(l.company)) && !C.some(c=>mktNorm(c.name)===mktNorm(l.company))) out.push({kind:"lead", id:l.id, l, name:l.company||"Lead"});
+    return out;
+  }
+  const mktVerEntry = e => e.kind==="client" || (e.kind==="prospect" && (!!e.c || mktVerified(e.p)));
+  const mktZoneOf = e => e.kind==="prospect" ? (e.p.zone||"") : e.kind==="client" ? ((e.c.sites||[])[0]||{}).zone||"" : "";
+  const mktSectorOf = e => e.kind==="prospect" ? (e.p.sector||"") : e.kind==="client" ? (e.c.sector||"") : "";
+  function mktSites(e){ if (e.kind==="prospect"){ const s = (e.p.sites||[]); return s.length ? s : [{label:"Main Site", zone:e.p.zone||"", loc:e.p.loc||null}]; } if (e.kind==="client") return (e.c.sites||[]).length ? e.c.sites : []; if (e.kind==="lead") return [{label:"Main Site", zone:"", loc:e.l.loc||null}]; return []; }
+  // Who could this new company be? exact = same normalised name; similar = one name inside the other, or the same phone
+  function mktMatches(name, phone, skipId){
+    const k = mktNorm(name), ph = mktPhone(phone), ex = [], sim = [];
+    if (k.length<3 && !ph) return {exact:ex, similar:sim};
+    for (const e of mktDir()){ if (e.id===skipId) continue; const ek = mktNorm(e.name), eph = mktPhone(e.kind==="prospect"?e.p.phone:e.kind==="client"?e.c.phone:e.l.phone);
+      if (k && ek===k) ex.push(e); else if ((k.length>=4 && ek.length>=4 && (ek.includes(k)||k.includes(ek))) || (ph && eph===ph)) sim.push(e); }
+    return {exact:ex, similar:sim};
+  }
+  const mktTrail = (p, t, text) => (p.trail||[]).concat([{at:nowISO(), by:myEmail(), byName:myName(), t, text:text||""}]);
+  async function mktSave(p, patch){ const d = Object.assign({}, p, patch, {updatedAt:nowISO(), updatedBy:myEmail()}); delete d.id; return put("prospects", p.id||null, d); }
+  const mktTarget = () => { const t = num(settings().mktTarget); return t>0 ? t : 0; };
+  function mktStats(){
+    const D = mktDir(), pr = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected");
+    const verified = D.filter(mktVerEntry).length, qual = pr.filter(mktQualified), unknown = pr.filter(p=>mktVerified(p) && (!p.qual || !p.qual.ext || p.qual.ext==="unknown"));
+    const hot = pr.filter(p=>mktTemp(p)==="hot" && !mktAcquired(p)), today = todayISO();
+    let fu = 0; for (const p of pr) for (const f of (p.fups||[])) if (!f.done && f.due<=today) fu++;
+    const review = (S.prospects||[]).filter(p=>mktRev(p)==="submitted").length, corr = (S.prospects||[]).filter(p=>mktRev(p)==="correction").length;
+    return {D, pr, verified, qual, unknown, hot, fu, review, corr, target:mktTarget()};
+  }
+  const mktPill = (cls, t) => stPill(cls, t);
+  // After a save, open the new record once it has arrived in the local list
+  function mktGoto(id){ let n = 0; const t = setInterval(()=>{ n++; if ((S.prospects||[]).some(x=>x.id===id) || n>40){ clearInterval(t); S.mktSub = "p360"; S.mktSel = id; render(); window.scrollTo(0,0); } }, 75); }
+  // A row for a company in lists: name, small line, status pill
+  function mktRow(e, on, extra){
+    const [cls, txt] = mktStage(e), z = mktZoneOf(e), sec = mktSectorOf(e), n = mktSites(e).length;
+    const sub = [sec, z, n>1?`${n} Sites`:""].filter(Boolean).join(" · ") || (e.kind==="lead" ? "From Operator Lead" : "Details Not Added");
+    return el("button",{type:"button",class:"oh-row",onclick:on}, hIc("ppl",18,"sm"), el("span",{class:"t"}, el("b",{text:e.name}), el("small",{text:extra||sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), mktPill(cls, txt), hChev());
+  }
+  function mktOpen(e){
+    if (e.kind==="prospect"){ S.mktSub = "p360"; S.mktSel = e.id; render(); window.scrollTo(0,0); }
+    else if (e.kind==="client"){ S.modFrom = "mkt"; try { openCustomer(e.c.name); } catch(_){} }
+    else openMktLead(e.l);
+  }
+  // An operator lead is a company someone met. Marketing can turn it into a prospect to verify; nothing is copied until you ask.
+  function openMktLead(l){
+    const wa = phoneDigits(l.phone||"");
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("dl",{class:"facts"}, [["Company", l.company], ["Contact Person", l.contact], ["WhatsApp", l.phone], ["Added", `${fmtDate((l.createdAt||"").slice(0,10))}${l.byName?` by ${l.byName}`:""}`], ["Notes", l.notes]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      el("p",{class:"note",style:"margin:0",text:"This is an operator lead. Make it a prospect to check the business details and record the rental need."}),
+      el("div",{class:"actions"}, wa ? el("a",{class:"btn",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
+        mktMe() ? el("button",{type:"button",class:"btn primary",text:"Make Prospect",disabled:!S.canWrite,onclick:async()=>{ try {
+          const id = await put("prospects", null, {name:l.company||"", sector:"", zone:"", sites:[], phone:l.phone||"", email:"", contactName:l.contact||"", contactRole:"", source:"Operator Lead", sourceNote:`Lead added by ${l.byName||"a team member"}`, sourceDate:(l.createdAt||"").slice(0,10)||todayISO(), loc:l.loc||null, fromLead:l.id,
+            review:{status:"draft"}, trail:[{at:nowISO(), by:myEmail(), byName:myName(), t:"Created", text:"From operator lead"}], createdBy:myEmail()});
+          close(); mktGoto(id); } catch(ex){ toast(writeErr(ex)); } }}) : null));
+    const close = sheet(l.company||"Lead", body);
+  }
+  // --- add / edit a company: duplicate check first, source and date required, rental need starts as Unknown
+  function openMktForm(p, opts){
+    opts = opts||{}; const isNew = !p || !p.id, own = mktMe(); p = p || {};
+    const st = mktRev(p), staffEdit = !own && !isNew;
+    const zones = [...new Set([...(S.prospects||[]).map(x=>x.zone), ...(S.customers||[]).flatMap(c=>(c.sites||[]).map(s=>s.zone))].map(z=>(z||"").trim()).filter(Boolean))];
+    const f = {
+      name: el("input",{value:p.name||"",placeholder:"Verified Business Name",autocomplete:"off",disabled:staffEdit&&false}),
+      sector: el("input",{value:p.sector||"",placeholder:"Steel, Warehouse, Packaging…"}),
+      zone: el("input",{value:p.zone||(opts.task?opts.task.zone||"":""),placeholder:"e.g. Sajaa Industrial Area · Zone A",list:"mkZones",autocomplete:"off"}),
+      siteNote: el("input",{value:p.siteNote||"",placeholder:"Unit, street or landmark"}),
+      phone: el("input",{type:"tel",inputmode:"tel",value:p.phone||"",placeholder:"Public business number"}),
+      email: el("input",{type:"email",value:p.email||"",placeholder:"Public business email"}),
+      cname: el("input",{value:p.contactName||"",placeholder:"Only if appropriate"}),
+      crole: el("input",{value:p.contactRole||"",placeholder:"e.g. Store Manager"}),
+      source: selectOf(MKT_SRC, opts.task ? "Research" : (p.source||"Research")),
+      snote: el("input",{value:p.sourceNote||"",placeholder:"Public listing, visit, call…"}),
+      sdate: el("input",{type:"date",value:p.sourceDate||todayISO(),max:todayISO()}),
+      link: el("input",{type:"url",value:(p.loc&&p.loc.url)||"",placeholder:"https://maps.google.com/…"})
+    };
+    if (!own || (opts.task && isNew)) f.source.disabled = !!opts.task || staffEdit;
+    if (!isNew && mktAcquired(p)) f.source.disabled = true;
+    let loc = (p.loc && hasPin(p.loc)) ? p.loc : null;
+    const locStat = el("span",{class:"locstat",role:"status",text:loc?pinText(loc):"Not Pinned"});
+    const pinBtn = el("button",{type:"button",class:"btn small",text:"📍 Pin This Site",onclick:async()=>{ pinBtn.disabled = true; try { loc = await getHere(); locStat.className = "locstat ok"; locStat.textContent = pinText(loc); } catch(e){ locStat.className = "locstat bad"; locStat.textContent = locErr(e).replace(" or paste a Google Maps link below.",""); } pinBtn.disabled = false; }});
+    const dupBox = el("div",{style:"display:grid;gap:8px"}), err = el("div",{class:"err",role:"alert"});
+    let diffOk = false;
+    const showDup = () => { dupBox.replaceChildren(); if (!isNew) return; const m = mktMatches(f.name.value, f.phone.value, null);
+      if (m.exact.length) dupBox.append(el("div",{class:"oh-card"}, el("p",{class:"note",style:"margin:6px 10px",text:"This company is already here. Open it instead of adding it again."}), ...m.exact.map(e=>mktRow(e, ()=>{ close(); setTimeout(()=>mktOpen(e),30); }, "Already Here"))));
+      if (m.similar.length){ dupBox.append(el("div",{class:"oh-card"}, el("p",{class:"note",style:"margin:6px 10px",text:"Similar names or the same phone. Check before adding."}), ...m.similar.slice(0,4).map(e=>mktRow(e, ()=>{ close(); setTimeout(()=>mktOpen(e),30); }, "Similar · Tap To Open"))));
+        const cb = el("input",{type:"checkbox",onchange:()=>{ diffOk = cb.checked; }}); dupBox.append(el("label",{class:"note",style:"display:flex;gap:8px;align-items:center;margin:0 4px"}, cb, "This is a different company")); } };
+    f.name.addEventListener("input", showDup); f.phone.addEventListener("input", showDup);
+    const mk = (label, status, cls) => el("button",{type:"submit","data-st":status,class:"btn"+(cls?" "+cls:""),text:label,disabled:!S.canWrite});
+    const acts = el("div",{class:"actions"});
+    if (isNew || st==="draft") acts.append(mk("Submit For Review","submitted","primary"), mk("Save Draft","draft",""));
+    else if (st==="correction") acts.append(mk("Resubmit For Review","submitted","primary"));
+    else acts.append(mk("Save Changes",st,"primary"));
+    if (isNew && own) acts.append(mk("Save As Verified","approved",""));
+    const form = el("form",{style:"display:grid;gap:12px"},
+      opts.task ? el("p",{class:"note",style:"margin:0",text:`Task: ${opts.task.zone||"Zone"} · ${opts.task.sector||"All Sectors"}. Collect public business details only.`}) : null,
+      p.review && p.review.reason && st==="correction" ? el("div",{class:"note",style:"margin:0;color:var(--bad,#a13020)",text:`Returned: ${p.review.reason}`}) : null,
+      field("Company Name *", f.name), dupBox, field("Sector / Activity", f.sector), el("datalist",{id:"mkZones"}, ...zones.map(z=>el("option",{value:z}))),
+      field("Site / Zone *", f.zone), field("Site Detail", f.siteNote),
+      el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap"}, pinBtn, locStat), field("Google Maps Link (Optional)", f.link),
+      el("div",{class:"grid2"}, field("Business Phone", f.phone), field("Business Email", f.email)),
+      el("div",{class:"grid2"}, field("Contact Person", f.cname), field("Contact Role", f.crole)),
+      el("div",{class:"grid2"}, field("Source *", f.source), field("Source Date *", f.sdate)), field("Source Detail *", f.snote),
+      el("p",{class:"note",style:"margin:0",text:"Rental need stays Unknown until it is checked with the business. Only business details, never private personal information."}), err, acts);
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault(); const status = ev.submitter && ev.submitter.dataset.st || "draft";
+      const name = f.name.value.trim(); if (!name){ err.textContent = "Type the company name."; return; }
+      if (status!=="draft"){ if (!f.zone.value.trim()){ err.textContent = "Add the site or zone."; return; } if (!f.snote.value.trim()){ err.textContent = "Say where the information came from."; return; } if (!f.sdate.value){ err.textContent = "Choose the source date."; return; } }
+      if (isNew){ const m = mktMatches(name, f.phone.value, null); if (m.exact.length){ err.textContent = "This company is already in the Directory."; return; } if (m.similar.length && !diffOk){ err.textContent = "Tick that it is a different company, or open the similar one."; return; } }
+      const link = f.link.value.trim(); if (link && !/^https:\/\//i.test(link)){ err.textContent = "The map link must start with https://"; return; }
+      const mapLoc = loc ? Object.assign({}, loc) : (link ? {url:link} : null);
+      const data = {name, sector:f.sector.value.trim(), zone:f.zone.value.trim(), siteNote:f.siteNote.value.trim(), phone:f.phone.value.trim(), email:f.email.value.trim(), contactName:f.cname.value.trim(), contactRole:f.crole.value.trim(),
+        source:f.source.value, sourceNote:f.snote.value.trim(), sourceDate:f.sdate.value, loc:mapLoc};
+      [...form.querySelectorAll("button[type=submit]")].forEach(b=>b.disabled = true);
+      try {
+        if (isNew){
+          const rv = {status, at:nowISO()}; if (status==="approved"){ rv.by = myEmail(); rv.checks = "Added By Owner"; }
+          const rec = Object.assign({}, data, {sites:[], review:rv, trail:[{at:nowISO(), by:myEmail(), byName:myName(), t:status==="approved"?"Added As Verified":status==="submitted"?"Submitted":"Draft Saved", text:data.sourceNote}], createdBy:myEmail()});
+          if (opts.task) rec.taskId = opts.task.id;
+          const id = await put("prospects", null, rec); close(); toast(status==="approved"?"Company Added As Verified":status==="submitted"?"Submitted For Review":"Draft Saved");
+          if (own) mktGoto(id); else render();
+        } else {
+          const patch = Object.assign({}, data); const wasCorr = st==="correction";
+          if (st==="draft" || wasCorr){ patch.review = {status, at:nowISO()}; if (wasCorr) patch.review.prev = (p.review||{}).reason||""; patch.trail = mktTrail(p, status==="submitted"?(wasCorr?"Resubmitted":"Submitted"):"Draft Saved", data.sourceNote); }
+          else patch.trail = mktTrail(p, "Edited", "Details Updated");
+          if (mktAcquired(p) && data.source!==p.source) patch.source = p.source;
+          await mktSave(p, patch); close(); toast("Saved");
+        }
+      } catch(ex){ err.textContent = writeErr(ex); [...form.querySelectorAll("button[type=submit]")].forEach(b=>b.disabled = false); }
+    });
+    const close = sheet(isNew ? "Add Prospect" : "Edit Company", form);
+  }
+  // --- review a submitted company: approve, return for correction, or reject / merge
+  function openMktReview(p){
+    const dup = mktMatches(p.name, p.phone, p.id), ex = dup.exact.concat(dup.similar);
+    const checks = ["Business Source And Date Are Correct","Contact Is A Business Contact","Site And Zone Are Correct","Not A Duplicate"].map(t=>({t, c:el("input",{type:"checkbox"})}));
+    const err = el("div",{class:"err",role:"alert"});
+    const field1 = selectOf(["Company Name","Contact","Site Or Zone","Source","Other"], "Company Name"), why = el("input",{placeholder:"What must be fixed"});
+    const sites = mktSites({kind:"prospect", p});
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("dl",{class:"facts"}, [["Company", p.name], ["Sector", p.sector], ["Zone", p.zone], ["Site", p.siteNote], ["Phone", p.phone], ["Email", p.email], ["Contact", [p.contactName,p.contactRole].filter(Boolean).join(" · ")], ["Source", `${p.source||""} · ${p.sourceDate?fmtDate(p.sourceDate):""}`], ["Source Detail", p.sourceNote], ["Submitted By", p.createdByName||p.createdBy], ["Task", (S.researchTasks||[]).find(t=>t.id===p.taskId)?.zone || ""]].filter(x=>x[1]&&String(x[1]).trim()!=="·").flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      ex.length ? el("div",{class:"oh-card"}, el("p",{class:"note",style:"margin:6px 10px;color:var(--bad,#a13020)",text:"Possible duplicate. Check these first."}), ...ex.slice(0,4).map(e=>mktRow(e, ()=>{ close(); setTimeout(()=>mktOpen(e),30); }, e===dup.exact[0]?"Same Name":"Similar"))) : null,
+      el("div",{class:"oh-card",style:"padding:6px 12px"}, ...checks.map(x=>el("label",{style:"display:flex;gap:10px;align-items:center;padding:7px 0;font-size:13.5px;font-weight:600"}, x.c, x.t))),
+      el("p",{class:"note",style:"margin:0",text:"Approving confirms the company and its business contact. It does not confirm any rental need."}), err,
+      el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:"Approve",disabled:!S.canWrite,onclick:async()=>{ if (checks.some(x=>!x.c.checked)){ err.textContent = "Tick all four checks to approve."; return; }
+        try { await mktSave(p, {review:{status:"approved", by:myEmail(), byName:myName(), at:nowISO(), checks:"All Four Checks"}, trail:mktTrail(p,"Approved","Reviewed By "+myName())}); close(); toast("Approved. Counted once."); } catch(ex){ err.textContent = writeErr(ex); } }})),
+      el("div",{class:"sec-sub",style:"font-weight:700;font-size:13px;margin-top:4px",text:"Send Back For Correction"}), el("div",{class:"grid2"}, field("Field", field1), field("Reason *", why)),
+      el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"Return For Correction",disabled:!S.canWrite,onclick:async()=>{ if (!why.value.trim()){ err.textContent = "Say what must be fixed."; return; }
+        try { await mktSave(p, {review:{status:"correction", by:myEmail(), byName:myName(), at:nowISO(), reason:`${field1.value}: ${why.value.trim()}`}, trail:mktTrail(p,"Returned",`${field1.value}: ${why.value.trim()}`)}); close(); toast("Returned To Researcher"); } catch(ex){ err.textContent = writeErr(ex); } }}),
+        el("button",{type:"button",class:"btn danger",text:"Reject Or Merge",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>openMktReject(p),30); }})));
+    const close = sheet("Review: "+(p.name||"Company"), body);
+  }
+  function openMktReject(p){
+    const others = (S.prospects||[]).filter(x=>x.id!==p.id && mktRev(x)!=="rejected"), mg = selectOf([["","Reject, Do Not Merge"], ...others.map(x=>[x.id, `Merge Into: ${x.name}`])], ""), r = el("input",{placeholder:"Reason (Required)"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:"A rejected or merged record keeps its history but no longer counts as a company."}), field("Merge Or Reject", mg), field("Reason *", r), err, el("div",{class:"actions"}, el("button",{class:"btn danger",type:"submit",text:"Confirm",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!r.value.trim()){ err.textContent = "Give a reason."; return; }
+      try { await mktSave(p, {review:{status:"rejected", by:myEmail(), byName:myName(), at:nowISO(), reason:r.value.trim(), mergedInto:mg.value||null}, trail:mktTrail(p, mg.value?"Merged":"Rejected", r.value.trim())}); close(); toast(mg.value?"Merged":"Rejected"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Reject Or Merge", form);
+  }
+  // --- rental qualification: unknown stays unknown, potential is an estimate, never revenue
+  function openMktQual(p){
+    const q = Object.assign({own:"unknown", ext:"unknown", rtype:"unknown", cap:"unknown", jobs:"", avg:"", evidence:"", evidenceDate:todayISO(), conf:"told", temp:"auto", pref:"any", next:""}, p.qual||{});
+    const s = Object.assign({}, q), calc = el("div",{class:"oh-card"}), err = el("div",{class:"err",role:"alert"});
+    const jobs = el("input",{type:"number",inputmode:"decimal",min:"0",step:"1",value:q.jobs===""?"":String(q.jobs),placeholder:"Jobs per month"}), avg = el("input",{type:"number",inputmode:"decimal",min:"0",step:"1",value:q.avg===""?"":String(q.avg),placeholder:"AED per job"});
+    const evi = el("input",{value:q.evidence||"",placeholder:"Who said it, or what you saw"}), evd = el("input",{type:"date",value:q.evidenceDate||todayISO(),max:todayISO()}), nxt = el("input",{type:"date",value:q.next||""});
+    const paint = () => { const pot = mktPot({jobs:jobs.value, avg:avg.value}); calc.replaceChildren(ohRow("coin","Potential / Month", pot==null?"Fill Jobs And Value":`${num(jobs.value)} x ${aed(num(avg.value))} · Estimate`, null, pot==null?"Unclassified":aed(pot)), ohRow("shield","Potential Tier","Platinum 2,000+ · Gold 1,000+ · Silver 500+", null, mktTier(pot))); };
+    jobs.addEventListener("input", paint); avg.addEventListener("input", paint); paint();
+    const form = el("form",{style:"display:grid;gap:12px"},
+      !mktVerified(p) ? el("p",{class:"note",style:"margin:0;color:var(--bad,#a13020)",text:"Verify the company first. Qualification counts only for approved companies."}) : null,
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Own Forklift?"}), w1Chips(MKT_OWN, s.own, v=>s.own=v)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"External Rental Need"}), w1Chips(MKT_EXT, s.ext, v=>s.ext=v)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Rental Type"}), w1Chips(MKT_RT, s.rtype, v=>s.rtype=v)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Capacity Needed"}), w1Chips(MKT_CAP, s.cap, v=>s.cap=v)),
+      el("div",{class:"grid2"}, field("Jobs Per Month", jobs), field("Average Job Value (AED)", avg)), calc,
+      field("Evidence *", evi), el("div",{class:"grid2"}, field("Verified On", evd), field("Next Likely Need", nxt)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Confidence"}), w1Chips(MKT_CONF, s.conf, v=>s.conf=v)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Temperature"}), w1Chips([["auto","Automatic"], ...MKT_TEMP.slice(0,3)], s.temp, v=>s.temp=v)),
+      el("div",{class:"field-like"}, el("span",{class:"label",text:"Contact Preference"}), w1Chips(MKT_PREF, s.pref, v=>s.pref=v)),
+      el("p",{class:"note",style:"margin:0",text:"Anything not filled in stays Unknown or Unclassified. It is never counted as zero."}), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Qualification",disabled:!S.canWrite||!mktVerified(p)})));
+    form.addEventListener("submit", async ev => { ev.preventDefault();
+      const known = [s.own,s.ext,s.rtype,s.cap].some(v=>v && v!=="unknown") || jobs.value || avg.value;
+      if (known && !evidenceOk()) { err.textContent = "Add the evidence for what you recorded."; return; }
+      const data = Object.assign({}, s, {jobs:jobs.value===""?"":num(jobs.value), avg:avg.value===""?"":num(avg.value), evidence:evi.value.trim(), evidenceDate:evd.value, next:nxt.value, at:nowISO(), by:myEmail()});
+      try { await mktSave(p, {qual:data, trail:mktTrail(p,"Qualified", `${mktLbl(MKT_EXT,data.ext)} · ${mktLbl(MKT_RT,data.rtype)} · ${mktLbl(MKT_CAP,data.cap)}`)}); close(); toast("Qualification Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    function evidenceOk(){ return !!evi.value.trim(); }
+    const close = sheet("Rental Qualification", form);
+  }
+  // --- follow-ups: contact is recorded, never sent by the app. A declined contact is not chased.
+  function openMktFups(p, again){
+    const declined = p.qual && p.qual.pref==="declined", open = (p.fups||[]).filter(f=>!f.done).sort((a,b)=>String(a.due).localeCompare(String(b.due))), done = (p.fups||[]).filter(f=>f.done).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt))).slice(0,5);
+    const due = el("input",{type:"date",value:addDaysISO(todayISO(),3),min:todayISO()}), note = el("input",{placeholder:"What to confirm or ask"}), who = selectOf(staffList().filter(x=>!x.role||["operator","supervisor","owner"].includes(x.role)).map(x=>[x.id,x.name]), myEmail()), err = el("div",{class:"err",role:"alert"});
+    const outcome = async (f, o) => { const fl = (p.fups||[]).map(x=>x.id===f.id?Object.assign({},x,{done:true,doneAt:nowISO(),outcome:o,doneBy:myEmail()}):x);
+      const patch = {fups:fl, trail:mktTrail(p,"Contact",`${f.note||"Follow-up"} · ${o==="reached"?"Reached":o==="noanswer"?"No Answer":"Declined"}`)};
+      if (o==="declined") patch.qual = Object.assign({}, p.qual||{}, {pref:"declined"});
+      try { await mktSave(p, patch); close(); toast(o==="declined"?"Marked Do Not Contact":"Recorded"); setTimeout(()=>{ const np = (S.prospects||[]).find(x=>x.id===p.id); if (np) openMktFups(np, again); },60); } catch(ex){ toast(writeErr(ex)); } };
+    const body = el("div",{style:"display:grid;gap:12px"},
+      declined ? el("p",{class:"note",style:"margin:0;color:var(--bad,#a13020)",text:"This company asked not to be contacted. No new follow-ups can be added."}) : null,
+      open.length ? el("div",{class:"oh-card"}, ...open.map(f=>el("div",{style:"padding:10px 14px;border-bottom:1px solid var(--line)"}, el("b",{text:f.note||"Follow-Up"}), el("small",{style:"display:block;color:var(--muted)",text:`${fmtDate(f.due)}${f.due<todayISO()?" · Overdue":""} · ${f.ownerName||"Owner"}`}),
+        el("div",{class:"actions",style:"margin-top:8px"}, el("button",{type:"button",class:"btn small",text:"Reached",onclick:()=>outcome(f,"reached")}), el("button",{type:"button",class:"btn small",text:"No Answer",onclick:()=>outcome(f,"noanswer")}), el("button",{type:"button",class:"btn small danger",text:"Declined",onclick:()=>outcome(f,"declined")}))))) : w1Empty("No Open Follow-Ups","Add one below when there is a real reason to call."),
+      done.length ? el("div",{class:"oh-card"}, ...done.map(f=>ohRow("task",f.note||"Follow-Up",`${fmtDate((f.doneAt||"").slice(0,10))} · ${f.outcome==="reached"?"Reached":f.outcome==="noanswer"?"No Answer":"Declined"}`))) : null,
+      declined ? null : el("form",{style:"display:grid;gap:10px",onsubmit:async ev=>{ ev.preventDefault(); if (!note.value.trim()){ err.textContent = "Say what the follow-up is for."; return; }
+        const nm = (staffList().find(x=>x.id===who.value)||{}).name||"Owner";
+        try { await mktSave(p, {fups:(p.fups||[]).concat([{id:"f"+Date.now().toString(36), due:due.value, note:note.value.trim(), owner:who.value, ownerName:nm.replace(/^Me \((.*)\)$/,"$1"), done:false}]), trail:mktTrail(p,"Follow-Up Set",note.value.trim())}); close(); toast("Follow-Up Added"); setTimeout(()=>{ const np = (S.prospects||[]).find(x=>x.id===p.id); if (np) openMktFups(np, again); },60); } catch(ex){ err.textContent = writeErr(ex); } }},
+        el("div",{class:"sec-sub",style:"font-weight:700;font-size:13px",text:"New Follow-Up"}), el("div",{class:"grid2"}, field("Due", due), field("Owner", who)), field("What For", note), err,
+        el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"+ Follow-Up",disabled:!S.canWrite}))));
+    const close = sheet("Follow-Ups: "+(p.name||""), body, again);
+  }
+  // --- convert to client: one company identity from first contact to repeat business
+  function openMktConvert(p){
+    const c = mktClient(p), acq = mktAcq(p), q = mktQualified(p), cap = p.qual && p.qual.cap==="7T" ? "7 Ton" : p.qual && p.qual.cap==="3T" ? "3 Ton" : "Other";
+    const step = (ic, t, sub, st, cls, act) => el("div",{class:"oh-row",style:"cursor:default"}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), act||stPill(cls, st));
+    const reopen = () => setTimeout(()=>{ const np = (S.prospects||[]).find(x=>x.id===p.id); if (np) openMktConvert(np); },80);
+    const makeClient = el("button",{type:"button",class:"btn small",text:"Create Client Record",disabled:!S.canWrite||!mktVerified(p),onclick:async()=>{
+      if ((S.customers||[]).some(x=>mktNorm(x.name)===mktNorm(p.name))){ toast("A client with this name already exists. It will be linked."); }
+      try { let cid = c && c.id; if (!cid){ cid = await put("customers", null, {name:p.name, contact:p.contactName||"", phone:p.phone||"", sector:p.sector||"", notes:`From Marketing prospect. Source: ${p.source||""}`, sites:(mktSites({kind:"prospect",p})).filter(s=>s.loc).map((s,i)=>Object.assign({id:"s"+Date.now().toString(36)+i, label:s.label||"Main Site", zone:s.zone||""}, s.loc)), fromProspect:p.id, createdAt:nowISO()}); }
+        await mktSave(p, {customerId:cid, trail:mktTrail(p,"Client Record","Linked To Client Record")}); close(); toast("Client Record Linked"); reopen(); } catch(ex){ toast(writeErr(ex)); } }});
+    const makeEnq = el("button",{type:"button",class:"btn small",text:"Create Sales Enquiry",disabled:!S.canWrite||!q||!!p.handover,onclick:async()=>{
+      try { const eid = await put("enquiries", null, {date:todayISO(), capacity:cap, status:"pending", reason:"", customer:p.name, value:"", note:`From Marketing. ${mktLbl(MKT_RT,p.qual.rtype)}, about ${p.qual.jobs||"?"} jobs a month. Source: ${p.source||""}.`, mktId:p.id, createdBy:myEmail()});
+        await mktSave(p, {handover:{at:nowISO(), by:myEmail(), enquiryId:eid}, trail:mktTrail(p,"Handed Over","Sales Enquiry Created")}); close(); toast("Handed Over To Sales"); reopen(); } catch(ex){ toast(writeErr(ex)); } }});
+    const srcFix = acq && acq.first && !acq.existing ? el("button",{type:"button",class:"btn small",text:"Correct Source",onclick:()=>{ close(); setTimeout(()=>askReason("Correct Source","Source is locked at the first hire. Pick the right one and say why.", async reason=>{ const sel = MKT_SRC.find(s=>s!==p.source)||"Other"; await mktSave(p, {source:sel, trail:mktTrail(p,"Source Corrected",`${p.source} to ${sel}: ${reason}`)}); toast("Source Changed To "+sel); }),30); }}) : null;
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("div",{class:"oh-card"},
+        step("task","Qualified Requirement","Verified on-demand need", q?"Done":"Not Yet", q?"ok":"un"),
+        step("ppl","Company Master", c?`Linked: ${c.name}`:"No client record yet", c?"Linked":"Missing", c?"ok":"wa", c?null:makeClient),
+        step("jobs","Sales Enquiry", p.handover?`Created ${fmtDate((p.handover.at||"").slice(0,10))}`:"A genuine request only", p.handover?"Open":"Waiting", p.handover?"ok":"un", p.handover?null:makeEnq),
+        step("fork","First Completed Rental", acq && acq.first ? (acq.existing ? `Client since ${fmtDate(acq.first)}, before Marketing found it` : `Completed ${fmtDate(acq.first)}`) : "Counted only when a job is completed", acq && acq.first ? (acq.existing?"Existing":"Acquired") : "Waiting", acq && acq.first && !acq.existing ? "ok" : "un"),
+        step("tgt","Acquisition Source", p.source||"Not Set", acq && acq.first && !acq.existing ? "Locked" : "Open", acq && acq.first && !acq.existing ? "ok" : "un", srcFix)),
+      el("p",{class:"note",style:"margin:0",text:"A quote or an accepted booking does not make a client. Only the first completed rental in Jobs does. The source stays locked after that unless the owner corrects it with a reason."}));
+    const close = sheet("Convert To Client", body);
+  }
+  // --- research tasks
+  const mktPutTask = (id, d) => { d = Object.assign({}, d); delete d.id; return put("researchTasks", id, d); };
+  function openMktTask(t){
+    const isNew = !t; t = t || {};
+    const staff = (S.members||[]).filter(m=>["operator","supervisor"].includes(m.role)).map(m=>[m.id, m.name||personName(m.id)]);
+    const f = {who: selectOf(staff.length?staff:[["","No Team Logins Yet"]], t.assignee||(staff[0]||[""])[0]), zone: el("input",{value:t.zone||"",placeholder:"e.g. Sajaa Zone A",list:"mkZones2"}), sector: el("input",{value:t.sector||"",placeholder:"Steel, Fabrication…"}),
+      target: el("input",{type:"number",inputmode:"numeric",min:"1",step:"1",value:t.target||"25"}), due: el("input",{type:"date",value:t.due||addDaysISO(todayISO(),30)}), req: el("input",{value:t.fields||"Company, Source, Contact, Site"}), method: el("input",{value:t.method||"Public source plus review"}), inc: el("input",{value:t.incentive||"",placeholder:"Owner approved, paid through People"})};
+    const zones = [...new Set((S.prospects||[]).map(x=>x.zone).filter(Boolean))], err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Researcher *", f.who), el("datalist",{id:"mkZones2"}, ...zones.map(z=>el("option",{value:z}))), field("Zone *", f.zone), field("Sector", f.sector),
+      el("div",{class:"grid2"}, field("Target Unique Records", f.target), field("Due Date", f.due)), field("Required Fields", f.req), field("Verification Method", f.method), field("Incentive Note", f.inc),
+      el("p",{class:"note",style:"margin:0",text:"The target is the work asked for, not a market claim. Payment or incentive is approved by you and paid through People and Finance, only after review."}), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:isNew?"Assign Task":"Save Task",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!f.who.value){ err.textContent = "Choose a researcher."; return; } if (!f.zone.value.trim()){ err.textContent = "Add the zone."; return; } if (!(num(f.target.value)>0)){ err.textContent = "Set the target number."; return; }
+      const nm = (staff.find(x=>x[0]===f.who.value)||[0,""])[1];
+      try { await mktPutTask( isNew?null:t.id, Object.assign({}, t, {assignee:f.who.value, assigneeName:nm, zone:f.zone.value.trim(), sector:f.sector.value.trim(), target:num(f.target.value), due:f.due.value, fields:f.req.value.trim(), method:f.method.value.trim(), incentive:f.inc.value.trim(), status:t.status||"open"})); close(); toast(isNew?"Task Assigned":"Task Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(isNew?"Assign Research Task":"Edit Task", form);
+  }
+  function mktTaskStats(t){
+    const rs = (S.prospects||[]).filter(p=>p.taskId===t.id), seen = new Set(), uniq = rs.filter(p=>{ const k = mktNorm(p.name); if (seen.has(k)) return false; seen.add(k); return true; });
+    const sub = uniq.filter(p=>mktRev(p)!=="draft"), ap = uniq.filter(mktVerified);
+    return {all:rs, submitted:sub.length, approved:ap.length, corr:uniq.filter(p=>mktRev(p)==="correction").length, review:uniq.filter(p=>mktRev(p)==="submitted").length, drafts:uniq.filter(p=>mktRev(p)==="draft").length};
+  }
+  function openMktTaskView(t){
+    const s = mktTaskStats(t), closed = t.status==="closed";
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("div",{class:"oh-g"}, ohTile("task","Approved", `${s.approved} / ${t.target||0}`), ohTile("jobs","In Review", String(s.review)), ohTile("warn","Corrections", String(s.corr)), ohTile("doc","Drafts", String(s.drafts))),
+      el("dl",{class:"facts"}, [["Researcher", t.assigneeName], ["Zone", t.zone], ["Sector", t.sector], ["Due", t.due?fmtDate(t.due):""], ["Required", t.fields], ["Method", t.method], ["Incentive", t.incentive||"None Recorded"], ["Status", closed?`Closed · ${t.accepted||0} Accepted`:"Open"]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      s.all.length ? el("div",{class:"oh-card"}, ...s.all.map(p=>mktRow({kind:"prospect",id:p.id,p,c:mktClient(p),name:p.name}, ()=>{ close(); setTimeout(()=>{ if (mktRev(p)==="submitted") openMktReview(p); else { S.mktSub="p360"; S.mktSel=p.id; render(); } },30); }))) : w1Empty("No Records Yet","Nothing submitted for this task."),
+      el("p",{class:"note",style:"margin:0",text:"Credit goes only to approved, unique records. Corrected and rejected ones are counted separately."}),
+      el("div",{class:"actions"}, closed ? el("button",{type:"button",class:"btn",text:"Reopen Task",onclick:async()=>{ try { await mktPutTask( t.id, Object.assign({}, t, {status:"open"})); close(); toast("Reopened"); } catch(ex){ toast(writeErr(ex)); } }})
+        : el("button",{type:"button",class:"btn primary",text:"Approve Task",disabled:!S.canWrite,onclick:async()=>{ try { await mktPutTask( t.id, Object.assign({}, t, {status:"closed", accepted:s.approved, rejected:s.all.filter(p=>mktRev(p)==="rejected").length, closedAt:nowISO(), closedBy:myEmail()})); close(); toast(`Task Closed. ${s.approved} Accepted.`); } catch(ex){ toast(writeErr(ex)); } }}),
+        el("button",{type:"button",class:"btn",text:"Edit",onclick:()=>{ close(); setTimeout(()=>openMktTask(t),30); }}),
+        !s.all.length ? (()=>{ const d = el("button",{type:"button",class:"btn danger",text:"Delete"}); armDelete(d, async()=>{ await remove("researchTasks", t.id); close(); toast("Task Deleted"); }); return d; })() : null));
+    const close = sheet(`${t.zone||"Task"} · ${t.assigneeName||""}`, body);
+  }
+  // What a researcher (an operator or supervisor login) sees on their Leads screen
+  function mktResearcherCards(){
+    const tasks = (S.researchTasks||[]).filter(t=>t.assignee===myEmail() && t.status!=="closed"); if (!tasks.length) return [];
+    return tasks.map(t=>{ const s = mktTaskStats(t), pct = t.target ? Math.min(100, s.approved/t.target*100) : 0;
+      return el("div",{class:"oh-card",style:"padding:12px 14px;margin-bottom:10px"},
+        el("div",{class:"sechead"}, el("h3",{text:`Research: ${t.zone||"Task"}${t.sector?" · "+t.sector:""}`})),
+        el("small",{style:"display:block;color:var(--muted);margin:2px 0 8px",text:`${s.approved} Approved · ${s.review} In Review · ${s.corr} To Correct · Target ${t.target||0}${t.due?" · Due "+fmtDate(t.due):""}`}),
+        el("span",{class:"oh-bar dark"}, el("i",{style:`width:${pct}%`})),
+        el("div",{class:"actions",style:"margin-top:10px"}, el("button",{type:"button",class:"btn primary",text:"+ Add Company",disabled:!S.canWrite,onclick:()=>openMktForm(null,{task:t})}),
+          el("button",{type:"button",class:"btn",text:`My Submissions${s.corr?` · ${s.corr} To Fix`:""}`,onclick:()=>openMktMine(t)})),
+        el("small",{style:"display:block;color:var(--muted);margin-top:8px",text:`Needed: ${t.fields||"Company, Source, Contact, Site"}. You see only your own records. Credit comes after the owner approves.`})); });
+  }
+  function openMktMine(t){
+    const rs = (S.prospects||[]).filter(p=>p.taskId===t.id).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    const body = el("div",{class:"oh-card"}, ...(rs.length ? rs.map(p=>{ const r = mktRev(p), canEdit = r==="draft"||r==="correction";
+      return el("button",{type:"button",class:"oh-row",onclick:()=>{ if (canEdit){ close(); setTimeout(()=>openMktForm(p,{task:t}),30); } }}, hIc("ppl",18,"sm"), el("span",{class:"t"}, el("b",{text:p.name||"Company"}), el("small",{text:r==="correction"?`Fix: ${(p.review||{}).reason||""}`:r==="approved"?"Approved":r==="rejected"?`Rejected: ${(p.review||{}).reason||""}`:r==="submitted"?"Waiting For Review":"Draft · Tap To Finish",style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(r==="approved"?"ok":r==="correction"||r==="rejected"?"no":"wa", MKT_STAT_TXT[r]), canEdit?hChev():null); }) : [w1Empty("Nothing Yet","Tap + Add Company to begin.")]));
+    const close = sheet("My Submissions", body);
+  }
+  // --- Prospect 360
+  MKT_SUBS.p360 = () => {
+    const p = (S.prospects||[]).find(x=>x.id===S.mktSel); if (!p){ S.mktSub = "dir"; return MKT_SUBS.dir(); }
+    const r = mktRev(p), q = p.qual||{}, pot = mktPot(q), c = mktClient(p), acq = mktAcq(p), sites = mktSites({kind:"prospect",p}), [scls, stxt] = mktStage({kind:"prospect",p});
+    const openF = (p.fups||[]).filter(f=>!f.done).sort((a,b)=>String(a.due).localeCompare(String(b.due)))[0];
+    const wa = phoneDigits(p.phone||"");
+    return [finHead("Prospect 360", p.name||"Company", [p.sector, p.zone].filter(Boolean).join(" · ") || "Details Not Added"),
+      el("div",{class:"oh-card",style:"padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between"}, el("span",{}, stPill(scls, stxt), el("small",{style:"display:block;color:var(--muted);margin-top:4px",text:`Source: ${p.source||"Not Set"}${p.sourceDate?" · "+fmtDate(p.sourceDate):""}`})), wa?el("a",{class:"btn small",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}):null),
+      el("div",{class:"oh-g"}, ohTile("coin","Potential Tier", mktTier(pot)), ohTile("cash","Potential / Month", pot==null?"Unclassified":aed(pot))),
+      r==="submitted"||r==="correction"||r==="draft" ? el("div",{class:"oh-card"}, ohRow("shield", r==="submitted"?"Review This Record":r==="correction"?"Returned For Correction":"Draft", r==="correction"?((p.review||{}).reason||""):r==="submitted"?"Approve, Return Or Reject":"Submit When Ready", r==="submitted"?()=>openMktReview(p):()=>openMktForm(p))) : null,
+      ohSec("Profile"),
+      el("div",{class:"oh-card"},
+        ohRow("ppl","Company And Site", `${sites.length} Site${sites.length===1?"":"s"} · ${p.phone||p.email||"No Public Contact"}`, ()=>openMktCompany(p)),
+        ohRow("fork","Rental Requirement", q.ext && q.ext!=="unknown" ? `${mktLbl(MKT_EXT,q.ext)} · ${mktLbl(MKT_RT,q.rtype)} · ${mktLbl(MKT_CAP,q.cap)}` : "Unknown · Tap To Record", ()=>openMktQual(p)),
+        ohRow("cal","Follow-Up", openF ? `${openF.note} · ${fmtDate(openF.due)}` : "None Open", ()=>openMktFups(p, ()=>{ S.mktSub="p360"; })),
+        ohRow("doc","Evidence Timeline", `${(p.trail||[]).length} Entries`, ()=>openMktTrail(p)),
+        ohRow("jobs","Convert To Client", p.handover ? "Handed Over To Sales" : c ? "Linked To Client Record" : "Qualify, Link, Hand Over", ()=>openMktConvert(p))),
+      acq && acq.first && !acq.existing ? ohNote(`Acquired ${fmtDate(acq.first)}. ${acq.repeat?`Repeat hire ${fmtDate(acq.repeat)}.`:"No repeat hire yet."} Source ${p.source} is locked.`) : null,
+      ohNote("Potential is an estimate of jobs a month times value. It is not revenue and not the client tier."),
+      mktMe() ? el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"Edit Company",onclick:()=>openMktForm(p)}), (()=>{ const d = el("button",{type:"button",class:"btn danger",text:"Delete"}); armDelete(d, async()=>{ await remove("prospects", p.id); S.mktSub="dir"; S.mktSel=null; render(); toast("Deleted"); }); return d; })()) : null].filter(Boolean);
+  };
+  function openMktCompany(p){
+    const sites = mktSites({kind:"prospect",p});
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("dl",{class:"facts"}, [["Company", p.name], ["Sector", p.sector], ["Phone", p.phone], ["Email", p.email], ["Contact", [p.contactName,p.contactRole].filter(Boolean).join(" · ")], ["Source", `${p.source||""}${p.sourceDate?" · "+fmtDate(p.sourceDate):""}`], ["Source Detail", p.sourceNote], ["Added By", p.createdByName||""]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      ohSec(`Sites · ${sites.length}`), el("div",{class:"oh-card"}, ...sites.map(s=>el("div",{class:"oh-row",style:"cursor:default"}, hIc("tgt",18,"sm"), el("span",{class:"t"}, el("b",{text:s.label||"Site"}), el("small",{text:[s.zone, hasPin(s.loc)?"Pinned":(s.loc&&s.loc.url?"Map Link":"Not Mapped")].filter(Boolean).join(" · "),style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), (s.loc && (hasPin(s.loc)||s.loc.url)) ? el("a",{class:"btn small",href:hasPin(s.loc)?navUrl(s.loc):s.loc.url,target:"_blank",rel:"noopener",text:"Open"}) : null))),
+      mktMe() ? el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"+ Add Another Site",onclick:()=>{ close(); setTimeout(()=>openMktSite(p),30); }}), el("button",{type:"button",class:"btn",text:"Edit",onclick:()=>{ close(); setTimeout(()=>openMktForm(p),30); }})) : null);
+    const close = sheet("Company And Site", body);
+  }
+  function openMktSite(p){
+    const f = {label: el("input",{placeholder:"e.g. Second Warehouse"}), zone: el("input",{placeholder:"Zone",list:"mkZones"}), link: el("input",{type:"url",placeholder:"https://maps.google.com/…"})}, err = el("div",{class:"err",role:"alert"});
+    let loc = null; const stat = el("span",{class:"locstat",text:"Not Pinned"});
+    const pin = el("button",{type:"button",class:"btn small",text:"📍 Pin This Site",onclick:async()=>{ try { loc = await getHere(); stat.textContent = pinText(loc); } catch(e){ stat.textContent = locErr(e).replace(" or paste a Google Maps link below.",""); } }});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Site Name *", f.label), field("Zone *", f.zone), el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap"}, pin, stat), field("Google Maps Link (Optional)", f.link), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Add Site",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!f.label.value.trim()||!f.zone.value.trim()){ err.textContent = "Add the site name and zone."; return; } const l = f.link.value.trim(); if (l && !/^https:\/\//i.test(l)){ err.textContent = "The map link must start with https://"; return; }
+      const cur = (p.sites||[]).length ? p.sites : [{id:"s0", label:"Main Site", zone:p.zone||"", loc:p.loc||null}];
+      try { await mktSave(p, {sites:cur.concat([{id:"s"+Date.now().toString(36), label:f.label.value.trim(), zone:f.zone.value.trim(), loc:loc||(l?{url:l}:null)}]), trail:mktTrail(p,"Site Added",f.label.value.trim())}); close(); toast("Site Added"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Add Another Site", form);
+  }
+  function openMktTrail(p){
+    const t = (p.trail||[]).slice().reverse();
+    const close = sheet("Evidence Timeline", el("div",{class:"oh-card"}, ...(t.length ? t.map(x=>ohRow("doc", x.t, `${fmtDate((x.at||"").slice(0,10))} · ${x.byName||x.by||""}${x.text?" · "+x.text:""}`)) : [w1Empty("Nothing Yet","")])));
+  }
+  // --- Home
+  MKT_SUBS[""] = () => {
+    const s = mktStats(), pct = s.target ? s.verified/s.target*100 : null;
+    return [ohHero("Verified Market Coverage", s.target ? `${s.verified} Of ${s.target}` : `${s.verified} Verified`, s.target ? "Your own research target, not the market size" : "Set a coverage target below", pct),
+      el("div",{class:"oh-g"}, ohTile("ppl","Qualified", String(s.qual.length), mktSub("opp")), ohTile("flag","Hot Prospects", String(s.hot.length), mktSub("opp")), ohTile("pulse","Unknown Need", String(s.unknown.length), ()=>{ S.mktF = "unknown"; mktSub("dir")(); }), ohTile("cal","Follow-Ups Due", String(s.fu), mktSub("opp"))),
+      ohSec("Marketing"),
+      el("div",{class:"oh-card"}, ohRow("ppl","Company Directory","Prospects, Clients, Sites", ()=>{ S.mktF = "all"; mktSub("dir")(); }, s.D.length, ""), ohRow("task","Research","Assign, Review, Corrections", mktSub("research"), s.review+s.corr, "warn"),
+        ohRow("flag","Opportunities","Next Follow-Up, Handover", mktSub("opp"), s.hot.length, ""), ohRow("tgt","Market Map","Verified Zones And Sites", mktSub("map")), ohRow("bars","Market Reports","Coverage, Funnel, Demand, Size", mktSub("reports")),
+        ohRow("coin","Coverage Target", s.target ? `${s.target} Companies` : "Not Set", ()=>openMktTarget())),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktForm(null)}, "+ Add Prospect"),
+      ohNote("Unknown stays Unknown. Your coverage target, estimated potential and real revenue are always kept apart.")];
+  };
+  function openMktTarget(){
+    const t = el("input",{type:"number",inputmode:"numeric",min:"1",step:"1",value:mktTarget()||"",placeholder:"e.g. 300"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px",onsubmit:async ev=>{ ev.preventDefault(); if (!(num(t.value)>0)){ err.textContent = "Type a number above zero."; return; } try { const st = Object.assign({}, S.settings||{}, {mktTarget:num(t.value)}); await put("config","settings",st); S.settings = st; close(); toast("Target Saved"); render(); } catch(ex){ err.textContent = writeErr(ex); } }},
+      el("p",{class:"note",style:"margin:0",text:"How many companies do you want verified in the Directory? This is your own research goal. It is not the size of the market."}), field("Verified Companies Target", t), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Target",disabled:!S.canWrite})));
+    const close = sheet("Coverage Target", form);
+  }
+  // --- Directory
+  MKT_SUBS.dir = () => {
+    const F = [["all","All"],["client","Clients"],["verified","Verified"],["qualified","Qualified"],["unknown","Unknown"],["review","Review"]];
+    S.mktF = S.mktF || "all"; const host = el("div",{class:"oh-card"}), chips = el("div",{class:"chips",style:"margin:2px 0 8px"});
+    const keep = e => { const f = S.mktF;
+      if (f==="all") return true; if (f==="client") return e.kind==="client" || (e.kind==="prospect" && (mktAcquired(e.p) || e.c)); if (f==="review") return e.kind==="lead" || (e.kind==="prospect" && mktRev(e.p)!=="approved");
+      if (e.kind!=="prospect") return false; if (f==="verified") return mktVerified(e.p) && !mktQualified(e.p); if (f==="qualified") return mktQualified(e.p); if (f==="unknown") return mktVerified(e.p) && (!e.p.qual || !e.p.qual.ext || e.p.qual.ext==="unknown"); return true; };
+    const paint = () => { const q = (S.mktQ||"").trim().toLowerCase(), L = mktDir().filter(keep).filter(e=>!q || [e.name, mktSectorOf(e), mktZoneOf(e)].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+      host.replaceChildren(...(L.length ? L.slice(0,200).map(e=>mktRow(e, ()=>mktOpen(e))) : [w1Empty("No Companies Here", S.mktQ?"Nothing matches your search.":"Add a prospect to begin.")]));
+      chips.querySelectorAll(".chip2").forEach(b=>b.setAttribute("aria-checked", String(b.dataset.v===S.mktF))); };
+    F.forEach(([v,l])=>chips.append(el("button",{type:"button",class:"chip2",role:"radio","data-v":v,text:l,onclick:()=>{ S.mktF = v; paint(); }})));
+    const search = el("input",{type:"search",value:S.mktQ||"",placeholder:"Search Company, Sector, Zone",style:"width:100%;margin:6px 0 4px",oninput:e=>{ S.mktQ = e.target.value; paint(); }});
+    paint();
+    return [finHead("Marketing","Company Directory","Prospects, Clients, Sites"), search, chips, host,
+      ohNote("One company, one record, many sites. Clients and operator leads you already have show here once. Similar names are flagged for you to decide, never merged automatically."),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktForm(null)}, "+ Add Prospect")];
+  };
+  // --- Opportunities
+  MKT_SUBS.opp = () => {
+    S.mktT = S.mktT || "hot"; const today = todayISO();
+    const list = (S.prospects||[]).filter(p=>mktVerified(p) && !mktAcquired(p) && mktTemp(p)===S.mktT), chips = w1Chips(MKT_TEMP, S.mktT, v=>{ S.mktT = v; render(); });
+    const due = []; for (const p of (S.prospects||[])) if (mktRev(p)!=="rejected") for (const f of (p.fups||[])) if (!f.done && f.due<=today) due.push([p,f]);
+    due.sort((a,b)=>String(a[1].due).localeCompare(String(b[1].due)));
+    return [finHead("Marketing","Opportunities","Verified Need And Next Action"), chips,
+      el("div",{class:"oh-card"}, ...(list.length ? list.map(p=>mktRow({kind:"prospect",id:p.id,p,c:mktClient(p),name:p.name}, ()=>{ S.mktSub="p360"; S.mktSel=p.id; render(); window.scrollTo(0,0); }, p.qual&&p.qual.evidence?`${mktLbl(MKT_EXT,p.qual.ext)} · ${p.qual.evidence}`:"Rental need not recorded")) : [w1Empty("None Here","Only verified companies with a recorded need appear by temperature.")])),
+      ohSec(`Follow-Ups Due · ${due.length}`),
+      el("div",{class:"oh-card"}, ...(due.length ? due.slice(0,30).map(([p,f])=>ohRow("cal", `${p.name}: ${f.note||"Follow-Up"}`, `${fmtDate(f.due)}${f.due<today?" · Overdue":""} · ${f.ownerName||""}`, ()=>openMktFups(p))) : [w1Empty("Nothing Due","No follow-ups are due today.")])),
+      el("div",{class:"oh-card"}, ohRow("task","Hand Over To Sales","Open A Prospect, Then Convert To Client", mktSub("dir"))),
+      ohNote("Declined contacts are not chased. The app never sends messages. A hot prospect is not a sale."),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktPick()}, "+ Follow-Up")];
+  };
+  function openMktPick(){
+    const ps = (S.prospects||[]).filter(mktVerified), body = el("div",{class:"oh-card"}, ...(ps.length ? ps.sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(p=>ohRow("ppl",p.name, p.zone||"", ()=>{ close(); setTimeout(()=>openMktFups(p),30); })) : [w1Empty("No Verified Companies","Approve a prospect first.")]));
+    const close = sheet("Follow-Up For Which Company?", body);
+  }
+  // --- Research (owner)
+  MKT_SUBS.research = () => {
+    const tasks = (S.researchTasks||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))), subm = (S.prospects||[]).filter(p=>mktRev(p)==="submitted"), corr = (S.prospects||[]).filter(p=>mktRev(p)==="correction");
+    const by = new Map(); for (const p of (S.prospects||[])) if (p.taskId){ const t = (S.researchTasks||[]).find(x=>x.id===p.taskId); const k = (t&&t.assigneeName)||p.createdByName||"Researcher"; const o = by.get(k)||{sub:0,ap:0,corr:0,seen:new Set()}; const r = mktRev(p), nk = mktNorm(p.name);
+      if (r!=="draft" && !o.seen.has(nk)){ o.seen.add(nk); o.sub++; if (r==="approved") o.ap++; } if (r==="correction") o.corr++; by.set(k,o); }
+    return [finHead("Marketing","Research","Assign, Review, Corrections"),
+      el("div",{class:"oh-g"}, ohTile("task","Open Tasks", String(tasks.filter(t=>t.status!=="closed").length)), ohTile("jobs","To Review", String(subm.length)), ohTile("warn","Corrections", String(corr.length)), ohTile("shield","Approved", String((S.prospects||[]).filter(p=>p.taskId&&mktVerified(p)).length))),
+      ohSec(`Review Queue · ${subm.length}`),
+      el("div",{class:"oh-card"}, ...(subm.length ? subm.map(p=>mktRow({kind:"prospect",id:p.id,p,c:null,name:p.name}, ()=>openMktReview(p), `${p.createdByName||"Team"} · ${[p.zone,p.sector].filter(Boolean).join(" · ")}`)) : [w1Empty("Nothing To Review","Submitted companies appear here.")])),
+      ohSec("Assignments"),
+      el("div",{class:"oh-card"}, ...(tasks.length ? tasks.map(t=>{ const s = mktTaskStats(t); return ohRow("tgt", `${t.zone||"Task"}${t.sector?" · "+t.sector:""}`, `${t.assigneeName||""} · ${s.approved}/${t.target||0} Approved${t.due?" · Due "+fmtDate(t.due):""}`, ()=>openMktTaskView(t), t.status==="closed"?"Closed":null); }) : [w1Empty("No Tasks Yet","Assign a zone and a target to a team member.")])),
+      by.size ? ohSec("Researcher Quality") : null,
+      by.size ? el("div",{class:"oh-card"}, ...[...by.entries()].map(([k,o])=>ohRow("user", k, `${o.ap} Accepted Of ${o.sub} Submitted${o.corr?` · ${o.corr} To Correct`:""}`, null, o.sub?`${Math.round(o.ap/o.sub*100)}%`:"N/A"))) : null,
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktTask(null)}, "+ Assign Research Task"),
+      ohNote("A researcher sees only their own task and records and cannot approve their own work. Duplicates and unreviewed rows earn no credit.")].filter(Boolean);
+  };
+  // --- Map
+  MKT_SUBS.map = () => {
+    const D = mktDir().filter(mktVerEntry), pts = [], unm = [], byZone = new Map();
+    for (const e of D){ const z = mktZoneOf(e) || "No Zone"; const o = byZone.get(z)||{n:0,q:0,list:[]}; o.n++; if (e.kind==="prospect" && mktQualified(e.p)) o.q++; o.list.push(e); byZone.set(z,o);
+      const ss = mktSites(e); let mapped = false; for (const s of ss) if (s.loc && hasPin(s.loc)){ pts.push({e, lat:s.loc.lat, lng:s.loc.lng}); mapped = true; } if (!mapped && !ss.some(s=>s.loc&&s.loc.url)) unm.push(e); }
+    let svg = null;
+    if (pts.length){ const la = pts.map(p=>p.lat), lo = pts.map(p=>p.lng), mnA = Math.min(...la), mxA = Math.max(...la), mnO = Math.min(...lo), mxO = Math.max(...lo), W = 320, H = 170, pad = 16;
+      const X = v => mxO===mnO ? W/2 : pad + (v-mnO)/(mxO-mnO)*(W-2*pad), Y = v => mxA===mnA ? H/2 : H-pad - (v-mnA)/(mxA-mnA)*(H-2*pad);
+      svg = el("div",{class:"oh-card",style:"padding:8px"}); const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Verified sites plotted by coordinates, no base map"><rect width="${W}" height="${H}" rx="12" fill="var(--sunk)"/>${pts.map(p=>`<circle cx="${X(p.lng).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="6" fill="${p.e.kind==="client"?"#1c6b2c":p.e.kind==="prospect"&&mktQualified(p.e.p)?"#c6a100":"#0e8a8a"}" stroke="#fff" stroke-width="2"/>`).join("")}</svg><small style="display:block;color:var(--muted);margin:4px 6px">Teal Verified · Gold Qualified · Green Client. Plotted by coordinates only, no street map.</small>`; }
+    const zr = [...byZone.entries()].sort((a,b)=>b[1].n-a[1].n);
+    const cap = {"3T":0,"7T":0,other:0,unknown:0}; for (const p of (S.prospects||[])) if (mktQualified(p)){ const k = p.qual.cap||"unknown"; cap[k==="3T"||k==="7T"||k==="other"?k:"unknown"]++; }
+    const lost = (S.enquiries||[]).filter(e=>e.status==="lost");
+    return [finHead("Marketing","Market Map","Verified Sites And Zones"),
+      el("div",{class:"oh-g"}, ohTile("tgt","Verified Companies", String(D.length)), ohTile("warn","Not Mapped", String(unm.length))),
+      svg || el("div",{class:"oh-card"}, w1Empty("No Pinned Sites Yet","Pin a site or add a map link when adding a company. Only verified sites with coordinates are plotted.")),
+      ohSec("Zones"),
+      el("div",{class:"oh-card"}, ...(zr.length ? zr.map(([z,o])=>ohRow("tgt",z,`${o.n} Verified · ${o.q} Qualified`, ()=>{ const b = el("div",{class:"oh-card"}, ...o.list.map(e=>mktRow(e, ()=>{ cl(); setTimeout(()=>mktOpen(e),30); }))); const cl = sheet(z, b); })) : [w1Empty("No Verified Companies","")])),
+      ohSec("Capacity Demand (Qualified)"), el("div",{class:"oh-card"}, ohRow("fork","3T",null,null,String(cap["3T"])), ohRow("fork","7T",null,null,String(cap["7T"])), ohRow("fork","Other Or Not Stated",null,null,String(cap.other+cap.unknown))),
+      ohSec("Needs Site Verification"), el("div",{class:"oh-card"}, ...(unm.length ? unm.slice(0,40).map(e=>mktRow(e, ()=>mktOpen(e), "No Pin Or Map Link")) : [w1Empty("All Mapped","")])),
+      el("div",{class:"oh-card"}, ohRow("warn","Unserved Requests", `${lost.length} Recorded In Enquiries`, mktSub("demand"))),
+      ohNote("Only verified sites are plotted. No live location is used and no private home addresses are stored.")].filter(Boolean);
+  };
+  // --- Reports
+  MKT_SUBS.reports = () => {
+    const s = mktStats();
+    return [finHead("Marketing","Market Reports","Verified, Estimated Or Unknown"),
+      el("div",{class:"oh-card"}, ohRow("tgt","Coverage And Funnel", s.target?`${s.verified} Verified Of ${s.target} Target`:"Set A Target On The Marketing Home", mktSub("funnel")), ohRow("pulse","Demand And Lost Opportunities","Requests, Unserved, Reasons", mktSub("demand")),
+        ohRow("tgt","Geographical","Verified Zones, Not Mapped", mktSub("map")), ohRow("user","Competitors","Public Observations Only", mktSub("comp")), ohRow("coin","Market Size And Share","Scenario Ranges", mktSub("size"))),
+      el("button",{type:"button",class:"sl-cta alt writer",onclick:()=>mktExport()}, "Export Directory With Sources (CSV)"),
+      ohNote("Every figure says if it is verified, estimated or unknown. A company with several sites counts once.")];
+  };
+  function mktExport(){
+    const rows = [["Company","Type","Sector","Zone","Sites","Stage","Source","Source Date","Verified","Rental Need","Capacity","Potential Per Month AED (Estimate)","Evidence","Evidence Date"]];
+    for (const e of mktDir()){ const p = e.p, q = (p&&p.qual)||{}, pot = mktPot(q), [,st] = mktStage(e);
+      rows.push([e.name, e.kind, mktSectorOf(e), mktZoneOf(e), mktSites(e).length, st, p?p.source:"", p?p.sourceDate:"", mktVerEntry(e)?"Yes":"No", p&&q.ext?mktLbl(MKT_EXT,q.ext):"Unknown", p&&q.cap?mktLbl(MKT_CAP,q.cap):"Unknown", pot==null?"Unclassified":pot, q.evidence||"", q.evidenceDate||""]); }
+    const note = [`Exported ${todayISO()}. Coverage target ${mktTarget()||"not set"}. Unknown means not checked. Potential is an estimate, not revenue.`];
+    saveFile(`DreamLifts-marketing-directory-${todayISO()}.csv`, new Blob([rows.concat([note]).map(r=>r.map(csvCell).join(",")).join("\n")], {type:"text/csv"}), "Directory");
+  }
+  const MKT_COH = [["all","All Time"],["365","This Year"],["90","Last 90 Days"],["30","Last 30 Days"]];
+  MKT_SUBS.funnel = () => {
+    S.mktCoh = S.mktCoh || "all"; const s = mktStats(), cut = S.mktCoh==="all" ? "" : addDaysISO(todayISO(), -Number(S.mktCoh)), WIN = 60;
+    const P = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected" && (!cut || (p.createdAt||"").slice(0,10)>=cut));
+    const ver = P.filter(mktVerified), qual = P.filter(mktQualified), first = P.filter(mktAcquired), seasoned = first.filter(p=>mktAcq(p).first <= addDaysISO(todayISO(), -WIN)), rep = seasoned.filter(p=>mktAcq(p).repeat);
+    const list = (title, arr) => () => { const b = el("div",{class:"oh-card"}, ...(arr.length ? arr.map(p=>mktRow({kind:"prospect",id:p.id,p,c:mktClient(p),name:p.name}, ()=>{ cl(); setTimeout(()=>{ S.mktSub="p360"; S.mktSel=p.id; render(); },30); })) : [w1Empty("None","")])); const cl = sheet(title, b); };
+    const bar = (l, n, base, on) => el("button",{type:"button",class:"oh-gl",style:"display:block;width:100%;text-align:left;background:none;border:0;padding:8px 14px",onclick:on}, el("div",{class:"gh"}, el("span",{text:l}), el("b",{text:String(n)})), el("span",{class:"oh-bar dark"}, el("i",{style:`width:${base?Math.min(100,n/base*100):0}%`})));
+    const rate = (a,b) => b ? `${Math.round(a/b*100)}%` : "N/A";
+    return [finHead("Market Reports","Coverage And Funnel","Unique Companies, One Cohort"),
+      ohHero("Verified Market Coverage", s.target ? `${(s.verified/s.target*100).toFixed(1)}%` : "Target Not Set", s.target ? `${s.verified} Verified / ${s.target} Your Target` : "Set a target on the Marketing Home", s.target ? s.verified/s.target*100 : null),
+      w1Chips(MKT_COH, S.mktCoh, v=>{ S.mktCoh = v; render(); }),
+      el("div",{class:"oh-card"}, bar("Identified", P.length, P.length, list("Identified",P)), bar("Verified", ver.length, P.length, list("Verified",ver)), bar("Qualified", qual.length, P.length, list("Qualified",qual)), bar("First Completed Hire", first.length, P.length, list("First Completed Hire",first)), bar("Repeat Hire", rep.length, P.length, list("Repeat Hire",rep))),
+      el("div",{class:"oh-card"}, ohRow("pulse","Verified Of Identified", "Same cohort", null, rate(ver.length,P.length)), ohRow("pulse","Qualified Of Verified", "Confirmed on-demand need", null, rate(qual.length,ver.length)), ohRow("pulse","First Hire Of Identified", "Same cohort only", null, rate(first.length,P.length)),
+        ohRow("pulse","Repeat Hire", `Of first hires older than ${WIN} days (${seasoned.length})`, null, seasoned.length?rate(rep.length,seasoned.length):"Too Early")),
+      ohNote(`Cohort: prospects found ${cut?"since "+fmtDate(cut):"at any time"}. Existing clients count as verified companies but are not counted as acquired. Stage counts show progress, not proof of cause. Coverage of your target is not market share.`)];
+  };
+  const mktNeedRows = () => {
+    const nameMap = new Map(); for (const p of (S.prospects||[])) nameMap.set(mktNorm(p.name), p); const m = S.mktMonth || thisMonth();
+    const note = e => /^Booking .* returned by Operations/.test(e.note||"");
+    const reqs = [];
+    for (const o of (S.orders||[]).filter(o=>o.type==="hire")){ const d = (o.date||o.createdAt||o.updatedAt||"").slice(0,10); if (!d.startsWith(m) || o.status==="cancelled") continue;
+      reqs.push({cap:/7/.test(o.size||"")?"7T":/3/.test(o.size||"")?"3T":"Other", cust:o.customer, st: ["declined"].includes(o.status)?"unserved":o.status==="requested"?"open":"done", reason:"Not Recorded", val:null}); }
+    for (const e of (S.enquiries||[])){ if (!(e.date||"").startsWith(m) || note(e)) continue; reqs.push({cap:/7/.test(e.capacity||"")?"7T":/3/.test(e.capacity||"")?"3T":"Other", cust:e.customer, st:e.status==="lost"?"unserved":e.status==="pending"?"open":"done", reason:e.reason||"Not Recorded", val:e.value===""||e.value==null?null:num(e.value), lost:e.status==="lost"}); }
+    return {m, reqs, nameMap};
+  };
+  MKT_SUBS.demand = () => {
+    const {m, reqs, nameMap} = mktNeedRows(), n = k => reqs.filter(r=>r.cap===k).length, un = reqs.filter(r=>r.st==="unserved"), lostE = un.filter(r=>r.lost), withV = lostE.filter(r=>r.val!=null);
+    const reasons = {}; for (const r of un) reasons[r.reason] = (reasons[r.reason]||0)+1;
+    const grp = {}; for (const r of reqs){ const p = r.cust && nameMap.get(mktNorm(r.cust)); const k = p ? (p.zone||"Zone Not Set") : "Company Not In Directory"; grp[k] = (grp[k]||0)+1; }
+    return [finHead("Market Reports","Demand","Real Requests, Not Estimates"), pplBar(monthName(m), ()=>{ S.mktMonth = shiftMonth(m,-1); }, ()=>{ S.mktMonth = shiftMonth(m,1); }, m>=thisMonth()),
+      el("div",{class:"oh-g"}, ohTile("fork","3T Requests", String(n("3T"))), ohTile("fork","7T Requests", String(n("7T"))), ohTile("warn","Unserved", String(un.length)), ohTile("task","Still Open", String(reqs.filter(r=>r.st==="open").length))),
+      ohSec("Unserved By Reason"), el("div",{class:"oh-card"}, ...(Object.keys(reasons).length ? Object.entries(reasons).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ohRow("warn",k,null,null,String(v))) : [w1Empty("None","No unserved requests this month.")])),
+      ohSec("By Zone"), el("div",{class:"oh-card"}, ...(Object.keys(grp).length ? Object.entries(grp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ohRow("tgt",k,null,null,String(v))) : [w1Empty("No Requests","")])),
+      el("div",{class:"oh-card"}, ohRow("coin","Estimated Value Of Lost Requests", lostE.length ? `Estimate entered for ${withV.length} of ${lostE.length}` : "No lost requests", null, lostE.length ? (withV.length ? aed(withV.reduce((a,r)=>a+r.val,0)) : "Unknown") : "None")),
+      ohNote("Counts come from your bookings and enquiries. A booking you returned to Sales is counted once. Missing value estimates show as unknown, never zero. Estimated value is not earned revenue.")];
+  };
+  // --- Competitor observations (public or voluntarily shared only)
+  const MKT_UNIT = ["Per Day","Per Hour","Per Month","Per Job"], MKT_OBC = [["seen","Seen"],["told","Told"],["estimate","Estimate"]];
+  function openMktObs(o){
+    const isNew = !o; o = o || {}; const names = [...new Set((S.mktObs||[]).map(x=>x.name))];
+    const f = {name:el("input",{value:o.name||"",list:"mkCo",placeholder:"Competitor Business Name"}), date:el("input",{type:"date",value:o.date||todayISO(),max:todayISO()}), src:el("input",{value:o.source||"",placeholder:"Public listing, quote seen, told by customer…"}), cap:selectOf([["unknown","Unknown"],["3T","3T"],["7T","7T"],["other","Other"]], o.cap||"unknown"), unit:selectOf(MKT_UNIT, o.unit||"Per Day"),
+      rate:el("input",{type:"number",inputmode:"decimal",min:"0",step:"1",value:o.rate==null||o.rate===""?"":String(o.rate),placeholder:"AED (Optional)"}), cond:el("input",{value:o.cond||"",placeholder:"Operator included, minimum hours…"}), zone:el("input",{value:o.zone||"",placeholder:"Service area"})};
+    const st = {conf:o.conf||"estimate"}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Competitor *", f.name), el("datalist",{id:"mkCo"}, ...names.map(n=>el("option",{value:n}))), el("div",{class:"grid2"}, field("Date *", f.date), field("Zone", f.zone)), field("Source *", f.src),
+      el("div",{class:"grid2"}, field("Capacity", f.cap), field("Unit", f.unit)), el("div",{class:"grid2"}, field("Rate (AED)", f.rate), field("Conditions", f.cond)), el("div",{class:"field-like"}, el("span",{class:"label",text:"Confidence"}), w1Chips(MKT_OBC, st.conf, v=>st.conf=v)),
+      el("p",{class:"note",style:"margin:0",text:"Public or voluntarily shared information only. No confidential data, no guessed revenue or fleet counts."}), err,
+      el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Observation",disabled:!S.canWrite}), !isNew ? (()=>{ const d = el("button",{type:"button",class:"btn danger",text:"Delete"}); armDelete(d, async()=>{ await remove("mktObs", o.id); close(); toast("Deleted"); }); return d; })() : null));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!f.name.value.trim()||!f.src.value.trim()){ err.textContent = "Add the competitor name and the source."; return; }
+      const d = Object.assign({}, o, {name:f.name.value.trim(), date:f.date.value, source:f.src.value.trim(), cap:f.cap.value, unit:f.unit.value, rate:f.rate.value===""?"":num(f.rate.value), cond:f.cond.value.trim(), zone:f.zone.value.trim(), conf:st.conf}); delete d.id;
+      try { await put("mktObs", isNew?null:o.id, d); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet(isNew?"Add Observation":"Observation", form);
+  }
+  MKT_SUBS.comp = () => {
+    const obs = (S.mktObs||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))), by = new Map(); for (const o of obs){ const a = by.get(o.name)||[]; a.push(o); by.set(o.name,a); }
+    const cls = new Map(); for (const o of obs) if (o.rate!==""&&o.rate!=null&&o.cap!=="unknown"&&o.conf!=="estimate"){ const k = `${o.cap} · ${o.unit}`; const a = cls.get(k)||[]; a.push(num(o.rate)); cls.set(k,a); }
+    return [finHead("Market Reports","Competitors","Public Observations Only"),
+      el("div",{class:"oh-card"}, ...(by.size ? [...by.entries()].map(([n,a])=>ohRow("user", n, `${a.length} Observation${a.length>1?"s":""} · Latest ${fmtDate(a[0].date)} · ${(a[0].conf==="seen"?"Seen":a[0].conf==="told"?"Told":"Estimate")}`, ()=>{ const b = el("div",{class:"oh-card"}, ...a.map(o=>ohRow("doc", `${fmtDate(o.date)} · ${o.cap==="unknown"?"Capacity Unknown":o.cap} ${o.unit}`, `${o.rate===""||o.rate==null?"Rate Unknown":aed(num(o.rate))}${o.cond?" · "+o.cond:""} · ${o.source}`, ()=>{ cl(); setTimeout(()=>openMktObs(o),30); }))); const cl = sheet(n, b); })) : [w1Empty("No Observations Yet","Add what you can see in public: a listing, a quote, a rate someone told you.")])),
+      ohSec("Comparable Rates (Seen Only)"),
+      el("div",{class:"oh-card"}, ...(cls.size ? [...cls.entries()].map(([k,a])=>ohRow("coin",k,`${a.length} Observation${a.length>1?"s":""} · Same Class, Same Unit`, null, a.length>1?`${aed(Math.min(...a))} to ${aed(Math.max(...a))}`:aed(a[0]))) : [w1Empty("Not Enough Yet","Needs rates you actually saw, for a known capacity.")])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktObs(null)}, "+ Add Observation"),
+      ohNote("Rates are compared only for the same class, unit and condition. Told and estimated rates are listed but not compared. This informs your own pricing and service. It is not a ranking.")];
+  };
+  // --- Market size and share: scenario range, starts empty
+  MKT_SUBS.size = () => {
+    const z = Object.assign({units:"", low:"", base:"", high:"", plan:"", scope:""}, settings().mktSize||{}), has = v => v!=="" && v!=null && num(v)>0;
+    const sc = k => has(z.units) && has(z[k]) ? num(z.units)*num(z[k])*12 : null, M = n => n==null ? "Not Set" : `AED ${(n/1e6).toFixed(2)}M`;
+    const from = addDaysISO(todayISO(), -365), act = (S.jobs||[]).filter(j=>j.date>from).reduce((a,j)=>a+jobAmount(j),0), base = sc("base"), pq = (S.prospects||[]).filter(mktQualified), pots = pq.map(p=>mktPot(p.qual)).filter(v=>v!=null);
+    const share = (n, d) => n!=null && d ? `${(n/d*100).toFixed(2)}%` : "Not Set";
+    return [finHead("Market Reports","Market Size And Share","Scenario Range, Not A Census"),
+      ohHero("Base Scenario · Per Year", M(base), has(z.units)&&has(z.base) ? `${z.units} Units x ${aed(num(z.base))} A Month x 12` : "Enter your own units and rates", null),
+      el("div",{class:"oh-card"}, ohRow("bars","Low", has(z.low)?`${z.units||"?"} x ${aed(num(z.low))} x 12`:"Not Set", null, M(sc("low"))), ohRow("bars","High", has(z.high)?`${z.units||"?"} x ${aed(num(z.high))} x 12`:"Not Set", null, M(sc("high")))),
+      el("div",{class:"oh-card"}, ohRow("cash","DreamLifts Last 12 Months","Actual billed, before VAT", null, aed(act)), ohRow("pulse","Indicative Share, Actual","Actual / base scenario", null, share(act, base)),
+        has(z.plan) ? ohRow("tgt","DreamLifts Annual Plan","Your planning figure", null, aed(num(z.plan))) : null, has(z.plan) ? ohRow("pulse","Indicative Share, Plan","Plan / base scenario", null, share(num(z.plan), base)) : null),
+      el("div",{class:"oh-card"}, ohRow("ppl","Demand Side: Qualified Companies", `${pq.length} Qualified · ${pots.length} With A Potential Estimate`, null, pots.length ? aed(pots.reduce((a,b)=>a+b,0)*12)+" / yr" : "Unknown")),
+      el("div",{class:"oh-card"}, ohRow("doc","Assumptions And Sources", z.scope||"Tap To Set Units, Rates And Scope", ()=>openMktSize(z))),
+      ohNote("Units and rates are your own assumptions until researched. Shown as a range, never as official market size or share. The demand-side figure counts only companies you have qualified.")];
+  };
+  function openMktSize(z){
+    const mk = (v,ph) => el("input",{type:"number",inputmode:"decimal",min:"0",step:"1",value:v===""||v==null?"":String(v),placeholder:ph}), f = {units:mk(z.units,"Comparable machines"), low:mk(z.low,"AED / month / machine"), base:mk(z.base,"AED / month / machine"), high:mk(z.high,"AED / month / machine"), plan:mk(z.plan,"AED, optional"), scope:el("input",{value:z.scope||"",placeholder:"e.g. On-demand forklifts, Sajaa"})}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Active Comparable Units (Your Estimate)", f.units), el("div",{class:"grid2"}, field("Low Monthly Earning", f.low), field("High Monthly Earning", f.high)), field("Base Monthly Earning", f.base), field("Annual Plan (Optional)", f.plan), field("Scope And Source", f.scope),
+      el("p",{class:"note",style:"margin:0",text:"These are assumptions. Write where the numbers came from in Scope And Source."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); const lo = num(f.low.value), ba = num(f.base.value), hi = num(f.high.value); if (lo && ba && hi && !(lo<=ba && ba<=hi)){ err.textContent = "Low must not be above base, and base not above high."; return; }
+      try { const st = Object.assign({}, S.settings||{}, {mktSize:{units:f.units.value===""?"":num(f.units.value), low:f.low.value===""?"":lo, base:f.base.value===""?"":ba, high:f.high.value===""?"":hi, plan:f.plan.value===""?"":num(f.plan.value), scope:f.scope.value.trim()}}); await put("config","settings",st); S.settings = st; close(); toast("Saved"); render(); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Assumptions And Sources", form);
+  }
+  function renderMktPage(box){
+    const sub = S.mktSub || ""; if (sub==="p360" && S._mktSeen && S._mktSeen!=="p360") S.mktPrev = S._mktSeen; S._mktSeen = sub;
+    const fn = MKT_SUBS[sub] || MKT_SUBS[""];
+    try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
+    catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Marketing","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
   }
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
   const HIC = {
@@ -7480,7 +8057,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents","prospects","researchTasks","mktObs"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -8636,7 +9213,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const list = S.leads.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
     $("#leadCount").textContent = list.length ? `· ${list.length}` : "";
     $("#leadTitle").textContent = isSupR() ? "Team Leads" : "My Leads";
-    $("#leadList").replaceChildren(...(list.length ? list.map(l=>leadCard(l,isSupR())) : [el("div",{class:"empty"}, el("strong",{text:"No Leads Yet"}), "Tap + New lead when you meet a company that may need a forklift.")]));
+    $("#leadList").replaceChildren(...mktResearcherCards(), ...(list.length ? list.map(l=>leadCard(l,isSupR())) : [el("div",{class:"empty"}, el("strong",{text:"No Leads Yet"}), "Tap + New lead when you meet a company that may need a forklift.")]));
   }
   // Owner: new leads at the top of Customers
   function renderLeadsBox(){
@@ -9066,10 +9643,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="mkt" && S.mktSub){ S.mktSub = S.mktSub==="p360" ? (S.mktPrev||"dir") : ["funnel","demand","comp","size"].includes(S.mktSub) ? "reports" : null; S.mktSel = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
@@ -9528,6 +10105,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       (role==="supervisor" ? db.collection("leads") : db.collection("leads").where("by","==",myEmail())).onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
       if (role==="supervisor") db.collection("enquiries").onSnapshot(s=>{ S.enquiries=toList(s); render(); }, soft);
       (role==="supervisor" ? db.collection("inspections") : db.collection("inspections").where("createdBy","==",myEmail())).onSnapshot(s=>{ S.inspections=toList(s); render(); }, soft);
+      db.collection("researchTasks").where("assignee","==",myEmail()).onSnapshot(s=>{ S.researchTasks=toList(s); render(); }, soft);
+      db.collection("prospects").where("createdBy","==",myEmail()).onSnapshot(s=>{ S.prospects=toList(s); render(); }, soft);
       if (role==="supervisor"){ subStaff(db);
         S.loaded.expenses = false;
         db.collection("expenses").onSnapshot(s=>{ S.expenses=toList(s); if(!s.metadata.fromCache) S.loaded.expenses=true; ok(); render(); }, soft);
@@ -9573,6 +10152,9 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("payroll").onSnapshot(s=>{ S.payroll=toList(s); render(); }, soft);
       db.collection("inspections").onSnapshot(s=>{ S.inspections=toList(s); render(); }, soft);
       db.collection("fleetFin").onSnapshot(s=>{ S.fleetFin=toList(s); render(); }, soft);
+      db.collection("prospects").onSnapshot(s=>{ S.prospects=toList(s); render(); }, soft);
+      db.collection("researchTasks").onSnapshot(s=>{ S.researchTasks=toList(s); render(); }, soft);
+      db.collection("mktObs").onSnapshot(s=>{ S.mktObs=toList(s); render(); }, soft);
     }
     if (role==="owner" && CI_ON) db.collection("customerFollowups").onSnapshot(s=>{ S.cfu=toList(s); render(); }, soft);
     if (role==="owner" && CI_ON) db.collection("customerFeedback").onSnapshot(s=>{ S.cfb=toList(s); ci.memo.clear(); render(); }, soft);
