@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797121689">
-<meta name="dl-version" content="1.22.0">
-<script>window.DL_VERSION="1.22.0";window.DL_BUILT="13 Dec 2026, 04:28";</script>
+<meta name="dl-build" content="1797124311">
+<meta name="dl-version" content="1.23.0">
+<script>window.DL_VERSION="1.23.0";window.DL_BUILT="13 Dec 2026, 05:11";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1198,6 +1198,8 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .mod-ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--hdr);color:var(--hl);display:grid;place-items:center}
 .mod-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border-radius:16px;padding:10px 12px;margin-bottom:8px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05)}
 .mod-row .mod-ic{width:38px;height:38px;border-radius:12px}.mod-row .t{flex:1;display:flex;flex-direction:column;min-width:0}.mod-row b{font-size:14px;color:var(--fg)}.mod-row small{font-size:11.5px;color:var(--muted);margin-top:1px}.mod-row i{display:grid;color:var(--muted)}.mod-row.hot small{color:var(--accent-strong);font-weight:600}
+#v-dashboard.ownhome [data-acc]{display:none!important}
+.reppage .acc.inrep{background:transparent;border:0;border-radius:0;overflow:visible}.reppage .acc.inrep>.acchd{display:none}.reppage .acc.inrep>.accbody{display:block;border:0;padding:0}
 .fin-mb{display:flex;align-items:center;justify-content:space-between;background:var(--surface,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:6px 10px}.fin-mb b{font-size:14px}.fin-mb button{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 12px;color:var(--accent-strong)}.fin-mb button:disabled{opacity:.3;cursor:default}
 .fin-acc{display:block;text-align:left;width:100%;box-sizing:border-box;padding:14px;font:inherit;color:inherit}.fin-acc .h,.fin-acc .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}.fin-acc .r input{width:46%;text-align:right;font:inherit;padding:8px 10px;border:1px solid var(--line,#d6dae1);border-radius:10px;background:transparent;color:inherit}.fin-acc .sub{font-size:12px;color:var(--muted);margin-top:4px}
 button.oh-pill{border:1.5px solid transparent;cursor:pointer;font-family:inherit}button.oh-pill.av{background:transparent;border-color:var(--line,#d6dae1);color:var(--muted)}button.oh-pill.wk{border-color:var(--good)}
@@ -1922,6 +1924,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 
   // ---------- rendering ----------
   function render(){
+    if (S.view!=="modules") releaseRep();
     document.body.dataset.view = S.view;
     document.body.dataset.role = window.DL_ROLE || "owner";
     { const hb = $("#hdrBack"); if (hb) hb.hidden = S.view === views()[0]; }
@@ -2042,6 +2045,23 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     goView("dashboard");
     setTimeout(()=>{ const n = find(); if (!n) return; const b = open && n.matches?.(".acc") ? n.querySelector(":scope > .acchd") : null; if (b && !n.classList.contains("open")) b.click(); n.scrollIntoView({behavior:"smooth",block:"start"}); }, 450);
   }
+  // ---------- Reports open inside their module: the report card is moved here from the dashboard and put back afterwards ----------
+  let ADOPT = null;
+  function releaseRep(){ if (!ADOPT) return; const a = ADOPT; ADOPT = null; try { if (a.ph.parentNode) a.ph.parentNode.replaceChild(a.node, a.ph); a.node.classList.toggle("open", a.was); a.node.classList.remove("inrep"); } catch(_){} }
+  function adoptRep(key, host){
+    releaseRep(); const node = document.querySelector(`[data-acc="${key}"]`); if (!node || !node.classList.contains("acc")) return false;
+    const ph = document.createComment("rep"); node.parentNode.replaceChild(ph, node); ADOPT = {node, ph, was:node.classList.contains("open")};
+    node.classList.add("open","inrep"); host.append(node); return true;
+  }
+  function repAt(dept, key, from){ S.dept = dept; S.rep = key; S.repFrom = from || null; if (dept==="fin") S.finMonth = null; if (S.view==="modules") { render(); window.scrollTo(0,0); } else goView("modules"); }
+  function renderRepPage(box, dept){
+    const host = el("div",{class:"reppage"}), title = el("b",{text:"Report"}), m = S.month, lim = thisMonth();
+    const mb = el("div",{class:"fin-mb"}, el("button",{type:"button","aria-label":"Previous Month",text:"‹",onclick:()=>{ S.custom = null; S.month = shiftMonth(S.month,-1); render(); }}), el("b",{text:monthName(m)}), el("button",{type:"button","aria-label":"Next Month",text:"›",disabled:m>=lim,onclick:()=>{ S.custom = null; S.month = shiftMonth(S.month,1); render(); }}));
+    box.replaceChildren(el("div",{class:"salesbox"}, el("div",{class:"mod-hero"}, el("small",{text:dept.t}), title, el("span",{text:"Report"})), mb, host));
+    if (!adoptRep(S.rep, host)){ host.append(el("div",{class:"oh-card"}, w1Empty("Report Not Available","This report could not be opened here."))); return; }
+    const h = host.querySelector(".acchd h2"); if (h) title.textContent = h.textContent;
+    try { renderDash(); } catch(ex){ try { console.error(ex); } catch(_){} }
+  }
   function modDepts(){
     const recv = receivables(), owed = recv.reduce((s,r)=>s+r.amt,0), unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
     const nTask = (S.tasks||[]).filter(t=>t.status!=="done").length;
@@ -2062,6 +2082,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         {ic:"jobs", t:"Jobs", sub:"Log And Review Jobs", go:go("jobs")},
         {ic:"fleet", t:"Fleet", sub:"Forklift Details And Costs", go:fl("fleet")},
         {ic:"serv", t:"Service", sub:"Repairs And Maintenance", go:go("service")},
+        {ic:"task", t:"Data Check", sub:"Jobs Missing Details", go:()=>repAt("ops","dq")},
         {ic:"task", t:"Tasks", sub:`${nTask} Open`, go:()=>{ goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }}]},
       {k:"adm", ic:"adm", t:"Administration", sub:"Business Details, Targets, Settings", items:[
         {ic:"cust", t:"Business Details", sub:"Name, Phone, TRN, Bank, Invoice Prefix", go:fl("biz")},
@@ -2077,9 +2098,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function renderModules(){
     const box = $("#modBox"); if (!box) return;
     const depts = modDepts(), via = fn => () => { S.modFrom = S.dept || "_root"; fn(); };
+    releaseRep();
     const dept = S.dept && depts.find(d=>d.k===S.dept);
     if (S.dept && !dept) S.dept = null;
+    if (!dept) S.rep = null;
     const hb = $("#hdrBack"); if (hb) hb.hidden = false;
+    if (dept && S.rep){ renderRepPage(box, dept); return; }
     if (dept && dept.k==="sales"){ renderSalesPage(box); return; }
     if (dept && dept.k==="fin"){ renderFinPage(box); return; }
     if (dept){
@@ -2088,13 +2112,13 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         ...dept.items.map(it=>el("button",{type:"button",class:"mod-row"+(it.hot?" hot":""),onclick:via(it.go)}, modIc(it.ic,20), el("span",{class:"t"}, el("b",{text:it.t}), el("small",{text:it.sub})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
       return;
     }
-    const intel = [["Customer Intelligence","heart",()=>openDashAt(()=>document.querySelector('[data-acc="cust"]'), true)],
-      ["Financial Intelligence","pie",()=>openDashAt(()=>document.querySelector('[data-acc="pl"]'), true)],
+    const intel = [["Customer Intelligence","heart",()=>repAt("sales","cust")],
+      ["Financial Intelligence","pie",()=>repAt("fin","pl")],
       ["Fleet Intelligence","gauge",()=>openDashAt(()=>$("#score")?.closest(".panel"), false)]];
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -2123,16 +2147,19 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       cnt!=null ? el("b",{class:"oh-cnt"+(tone&&cnt?" "+tone:""),text:String(cnt)}) : null, hChev());
     const sec = t => el("div",{class:"oh-sec",text:t}), wrap = (...k) => el("div",{class:"salesbox"}, ...k);
     const tile = (ic,l,v,on) => el("button",{type:"button",class:"oh-k",onclick:on||null}, hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v})));
-    const dashAt = k => () => openDashAt(()=>document.querySelector(`[data-acc="${k}"]`), true);
+    const dashAt = k => () => repAt("sales", k);
     if (S.salesSub==="reports"){
       box.replaceChildren(wrap(el("div",{class:"mod-hero"}, el("small",{text:"Sales"}), el("b",{text:"Reports"}), el("span",{text:"Your Existing Reports, In One Place"})),
         el("div",{class:"oh-card"},
-          row("tgt","Revenue Vs Target","Monthly Profit Target Planner", via(dashAt("plan"))),
-          row("pulse","Customer Tiers","Diamond, Gold, Silver, Bronze", via(dashAt("cust"))),
+          row("tgt","Revenue Vs Target","Monthly Profit Target Planner", dashAt("plan")),
+          row("pulse","Customer Tiers","Diamond, Gold, Silver, Bronze", dashAt("cust")),
           row("ppl","Customer Health","Scores And Warnings", via(()=>goView("customers"))),
-          row("user","Retention","Customers Not Returned, Revenue Change", via(dashAt("ret"))),
-          row("doc","Enquiries And Lost Demand","Reasons And Estimated Value", via(dashAt("enq"))),
-          row("warn","Money Owed","Overdue By Customer", via(dashAt("recv"))))));
+          row("user","Retention","Customers Not Returned, Revenue Change", dashAt("ret")),
+          row("doc","Enquiries And Lost Demand","Reasons And Estimated Value", dashAt("enq")),
+          row("warn","Money Owed","Overdue By Customer", dashAt("recv")),
+          row("jobs","Jobs Per Month","Each Month, Same Day, Daily", dashAt("jobsmo")),
+          row("bars","Daily Revenue","Day By Day", dashAt("drv")),
+          row("cal","Same Day, Earlier Months","Pace Against Past Months", dashAt("mtd")))));
       return;
     }
     if (S.salesSub==="perf"){
@@ -2155,11 +2182,11 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     }
     box.replaceChildren(wrap(
       salesHero("Revenue This Month", N),
-      el("div",{class:"oh-g"}, tile("doc","Active Clients",String(N.clients),via(()=>goView("customers"))), tile("tgt","Open Enquiries",String(N.pend),via(dashAt("enq")))),
+      el("div",{class:"oh-g"}, tile("doc","Active Clients",String(N.clients),via(()=>goView("customers"))), tile("tgt","Open Enquiries",String(N.pend),dashAt("enq"))),
       sec("Sales Tools"),
       el("div",{class:"oh-card"},
         row("tgt","Performance","Revenue, Target And Gap", ()=>{ S.salesSub = "perf"; render(); window.scrollTo(0,0); }),
-        row("doc","Enquiries","New Demand And Lost Business", via(dashAt("enq")), N.pend, "warn"),
+        row("doc","Enquiries","New Demand And Lost Business", dashAt("enq"), N.pend, "warn"),
         row("user","Clients","Customer Directory, Tiers, Health", via(()=>goView("customers"))),
         row("play","Follow-Ups","Today And Overdue", ()=>{ try { openCIQueue(); } catch(_){ goView("customers"); } }, N.fu, "warn"),
         row("task","Data Check","Missing Contact And Site Details", ()=>{ try { openCICheck(); } catch(_){ goView("customers"); } }),
@@ -2386,13 +2413,14 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   const FIN_SUBS = {};
   function renderFinPage(box){
     const sub = S.finSub || "", fn = FIN_SUBS[sub] || FIN_SUBS[""];
-    box.replaceChildren(el("div",{class:"salesbox"}, ...fn()));
+    try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
+    catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Finance","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
   }
   const finHead = (kick, t, s) => el("div",{class:"mod-hero"}, el("small",{text:kick}), el("b",{text:t}), el("span",{text:s}));
   const finVia = fn => () => { S.modFrom = "fin"; fn(); };
   const finRep = k => () => { S.finMonth = null; S.finFromRep = true; S.finSub = k; render(); window.scrollTo(0,0); };
   const finGo = k => () => { S.finMonth = null; S.finFromRep = false; S.finSub = k; render(); window.scrollTo(0,0); };
-  const finDash = k => finVia(()=>openDashAt(()=>document.querySelector(`[data-acc="${k}"]`), true));
+  const finDash = k => () => repAt("fin", k);
   function finQuick(){
     const box = el("div",{class:"oh-card"}); let close;
     const it = (ic,t,sub,fn) => el("button",{type:"button",class:"oh-row",onclick:()=>{ close(); fn(); }}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), hChev());
@@ -2440,8 +2468,9 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"oh-card"},
         ohRow("play","Account Transfer","Move Money Between Accounts", ()=>openTransfer()),
         ohRow("task","Reconciliation","Match With Statement And Cash Count", finGo("recon")),
-        ohRow("coin","Money In And Out","Your Cash Entries And Reserve", finDash("cash")),
-        ohRow("bars","Cash Flow","This Month, In And Out", finDash("cash")),
+        ohRow("coin","Money In And Out","Your Cash Entries And Reserve", finGo("flow")),
+        ohRow("shield","Cash And Reserve","Reserve Goal And Detail", finDash("cash")),
+        ohRow("bars","Cash Flow","This Month, In And Out", finGo("flow")),
         ohRow("pulse","Account Settings","Opening Split, Default Account, Buffer", ()=>openAcctSettings())),
       ...(xf.length ? [ohSec("Recent Transfers"), el("div",{class:"oh-card"}, ...xf.map(t=>el("button",{type:"button",class:"oh-row",style:t.voided?"opacity:.55":"",onclick:()=>openTransferDetail(t)}, hIc("play",18,"sm"), el("span",{class:"t"}, el("b",{text:`${acctName(t.from)} → ${acctName(t.to)}`}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(t.date)}${t.ref?" · "+t.ref:""}${t.voided?" · Voided":""}`})), el("b",{text:fmtFils(t.amountFils|0)}), hChev())))] : []),
       ohNote("Reserve is part of your cash, not extra. Transfers never change total cash.")];
@@ -2527,10 +2556,35 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
           sheet("Expansion Readiness", el("div",{class:"dinfo"}, el("p",{text:`Reserve: ${rs==null?"cash tracking not set up":fmtFils(rs)+" of "+fmtFils(su.target)+" goal"}.`}), el("p",{text:`Fleet utilization this month: ${ut}%.`}), el("p",{text:`Net profit this month: ${aed(ms.np)}.`}), el("p",{text:"These are signals to review with your own policy. This screen never approves a purchase."}))); })),
       ohNote("Contribution = revenue minus the costs logged against that forklift since purchase. Shared costs are not split, so figures are provisional. Resale value is not included.")];
   };
+  FIN_SUBS.flow = () => {
+    const su = cashSetup(); if (!su.ok) return [finHead("Finance","Cash Flow","In And Out"), el("div",{class:"oh-card"}, w1Empty("Set Up Cash Tracking First","Cash flow shows the money that moved in and out each month."))];
+    const m = finMonth(), evs = cashEvents(), c = cashMonth(evs, su, m), ins = new Map(), outs = new Map(); let tin = 0, tout = 0;
+    for (const x of c.inM){ if (x.dir>0){ tin += x.f; ins.set(x.cat||"Other", (ins.get(x.cat||"Other")||0)+x.f); } else if (x.dir<0){ tout += x.f; outs.set(x.cat||"Other", (outs.get(x.cat||"Other")||0)+x.f); } }
+    const list = (mp, tone) => [...mp.entries()].sort((a,b)=>b[1]-a[1]).map(([k,v])=>el("div",{class:"oh-row"}, el("span",{class:"t",text:k}), el("b",{text:fmtFils(v)})));
+    const out = [finHead("Finance","Cash Flow","Money In And Out"), monthBar(0),
+      ohHero(`Closing Cash · ${monthName(m)}`, fmtFils(c.cl.cash), `Opening ${fmtFils(c.op.cash)} · Net ${tin-tout<0?"−":"+"}${fmtFils(Math.abs(tin-tout))}`, null),
+      el("div",{class:"oh-g"}, ohTile("cash","Money In", fmtFils(tin)), ohTile("coin","Money Out", fmtFils(tout))),
+      ohSec("Money In"), el("div",{class:"oh-card"}, ...(ins.size ? list(ins) : [el("div",{class:"oh-empty",text:"Nothing Came In This Month"})])),
+      ohSec("Money Out"), el("div",{class:"oh-card"}, ...(outs.size ? list(outs) : [el("div",{class:"oh-empty",text:"Nothing Went Out This Month"})])),
+      el("div",{class:"oh-card"}, ohRow("coin","Cash Entries","See, Add Or Void Entries", ()=>openCashList(m)), ohRow("shield","Move To Reserve","Ring-Fence Cash", ()=>openCashEntry("toReserve"))),
+      el("div",{style:"display:flex;gap:8px"}, el("button",{type:"button",class:"btn primary writer",style:"flex:1",text:"+ Money In",disabled:!S.canWrite,onclick:()=>openCashEntry("in")}), el("button",{type:"button",class:"btn writer",style:"flex:1",text:"+ Money Out",disabled:!S.canWrite,onclick:()=>openCashEntry("out")})),
+      ohNote("Paid jobs and logged expenses are included on the date the money moved. Transfers between your accounts are not income or expense.")];
+    return out;
+  };
+  FIN_SUBS.costs = () => {
+    const m = finMonth(), X = monthStats(m), by = new Map(), grp = {fixed:0,oper:0,admin:0};
+    for (const e of X.exps){ const c = e.category||"Other", a = num(e.amount); by.set(c,(by.get(c)||0)+a); grp[catGroup(c)] += a; }
+    const tot = grp.fixed+grp.oper+grp.admin, rows = [...by.entries()].sort((a,b)=>b[1]-a[1]);
+    return [finHead("Finance","Costs By Category","Fixed, Operational, Admin"), monthBar(0), ohHero(`Logged Costs · ${monthName(m)}`, aed(tot), `Revenue ${aed(X.rev)} · Net Profit ${aed(X.np)}`, null),
+      el("div",{class:"oh-card"}, ...[["Fixed","fixed"],["Operational","oper"],["Admin And Other","admin"]].map(([l,k])=>ohBar(l, aed(grp[k]), tot? grp[k]/tot*100 : 0, false))),
+      ohSec("By Category"), el("div",{class:"oh-card"}, ...(rows.length ? rows.map(([c,v])=>el("div",{class:"oh-row"}, el("span",{class:"t",text:c}), el("b",{text:aed(v)}))) : [el("div",{class:"oh-empty",text:"No Costs Logged This Month"})])),
+      el("div",{class:"oh-card"}, ohRow("coin","Open Expenses","See, Add Or Edit Costs", finVia(()=>goView("expenses"))))];
+  };
   FIN_SUBS.reports = () => [finHead("Finance","Reports","Control, Profitability, Planning"),
     el("div",{class:"oh-card"},
       ohRow("coin","Profit And Loss","Revenue, Costs, Net Profit", finDash("pl")), ohRow("tgt","Profit Target Planner","Required Revenue And Daily Pace", finDash("plan")),
-      ohRow("bars","Cash Flow","In, Out And Reserve", finDash("cash")), ohRow("doc","Costs By Category","Fixed, Operational, Admin", finVia(()=>goView("expenses"))),
+      ohRow("bars","Cash Flow","In, Out And Reserve", finRep("flow")), ohRow("doc","Costs By Category","Fixed, Operational, Admin", finRep("costs")),
+      ohRow("warn","Money Owed","Overdue By Customer", finDash("recv")),
       ohRow("tgt","Budget","Budget Against Actual", finRep("budget")), ohRow("pulse","13-Week Cash Forecast","Weekly Cash Outlook", finRep("fcast")),
       ohRow("fork","Fixed Assets","Forklift Cost And Depreciation", finRep("assets")), ohRow("bars","Investment","Capital Recovery And Payback", finRep("invest")),
       ohRow("pulse","Financial Health","Score And What Drives It", ()=>finHealthSheet()))];
@@ -2584,7 +2638,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const paidIn = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j)*vat, 0), paidEx = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j), 0);
     const owed = recv.reduce((a,r)=>a+r.amt,0), rev = X.rev, np = X.np;
     const unpaid = () => { S.jobFilter = "unpaid"; goView("jobs"); };
-    const pl = () => openDashAt(()=>document.querySelector('[data-acc="pl"]'), true);
+    const pl = () => repAt("fin","pl","home");
     const rt = cu ? null : revTargetFor(S.month);
     const pct = rt ? Math.round(rev/rt.R*1000)/10 : tgt>0 ? Math.round(Math.max(0,np)/tgt*1000)/10 : 0;
     const heroSub = rt ? `${pct}% Of ${aed(rt.R)} Needed For ${aed(rt.t)} Profit` : tgt>0 ? `Net Profit ${aed(np)} Of ${aed(tgt)} Target` : "No Target Set";
@@ -2599,7 +2653,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       tile("coin","Net Profit", aed(np), pl, np<0?"bad":null),
       tile("cash","Collections", aed(paidIn), ()=>{ S.jobFilter = null; goView("jobs"); }),
       tile("doc","Receivables", aed(owed), unpaid, owed>0?null:"good", owed>0?null:"All Paid"),
-      tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else openDashAt(()=>document.querySelector('[data-acc="cash"]'), true); }));
+      tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else repAt("fin","cash","home"); }));
     // today
     const tj = S.jobs.filter(j=>j.date===td), act = machines().filter(m=>m.active!==false);
     const monthlyOn = m => S.jobs.some(j=>j.machineId===m.id && j.unit==="Month" && (j.date||"").startsWith(td.slice(0,7)));
@@ -8145,10 +8199,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="fin" && S.finSub){ S.finSub = S.finSub==="recon" ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
