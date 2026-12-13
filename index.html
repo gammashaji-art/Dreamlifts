@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797179746">
-<meta name="dl-version" content="1.30.0">
-<script>window.DL_VERSION="1.30.0";window.DL_BUILT="13 Dec 2026, 20:35";</script>
+<meta name="dl-build" content="1797180870">
+<meta name="dl-version" content="1.30.1">
+<script>window.DL_VERSION="1.30.1";window.DL_BUILT="13 Dec 2026, 20:54";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5051,7 +5051,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       }
     }
     if (S.homeMode==="MTD") host.replaceChildren(kpis, sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
-    else host.replaceChildren(el("div",{class:"panel"}, el("div",{class:"sechead"}, el("h2",{text:"Operators"}), el("span",{class:"note",text:`${cu ? "Selected Period" : monthName(thisMonth())} · By Job Value`})), leaderboardNode(jobsIn, cu ? null : {y:S.month.slice(0,4), f:n=>opTargetFor(n, S.month)})), dayTiles);
+    else host.replaceChildren(el("div",{class:"dayrow"}, ...dayBoardNodes()), dayTiles);
   }
   function renderQA(recv){
     const unpaid = recv.length, owed = recv.reduce((s,r)=>s+r.amt,0);
@@ -5080,7 +5080,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   }
   const lateHour = () => new Date().getHours() >= 18;
   // Today's logging strip + day summary button (owner and supervisor Home)
-  function renderDayRow(){
+  function dayBoardNodes(){
     const td = todayISO(), ops = expectedOps();
     const cnt = n => S.jobs.filter(j=>j.date===td && j.operator===n).length;
     const miss = ops.filter(n=>!cnt(n));
@@ -5090,9 +5090,9 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const revOf = n => S.jobs.filter(j=>j.date===td && j.operator===n).reduce((x,j)=>x+jobAmount(j),0);
     const monthRevOf = n => mJobs(n).reduce((x,j)=>x+jobAmount(j),0);
     const names2 = [...new Set(S.month!==thisMonth() ? S.jobs.filter(j=>(j.date||"").startsWith(S.month) && j.operator).map(j=>j.operator) : [...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])].sort((a,b)=>monthRevOf(b)-monthRevOf(a) || a.localeCompare(b));
-    if (!isSupR()){ $("#dayRow").replaceChildren(); $("#dayRow").style.display = "none"; return; }
     const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send Day Summary" : "Share Day Summary",onclick:sendDaySummary});
-    $("#dayRow").replaceChildren(
+    const tgtLine = names2.map(n=>[n, opTargetFor(n, S.month)]).filter(x=>x[1]).map(([n,t])=>`${n} ${Math.round(monthRevOf(n)/t*100)}% Of ${aed(t)}`).join(" · ");
+    return [
       el("div",{class:"dh"}, el("b",{text:"Leader Board"}), S.month!==thisMonth() ? el("span",{}) : btn),
       S.month!==thisMonth() ? el("span",{}) :
       el("div",{class:"sub",style:miss.length&&late?"color:var(--bad);font-weight:600":null,text: !ops.length ? "No Operators Yet" : miss.length && late ? `⚠ ${miss.length} operator${miss.length===1?"":"s"} haven't logged a job today` : `${ops.length-miss.length} of ${ops.length} operators logged today · ranked by ${monthName(S.month,true)} revenue`}),
@@ -5102,7 +5102,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
           return el("div",{class:`dl-r ${c?"ok":late?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&monthRevOf(n)>0?i+1:0}`,text:String(i+1)}), n), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})})); }),
         el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Total"}), el("span",{class:"num",text:String(S.jobs.filter(j=>j.date===td).length)}), el("span",{class:"num",text:aed(todayRev,{bare:1})}), el("span",{class:"num",text:String(S.jobs.filter(j=>(j.date||"").startsWith(S.month)).length)}), el("span",{class:"num",text:aed(monthRev,{bare:1})}))),
-      el("div",{class:"sub",style:"margin-top:8px",text:`Total = ${monthName(S.month)}`}));
+      el("div",{class:"sub",style:"margin-top:8px",text:`Total = ${monthName(S.month)}`}),
+      ...(tgtLine ? [el("div",{class:"sub",text:`Operator Targets: ${tgtLine}`})] : [])];
+  }
+  function renderDayRow(){
+    if (!isSupR()){ $("#dayRow").replaceChildren(); $("#dayRow").style.display = "none"; return; }
+    $("#dayRow").replaceChildren(...dayBoardNodes());
   }
   function daySummaryText(){
     const td = todayISO(), tj = S.jobs.filter(j=>j.date===td), vat = num(settings().vat);
