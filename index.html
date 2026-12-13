@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797131688">
-<meta name="dl-version" content="1.27.0">
-<script>window.DL_VERSION="1.27.0";window.DL_BUILT="13 Dec 2026, 07:14";</script>
+<meta name="dl-build" content="1797134394">
+<meta name="dl-version" content="1.28.0">
+<script>window.DL_VERSION="1.28.0";window.DL_BUILT="13 Dec 2026, 07:59";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2039,6 +2039,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     look:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',
     vcd:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.5-1.7 1.5-2.5 2.5-2.5S11 14.3 11.5 16M14 10h4M14 13h3"/>',
     bak:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
+    bi:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="19" cy="6" r="2.5"/>',
     mkt:'<path d="M3 10v4l11 4V6L3 10z"/><path d="M14 8.5c2.4 0 4.2 1.6 4.2 3.5s-1.8 3.5-4.2 3.5M6 15l1 5h3l-1-4.2"/>'
   };
   const modSvg = (k, px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOD_IC[k]||""}</svg>`;
@@ -2087,6 +2088,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         {ic:"task", t:"Data Check", sub:"Jobs Missing Details", go:()=>repAt("ops","dq")},
         {ic:"task", t:"Tasks", sub:`${nTask} Open`, go:()=>{ goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }}]},
       {k:"mkt", ic:"mkt", t:"Marketing", sub:"Prospects, Research, Market Reports", items:[]},
+      {k:"bi", ic:"bi", t:"Intelligence", sub:"Customers, Finance, Fleet, Goals, Decisions", items:[]},
       {k:"adm", ic:"adm", t:"Administration", sub:"Business Details, Targets, Settings", items:[
         {ic:"cust", t:"Business Details", sub:"Name, Phone, TRN, Bank, Invoice Prefix", go:fl("biz")},
         {ic:"tgt", t:"Monthly Targets", sub:"Fleet Profit Target By Month", go:fl("targets")},
@@ -2113,6 +2115,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (dept && dept.k==="ops"){ renderOpsPage(box); return; }
     if (dept && dept.k==="mkt"){ renderMktPage(box); return; }
     if (dept && dept.k==="adm"){ renderAdmPage(box); return; }
+    if (dept && dept.k==="bi"){ renderBiPage(box); return; }
     if (dept){
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
@@ -2125,7 +2128,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     box.replaceChildren(
       el("div",{class:"mod-hero"}, el("small",{text:"Owner Command Centre"}), el("b",{text:"DreamLifts, Sharjah"}), el("span",{text:"Operations · Performance · Growth"})),
       el("div",{class:"mod-sec",text:"01 · Business Management"}),
-      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
+      el("div",{class:"mod-grid"}, ...depts.map(d=>el("button",{type:"button",class:"mod-tile",onclick:()=>{ S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.biSub = null; S.rep = null; render(); window.scrollTo(0,0); }}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub})))),
       el("div",{class:"mod-sec",text:"02 · Intelligence Centre"}),
       ...intel.map(([t,ic,fn])=>el("button",{type:"button",class:"mod-row",onclick:via(fn)}, modIc(ic,20), el("span",{class:"t"}, el("b",{text:t})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
   }
@@ -4035,7 +4038,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   // ---------- Administration module: access, master data, policies, data quality, audit, backup, release, health ----------
   // New records: adminEvents (add-only log), accessRequests, dupLinks, policyVersions, targetPlans, dqReviews, incidents. All owner only.
   const ADM_SUBS = {};
-  const ADM_RULES_VERSION = "1.27";
+  const ADM_RULES_VERSION = "1.28";
   const admSub = k => () => { S.admSub = k; render(); window.scrollTo(0,0); };
   const ADM_BACK = {dups:"master", targets:"config", incidents:"health", release:"backup"};
   async function admLog(kind, title, text, ref){ try { await put("adminEvents", null, {at:nowISO(), by:myEmail(), byName:myName(), kind, title, text:text||"", ref:ref||""}); } catch(_){} }
@@ -4427,6 +4430,452 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const sub = S.admSub || "", fn = ADM_SUBS[sub] || ADM_SUBS[""];
     try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
     catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Administration","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
+  }
+
+  // ---------- Business Intelligence: a read-only layer over Sales, Finance, Operations, Marketing and People ----------
+  // Nothing here keeps its own copy of customers, jobs or money. New records: bizActions, bizScenarios, bizSnapshots (owner only).
+  const BI_SUBS = {};
+  const biGo = k => () => { S.biSub = k; render(); window.scrollTo(0,0); };
+  const BI_BACK = {tiers:"cust", health:"cust", move:"cust", matrix:"cust", goals:"strat", recovery:"strat", expansion:"strat", sim:"strat", conc:"cust"};
+  const BI_DEFAULTS = {valueMin:0, healthMin:60, gateSurplus:3000};
+  const biSet = () => settings();
+  let _biAl = null, _biAlN = -1;
+  function biAliasMap(){ const C = S.customers||[]; if (_biAl && _biAlN===C.length && _biAl.src===C) return _biAl.map; const m = new Map(); for (const c of C) for (const a of (c.aliases||[])) m.set(ciKey(a), c.name); _biAl = {src:C, map:m}; _biAlN = C.length; return m; }
+  function biCusts(){
+    const al = biAliasMap(), M = new Map();
+    for (const j of (S.jobs||[])){
+      const raw = (j.customer||"").trim(); if (!raw || !/^\d{4}-\d{2}-\d{2}/.test(j.date||"")) continue;
+      let k = ciKey(raw), nm = raw; const a = al.get(k); if (a){ nm = a; k = ciKey(a); }
+      let r = M.get(k); if (!r){ r = {key:k, name:nm, by:{}, first:j.date, last:j.date, jobs:0}; M.set(k, r); }
+      const m = j.date.slice(0,7); r.by[m] = (r.by[m]||0) + jobAmount(j); r.jobs++; if (j.date<r.first) r.first = j.date; if (j.date>r.last) r.last = j.date;
+    }
+    return M;
+  }
+  const biLastDone = () => shiftMonth(thisMonth(), -1);
+  const biHasJobs = () => (S.jobs||[]).some(j=>/^\d{4}-\d{2}/.test(j.date||""));
+  const biFirstMonth = () => (S.jobs||[]).map(j=>(j.date||"").slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort()[0] || "";
+  function biMonthSel(key, extra){   // completed months only; a partial month is never compared with a full one
+    const last = biLastDone(), first = biFirstMonth(); let m = S[key] || last; if (m > last) m = last;
+    const prev = shiftMonth(m,-1), next = shiftMonth(m,1);
+    return el("div",{class:"fin-mb"}, el("button",{type:"button","aria-label":"Previous Month",text:"‹",disabled:!first || m<=first,onclick:()=>{ S[key] = prev; render(); }}), el("b",{text:monthName(m)+(extra||"")}), el("button",{type:"button","aria-label":"Next Month",text:"›",disabled:next>last,onclick:()=>{ S[key] = next; render(); }}));
+  }
+  const biMonth = key => { const last = biLastDone(); const m = S[key] || last; return m > last ? last : m; };
+  const biPct = (a,b) => b>0 ? Math.round(a/b*100) : null;
+  function biSeg(){
+    rules(); const cur = thisMonth(), W = [shiftMonth(cur,-3), shiftMonth(cur,-2), shiftMonth(cur,-1)], C = biCusts(), rows = [];
+    for (const r of C.values()){
+      const tot = W.reduce((a,m)=>a+(r.by[m]||0),0), avg = tot/3, enough = r.first.slice(0,7) <= W[0];
+      rows.push({r, name:r.name, avg, tot, enough, tier: !enough ? "collect" : avg<=0 ? "idle" : tierFor(avg).key});
+    }
+    const top = rows.filter(x=>x.tot>0).sort((a,b)=>b.tot-a.tot), all = top.reduce((a,x)=>a+x.tot,0);
+    const share = n => all>0 ? Math.round(top.slice(0,n).reduce((a,x)=>a+x.tot,0)/all*100) : null;
+    return {W, rows, top, all, share, sysReady: biFirstMonth() && biFirstMonth() <= W[0]};
+  }
+  const biVMin = () => num(biSet().biValueMin) || rules().tierGold, biHMin = () => num(biSet().biHealthMin) || BI_DEFAULTS.healthMin;
+  function biHealthRows(){
+    const seg = biSeg(), out = [];
+    for (const x of seg.rows){
+      let h = null; try { h = ciHealth(x.name); } catch(_){}
+      out.push(Object.assign({}, x, {score: h && typeof h.score==="number" ? h.score : null, hstatus: h ? h.status : "Collecting Data"}));
+    }
+    return out;
+  }
+  function biQuad(x){
+    if (x.score==null || !x.enough) return "unscored";
+    const hv = x.avg >= biVMin(), hh = x.score >= biHMin();
+    return hv && hh ? "protect" : hv ? "recover" : hh ? "develop" : "review";
+  }
+  function biMv(m){   // revenue movement between month m-1 and m, matched by company
+    const C = biCusts(), pm = shiftMonth(m,-1), out = {pm, m, prior:0, cur:0, exp:[], con:[], gone:[], neu:[], rea:[]};
+    for (const r of C.values()){
+      const p = r.by[pm]||0, c = r.by[m]||0; out.prior += p; out.cur += c;
+      if (p>0 && c>0){ if (c>p) out.exp.push({name:r.name, v:c-p}); else if (c<p) out.con.push({name:r.name, v:p-c}); }
+      else if (p>0 && c<=0) out.gone.push({name:r.name, v:p});
+      else if (p<=0 && c>0){ const had = Object.keys(r.by).some(k=>k<pm && r.by[k]>0); (had ? out.rea : out.neu).push({name:r.name, v:c}); }
+    }
+    const s = a => a.reduce((x,y)=>x+y.v,0);
+    out.E = s(out.exp); out.Cn = s(out.con); out.G = s(out.gone); out.N = s(out.neu); out.R = s(out.rea);
+    out.erosion = out.Cn + out.G;
+    out.grr = out.prior>0 ? (out.prior - out.Cn - out.G)/out.prior : null;
+    out.nrr = out.prior>0 ? (out.prior + out.E - out.Cn - out.G)/out.prior : null;
+    out.check = Math.abs(out.prior + out.E - out.Cn - out.G + out.N + out.R - out.cur) < 0.01;
+    return out;
+  }
+  function biList(title, rows, note){   // rows: {name, sub, right}; tap opens the company
+    const close = sheet(title, el("div",{style:"display:grid;gap:10px"}, el("div",{class:"oh-card"}, ...(rows.length ? rows.slice(0,60).map(r=>el("button",{type:"button",class:"oh-row",onclick:()=>{ close(); setTimeout(()=>{ S.modFrom = "bi"; openCustomer(r.name); },30); }}, hIc("ppl",18,"sm"), el("span",{class:"t"}, el("b",{text:r.name}), el("small",{text:r.sub||"",style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), r.right?el("b",{class:"oh-cnt",text:r.right}):null, hChev())) : [w1Empty("None","Nothing matches.")])), note ? el("p",{class:"note",style:"margin:0 4px",text:note}) : null));
+  }
+  const biEmptyNote = (what) => el("div",{class:"oh-card"}, w1Empty("Collecting Data", what));
+  // ---- actions: one per issue; reused from every page
+  const biOpenAct = key => (S.bizActions||[]).find(a=>a.key===key && a.status!=="closed");
+  function biActionBtn(key, title, area, source){
+    const ex = biOpenAct(key);
+    return ex ? ohRow("task","Action Open", `${ex.title} · ${ex.ownerName||"Owner"} · Due ${fmtDate(ex.due)}`, ()=>openBiAction(ex), null) : ohRow("task","Create Action", "Owner, Due Date, Linked To This Issue", ()=>openBiAction(null, {key, title, area, source}), null);
+  }
+  // ---- Centre
+  BI_SUBS[""] = () => {
+    const openA = (S.bizActions||[]).filter(a=>a.status!=="closed").length, hasJobs = biHasJobs();
+    const m = biLastDone(), X = hasJobs ? monthStats(m) : null;
+    return [ohHero("Owner Decision Workspace","Business Intelligence", hasJobs ? `Latest completed month: ${monthName(m)}` : "Add jobs to start", null),
+      el("div",{class:"oh-card"}, ohRow("ppl","Customer Intelligence","Retention, Value, Health", biGo("cust")), ohRow("tgt","Market Intelligence","Demand, Prospects, Estimates", biGo("market")), ohRow("cash","Financial Intelligence","Cash, Surplus, Reserve Health", biGo("fin")),
+        ohRow("fork","Fleet And Service","Targets, Utilization, Contribution", biGo("fleet")), ohRow("user","People Intelligence","Work, Attendance, Eligibility", biGo("people")), ohRow("flag","Strategic Intelligence","Annual Goals, Readiness", biGo("strat"))),
+      ohSec("Act And Review"),
+      el("div",{class:"oh-card"}, ohRow("task","Management Actions","Owner, Due Date, Outcome", biGo("actions"), openA||null, "warn"), ohRow("doc","Monthly Management Report","Owner Review Packet", biGo("report")), ohRow("shield","Data Readiness","Evidence Behind Each Metric", biGo("ready")), ohRow("cal","Month-End Snapshots","Saved Closed Months", biGo("snaps"))),
+      ohNote("Read-only. Each section uses the same numbers as Sales, Finance, Operations, Marketing and People. Nothing is calculated twice or entered twice. Missing data shows as Collecting Data, never as zero.")];
+  };
+  // ---- Customer Intelligence
+  BI_SUBS.cust = () => {
+    const seg = biSeg(), hr = biHealthRows(), scored = hr.filter(x=>x.score!=null), attn = scored.filter(x=>x.score < biHMin()).length, mv = biMv(biLastDone());
+    const act = (S.customers||[]).length;
+    return [ohHero("Customer Portfolio", `${seg.rows.length} Companies`, `${seg.rows.filter(x=>x.tier!=="collect"&&x.tier!=="idle").length} With Recent Billing · ${seg.rows.filter(x=>x.tier==="collect").length} Collecting Data`, null),
+      el("div",{class:"oh-card"}, ohRow("ppl","Value Tiers And Concentration","Three Completed Months", biGo("tiers")), ohRow("pulse","Relationship Health","Score And Evidence", biGo("health"), attn||null, "warn"), ohRow("bars","Revenue Movement","Retention, Contraction, Not Returned", biGo("move")),
+        ohRow("tgt","Growth Matrix","Protect, Recover, Develop, Review", biGo("matrix")), ohRow("coin","Profitability","Sales Customer Reports", ()=>{ S.modFrom = "bi"; S.dept = "sales"; S.salesSub = null; render(); }), ohRow("task","Retention Actions","Owner And Outcome", biGo("actions"))),
+      ohNote("A value tier is not relationship health and not profit. New customers stay Collecting Data until they have three completed months.")];
+  };
+  BI_SUBS.tiers = () => {
+    const seg = biSeg(), R = rules(), by = k => seg.rows.filter(x=>x.tier===k), line = (k,t,r) => ohRow("ppl", t, r, ()=>biList(`${t} · 3-Month Average`, by(k).sort((a,b)=>b.avg-a.avg).map(x=>({name:x.name, sub:`${aed(x.avg)} A Month`, right:aed(x.avg)}))), by(k).length);
+    const bar2 = (l,n) => { const v = seg.share(n); return v==null ? null : el("div",{style:"padding:7px 14px"}, el("div",{style:"display:flex;justify-content:space-between;font-size:12.5px;font-weight:700"}, el("span",{text:l}), el("span",{text:v+"%"})), el("div",{style:"height:8px;border-radius:8px;background:var(--line);margin-top:5px"}, el("div",{style:`height:8px;border-radius:8px;background:${v>=60?"#d98a00":"#0e8a8a"};width:${v}%`}))); };
+    return [finHead("Customer Intelligence","Value Tiers","Average Of Three Completed Months"),
+      !seg.sysReady ? el("div",{class:"oh-card"}, w1Empty("Collecting Data", `Needs three completed months of jobs, ${monthName(seg.W[0])} to ${monthName(seg.W[2])}. Companies are not tiered until then.`)) : null,
+      el("div",{class:"oh-card"}, line("diamond","Diamond",`${aed(R.tierDiamond)} And Above`), line("gold","Gold",`${aed(R.tierGold)} To Below ${aed(R.tierDiamond)}`), line("silver","Silver",`${aed(R.tierSilver)} To Below ${aed(R.tierGold)}`), line("bronze","Bronze",`Positive Below ${aed(R.tierSilver)}`), ohRow("cal","No Billing","Zero In The Three Months", ()=>biList("No Billing",by("idle").map(x=>({name:x.name, sub:`Last job ${fmtDate(x.r.last)}`}))), by("idle").length), ohRow("shield","Collecting Data","Fewer Than Three Months Of History", ()=>biList("Collecting Data",by("collect").map(x=>({name:x.name, sub:`First job ${fmtDate(x.r.first)}`}))), by("collect").length)),
+      ohSec("Concentration"), seg.all>0 ? el("div",{class:"oh-card"}, bar2("Top 1 Customer",1), bar2("Top 3",3), bar2("Top 5",5), bar2("Top 10",10)) : biEmptyNote("No billing in the last three completed months."),
+      ohNote(`Window: ${monthName(seg.W[0])} to ${monthName(seg.W[2])}. Thresholds come from Business Rules. Zero months count as zero. Concentration is the share of three-month billing from the top companies.`)].filter(Boolean);
+  };
+  BI_SUBS.health = () => {
+    S.biHF = S.biHF || "attn"; const hr = biHealthRows(), vmin = biHMin();
+    const list = hr.filter(x=>S.biHF==="all" ? true : S.biHF==="attn" ? (x.score!=null && x.score<vmin) : x.score==null).sort((a,b)=>(a.score==null?999:a.score)-(b.score==null?999:b.score));
+    return [finHead("Customer Intelligence","Relationship Health","Score From Recorded Jobs And Feedback"),
+      w1Chips([["attn","Needs Attention"],["all","All"],["collect","Not Scored"]], S.biHF, v=>{ S.biHF = v; render(); }),
+      el("div",{class:"oh-card"}, ...(list.length ? list.slice(0,60).map(x=>el("button",{type:"button",class:"oh-row",onclick:()=>{ S.modFrom = "bi"; openCustomer(x.name); }}, hIc("pulse",18,"sm"), el("span",{class:"t"}, el("b",{text:x.name}), el("small",{text:x.score==null?"Not enough dated records to score":`${x.hstatus} · Last job ${fmtDate(x.r.last)}`,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(x.score==null?"un":x.score>=75?"ok":x.score>=vmin?"un":"no", x.score==null?"Not Scored":String(x.score)), hChev())) : [w1Empty("None Here", S.biHF==="attn" ? "No scored company is below the attention line." : "Nothing matches.")])),
+      ohNote("This is the same score as the company page, so the two always agree. Missing evidence is Not Scored, never low. It is not a probability of leaving. The handbook proposes new score weights. They replace the current score only if you approve it."),
+      biActionBtn("cust:health", "Review Customers Needing Attention", "Sales", "Relationship Health")];
+  };
+  BI_SUBS.move = () => {
+    const m = biMonth("biMvM"), X = biMv(m), na = X.prior>0 ? null : "N/A", pc = v => v==null ? "N/A" : Math.round(v*100)+"%";
+    const L = (t,rows,sign) => biList(t, rows.sort((a,b)=>b.v-a.v).map(x=>({name:x.name, sub:`${sign}${aed(x.v)}`, right:sign+aed(x.v)})));
+    return [finHead("Customer Intelligence","Revenue Movement",`${monthName(X.pm)} To ${monthName(X.m)}`), biMonthSel("biMvM"),
+      ohHero("Revenue Erosion", aed(X.erosion), "Contraction Plus Not Returned", null),
+      el("div",{class:"oh-g"}, ohTile("cash","Prior Month", aed(X.prior)), ohTile("cash","This Month", aed(X.cur)), ohTile("pulse","Gross Retention", pc(X.grr)), ohTile("bars","Net Retention", pc(X.nrr))),
+      el("div",{class:"oh-card"}, ohRow("bars","Expansion","Customers Who Grew", ()=>L("Expansion",X.exp,"+"), X.exp.length), ohRow("warn","Contraction","Customers Who Shrank", ()=>L("Contraction",X.con,"−"), X.con.length), ohRow("cal","Not Returned","No Job This Month", ()=>L("Not Returned",X.gone,"−"), X.gone.length), ohRow("user","New","First Ever Job This Month", ()=>L("New",X.neu,"+"), X.neu.length), ohRow("user","Reactivated","Had Jobs Before, Not Last Month", ()=>L("Reactivated",X.rea,"+"), X.rea.length)),
+      ohNote(`${aed(X.prior)} + ${aed(X.E)} + ${aed(X.N)} + ${aed(X.R)} − ${aed(X.Cn)} − ${aed(X.G)} = ${aed(X.cur)}${X.check?"":" (check failed)"}. New and reactivated companies are left out of retention percentages. Not returned in one month is not proof they left for good.`),
+      X.prior>0 ? biActionBtn("cust:move:"+m, `Recover Revenue Lost In ${monthName(m)}`, "Sales", "Revenue Movement") : null].filter(Boolean);
+  };
+  BI_SUBS.matrix = () => {
+    const hr = biHealthRows(), Q = k => hr.filter(x=>biQuad(x)===k), vmin = biVMin(), hmin = biHMin();
+    const t = (k,l,s) => ohTile({protect:"shield",recover:"warn",develop:"bars",review:"doc"}[k], l, String(Q(k).length), ()=>biList(`${l} · ${s}`, Q(k).sort((a,b)=>b.avg-a.avg).map(x=>({name:x.name, sub:`${aed(x.avg)} A Month · Health ${x.score==null?"–":x.score}`, right:x.score==null?"":String(x.score)}))));
+    const rec = Q("recover");
+    return [finHead("Customer Intelligence","Growth Matrix","Who To Look At First"),
+      el("div",{class:"oh-g"}, t("protect","Protect","High Value, High Health"), t("recover","Recover","High Value, Low Health"), t("develop","Develop","Low Value, High Health"), t("review","Review","Low Value, Low Health")),
+      el("div",{class:"oh-card"}, ohRow("shield","Not Scored","Collecting Data, Never Counted As Low", ()=>biList("Not Scored",Q("unscored").map(x=>({name:x.name, sub:x.enough?"Not enough records to score":"Fewer than three completed months"}))), Q("unscored").length),
+        ohRow("tgt","Boundaries",`High value from ${aed(vmin)} a month · High health from ${hmin}`, ()=>openBiBounds())),
+      ohNote("A way to decide who to call first, not a forecast. Revenue at risk is an exposure, not an expected loss. No message is ever sent from here."),
+      rec.length ? biActionBtn("cust:recover", `Contact ${rec.length} High-Value Customers With Low Health`, "Sales", "Growth Matrix") : null].filter(Boolean);
+  };
+  function openBiBounds(){
+    const v = el("input",{type:"number",min:"0",value:biVMin()}), h = el("input",{type:"number",min:"1",max:"100",value:biHMin()}), err = el("div",{class:"err",role:"alert"}), why = el("input",{placeholder:"Reason (Required)"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("High Value From (AED A Month)", v), field("High Health From (Score)", h), field("Reason *", why), el("p",{class:"note",style:"margin:0",text:"Only the matrix uses these. Tiers and the health score are not changed. The change is logged."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Boundaries",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); if (!why.value.trim()){ err.textContent = "Give a reason."; return; } if (!(num(v.value)>0) || !(num(h.value)>0 && num(h.value)<=100)){ err.textContent = "Check the two numbers."; return; }
+      try { const st = Object.assign({}, S.settings||{}, {biValueMin:num(v.value), biHealthMin:num(h.value)}); await put("config","settings",st); S.settings = st; await admLog("policy","Growth Matrix Boundaries", `Value ${v.value}, health ${h.value} · ${why.value.trim()}`, "biBounds"); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+    const close = sheet("Matrix Boundaries", form);
+  }
+  // ---- Financial Intelligence: the same Finance numbers, one place
+  const biGoDept = (d, sub) => () => { S.modFrom = "bi"; S.dept = d; if (sub) S[sub[0]] = sub[1]; render(); window.scrollTo(0,0); };
+  BI_SUBS.fin = () => {
+    if (!biHasJobs()) return [finHead("Intelligence","Financial Intelligence","Cash, Surplus, Reserve"), biEmptyNote("Add jobs and costs to see this page.")];
+    const m = biMonth("biFM"), X = monthStats(m), recv = receivables(), R = rules(), su = cashSetup(), bal = su.ok ? cashAt(cashEvents(), su, "9999-12-31") : null;
+    const paidEx = X.jobs.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j),0), tgt = targetFor(m); let sc = {fin:null}; try { sc = ownScores(X, recv, X.rev, X.np, tgt, paidEx); } catch(_){}
+    const owed = recv.reduce((a,r)=>a+r.amt,0), bad = recv.filter(r=>r.age>R.overdue2), badAmt = bad.reduce((a,r)=>a+r.amt,0);
+    const buf = ((S.cashSetup && S.cashSetup.minBufferFils!=null) ? S.cashSetup.minBufferFils : 500000)/100, cashAed = bal ? bal.cash/100 : null;
+    const age = (a,b) => recv.filter(r=>r.age>=a && r.age<=b).reduce((s,r)=>s+r.amt,0);
+    const part = (l, pts, mx) => ohRow("shield", l, mx ? `${Math.round(pts*10)/10} Of ${mx} Points` : "Needs Evidence");
+    const pr = tgt>0 ? Math.max(0,Math.min(1,X.np/tgt)) : (X.np>0?1:0), cl = X.rev>0 ? Math.max(0,Math.min(1,paidEx/X.rev)) : 0, od = owed>0 ? 1-Math.min(1,badAmt/owed) : 1, rs = su.ok && su.target>0 ? Math.max(0,Math.min(1,bal.res/su.target)) : null;
+    return [finHead("Intelligence","Financial Intelligence","Same Numbers As Finance"), biMonthSel("biFM"),
+      ohHero(`Operating Surplus · ${monthName(m)}`, aed(X.np), `Revenue ${aed(X.rev)} · Costs ${aed(X.cost)} · Not Audited Profit`, null),
+      el("div",{class:"oh-g"}, ohTile("cash","Cash And Bank Now", cashAed==null?"Set Up":aed(cashAed), biGoDept("fin",["finSub","cash"])), ohTile("shield","Reserve Now", bal?aed(bal.res/100):"Set Up"), ohTile("doc","Receivables Now", aed(owed), biGoDept("fin")), ohTile("warn",`Overdue Over ${R.overdue2} Days`, aed(badAmt))),
+      ohSec("Financial Health"),
+      sc.fin!=null ? ohHero("Health Score", `${sc.fin} / 100`, "From Your Finance Records · Not An Audited Rating", sc.fin) : el("div",{class:"oh-card"}, w1Empty("Collecting Data","No revenue in this month, so the score is not worked out.")),
+      el("div",{class:"oh-card"}, part("Profit Against Target", pr*40, X.rev>0?40:0), part("Collections", cl*30, X.rev>0?30:0), part("Nothing Badly Overdue", od*20, X.rev>0?20:0), part("Reserve Against Goal", rs==null?0:rs*10, rs==null?0:10)),
+      ohSec("Receivables Ageing"), el("div",{class:"oh-card"}, ohRow("cal",`0 To ${R.overdue1} Days`,"Not Yet Late", null, null), el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(age(0,R.overdue1))}), ohRow("cal",`${R.overdue1+1} To ${R.overdue2} Days`,"Follow Up", null), el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(age(R.overdue1+1,R.overdue2))}), ohRow("warn",`Over ${R.overdue2} Days`,"Act Now", null, bad.length||null, "warn"), el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(badAmt)})),
+      ohSec("Alerts That Stay Visible"),
+      el("div",{class:"oh-card"}, ohRow(cashAed!=null && cashAed<buf?"warn":"shield","Cash Buffer", cashAed==null ? "Cash set-up not done" : cashAed<buf ? `Below Your Minimum ${aed(buf)}` : `Above Your Minimum ${aed(buf)}`), ohRow(bad.length?"warn":"shield","Overdue Receivables", bad.length ? `${bad.length} Invoices Past ${R.overdue2} Days` : "None Past The Alert Days")),
+      el("div",{class:"oh-card"}, ohRow("coin","Profit And Loss","Finance Report", biGoDept("fin")), ohRow("cal","13-Week Forecast","Finance Forecast", biGoDept("fin"))),
+      ohNote("Operating surplus is not audited profit and not cash. Reserve is part of cash, not extra. The score is the same one on your Home. If a part has no evidence it shows Needs Evidence, never zero. No transfer is made from here."),
+      biActionBtn("fin:overdue", "Chase Overdue Invoices", "Finance", "Financial Intelligence")];
+  };
+  // ---- Fleet and service
+  const biWorkDays = m => { let n = 0; for (let d=1; d<=daysIn(m); d++){ if (new Date(Number(m.slice(0,4)), Number(m.slice(5))-1, d).getDay()!==0) n++; } return n; };
+  function biDown(mid, m){   // repair intervals recorded on work orders, hours inside the month; open orders counted to now
+    let h = 0, open = 0; const lo = new Date(`${m}-01T00:00:00`).getTime(), hi = new Date(`${shiftMonth(m,1)}-01T00:00:00`).getTime();
+    for (const o of ownWOs()){ if (o.machineId!==mid) continue; const a = Date.parse(o.createdAt||""); if (!a) continue; const done = o.clearedAt ? Date.parse(o.clearedAt) : null, b = done || Date.now(); if (!done) open++;
+      const s = Math.max(a,lo), e = Math.min(b,hi); if (e>s) h += (e-s)/36e5; }
+    return {h:Math.round(h), open};
+  }
+  BI_SUBS.fleet = () => {
+    if (!biHasJobs()) return [finHead("Intelligence","Fleet And Service","Targets, Utilization, Contribution"), biEmptyNote("Add jobs to see machine performance.")];
+    const m = biMonth("biLM"), X = monthStats(m), act = X.per.filter(p=>p.mc.active!==false), tgtAll = targetFor(m), share = act.length ? tgtAll/act.length : 0, haveWO = ownWOs().length>0;
+    const sched = biWorkDays(m)*8;
+    const rows = X.per.filter(p=>p.mc.active!==false || p.rev>0).map(p=>{ const dn = biDown(p.mc.id, m), hrs = X.jobs.filter(j=>j.machineId===p.mc.id && j.unit==="Hour").reduce((a,j)=>a+num(j.qty),0), allHr = !X.jobs.some(j=>j.machineId===p.mc.id && j.unit!=="Hour");
+      return {p, dn, hrs, allHr, sc:p.mc.active!==false}; });
+    const fleetRev = X.rev - X.svcRev - X.otherRev;
+    return [finHead("Intelligence","Fleet And Service","Same Data As Operations"), biMonthSel("biLM"),
+      ohHero(`Fleet Revenue · ${monthName(m)}`, aed(fleetRev), tgtAll>0 ? `Target ${aed(tgtAll)} Profit · Net ${aed(X.np)}` : "No Target Set", null),
+      el("div",{class:"oh-card"}, ...rows.map(r=>{ const p = r.p; const pct = share>0 && r.sc ? Math.round(Math.max(0,p.np)/share*100) : null;
+        return el("button",{type:"button",class:"oh-row",onclick:()=>{ S.modFrom = "bi"; S.dept = "ops"; S.opsSub = "m360"; S.opsMach = p.mc.id; render(); window.scrollTo(0,0); }}, hIc("fork",18,"sm"), el("span",{class:"t"}, el("b",{text:mLabel(p.mc)}),
+          el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`Revenue ${aed(p.rev)} · Contribution ${aed(p.gp)} · Days Worked ${p.days}/${daysIn(m)}${r.allHr?` · ${r.hrs} Billed Hours`:" · Hours Unknown"}${haveWO?` · Repair Hours ${r.dn.h}${r.dn.open?" (open)":""}`:" · Repairs Not Recorded"}`})), pct==null?null:stPill(pct>=100?"ok":pct>=70?"wa":"no", pct+"% Of Share"), hChev()); })),
+      el("div",{class:"oh-card"}, ohRow("pulse","Availability", haveWO ? `Serviceable Hours / ${sched} Scheduled, From Recorded Repairs Only` : "Needs Repair Work Orders To Show", null), ohRow("coin","Costs Not Tied To A Machine", aed(X.shared), null), ohRow("fork","Jobs With No Machine", aed(X.otherRev), null)),
+      ohNote("Utilization here is days with a job, the same as Operations. Billed hours show only when every job on that machine is hourly. Hours are never invented for old jobs. Contribution is revenue less direct costs, so it differs from net profit when costs are incomplete. Safety clearance stays with your qualified people."),
+      biActionBtn("fleet:low:"+m, `Review Machines Behind Target In ${monthName(m)}`, "Operations", "Fleet And Service")];
+  };
+  // ---- Strategic
+  const biYear = () => String(S.biY || thisMonth().slice(0,4));
+  function biPlan(y){ return (typeof admPlans==="function" ? admPlans() : []).find(p=>String(p.year)===String(y)) || null; }
+  function biYtd(y){
+    const cur = thisMonth(), months = []; for (let i=1;i<=12;i++){ const m = `${y}-${pad(i)}`; if (m<cur) months.push(m); }
+    const rev = months.reduce((a,m)=>a + (S.jobs||[]).filter(j=>(j.date||"").startsWith(m)).reduce((s,j)=>s+jobAmount(j),0), 0);
+    let np = 0; for (const m of months) np += monthStats(m).np;
+    const res = (S.cash||[]).filter(e=>!e.voided && (e.date||"").slice(0,4)===String(y) && months.includes((e.date||"").slice(0,7)) && (e.type==="toReserve"||e.type==="fromReserve")).reduce((a,e)=>a + (e.type==="toReserve"?1:-1)*(e.amountFils|0)/100, 0);
+    const byM = {}; for (const m of months) byM[m] = {rev:(S.jobs||[]).filter(j=>(j.date||"").startsWith(m)).reduce((s,j)=>s+jobAmount(j),0)};
+    return {months, n:months.length, rev, np, res, byM};
+  }
+  BI_SUBS.strat = () => {
+    const y = biYear(), plan = biPlan(y), ex = settings().biExp || {};
+    return [ohHero(`${y} Business Plan`, plan ? aed(plan.revenue) : "No Approved Plan", plan ? `Annual Revenue Target · Version ${plan.version}` : "Create one in Administration", null),
+      el("div",{class:"oh-card"}, ohRow("flag","Annual Goals","Revenue, Surplus, Reserve", biGo("goals")), ohRow("up" in HIC?"up":"bars","Revenue Recovery And Forecast","Required Pace, Run-Rate", biGo("recovery")), ohRow("cash","Cash And Investment","Readiness And Gates", biGo("expansion")), ohRow("shield","Expansion Readiness","Six-Month Evidence", biGo("expansion")), ohRow("pulse","Scenario Simulator","What-If Planning Only", biGo("sim")), ohRow("doc","Monthly Management Report","Owner Review", biGo("report"))),
+      ohNote(`${y} is for gathering data and steady execution. The earliest fleet purchase this plan allows is Q1 2028, and only after every gate is met and you approve. Nothing is bought or moved from here.`)];
+  };
+  BI_SUBS.goals = () => {
+    const y = biYear(), plan = biPlan(y), Y = biYtd(y);
+    if (!plan) return [finHead("Strategic","Annual Goals",`${y} Plan`), el("div",{class:"oh-card"}, w1Empty("No Approved Plan", "Approve an annual plan in Administration first. Goals use that plan only.")), el("div",{class:"oh-card"}, ohRow("shield","Open Annual Target Plan","Administration", ()=>{ S.modFrom = "bi"; S.dept = "adm"; S.admSub = "targets"; render(); window.scrollTo(0,0); }))];
+    const n = Y.n, exp = k => plan[k]/12*n, bar3 = (l,a,t,e) => el("div",{style:"padding:8px 14px"}, el("div",{style:"display:flex;justify-content:space-between;font-size:12.5px;font-weight:700"}, el("span",{text:l}), el("span",{text:`${aed(a)} / ${aed(t)}`})), el("div",{style:"height:8px;border-radius:8px;background:var(--line);margin-top:5px"}, el("div",{style:`height:8px;border-radius:8px;background:#0e8a8a;width:${Math.max(0,Math.min(100,t>0?a/t*100:0))}%`})), el("small",{style:"color:var(--muted)",text:n? `Against Expected Year To Date ${aed(e)}: ${e>0?Math.round(a/e*100)+"%":"N/A"}` : "No completed month yet"}));
+    return [finHead("Strategic","Annual Goals",`${y} · Plan Version ${plan.version}`),
+      ohHero(`${y} Revenue Plan`, aed(plan.revenue), `${aed(plan.revenue/12)} A Month · ${n} Completed Month${n===1?"":"s"}`, null),
+      el("div",{class:"oh-card"}, bar3("Revenue", Y.rev, plan.revenue, exp("revenue")), bar3("Operating Surplus", Y.np, plan.surplus, exp("surplus")), bar3("Reserve Contribution", Y.res, plan.reserve, exp("reserve"))),
+      el("div",{class:"oh-card"}, ohRow("cal","Monthly Achievement","Actual Against Plan", ()=>{ const rows = Y.months.map(m=>ohRow("cal", monthName(m), `Actual ${aed(Y.byM[m].rev)} · Plan ${aed(plan.revenue/12)}`, null, null)); const c = el("div",{class:"oh-card"}, ...(rows.length?rows:[w1Empty("No Completed Month Yet","")])); const cl = sheet("Monthly Achievement", c); }),
+        ohRow("cal","Quarterly Achievement","Year To Date Against Plan", ()=>{ const q = [1,2,3,4].map(i=>{ const ms = Y.months.filter(m=>Math.ceil(Number(m.slice(5))/3)===i); const done = ms.length===3; return ohRow("cal",`Quarter ${i}`, done ? `Actual ${aed(ms.reduce((a,m)=>a+Y.byM[m].rev,0))} · Plan ${aed(plan.revenue/4)}` : ms.length ? "Part Of The Quarter Is Complete" : "Pending"); }); const cl = sheet("Quarterly Achievement", el("div",{class:"oh-card"}, ...q)); }),
+        ohRow("doc","Plan Version", `Approved ${fmtDate((plan.effective||"").slice(0,10))} · ${plan.reason||""}`.slice(0,80), ()=>{ S.modFrom = "bi"; S.dept = "adm"; S.admSub = "targets"; render(); window.scrollTo(0,0); })),
+      ohNote("Only completed months count. Future months stay Pending, never zero. Surplus is operating surplus, and reserve contribution is money set aside, not the reserve balance. A revision is a new plan version in Administration.")];
+  };
+  BI_SUBS.recovery = () => {
+    const y = biYear(), plan = biPlan(y), Y = biYtd(y), n = Y.n;
+    if (!plan) return [finHead("Strategic","Revenue Recovery",`${y}`), el("div",{class:"oh-card"}, w1Empty("No Approved Plan","Approve an annual plan in Administration to see the required pace."))];
+    const left = 12 - n, remaining = plan.revenue - Y.rev, req = left>0 ? remaining/left : null, run = n>0 ? Y.rev/n*12 : null, expY = plan.revenue/12*n, gap = expY - Y.rev;
+    const mrows = Object.entries(plan.machines||{}).map(([id,pc])=>{ const mc = machines().find(x=>x.id===id); const act = (S.jobs||[]).filter(j=>j.machineId===id && Y.months.includes((j.date||"").slice(0,7))).reduce((a,j)=>a+jobAmount(j),0), planM = plan.revenue/12*n*num(pc)/100; return {mc, act, planM}; });
+    const mv = biMv(biLastDone()), conRows = mv.con.concat(mv.gone).sort((a,b)=>b.v-a.v).slice(0,5);
+    return [finHead("Strategic","Revenue Recovery And Forecast",`${y} · ${n} Completed Month${n===1?"":"s"}`),
+      ohHero("Revenue Year To Date", aed(Y.rev), n ? `Gap To Even Pace ${gap>0?aed(gap):"None"}` : "No completed month yet", null),
+      el("div",{class:"oh-card"}, ohRow("cash","Run-Rate Projection", n ? `${aed(Y.rev)} / ${n} × 12 · ${n<6?"Low Confidence":"Descriptive Only"}` : "Needs one completed month", null), n ? el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(run)}) : null,
+        ohRow("flag","Remaining Goal", `${aed(plan.revenue)} − ${aed(Y.rev)}`, null), el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(remaining)}),
+        ohRow("cal","Required Per Month", left>0 ? `${aed(remaining)} / ${left} Month${left===1?"":"s"} Left` : "Year Complete", null), left>0 ? el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(req)}) : null,
+        ohRow("cal","Per Working Day","At 26 Days A Month", null), left>0 ? el("div",{style:"padding:0 14px 8px;font-weight:800",text:aed(req/26)}) : null),
+      ohSec("Where The Gap Comes From"),
+      el("div",{class:"oh-card"}, ...(n ? mrows.map(r=>ohRow("fork", mLabel(r.mc)||"Machine", `Actual ${aed(r.act)} · Plan Share ${aed(r.planM)}`, null, null, null)) : [w1Empty("Collecting Data","Machine shares appear after the first completed month.")])),
+      conRows.length ? el("div",{class:"oh-card"}, ...conRows.map(x=>ohRow("ppl", x.name, `Down ${aed(x.v)} Last Month`, ()=>{ S.modFrom = "bi"; openCustomer(x.name); }))) : null,
+      ohNote("Required pace is what you need, not what is likely. The projection only repeats the average of completed months, so it is low confidence early in the year. Customer and machine views are two views of the same revenue and are never added."),
+      biActionBtn("rec:"+y, `Recover ${y} Revenue Gap`, "Sales", "Revenue Recovery")].filter(Boolean);
+  };
+  // ---- Market
+  BI_SUBS.market = () => {
+    const S2 = mktStats(), tgt = S2.target, E = (S.enquiries||[]).filter(e=>(e.date||"")>=addDaysISO(todayISO(),-180)), lost = E.filter(e=>e.status==="lost"), cap = k => E.filter(e=>(e.capacity||"").startsWith(k)), capL = k => lost.filter(e=>(e.capacity||"").startsWith(k)).length;
+    const zones = new Set(S2.pr.filter(p=>mktVerified(p)).map(p=>(p.zone||"").trim()).filter(Boolean));
+    return [finHead("Intelligence","Market Intelligence","From The Marketing Module"),
+      ohHero("Verified Coverage", `${S2.verified} / ${tgt||"Not Set"}`, tgt>0 ? `${Math.round(S2.verified/tgt*1000)/10}% Of Your Directory Target` : "Set a coverage target in Marketing", tgt>0?Math.min(100,S2.verified/tgt*100):null),
+      el("div",{class:"oh-card"}, ohRow("ppl","Qualified Prospects","With Written Evidence", biGoDept("mkt",["mktSub","opp"]), S2.qual.length), ohRow("up" in HIC?"up":"bars","Acquisition Funnel","Verified To First Hire", biGoDept("mkt",["mktSub","funnel"])), ohRow("tgt","Zones","Verified Locations", biGoDept("mkt",["mktSub","map"]), zones.size||null), ohRow("doc","Competitor Observations","Rates And Sources", biGoDept("mkt",["mktSub","comp"]), (S.mktObs||[]).length||null), ohRow("coin","Market Size And Share","Your Own Assumptions", biGoDept("mkt",["mktSub","size"]))),
+      ohSec("Demand · Last 6 Months"),
+      E.length ? el("div",{class:"oh-card"}, ohRow("fork","3 Ton Requests","Unserved Recorded", null, `${cap("3").length} / ${capL("3")}`), ohRow("fork","7 Ton Requests","Unserved Recorded", null, `${cap("7").length} / ${capL("7")}`), ohRow("warn","Unserved In Total","Recorded With A Reason", biGoDept("mkt",["mktSub","demand"]), lost.length||null, "warn")) : biEmptyNote("No enquiries recorded in the last six months."),
+      ohNote("Counts are requests you recorded, shown as all requests / unserved. Each request counts once. A lost-job estimate is never revenue. No market size is claimed beyond your own recorded assumptions, and coverage is not market share."),
+      biActionBtn("mkt:coverage", "Raise Verified Coverage", "Marketing", "Market Intelligence")];
+  };
+  // ---- People
+  BI_SUBS.people = () => {
+    const m = biMonth("biPM"), ops = (S.operators||[]).filter(o=>o.status!=="pending" && o.fromMonth && o.fromMonth<=m && (!o.toMonth || o.toMonth>=m) && !(o.leftDate && o.leftDate.slice(0,7)<m));
+    const jobs = (S.jobs||[]).filter(j=>(j.date||"").startsWith(m)), tot = jobs.reduce((a,j)=>a+jobAmount(j),0), obs = (S.att||[]).filter(a=>String(a.date||"").startsWith(m)).length, exp = ops.length*biWorkDays(m);
+    const rows = ops.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(o=>{ const mj = jobs.filter(j=>(j.operator||"")===o.name), b = mj.reduce((a,j)=>a+jobAmount(j),0), days = new Set(mj.map(j=>j.date)).size; return {o, n:mj.length, b, days}; });
+    return [finHead("Intelligence","People Intelligence","Evidence And Role Scope"), biMonthSel("biPM"),
+      ohHero("Active Team", `${ops.length} ${ops.length===1?"Person":"People"}`, `${monthName(m)} · Same Role, No Ranking`, null),
+      el("div",{class:"oh-card"}, ...(rows.length ? rows.map(r=>ohRow("user", r.o.name||"Employee", `${r.n} Jobs · ${r.days} Days With Jobs · ${aed(r.b)} Billed${tot>0?` (${Math.round(r.b/tot*100)}%)`:""}`, ()=>{ S.modFrom = "bi"; S.dept = "ppl"; S.pplSub = "emp"; S.empId = r.o.id; render(); window.scrollTo(0,0); })) : [w1Empty("No One Active","No employee records for this month.")])),
+      el("div",{class:"oh-card"}, ohRow("cal","Attendance Coverage", exp>0 ? `${obs} Of ${exp} Working Days Recorded` : "No active staff", null, exp>0 ? Math.round(obs/exp*100)+"%" : null), ohRow("shield","Qualifications","Document Expiry Is In People Records", biGoDept("ppl")), ohRow("task","Training And Coaching","Create A Development Action", biGo("actions")), ohRow("user","Pay And Incentive","Owner Only, In People", biGoDept("ppl"))),
+      ohNote("Billing depends on the machine and work an operator is given, so this is not a league table. Gaps in attendance show as not recorded, never as absent. Insights lead to coaching or training, never automatic discipline.")];
+  };
+  // ---- Management actions: one per issue, linked to its source, closed only with an outcome
+  const BI_AREAS = ["Finance","Sales","Operations","Marketing","People","Administration"];
+  const biPush = (a, t, text) => (a.history||[]).concat([{at:nowISO(), by:myEmail(), byName:myName(), t, text:text||""}]);
+  async function biSaveAct(a, patch){ const d = Object.assign({}, a, patch, {updatedAt:nowISO()}); delete d.id; return put("bizActions", a.id||null, d); }
+  function openBiAction(a, pre){
+    const isNew = !a; a = a || Object.assign({status:"open", priority:"Normal", history:[]}, pre||{});
+    if (isNew && a.key && biOpenAct(a.key)){ toast("An action for this issue is already open"); return openBiAction(biOpenAct(a.key)); }
+    const owners = [[myEmail(), `${myName()||"Owner"} (Owner)`]].concat((S.members||[]).filter(m=>m.id && m.status!=="suspended" && m.status!=="revoked" && m.role!=="customer").map(m=>[m.id, m.name||m.id]));
+    const closed = a.status==="closed", f = {title:el("input",{value:a.title||"",placeholder:"What must happen",disabled:closed}), area:selectOf(BI_AREAS, a.area||"Sales"), owner:selectOf(owners, a.owner||myEmail()), due:el("input",{type:"date",value:a.due||addDaysISO(todayISO(),7)}), pri:selectOf(["High","Normal","Low"], a.priority||"Normal"), why:el("textarea",{placeholder:"The issue, in a line"}), out:el("textarea",{placeholder:"What actually happened"}), evi:el("input",{placeholder:"Evidence (job, invoice, call note)"})};
+    f.why.value = a.issue||""; f.out.value = a.outcome||""; f.evi.value = a.evidence||"";
+    const err = el("div",{class:"err",role:"alert"});
+    const save = async () => { if (!f.title.value.trim()){ err.textContent = "Write what must happen."; return; } if (!f.due.value){ err.textContent = "Set a due date."; return; }
+      const nm = (owners.find(o=>o[0]===f.owner.value)||[,""])[1].replace(" (Owner)","");
+      try { const patch = {title:f.title.value.trim(), area:f.area.value, owner:f.owner.value, ownerName:nm, due:f.due.value, priority:f.pri.value, issue:f.why.value.trim(), key:a.key||("manual:"+Date.now()), source:a.source||"Manual", status:a.status||"open"};
+        if (isNew) patch.history = biPush(a, "Created", `${a.source||"Manual"}`); else patch.history = biPush(a, "Edited", "Details updated");
+        const id = await biSaveAct(isNew?{}:a, patch); if (isNew) await admLog("record","Action Created", `${patch.title} · ${patch.ownerName}`, id); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } };
+    const body = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ohRow("link","Source", a.source||"Manual"), ...(a.status==="closed" ? [ohRow("task","Closed", `${fmtDate((a.closedAt||"").slice(0,10))} by ${a.closedByName||""}`)] : [])),
+      field("Action *", f.title), el("div",{class:"grid2"}, field("Area", f.area), field("Priority", f.pri)), field("Owner", f.owner), field("Due", f.due), field("Issue", f.why),
+      !isNew ? el("div",{style:"display:grid;gap:12px"}, field("Outcome", f.out), field("Evidence", f.evi)) : null, err,
+      el("div",{class:"actions"}, closed ? el("button",{type:"button",class:"btn",text:"Reopen",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>askReason("Reopen Action","Say why it needs more work.", async reason=>{ await biSaveAct(a, {status:"open", closedAt:null, history:biPush(a,"Reopened",reason)}); await admLog("record","Action Reopened", `${a.title} · ${reason}`, a.id); toast("Reopened"); }),30); }}) : el("button",{type:"button",class:"btn primary",text:isNew?"Save Action":"Save Changes",disabled:!S.canWrite,onclick:save}),
+        !isNew && !closed ? el("button",{type:"button",class:"btn",text:"Close With Outcome",disabled:!S.canWrite,onclick:async()=>{ if (!f.out.value.trim()){ err.textContent = "Write the outcome before closing."; f.out.focus(); return; }
+          try { await biSaveAct(a, {status:"closed", outcome:f.out.value.trim(), evidence:f.evi.value.trim(), closedAt:nowISO(), closedBy:myEmail(), closedByName:myName(), history:biPush(a,"Closed",f.out.value.trim())}); await admLog("record","Action Closed", `${a.title} · ${f.out.value.trim()}`, a.id); close(); toast("Closed"); } catch(ex){ err.textContent = writeErr(ex); } }}) : null),
+      !isNew ? el("div",{class:"oh-card"}, ...(a.history||[]).slice().reverse().slice(0,8).map(h=>ohRow("doc", h.t, `${fmtDate((h.at||"").slice(0,10))} · ${h.byName||""}${h.text?" · "+h.text:""}`.slice(0,120)))) : null);
+    const close = sheet(isNew?"New Action":"Action", body);
+  }
+  function biSuggest(){
+    const out = [], R = rules(), bad = receivables().filter(r=>r.age>R.overdue2);
+    if (bad.length) out.push({key:"fin:overdue", title:"Chase Overdue Invoices", area:"Finance", source:"Financial Intelligence", sub:`${bad.length} invoices past ${R.overdue2} days`});
+    const hr = biHealthRows(), rec = hr.filter(x=>biQuad(x)==="recover"); if (rec.length) out.push({key:"cust:recover", title:`Contact ${rec.length} High-Value Customers With Low Health`, area:"Sales", source:"Growth Matrix", sub:rec.slice(0,3).map(x=>x.name).join(", ")});
+    const att = hr.filter(x=>x.score!=null && x.score<biHMin()).length; if (att) out.push({key:"cust:health", title:"Review Customers Needing Attention", area:"Sales", source:"Relationship Health", sub:`${att} below the attention line`});
+    try { const dq = admDQ(); if (dq.exceptions) out.push({key:"dq:fix", title:"Fix Missing Record Details", area:"Administration", source:"Data Quality", sub:`${dq.exceptions} items to review`}); } catch(_){}
+    return out.filter(s=>!biOpenAct(s.key));
+  }
+  BI_SUBS.actions = () => {
+    S.biAF = S.biAF || "open"; const A = S.bizActions||[], td = todayISO(), L = A.filter(a=>S.biAF==="closed" ? a.status==="closed" : S.biAF==="due" ? (a.status!=="closed" && a.due<=td) : a.status!=="closed").sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+    const sug = S.biAF==="open" ? biSuggest() : [];
+    return [finHead("Intelligence","Management Actions","Accountable Follow-Up"), w1Chips([["open","Open"],["due","Due"],["closed","Closed"]], S.biAF, v=>{ S.biAF = v; render(); }),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(a=>el("button",{type:"button",class:"oh-row",onclick:()=>openBiAction(a)}, hIc("task",18,"sm"), el("span",{class:"t"}, el("b",{text:a.title}), el("small",{text:`${a.area} · ${a.ownerName||""} · Due ${fmtDate(a.due)} · ${a.source||""}`,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(a.status==="closed"?"ok":a.due<td?"no":"un", a.status==="closed"?"Closed":a.due<td?"Overdue":a.priority||"Open"), hChev())) : [w1Empty("No Actions Here", S.biAF==="closed"?"Closed actions appear here.":"Nothing open. Create one from any metric.")])),
+      sug.length ? ohSec("Suggested From Your Data") : null,
+      sug.length ? el("div",{class:"oh-card"}, ...sug.map(s=>ohRow("warn", s.title, `${s.source} · ${s.sub}`, ()=>openBiAction(null, {key:s.key, title:s.title, area:s.area, source:s.source}))) ) : null,
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>openBiAction(null)}, "+ New Action"),
+      ohNote("An action is a task for you or your team. It never sends a message or moves money. Closing needs an outcome. An opportunity is not counted as earned revenue until a real job is recorded.")].filter(Boolean);
+  };
+  // ---- Expansion readiness: every gate must pass; nothing is bought from here
+  function biGates(){
+    const ex = biSet().biExp || {}, gate = num(ex.gateSurplus) || BI_DEFAULTS.gateSurplus, cur = thisMonth(), months = []; for (let i=6;i>=1;i--) months.push(shiftMonth(cur,-i));
+    const first = biFirstMonth(), have = months.filter(m=>first && m>=first), done = [];
+    for (const m of have){ const X = monthStats(m), n = X.active.length || 1; done.push({m, per:X.np/n, ok:X.np/n >= gate}); }
+    const g1 = have.length<6 ? {st:"collect", t:`${have.length} Of 6 Completed Months Recorded`} : done.every(d=>d.ok) ? {st:"pass", t:`All 6 Months At Or Above ${aed(gate)} Per Machine`} : {st:"fail", t:`${done.filter(d=>d.ok).length} Of 6 Months At Or Above ${aed(gate)} Per Machine`};
+    const E = (S.enquiries||[]).filter(e=>(e.date||"")>=addDaysISO(todayISO(),-180)), lost = E.filter(e=>e.status==="lost");
+    let u = 0, un = 0; for (const m of months.slice(-3)){ if (first && m>=first){ const X = monthStats(m); for (const p of X.per.filter(p=>p.mc.active!==false)){ u += p.util; un++; } } }
+    const util = un ? u/un : null;
+    const g2 = !E.length ? {st:"collect", t:"No Requests Recorded Yet"} : (lost.length>=3 && util!=null && util>=0.7) ? {st:"pass", t:`${lost.length} Unserved Requests · Days Worked ${Math.round(util*100)}%`} : {st:"fail", t:`${lost.length} Unserved Requests${util!=null?` · Days Worked ${Math.round(util*100)}%`:""}. Needs 3+ and 70%+`};
+    const su = cashSetup(), cash = su.ok ? cashAt(cashEvents(), su, "9999-12-31").cash/100 : null, buf = ((S.cashSetup && S.cashSetup.minBufferFils!=null) ? S.cashSetup.minBufferFils : 500000)/100;
+    const g3 = (cash==null || !(num(ex.cost)>0)) ? {st:"collect", t: cash==null ? "Cash Set-Up Not Done" : "Enter The Planned Purchase Cost"} : (cash - num(ex.cost) - num(ex.obligations)) >= buf ? {st:"pass", t:`${aed(cash - num(ex.cost) - num(ex.obligations))} Left After Purchase And Obligations`} : {st:"fail", t:`${aed(cash - num(ex.cost) - num(ex.obligations))} Left, Below Your Minimum ${aed(buf)}`};
+    const g4 = ex.opReady==="yes" ? {st:"pass", t:"Confirmed By You"+(ex.opNote?`: ${ex.opNote}`:"")} : ex.opReady==="no" ? {st:"fail", t:"Not Ready"+(ex.opNote?`: ${ex.opNote}`:"")} : {st:"collect", t:"Not Confirmed Yet"};
+    const g5 = ex.mtReady==="yes" ? {st:"pass", t:"Confirmed By You"+(ex.mtNote?`: ${ex.mtNote}`:"")} : ex.mtReady==="no" ? {st:"fail", t:"Not Ready"+(ex.mtNote?`: ${ex.mtNote}`:"")} : {st:"collect", t:"Not Confirmed Yet"};
+    const gs = [g1,g2,g3,g4,g5], allPass = gs.every(g=>g.st==="pass"), early = todayISO() < "2028-01-01";
+    return {gs, allPass, early, ex, gate, done, state: allPass ? (early ? "Gates Met. Decision Opens Q1 2028" : "Ready For Owner Decision") : gs.some(g=>g.st==="fail") ? "Not Ready" : "Collecting Data"};
+  }
+  BI_SUBS.expansion = () => {
+    const G = biGates(), names = ["Six Completed Months","Capacity Pressure","Cash After Investment","Operator Readiness","Maintenance Readiness"], ics = ["cal","fork","cash","user","shield"], pill = g => g.st==="pass" ? ["ok","Passed"] : g.st==="fail" ? ["no","Not Met"] : ["un","Collecting"];
+    const dec = G.ex.decision;
+    return [finHead("Strategic","Expansion Readiness","All Gates Required"),
+      ohHero("Expansion Decision", G.state, "2027 Is Data Gathering · Earliest Q1 2028", null),
+      el("div",{class:"oh-card"}, ...G.gs.map((g,i)=>el("button",{type:"button",class:"oh-row",onclick:()=>openBiExp()}, hIc(ics[i],18,"sm"), el("span",{class:"t"}, el("b",{text:names[i]}), el("small",{text:g.t,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(...pill(g)), hChev())),
+        ohRow("shield","Owner Approval", dec ? `Recorded ${fmtDate(dec.at.slice(0,10))}: ${dec.note}` : "Only After Every Gate, Earliest Q1 2028", null, null)),
+      el("div",{class:"oh-card"}, ohRow("tgt","Planning Inputs","Purchase Cost, Obligations, Confirmations", ()=>openBiExp())),
+      (G.allPass && !G.early && !dec) ? el("button",{type:"button",class:"sl-cta writer",onclick:()=>askReason("Record Owner Decision","Write your decision. This records it only. Nothing is bought.", async note=>{ const st = Object.assign({}, S.settings||{}, {biExp:Object.assign({}, G.ex, {decision:{at:nowISO(), by:myEmail(), note}})}); await put("config","settings",st); S.settings = st; await admLog("policy","Expansion Decision Recorded", note, "biExp"); toast("Decision Recorded"); })}, "Record Owner Decision") : null,
+      ohNote("A missing gate means Not Ready. A good score or reserve cannot override a gate. The app never buys, reserves or moves money. The operator and maintenance gates are your own confirmation with a note, because the app cannot know them.")].filter(Boolean);
+  };
+  function openBiExp(){
+    const ex = biSet().biExp || {}, f = {g:el("input",{type:"number",min:"0",value:num(ex.gateSurplus)||BI_DEFAULTS.gateSurplus}), c:el("input",{type:"number",min:"0",value:ex.cost||"",placeholder:"AED"}), o:el("input",{type:"number",min:"0",value:ex.obligations||"",placeholder:"AED"}), op:selectOf([["","Not Confirmed"],["yes","Ready"],["no","Not Ready"]], ex.opReady||""), on:el("input",{value:ex.opNote||"",placeholder:"Who, which licence"}), mt:selectOf([["","Not Confirmed"],["yes","Ready"],["no","Not Ready"]], ex.mtReady||""), mn:el("input",{value:ex.mtNote||"",placeholder:"Service plan, yearly cost"})}, err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px"}, field("Surplus Per Machine To Count (AED A Month)", f.g), field("Planned Purchase Cost (AED)", f.c), field("Other Obligations Due (AED)", f.o), field("Operator Readiness", f.op), field("Operator Note", f.on), field("Maintenance Readiness", f.mt), field("Maintenance Note", f.mn), el("p",{class:"note",style:"margin:0",text:"These are planning inputs. They do not create any record of a purchase."}), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:"Save Inputs",disabled:!S.canWrite})));
+    form.addEventListener("submit", async ev => { ev.preventDefault(); try { const nx = Object.assign({}, ex, {gateSurplus:num(f.g.value)||BI_DEFAULTS.gateSurplus, cost:num(f.c.value), obligations:num(f.o.value), opReady:f.op.value, opNote:f.on.value.trim(), mtReady:f.mt.value, mtNote:f.mn.value.trim()}); const st = Object.assign({}, S.settings||{}, {biExp:nx}); await put("config","settings",st); S.settings = st; await admLog("policy","Expansion Inputs Updated","Planning inputs changed","biExp"); close(); toast("Saved"); } catch(ex2){ err.textContent = writeErr(ex2); } });
+    const close = sheet("Expansion Inputs", form);
+  }
+  // ---- Scenario simulator: a sandbox, kept apart from real records
+  function biSimDefaults(){
+    if (!biHasJobs()) return {rev:0, fixed:0, varPct:0, ops:(S.operators||[]).filter(o=>o.status!=="pending").length||1, coll:100};
+    const X = monthStats(biLastDone()), inc = X.exps.filter(e=>e.incAuto).reduce((a,e)=>a+num(e.amount),0), vr = X.exps.filter(e=>isDirect(e) && !e.operator && !e.opAuto).reduce((a,e)=>a+num(e.amount),0);
+    return {rev:Math.round(X.rev), fixed:Math.round(Math.max(0, X.cost - vr - inc)), varPct: X.rev>0 ? Math.round(vr/X.rev*10000)/100 : 0, ops:(S.operators||[]).filter(o=>o.status!=="pending" && o.fromMonth && o.fromMonth<=biLastDone() && !o.toMonth).length||1, coll:100};
+  }
+  function biSimCalc(s){ const st = settings(), base = num(st.incBase), rate = num(st.incRate)/100, ops = Math.max(1,num(s.ops)), inc = ops*Math.max(0, num(s.rev)/ops - base)*rate, vr = num(s.rev)*num(s.varPct)/100, surplus = num(s.rev) - num(s.fixed) - vr - inc;
+    const cash = surplus - num(s.rev)*(1-num(s.coll)/100); return {inc, vr, surplus, cash}; }
+  BI_SUBS.sim = () => {
+    const s = S.biSim || (S.biSim = biSimDefaults()), box = el("div",{style:"display:grid;gap:10px"}), out = el("div");
+    const mk = (k,l,step) => { const i = el("input",{type:"number",inputmode:"decimal",step:step||"1",value:s[k]}); i.addEventListener("input",()=>{ s[k] = num(i.value); paint(); }); return field(l, i); };
+    const paint = () => { const r = biSimCalc(s); out.replaceChildren(ohHero("Illustrative Monthly Surplus", aed(r.surplus), "Hypothetical · Not A Forecast", null),
+      el("div",{class:"oh-card"}, ohRow("cash","Revenue", aed(s.rev), null), ohRow("coin","Fixed Costs", `− ${aed(s.fixed)}`, null), ohRow("coin","Variable Costs", `− ${aed(r.vr)} (${s.varPct}% Of Revenue)`, null), ohRow("user","Operator Incentive", `− ${aed(r.inc)} For ${s.ops} Operators`, null), ohRow("shield","Cash Effect Of Late Collection", `${aed(r.cash)} If ${s.coll}% Is Collected`, null)),
+      ohSec("Stress Test"), el("div",{class:"oh-card"}, ...[["Revenue 10% Lower",{rev:s.rev*0.9}],["Revenue 20% Lower",{rev:s.rev*0.8}],["Fixed Costs 10% Higher",{fixed:s.fixed*1.1}],["Only 85% Collected",{coll:85}]].map(([t,ch])=>{ const rr = biSimCalc(Object.assign({}, s, ch)); return ohRow(rr.surplus<0?"warn":"shield", t, `Surplus ${aed(rr.surplus)}${ch.coll?` · Cash ${aed(rr.cash)}`:""}`, null); }))); };
+    const saved = (S.bizScenarios||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    paint();
+    return [finHead("Strategic","Scenario Simulator","Planning Sandbox"),
+      el("div",{class:"oh-card",style:"padding:12px 14px;display:grid;gap:10px"}, el("div",{class:"grid2"}, mk("rev","Monthly Revenue (AED)"), mk("fixed","Fixed Costs (AED)")), el("div",{class:"grid2"}, mk("varPct","Variable Cost %","0.1"), mk("ops","Operators")), mk("coll","Share Collected %"),
+        el("button",{type:"button",class:"btn",text:"Reset To Last Completed Month",onclick:()=>{ S.biSim = biSimDefaults(); render(); }})),
+      out,
+      el("button",{type:"button",class:"sl-cta writer",onclick:()=>askReason("Save Scenario","Name this what-if. It is saved apart from your real records.", async name=>{ await put("bizScenarios", null, {name, inputs:JSON.parse(JSON.stringify(s)), result:biSimCalc(s), by:myEmail()}); toast("Scenario Saved"); })}, "Save Scenario"),
+      saved.length ? ohSec("Saved Scenarios") : null,
+      saved.length ? el("div",{class:"oh-card"}, ...saved.slice(0,10).map(x=>ohRow("pulse", x.name, `${fmtDate((x.createdAt||"").slice(0,10))} · Revenue ${aed(x.inputs.rev)} · Surplus ${aed(x.result.surplus)}`, ()=>{ S.biSim = JSON.parse(JSON.stringify(x.inputs)); render(); window.scrollTo(0,0); }))) : null,
+      ohNote("A sandbox. Defaults come from your last completed month, then you change them. It never changes plans, targets, cash or reserve. Not all billing is collected, so set the collected share. Nothing is bought or moved from here.")].filter(Boolean);
+  };
+  // ---- Monthly management report: built from the same functions as every other page
+  function biReport(m){
+    const X = monthStats(m), mv = biMv(m), R = rules(), su = cashSetup(), bal = su.ok ? cashAt(cashEvents(), su, "9999-12-31") : null, recv = receivables(), bad = recv.filter(r=>r.age>R.overdue2);
+    const tgt = targetFor(m), paid = X.jobs.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j),0), hr = biHealthRows(), att = hr.filter(x=>x.score!=null && x.score<biHMin()).length, ms = mktStats();
+    const A = S.bizActions||[], closedM = A.filter(a=>a.status==="closed" && (a.closedAt||"").startsWith(m)), openA = A.filter(a=>a.status!=="closed"), dueA = openA.filter(a=>a.due<=todayISO());
+    const E = (S.enquiries||[]).filter(e=>(e.date||"").startsWith(m)), lost = E.filter(e=>e.status==="lost");
+    const sec = [
+      {t:"Revenue And Profitability", cover:`${X.jobs.length} jobs in the month`, L:[["Revenue",aed(X.rev)],["Costs",aed(X.cost)],["Operating Surplus",aed(X.np)],["Profit Target",tgt>0?aed(tgt):"Not Set"],["Target Achieved",tgt>0?Math.round(X.np/tgt*100)+"%":"N/A"]]},
+      {t:"Cash, Reserve And Collections", cover:"Cash and receivables are as at the time of this report, not month end", L:[["Cash And Bank Now",bal?aed(bal.cash/100):"Set Up"],["Reserve Now",bal?aed(bal.res/100):"Set Up"],["Collected From The Month's Jobs",X.rev>0?`${aed(paid)} (${Math.round(paid/X.rev*100)}%)`:"N/A"],["Receivables Now",aed(recv.reduce((a,r)=>a+r.amt,0))],[`Over ${R.overdue2} Days`,`${bad.length} Invoices`]]},
+      {t:"Customer Retention", cover:`${monthName(mv.pm)} compared with ${monthName(m)}`, L:[["Gross Retention",mv.grr==null?"N/A":Math.round(mv.grr*100)+"%"],["Net Retention",mv.nrr==null?"N/A":Math.round(mv.nrr*100)+"%"],["Revenue Erosion",aed(mv.erosion)],["Not Returned",`${mv.gone.length} Companies`],["New / Reactivated",`${mv.neu.length} / ${mv.rea.length}`],["Customers Needing Attention Now",String(att)]]},
+      {t:"Fleet And Service", cover:"Days with a job, the same as Operations", L:X.per.filter(p=>p.mc.active!==false||p.rev>0).map(p=>[mLabel(p.mc),`Revenue ${aed(p.rev)} · Contribution ${aed(p.gp)} · ${p.days} Days`])},
+      {t:"People", cover:"Billing by operator is not a ranking", L:(S.operators||[]).filter(o=>o.status!=="pending").map(o=>{ const mj = X.jobs.filter(j=>j.operator===o.name); return [o.name||"Employee", mj.length?`${mj.length} Jobs · ${aed(mj.reduce((a,j)=>a+jobAmount(j),0))}`:"No Jobs"]; })},
+      {t:"Market And Pipeline", cover:"From Marketing", L:[["Verified Companies",`${ms.verified}${ms.target>0?" Of "+ms.target:""}`],["Qualified Prospects",String(ms.qual.length)],["Requests Recorded",String(E.length)],["Unserved",String(lost.length)]]},
+      {t:"Actions And Decisions", cover:"From Management Actions", L:[["Open Actions",String(openA.length)],["Due Or Overdue",String(dueA.length)],["Closed This Month",String(closedM.length)], ...closedM.slice(0,5).map(a=>[a.title, a.outcome||""])]}];
+    return {m, sec, fin: closedMonths().has(m) ? "Finance has closed this month" : "Finance has not closed this month", asOf:nowISO()};
+  }
+  const biEsc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  function biReportHtml(rp){
+    return `<!doctype html><html><head><meta charset="utf-8"><title>DreamLifts Management Report ${rp.m}</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#10292c}h1{font-size:22px}h2{font-size:16px;margin:22px 0 4px;border-bottom:2px solid #c6f135;padding-bottom:4px}small{color:#5d7477}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #e3ecea;font-size:14px}td:last-child{text-align:right;font-weight:700}</style></head><body><h1>DreamLifts Management Report</h1><p><b>${biEsc(monthName(rp.m))}</b> · ${biEsc(rp.fin)}<br><small>As of ${biEsc(rp.asOf.replace("T"," ").slice(0,16))} · Prepared by ${biEsc(myName()||myEmail())} · Management report, not audited accounts</small></p>`
+      + rp.sec.map(s=>`<h2>${biEsc(s.t)}</h2><small>${biEsc(s.cover)}</small><table>${s.L.map(l=>`<tr><td>${biEsc(l[0])}</td><td>${biEsc(l[1])}</td></tr>`).join("")}</table>`).join("") + `</body></html>`;
+  }
+  BI_SUBS.report = () => {
+    const m = biMonth("biRP"), has = (S.jobs||[]).some(j=>(j.date||"").startsWith(m)); if (!has) return [finHead("Intelligence","Monthly Management Report","Owner Review Packet"), biMonthSel("biRP"), biEmptyNote(`No jobs were recorded in ${monthName(m)}.`)];
+    const rp = biReport(m), open = i => { const s = rp.sec[i]; const c = el("dl",{class:"facts"}, ...s.L.flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])); const cl = sheet(s.t, el("div",{style:"display:grid;gap:10px"}, el("p",{class:"note",style:"margin:0",text:s.cover}), c)); };
+    const ics = ["cash","coin","ppl","fork","user","tgt","task"];
+    return [finHead("Intelligence","Monthly Management Report","Owner Review Packet"), biMonthSel("biRP"),
+      ohHero(`Report For ${monthName(m)}`, "Completed Month", `${rp.fin} · As Of ${rp.asOf.slice(11,16)}`, null),
+      el("div",{class:"oh-card"}, ...rp.sec.map((s,i)=>ohRow(ics[i], s.t, s.cover, ()=>open(i)))),
+      el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:"Preview Full Report",onclick:()=>{ const c = el("div",{style:"display:grid;gap:12px"}, ...rp.sec.map(s=>el("div",{}, el("div",{class:"oh-sec",text:s.t}), el("small",{style:"color:var(--muted)",text:s.cover}), el("dl",{class:"facts"}, ...s.L.flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})]))))); const cl = sheet("Management Report", c); }}),
+        el("button",{type:"button",class:"btn",text:"Export Report File",onclick:()=>saveFile(`DreamLifts-management-report-${m}.html`, new Blob([biReportHtml(rp)],{type:"text/html"}), "Management Report")})),
+      ohNote("Uses a completed month. Cash and receivables are shown as at the report time and labelled that way. It records the time, month and who prepared it, and it is not audited accounts. The file opens in any browser and can be saved as PDF. You decide who sees it.")];
+  };
+  // ---- Data readiness: what each metric still needs
+  BI_SUBS.ready = () => {
+    const seg = biSeg(), hr = biHealthRows(), J = S.jobs||[], ws = J.filter(j=>j.machineId).length, plan = biPlan(biYear()), cur = thisMonth();
+    const doneMonths = new Set(J.map(j=>(j.date||"").slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x) && x<cur)).size, scored = hr.filter(x=>x.score!=null).length;
+    const mv = biMv(biLastDone()), E6 = (S.enquiries||[]).filter(e=>(e.date||"")>=addDaysISO(todayISO(),-180)).length, ops = (S.operators||[]).filter(o=>o.status!=="pending").length, lm = biLastDone();
+    const attObs = (S.att||[]).filter(a=>String(a.date||"").startsWith(lm)).length, attExp = ops*biWorkDays(lm);
+    let dq = null; try { dq = admDQ(); } catch(_){}
+    const st = (ok, part) => ok ? ["ok","Ready"] : part ? ["wa","Partial"] : ["no","Not Yet"];
+    const rows = [
+      ["ppl","Customer Value Tiers", seg.sysReady ? `${seg.rows.filter(x=>x.enough).length} Of ${seg.rows.length} Companies Have 3 Months` : "Needs 3 Completed Months", st(seg.sysReady && seg.rows.every(x=>x.enough), seg.sysReady)],
+      ["pulse","Relationship Health", `${scored} Of ${hr.length} Companies Scored`, st(hr.length>0 && scored===hr.length, scored>0)],
+      ["bars","Revenue Movement", mv.prior>0 ? "Two Completed Months With Billing" : "Needs A Prior Month With Billing", st(mv.prior>0, false)],
+      ["fork","Machine Performance", J.length ? `${ws} Of ${J.length} Jobs Have A Machine` : "No Jobs", st(J.length>0 && ws===J.length, ws>0)],
+      ["cal","Availability", ownWOs().length ? `${ownWOs().length} Repair Work Orders Recorded` : "Needs Repair Work Orders", st(ownWOs().length>0, false)],
+      ["cash","Financial Health", cashSetup().ok ? "Cash Set-Up Done" : "Cash Set-Up Not Done", st(cashSetup().ok && biHasJobs(), biHasJobs())],
+      ["bars","Revenue Forecast", `${doneMonths} Of 6 Completed Months`, st(doneMonths>=6, doneMonths>=1)],
+      ["flag","Annual Goals", plan ? `Plan Version ${plan.version} Approved` : "No Approved Plan", st(!!plan, false)],
+      ["tgt","Market Coverage", mktTarget()>0 ? "Coverage Target Set" : "Coverage Target Not Set", st(mktTarget()>0, false)],
+      ["warn","Demand And Lost Requests", `${E6} Requests In 6 Months`, st(E6>=5, E6>0)],
+      ["user","Attendance Coverage", attExp>0 ? `${attObs} Of ${attExp} Working Days Recorded` : "No Active Staff", st(attExp>0 && attObs/attExp>=0.9, attObs>0)],
+      ["task","Record Quality", dq && dq.total ? `${dq.ok} Of ${dq.total} Fields Complete` : "Nothing To Check", st(dq && dq.total>0 && dq.exceptions===0, dq && dq.ok>0)]];
+    const nReady = rows.filter(r=>r[3][0]==="ok").length;
+    return [finHead("Intelligence","Data Readiness","What Each Metric Still Needs"), ohHero("Metrics With Enough Evidence", `${nReady} Of ${rows.length}`, "Others Show Collecting Data", Math.round(nReady/rows.length*100)),
+      el("div",{class:"oh-card"}, ...rows.map(r=>el("div",{class:"oh-row"}, hIc(r[0],18,"sm"), el("span",{class:"t"}, el("b",{text:r[1]}), el("small",{text:r[2],style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(...r[3])))),
+      ohNote("A real zero is different from unknown. A metric with too little history shows Collecting Data and is not scored. Nothing is estimated to fill a gap.")];
+  };
+  // ---- Month-end snapshots: saved, never edited. A correction is a new version with a reason.
+  function biSnapFigures(m){
+    const X = monthStats(m), mv = biMv(m), su = cashSetup(), bal = su.ok ? cashAt(cashEvents(), su, "9999-12-31") : null, hr = biHealthRows(), plan = biPlan(m.slice(0,4));
+    return {revenue:Math.round(X.rev), costs:Math.round(X.cost), surplus:Math.round(X.np), jobs:X.jobs.length, grr:mv.grr==null?null:Math.round(mv.grr*100), nrr:mv.nrr==null?null:Math.round(mv.nrr*100), erosion:Math.round(mv.erosion), cashNow:bal?Math.round(bal.cash/100):null, reserveNow:bal?Math.round(bal.res/100):null, attention:hr.filter(x=>x.score!=null && x.score<biHMin()).length,
+      tiers:{diamond:rules().tierDiamond, gold:rules().tierGold, silver:rules().tierSilver}, planVersion:plan?plan.version:null, rulesVersion:ADM_RULES_VERSION, appVersion:window.DL_VERSION||""};
+  }
+  BI_SUBS.snaps = () => {
+    const L = (S.bizSnapshots||[]).slice().sort((a,b)=>String(b.month).localeCompare(String(a.month)) || (b.version||0)-(a.version||0)), m = biLastDone(), has = L.filter(x=>x.month===m), can = biHasJobs() && (S.jobs||[]).some(j=>(j.date||"").startsWith(m));
+    return [finHead("Intelligence","Month-End Snapshots","Saved Closed Months"),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(x=>ohRow("doc", `${monthName(x.month)} · Version ${x.version}`, `Saved ${fmtDate((x.at||"").slice(0,10))} · ${x.byName||""}${x.note?" · "+x.note:""}`.slice(0,110), ()=>{ const f = x.figures||{}; const c = el("div",{style:"display:grid;gap:10px"}, el("dl",{class:"facts"}, ...[["Revenue",aed(f.revenue)],["Costs",aed(f.costs)],["Operating Surplus",aed(f.surplus)],["Jobs",f.jobs],["Gross Retention",f.grr==null?"N/A":f.grr+"%"],["Net Retention",f.nrr==null?"N/A":f.nrr+"%"],["Revenue Erosion",aed(f.erosion)],["Cash At Save",f.cashNow==null?"N/A":aed(f.cashNow)],["Reserve At Save",f.reserveNow==null?"N/A":aed(f.reserveNow)],["Customers Needing Attention",f.attention],["Plan Version",f.planVersion==null?"None":f.planVersion],["Tier Rules",f.tiers?`${f.tiers.diamond} / ${f.tiers.gold} / ${f.tiers.silver}`:""],["Rules Version",f.rulesVersion],["App Version",f.appVersion],["Data Cut-Off",(x.at||"").replace("T"," ").slice(0,16)],["Decision Note",x.note||""]].filter(r=>r[1]!==""&&r[1]!=null).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:String(v)})]))); const cl = sheet("Snapshot", c); })) : [w1Empty("No Snapshots Yet","Save one after each completed month.")])),
+      can ? el("button",{type:"button",class:"sl-cta writer",onclick:()=>{ const note = el("input",{placeholder:has.length?"Reason for a corrected version (Required)":"Your decision or note (optional)"}), err = el("div",{class:"err",role:"alert"});
+        const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:`Saves the figures for ${monthName(m)} as they are now, with today's rules and plan versions. A saved snapshot cannot be edited.`}), field(has.length?"Reason *":"Note", note), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:has.length?`Save Version ${has.length+1}`:"Save Snapshot",disabled:!S.canWrite})));
+        form.addEventListener("submit", async ev => { ev.preventDefault(); if (has.length && !note.value.trim()){ err.textContent = "A corrected version needs a reason."; return; }
+          try { await put("bizSnapshots", null, {month:m, version:has.length+1, at:nowISO(), by:myEmail(), byName:myName(), note:note.value.trim(), figures:biSnapFigures(m)}); await admLog("record","Snapshot Saved", `${monthName(m)} v${has.length+1}`, m); close(); toast("Snapshot Saved"); } catch(ex){ err.textContent = writeErr(ex); } });
+        const close = sheet("Save Snapshot", form); }}, has.length ? `Save Corrected Version For ${monthName(m)}` : `Save Snapshot For ${monthName(m)}`) : null,
+      ohNote("Closed history stays as saved. A correction is a new version with a reason, so an old report never changes.")].filter(Boolean);
+  };
+  function renderBiPage(box){
+    const sub = S.biSub || "", fn = BI_SUBS[sub] || BI_SUBS[""];
+    try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
+    catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Intelligence","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
   }
 
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
@@ -8456,7 +8905,7 @@ function followupTransition(status,action){
     if (!S.db) return "Saving needs the published app on claude.ai while signed in.";
     return "Couldn't save. Try again.";
   }
-  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents","prospects","researchTasks","mktObs","adminEvents","accessRequests","dupLinks","policyVersions","targetPlans","dqReviews","incidents"];
+  const STAMPED = ["jobs","expenses","customers","operators","orders","equipment","leads","offers","tasks","cashLog","enquiries","cashTransfers","cashRecon","payables","payPayments","budgets","leaves","empEvents","payroll","inspections","fleetEvents","prospects","researchTasks","mktObs","adminEvents","accessRequests","dupLinks","policyVersions","targetPlans","dqReviews","incidents","bizActions","bizScenarios","bizSnapshots"];
   function createdLine(r){
     if (!r) return null;
     const em = r.createdBy || r.by || "", nm = r.createdByName || (em ? ((S.members||[]).find(m=>m.id===em)?.name || personName(em)) : ""), at = r.createdAt || "";
@@ -10042,10 +10491,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.biSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
-    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="adm" && S.admSub){ S.admSub = ADM_BACK[S.admSub] || null; render(); window.scrollTo(0,0); return; } if (S.dept==="mkt" && S.mktSub){ S.mktSub = S.mktSub==="p360" ? (S.mktPrev||"dir") : ["funnel","demand","comp","size"].includes(S.mktSub) ? "reports" : null; S.mktSel = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="bi" && S.biSub){ S.biSub = BI_BACK[S.biSub] || null; render(); window.scrollTo(0,0); return; } if (S.dept==="adm" && S.admSub){ S.admSub = ADM_BACK[S.admSub] || null; render(); window.scrollTo(0,0); return; } if (S.dept==="mkt" && S.mktSub){ S.mktSub = S.mktSub==="p360" ? (S.mktPrev||"dir") : ["funnel","demand","comp","size"].includes(S.mktSub) ? "reports" : null; S.mktSel = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
@@ -10554,6 +11003,9 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("prospects").onSnapshot(s=>{ S.prospects=toList(s); render(); }, soft);
       db.collection("researchTasks").onSnapshot(s=>{ S.researchTasks=toList(s); render(); }, soft);
       db.collection("mktObs").onSnapshot(s=>{ S.mktObs=toList(s); render(); }, soft);
+      db.collection("bizActions").onSnapshot(s=>{ S.bizActions=toList(s); render(); }, soft);
+      db.collection("bizScenarios").onSnapshot(s=>{ S.bizScenarios=toList(s); render(); }, soft);
+      db.collection("bizSnapshots").onSnapshot(s=>{ S.bizSnapshots=toList(s); render(); }, soft);
       db.collection("adminEvents").onSnapshot(s=>{ S.adminEvents=toList(s); render(); }, soft);
       db.collection("accessRequests").onSnapshot(s=>{ S.accessRequests=toList(s); render(); }, soft);
       db.collection("dupLinks").onSnapshot(s=>{ S.dupLinks=toList(s); render(); }, soft);
