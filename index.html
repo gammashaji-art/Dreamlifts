@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797270395">
-<meta name="dl-version" content="1.35.0">
-<script>window.DL_VERSION="1.35.0";window.DL_BUILT="14 Dec 2026, 21:46";</script>
+<meta name="dl-build" content="1797271763">
+<meta name="dl-version" content="1.36.0">
+<script>window.DL_VERSION="1.36.0";window.DL_BUILT="14 Dec 2026, 22:09";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5096,6 +5096,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   }
   // Month-End Forecast + Outstanding Payments cards (Home D)
   const FORECAST_CARD = true, OUTSTANDING_CARD = false;
+  const EXTRA_TILES = true;
   function forecastNode(){
     const m = thisMonth(), td = todayISO(), [y,mo] = m.split("-").map(Number), dim = daysIn(m), last = Number(td.slice(8));
     let done = 0; for (let d=1; d<=last; d++) if (new Date(y,mo-1,d).getDay()!==0) done++;
@@ -5185,7 +5186,17 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       tile("jobs","Jobs Today", String(tj.length), drill("jobs","jobs"), null, cJ[0], cJ[1]),
       tile("ppl","Active Customers", String(actCust), drill("customers","cust"), null, cC[0], cC[1]),
       tile("cash","Today's Receipts", aed(collToday), drill("jobs","receipts")),
-      tile("coin","Today's Expenses", aed(expToday), drill("expenses","exp")));
+      tile("coin","Today's Expenses", aed(expToday), drill("expenses","exp")),
+      ...(!EXTRA_TILES ? [] : (() => {
+        const utilOn = d => act.filter(m=>S.jobs.some(j=>j.machineId===m.id && (j.date===d || (j.unit==="Month" && (j.date||"").startsWith(d.slice(0,7)))))).length;
+        const uT = act.length ? Math.round(utilOn(td)/act.length*100) : 0, uP = act.length ? Math.round(utilOn(pd)/act.length*100) : 0;
+        const pj = S.jobs.filter(j=>j.date===pd), pRev = pj.reduce((a,j)=>a+jobAmount(j),0);
+        const rpt = tj.length ? revTodayN/tj.length : 0, rptP = pj.length ? pRev/pj.length : 0;
+        const cU = cmp(uT, uP), cR = cmp(rpt, rptP);
+        return [
+          tile("pulse","Forklift Utilization", `${uT}%`, ()=>document.querySelector("#ownHome .fd:not(.fc):not(.op)")?.scrollIntoView({behavior:"smooth",block:"center"}), null, sundayOff ? "Sunday · Holiday" : `${nWork} Of ${act.length} Forklifts On Job`, "fl"),
+          tile("bars","Revenue Per Trip", aed(rpt), drill("jobs","jobs"), null, tj.length ? cR[0] : "No Jobs Yet Today", tj.length ? cR[1] : "fl")];
+      })()));
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
     // action centre
     const over = recv.filter(r=>r.age>rules().overdue2).length, unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
