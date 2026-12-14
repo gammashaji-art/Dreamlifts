@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797227955">
-<meta name="dl-version" content="1.31.2">
-<script>window.DL_VERSION="1.31.2";window.DL_BUILT="14 Dec 2026, 09:59";</script>
+<meta name="dl-build" content="1797251257">
+<meta name="dl-version" content="1.32.0">
+<script>window.DL_VERSION="1.32.0";window.DL_BUILT="14 Dec 2026, 16:27";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1206,6 +1206,19 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 #v-dashboard.ownhome .divider{margin-inline:-16px;padding-inline:30px}
 #v-dashboard.ownhome [data-rep]{margin-inline:-16px!important}
 #v-dashboard.ownhome .repcard{border-radius:26px;padding:16px 30px}
+.oh-dt{background:var(--hdr);color:#fff;border-radius:22px;padding:16px 16px 14px;box-shadow:0 6px 18px rgba(8,30,48,.14)}
+.oh-dt .dt-h{display:flex;align-items:center;justify-content:space-between;font-size:16px}.oh-dt .dt-h span{color:var(--hl);display:grid}
+.oh-dt .dt-seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:99px;padding:3px;margin:12px 0 8px}.oh-dt .dt-seg button{all:unset;cursor:pointer;padding:6px 16px;border-radius:99px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62)}.oh-dt .dt-seg button[aria-pressed=true]{background:#fff;color:var(--hdr)}
+.oh-dt .dt-c svg{width:100%;height:auto;display:block}.oh-dt .oh-ic{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;color:var(--hl)}.oh-dt .gl{stroke:rgba(255,255,255,.12)}.oh-dt .bl{stroke:rgba(255,255,255,.35)}.oh-dt .ax{font-size:9.5px;fill:rgba(255,255,255,.62)}.oh-dt .ax.b{fill:#fff;font-weight:700}
+.oh-dt .met{fill:var(--hl)}.oh-dt .low{fill:#6f97a0}.oh-dt .jb{fill:#58b3ab}.oh-dt .tdy{fill:#fff}.oh-dt .sun{stroke:var(--hl);stroke-width:1.2}.oh-dt .zero{fill:rgba(255,255,255,.25)}.oh-dt .hol{fill:rgba(255,255,255,.12)}.oh-dt .tl{stroke:#f2b36b;stroke-width:1.4;stroke-dasharray:4 3}
+.oh-dt .dt-l{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:rgba(255,255,255,.78);margin-top:6px}.oh-dt .dt-l span{display:inline-flex;align-items:center;gap:6px}.oh-dt .c{width:9px;height:9px;border-radius:50%;display:inline-block}.oh-dt .c.met{background:var(--hl)}.oh-dt .c.low{background:#6f97a0}.oh-dt .c.jb{background:#58b3ab}.oh-dt .c.tdy{background:#fff}.oh-dt .dash{width:16px;border-top:2px dashed #f2b36b;display:inline-block}
+.oh-dt .dt-f{font-size:11.5px;color:rgba(255,255,255,.62);margin-top:8px}
+/* Cards sit inside the screen margins; Leader Board and tiles stay full width */
+#v-dashboard.ownhome #ownHome>:not(.oh-g):not(.dayrow):not(.oh-sec){margin-inline:0!important;width:100%!important;padding-inline:18px!important;border-radius:22px}
+html body #v-dashboard.ownhome [data-rep]{margin-inline:0!important;width:100%}
+#v-dashboard.ownhome .repcard{border-radius:22px;padding:14px;gap:10px}#v-dashboard.ownhome .repic{width:38px;height:38px}#v-dashboard.ownhome .repcard .repgo{padding:8px 12px;font-size:12.5px}#v-dashboard.ownhome .repcard b{white-space:nowrap}
+#v-dashboard.ownhome #ownHome>.oh-sec{padding-inline:14px}
+#v-dashboard.ownhome .divider{margin-inline:0;padding-inline:0}
 .oh-sec{font-size:15px;font-weight:700;margin:8px 4px -6px;color:var(--fg)}
 .oh-card{background:var(--surface);border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05);overflow:hidden}
 .oh-ops{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 6px;text-align:center}.oh-ops>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid var(--line)}.oh-ops>div:last-child{border:0}.oh-ops b{font-size:20px;color:var(--fg)}.oh-ops small{font-size:11.5px;color:var(--muted)}
@@ -4977,6 +4990,51 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     out.opp = pend + fu + quiet; out.oppParts = [["Pending Enquiries", pend], ["Follow-Ups Due", fu], ["Customers Quiet For 45+ Days", quiet]];
     return out;
   }
+  // Daily Trend card (Home D): one bar per day of this month, Revenue or Jobs, with the working-day target line
+  const TREND_DAILY = true;
+  function dailyTrendNode(){
+    const m = thisMonth(), dim = daysIn(m), td = todayISO(), last = Number(td.slice(8)), wd = workDaysIn(m);
+    const rev = new Array(dim+1).fill(0), cnt = new Array(dim+1).fill(0);
+    for (const j of S.jobs){ const d = j.date||""; if (d.startsWith(m)){ const n = Number(d.slice(8,10)); rev[n] += jobAmount(j); cnt[n]++; } }
+    const R0 = revTargetFor(m), tgt = R0 && wd ? R0.R/wd : 0;
+    const tab = S.dtab==="jobs" ? "jobs" : "rev", vals = tab==="jobs" ? cnt : rev;
+    const card = el("div",{class:"oh-dt"});
+    const W=340,H=200,L=36,R=8,T=14,B=28;
+    const draw = () => {
+      const hi = Math.max(tab==="jobs"?4:1000, ...vals.slice(1,last+1), tab==="rev"?tgt*1.1:0);
+      const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
+      const y = v => T + (top-v)/top*(H-T-B), step = (W-L-R)/dim, X = d => L + step*(d-1) + step/2, bw = step*0.62;
+      let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tab==="jobs"?"Jobs":"Revenue"} each day of ${esc(monthName(m))}">`;
+      for (const tv of ticks){ g += `<line x1="${L}" x2="${W-R}" y1="${y(tv)}" y2="${y(tv)}" class="gl"/><text x="${L-5}" y="${y(tv)+3.5}" text-anchor="end" class="ax">${tab==="rev"&&tv>=1000?(tv/1000)+"k":tv}</text>`; }
+      for (let d=1; d<=dim; d++){
+        const v = vals[d], x = X(d), sun = new Date(m+"-"+pad(d)+"T12:00:00").getDay()===0, fut = d>last, isT = d===last;
+        if (fut) continue;
+        if (v>0){
+          const cls = isT ? "tdy" : (tab==="rev" && tgt>0 && v>=tgt) ? "met" : (tab==="rev" ? "low" : "jb");
+          g += `<rect x="${x-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(2,y(0)-y(v))}" rx="2" class="${cls}${sun?" sun":""}"><title>${d} ${esc(monthName(m,true))}${sun?" · Sunday":""}: ${tab==="rev"?esc(aed(v)):v+" jobs"}</title></rect>`;
+        } else g += `<rect x="${x-bw/2}" y="${y(0)-2}" width="${bw}" height="2" rx="1" class="${sun?"hol":"zero"}"/>`;
+      }
+      if (tab==="rev" && tgt>0) g += `<line x1="${L}" x2="${W-R}" y1="${y(tgt)}" y2="${y(tgt)}" class="tl"/>`;
+      g += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" class="bl"/>`;
+      const lab = new Set([1,7,14,21,28].filter(d=>d<=dim && Math.abs(d-last)>=3)); lab.add(last);
+      for (const d of lab) g += `<text x="${Math.min(W-R-10,Math.max(L,X(d)))}" y="${H-B+16}" text-anchor="middle" class="ax${d===last?" b":""}">${d===1||d===last?d+" "+esc(monthName(m,true).slice(0,3)):d}</text>`;
+      g += `</svg>`;
+      const leg = tab==="rev"
+        ? `<span><i class="c met"></i>Target Met</span><span><i class="c low"></i>Below Target</span><span><i class="dash"></i>Target</span>`
+        : `<span><i class="c jb"></i>Jobs Per Day</span><span><i class="c tdy"></i>Today</span>`;
+      const foot = tab==="rev"
+        ? (tgt>0 ? `Daily Target ${aed(tgt)} · ${wd} Working Days · Sundays Off` : "No Revenue Target Set For This Month")
+        : "Completed Jobs Per Day · Sundays Off";
+      card.replaceChildren(
+        el("div",{class:"dt-h"}, el("b",{text:"Daily Trend"}), el("span",{}, hIc("bars",18))),
+        el("div",{class:"dt-seg",role:"group","aria-label":"Daily Trend View"},
+          el("button",{type:"button","aria-pressed":String(tab==="rev"),text:"Revenue",onclick:()=>{S.dtab="rev"; card.replaceWith(dailyTrendNode());}}),
+          el("button",{type:"button","aria-pressed":String(tab==="jobs"),text:"Jobs",onclick:()=>{S.dtab="jobs"; card.replaceWith(dailyTrendNode());}})),
+        el("div",{class:"dt-c"}), el("div",{class:"dt-l"}), el("div",{class:"dt-f",text:foot}));
+      card.querySelector(".dt-c").innerHTML = g; card.querySelector(".dt-l").innerHTML = leg;
+    };
+    draw(); return card;
+  }
   function renderOwnHome(ms, recv, fleetTarget, cu, ytd){
     const host = $("#ownHome"), dash = $("#v-dashboard"); if (!host || !dash) return;
     const on = ROLE()==="owner"; dash.classList.toggle("ownhome", on);
@@ -5103,10 +5161,10 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         el("span",{class:"n",text:lab}), el("span",{class:"v"}, el("b",{text:aed(rev)}), el("small",{text: t>0 ? ` / ${aed(t)}` : (sundayOff ? " · Holiday" : " · No Target Set")})),
         t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
-      host.replaceChildren(el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles,
+      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(),
         !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), el("span",{class:"sub",text:"vs Daily Target"})),
           ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, ()=>openMachine(r.m), r.even?"Even Share":"")),
-          line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")));
+          line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, ""))].filter(Boolean));
     }
   }
   function renderQA(recv){
