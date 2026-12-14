@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797251257">
-<meta name="dl-version" content="1.32.0">
-<script>window.DL_VERSION="1.32.0";window.DL_BUILT="14 Dec 2026, 16:27";</script>
+<meta name="dl-build" content="1797260458">
+<meta name="dl-version" content="1.33.0">
+<script>window.DL_VERSION="1.33.0";window.DL_BUILT="14 Dec 2026, 19:00";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1213,6 +1213,10 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .oh-dt .met{fill:var(--hl)}.oh-dt .low{fill:#6f97a0}.oh-dt .jb{fill:#58b3ab}.oh-dt .tdy{fill:#fff}.oh-dt .sun{stroke:var(--hl);stroke-width:1.2}.oh-dt .zero{fill:rgba(255,255,255,.25)}.oh-dt .hol{fill:rgba(255,255,255,.12)}.oh-dt .tl{stroke:#f2b36b;stroke-width:1.4;stroke-dasharray:4 3}
 .oh-dt .dt-l{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:rgba(255,255,255,.78);margin-top:6px}.oh-dt .dt-l span{display:inline-flex;align-items:center;gap:6px}.oh-dt .c{width:9px;height:9px;border-radius:50%;display:inline-block}.oh-dt .c.met{background:var(--hl)}.oh-dt .c.low{background:#6f97a0}.oh-dt .c.jb{background:#58b3ab}.oh-dt .c.tdy{background:#fff}.oh-dt .dash{width:16px;border-top:2px dashed #f2b36b;display:inline-block}
 .oh-dt .dt-f{font-size:11.5px;color:rgba(255,255,255,.62);margin-top:8px}
+.daybar{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--hdr);color:#fff;border-radius:16px;padding:9px 12px 9px 14px;margin:0 0 8px;width:100%;box-sizing:border-box}.daybar .db-t{display:grid;gap:1px;min-width:0}.daybar b{font-size:13.5px}.daybar small{font-size:11px;opacity:.75}
+.daybar .db-x{all:unset;cursor:pointer;flex:none;font-size:11.5px;font-weight:700;background:var(--hl);color:var(--hdr);padding:6px 11px;border-radius:99px;display:inline-flex;gap:6px;align-items:center}.daybar .db-x i{font-style:normal;font-size:10px}
+#v-customers .cmp-fig.dd{display:grid;grid-template-columns:auto;gap:0;text-align:right;align-content:center}#v-customers .cmp-fig.dd small{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;opacity:.65;margin-top:3px}#v-customers .cmp-fig.dd .cmp-amt{font-size:13.5px}#v-customers .cmp-fig.dd .cmp-amt.m{font-size:13.5px;opacity:.9}
+html body #v-dashboard.ownhome #ownHome>.dayrow.bleed.fd{margin-inline:0!important;width:100%!important;border-radius:22px;padding-inline:16px;box-shadow:0 2px 8px rgba(14,42,71,.06)}
 /* Cards sit inside the screen margins; Leader Board and tiles stay full width */
 #v-dashboard.ownhome #ownHome>:not(.oh-g):not(.dayrow):not(.oh-sec){margin-inline:0!important;width:100%!important;padding-inline:18px!important;border-radius:22px}
 html body #v-dashboard.ownhome [data-rep]{margin-inline:0!important;width:100%}
@@ -4991,6 +4995,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     return out;
   }
   // Daily Trend card (Home D): one bar per day of this month, Revenue or Jobs, with the working-day target line
+  const DAY_DRILL = true;
+  const dayDrillOn = kind => DAY_DRILL && S.dayOnly && S.dayKind===kind ? S.dayOnly : null;
   const TREND_DAILY = true;
   function dailyTrendNode(){
     const m = thisMonth(), dim = daysIn(m), td = todayISO(), last = Number(td.slice(8)), wd = workDaysIn(m);
@@ -5039,7 +5045,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const host = $("#ownHome"), dash = $("#v-dashboard"); if (!host || !dash) return;
     const on = ROLE()==="owner"; dash.classList.toggle("ownhome", on);
     if (!on){ host.replaceChildren(); return; }
-    S._oh = [ms, recv, fleetTarget, cu, ytd]; if (S.homeMode!=="MTD") S.homeMode = "D";
+    S._oh = [ms, recv, fleetTarget, cu, ytd];
+    // A past month (or custom range) only has the month view; the D / MTD switch is hidden and the choice is restored on the current month
+    const pastView = S.month!==thisMonth() || !!cu;
+    if (pastView){ if (S._prefMode==null) S._prefMode = S.homeMode; S.homeMode = "MTD"; }
+    else if (S._prefMode!=null){ S.homeMode = S._prefMode; S._prefMode = null; }
+    if (S.homeMode!=="MTD") S.homeMode = "D";
     const vat = 1 + num(settings().vat)/100, td = todayISO();
     const X = cu ? cu.stats : ms, tgt = cu ? cu.target : fleetTarget;
     const jobsIn = cu ? S.jobs.filter(j=>j.date>=cu.from && j.date<=cu.to) : ms.jobs;
@@ -5077,18 +5088,19 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const enqToday = (S.enquiries||[]).filter(e=>e.date===td).length, expToday = (S.expenses||[]).filter(e=>e.date===td).reduce((a,e)=>a+num(e.amount),0);
     const actOn = d => new Set(S.jobs.filter(j=>j.date===d || (j.unit==="Month" && (j.date||"").startsWith(d.slice(0,7)))).map(j=>(j.customer||"").trim()).filter(Boolean)).size;
     const actCust = actOn(td);
+    const drill = (view, kind) => () => { S.jobFilter = null; if (DAY_DRILL){ S.dayOnly = td; S.dayKind = kind; S._keep = true; S.jobTab = "all"; S.jobOp = null; S.jobQ = ""; } goView(view); };
     // same day of last month (clamped to month end)
     const [tY,tM,tD] = td.split("-").map(Number), pm = new Date(tY, tM-2, 1), pY = pm.getFullYear(), pM = pm.getMonth()+1, pD = Math.min(tD, new Date(pY,pM,0).getDate());
     const pd = `${pY}-${String(pM).padStart(2,"0")}-${String(pD).padStart(2,"0")}`, pdLbl = `${pD} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][pM-1]}`;
     const cmp = (cur, prev) => { if (!prev) return cur>0 ? ["New · No Jobs On "+pdLbl,"fl"] : ["No Data For "+pdLbl,"fl"]; const ch = (cur-prev)/prev*100; if (Math.abs(ch)<0.5) return ["0% vs "+pdLbl,"fl"]; return [(ch>0?"▲ +":"▼ ")+Math.abs(Math.round(ch))+"% vs "+pdLbl, ch>0?"":"dn"]; };
     const cJ = cmp(tj.length, S.jobs.filter(j=>j.date===pd).length), cC = cmp(actCust, actOn(pd));
     const dPct = dTarget>0 ? revTodayN/dTarget*100 : null;
-    const dayCard = rvCard("Daily Revenue", aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : (sundayOff ? "Sunday · Holiday" : "No Target Set"), dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : (sundayOff ? (revTodayN>0 ? "Bonus Revenue On A Holiday" : "No Target Today") : ""), dTarget>0 && revTodayN>=dTarget, ()=>{ S.jobFilter = null; goView("jobs"); });
+    const dayCard = rvCard("Daily Revenue", aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : (sundayOff ? "Sunday · Holiday" : "No Target Set"), dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : (sundayOff ? (revTodayN>0 ? "Bonus Revenue On A Holiday" : "No Target Today") : ""), dTarget>0 && revTodayN>=dTarget, drill("jobs","jobs"));
     const dayTiles = el("div",{class:"oh-g d4"},
-      tile("jobs","Jobs Today", String(tj.length), ()=>{ S.jobFilter = null; goView("jobs"); }, null, cJ[0], cJ[1]),
-      tile("ppl","Active Customers", String(actCust), ()=>goView("customers"), null, cC[0], cC[1]),
-      tile("cash","Today's Receipts", aed(collToday), ()=>{ S.jobFilter = null; goView("jobs"); }),
-      tile("coin","Today's Expenses", aed(expToday), ()=>goView("expenses")));
+      tile("jobs","Jobs Today", String(tj.length), drill("jobs","jobs"), null, cJ[0], cJ[1]),
+      tile("ppl","Active Customers", String(actCust), drill("customers","cust"), null, cC[0], cC[1]),
+      tile("cash","Today's Receipts", aed(collToday), drill("jobs","receipts")),
+      tile("coin","Today's Expenses", aed(expToday), drill("expenses","exp")));
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
     // action centre
     const over = recv.filter(r=>r.age>rules().overdue2).length, unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
@@ -5141,14 +5153,14 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         wrap.querySelector(".tri")?.remove();
         let row = wrap.querySelector(".oh-hrow");
         if (!row){ row = el("div",{class:"oh-hrow"}, el("span",{class:"l"}), el("span",{class:"r"})); wrap.insertBefore(row, wrap.firstChild); row.firstChild.append(...[wrap.querySelector(".greet"), wrap.querySelector(".hl")].filter(Boolean)); }
-        row.lastChild.replaceChildren(swEl);
+        row.lastChild.replaceChildren(...(pastView ? [] : [swEl]));
         wrap.querySelector(".oh-hcard")?.remove();
         wrap.append(el("div",{class:"oh-hcard"}, S.homeMode==="MTD" ? hero : dayCard));
       }
     }
     if (S.homeMode==="MTD") host.replaceChildren(kpis, sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
     else {
-      const FLEET_DAILY = false;   // Fleet Daily Revenue card: built, waiting for approval
+      const FLEET_DAILY = true;
       const tm = thisMonth(), dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
       const rows = act.map(m=>{
         const rev = tj.filter(j=>j.machineId===m.id).reduce((a,j)=>a+jobAmount(j),0);
@@ -6735,14 +6747,20 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       ov.addEventListener("click", e=>{ if (e.target===ov) done(false); }); document.addEventListener("keydown", key); document.body.append(ov); setTimeout(()=>no.focus(), 30);
     });
   }
+  function dayBanner(label, n){
+    return el("div",{class:"daybar"}, el("span",{class:"db-t"}, el("b",{text:label}), el("small",{text:n})),
+      el("button",{type:"button",class:"db-x",onclick:()=>{ S.dayOnly = null; S.dayKind = null; render(); }}, "Show Full Month ", el("i",{text:"✕"})));
+  }
+  const dayLabel = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",","");
   function renderJobs(){
     const vat = num(settings().vat);
     if (S.jobFilter==="unpaid"){ S.jobTab="unpaid"; S.jobFilter="month"; }
     const tab = S.jobTab||"all";
     const sum = a=>a.reduce((t,j)=>t+jobAmount(j),0);
-    const inMonth = S.jobs.filter(j=>(j.date||"").startsWith(S.month));
+    const dayOn = dayDrillOn("jobs") || dayDrillOn("receipts"), recKind = !!dayDrillOn("receipts");
+    const inMonth = dayOn ? S.jobs.filter(j=>recKind ? (j.paid && j.paidDate===dayOn) : j.date===dayOn) : S.jobs.filter(j=>(j.date||"").startsWith(S.month));
     const paidM = inMonth.filter(j=>j.paid), unpaidM = inMonth.filter(j=>!j.paid);
-    const unpaidAll = S.jobs.filter(j=>!j.paid);
+    const unpaidAll = dayOn ? unpaidM : S.jobs.filter(j=>!j.paid);
     const ops = [...new Set(inMonth.map(j=>j.operator).filter(Boolean))].sort();
     if (S.jobOp && !ops.includes(S.jobOp)) S.jobOp = null;
     const base = (tab==="unpaid" ? unpaidAll : tab==="paid" ? paidM : inMonth).filter(j=>!S.jobOp || j.operator===S.jobOp);
@@ -6752,18 +6770,19 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     $("#jobsCount").textContent = `· ${list.length} · ${aed(sum(list))}`;
     const billed = sum(inMonth), paidAmt = sum(paidM), pctPaid = billed>0 ? Math.round(paidAmt/billed*100) : 0;
     $("#jobsSum").replaceChildren(
-      el("div",{class:"jh-t",text:`Jobs ${monthName(S.month,true)} · ${inMonth.length}`}),
-      el("div",{class:"jh-v num"}, el("span",{class:"cur",text:"AED"}), aed(billed,{bare:1}), el("small",{text:"Billed"})),
+      el("div",{class:"jh-t",text:dayOn ? `${recKind?"Receipts":"Jobs"} Today · ${dayLabel(dayOn)} · ${inMonth.length}` : `Jobs ${monthName(S.month,true)} · ${inMonth.length}`}),
+      el("div",{class:"jh-v num"}, el("span",{class:"cur",text:"AED"}), aed(billed,{bare:1}), el("small",{text:recKind?"Received":"Billed"})),
       el("div",{class:"jh-bar"}, el("i",{style:`width:${pctPaid}%`})),
       el("div",{class:"jh-l"}, el("span",{}, "Paid ", el("b",{class:"num",text:"AED "+aed(paidAmt,{bare:1})})), el("span",{class:"u"}, "Unpaid ", el("b",{class:"num",text:"AED "+aed(sum(unpaidM),{bare:1})}))));
     const tabs = [["all","All",inMonth.length],["unpaid","Unpaid",unpaidAll.length],["paid","Paid",paidM.length]];
     $("#jobTabs").replaceChildren(
+      ...(dayOn ? [dayBanner("Today Only · "+dayLabel(dayOn), recKind ? "Jobs Paid Today" : "Jobs Logged Today")] : []),
       ...tabs.map(([k,l,n])=>el("button",{type:"button",class:"jchip"+(tab===k?" on":""),"aria-pressed":String(tab===k),onclick:()=>{S.jobTab=k;render();}}, l, el("em",{text:String(n)}))),
       ...(ops.length>1?ops.map(o=>el("button",{type:"button",class:"jchip op"+(S.jobOp===o?" on":""),"aria-pressed":String(S.jobOp===o),onclick:()=>{S.jobOp = S.jobOp===o?null:o; render();},text:o})):[]));
     const host = $("#jobsTbl");
     if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:q?"No Jobs Match That Search":tab==="unpaid"?"No Unpaid Jobs":tab==="paid"?"No Paid Jobs This Month":"No Jobs Logged For This Month"}), q?"Try part of the customer, operator or forklift name.":"Each job records the customer, forklift, hours or days, and rate. Its cash memo comes from here.")); return; }
     const groups = [];
-    for (const j of list){ const last = groups[groups.length-1]; if (last && last.d===j.date) last.l.push(j); else groups.push({d:j.date,l:[j]}); }
+    for (const j of list){ const last = groups[groups.length-1]; if (last && last.d===(recKind?dayOn:j.date)) last.l.push(j); else groups.push({d:(recKind?dayOn:j.date),l:[j]}); }
     const dayLbl = d => { if(!d) return "No Date"; const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",",""); };
     const markPaid = async (j, btn, ev) => {
       ev.stopPropagation(); btn.disabled = true;
@@ -6800,17 +6819,19 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function renderExp(){
     renderCats();
     const eq = (S.expQ||"").trim().toLowerCase();
-    const list = S.expenses.filter(e=>(e.date||"").startsWith(S.month) && (!S.catFilter || (e.category||"Other")===S.catFilter) && (!eq || [e.category,e.note,e.operator,mName(e.machineId)].filter(Boolean).join(" ").toLowerCase().includes(eq))).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    const dayX = dayDrillOn("exp");
+    { const cb = $("#catBox"); if (cb) cb.hidden = !!dayX; }
+    const list = S.expenses.filter(e=>(dayX ? e.date===dayX : (e.date||"").startsWith(S.month)) && (!S.catFilter || (e.category||"Other")===S.catFilter) && (!eq || [e.category,e.note,e.operator,mName(e.machineId)].filter(Boolean).join(" ").toLowerCase().includes(eq))).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const total = list.reduce((s,e)=>s+num(e.amount),0);
-    $("#expCount").textContent = `· ${monthName(S.month,true)} · ${aed(total)} paid`;
+    $("#expCount").textContent = dayX ? `· Today · ${aed(total)} paid` : `· ${monthName(S.month,true)} · ${aed(total)} paid`;
     // Earlier spread costs still landing in this month
-    const carried = S.expenses.filter(e=>!(e.date||"").startsWith(S.month) && expShare(e, S.month)>0);
+    const carried = dayX ? [] : S.expenses.filter(e=>!(e.date||"").startsWith(S.month) && expShare(e, S.month)>0);
     const carriedAmt = carried.reduce((s,e)=>s+expShare(e,S.month),0);
     const cn = $("#carryNote");
     cn.textContent = carried.length ? `Also counted this month: ${aed(carriedAmt)} from ${carried.length} cost${carried.length===1?"":"s"} paid earlier and spread (${carried.map(e=>`${e.category}${e.note?" – "+e.note:""}`).slice(0,3).join(", ")}${carried.length>3?"…":""}).` : "";
     cn.hidden = !carried.length;
-    const host = $("#expTbl");
-    if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:"No Expenses Logged For This Month"}), "Log fuel, repairs, wages and insurance against each forklift so the dashboard shows real surplus, not revenue.")); return; }
+    const host = $("#expTbl"), ban = dayX ? [dayBanner("Today Only · "+dayLabel(dayX), "Expenses Logged Today")] : [];
+    if (!list.length){ host.replaceChildren(...ban, el("div",{class:"empty"}, el("strong",{text:dayX?"No Expenses Logged Today":"No Expenses Logged For This Month"}), "Log fuel, repairs, wages and insurance against each forklift so the dashboard shows real surplus, not revenue.")); return; }
     const groups = [];
     for (const e of list){ const last = groups[groups.length-1]; if (last && last.d===e.date) last.l.push(e); else groups.push({d:e.date,l:[e]}); }
     const dayLbl = d => { if(!d) return "No Date"; const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",",""); };
@@ -6824,7 +6845,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
           el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(e.amount,{bare:1})}))));
       }
     }
-    host.replaceChildren(...kids);
+    host.replaceChildren(...ban, ...kids);
   }
 
   // Expenses by category for the month (spread yearly costs counted at their monthly share)
@@ -8450,6 +8471,21 @@ function followupTransition(status,action){
     wrap.append(el("p",{class:"note",text:"Tiers are worked out again every month. A customer can move up or down as their billing changes." + (ROLE()==="owner" ? " The owner can change the amounts under Fleet & Settings, Business Rules." : "")}));
     sheet("Customer Tiers", wrap);
   }
+  // Home D "Active Customers": companies with a job today or a monthly hire running, with today's and this month's job value
+  function activeTodayMap(td){
+    const known = new Set(S.customers.map(c=>c.id)), mo = td.slice(0,7), m = new Map();
+    for (const j of S.jobs){
+      if (!cmpKey(j.customer) && !j.customerId) continue;
+      const d = j.date||""; if (!d.startsWith(mo)) continue;
+      const k = (j.customerId && known.has(j.customerId)) ? j.customerId : "name:"+cmpKey(j.customer);
+      const o = m.get(k) || {today:0, month:0, live:false}; o.month += jobAmount(j);
+      if (d===td){ o.today += jobAmount(j); o.live = true; }
+      if (j.unit==="Month") o.live = true;
+      m.set(k,o);
+    }
+    for (const [k,o] of [...m]) if (!o.live) m.delete(k);
+    return m;
+  }
   function cmpRenderTop(){
     rules();
     const host = $("#ciTop"); if (!host) return;
@@ -8473,10 +8509,12 @@ function followupTransition(status,action){
     const chip = (v,l,n) => el("button",{type:"button",class:"cmp-chip","aria-pressed":cmp.filter===v?"true":"false",onclick:()=>{ cmp.filter=v; cmp.open=null; cmpRenderTop(); }}, l, " · "+n);
     const sortSel = el("select",{"aria-label":"Sort Companies",class:"cmp-sort",onchange:e=>{ cmp.sort=e.target.value; cmpRenderList(); }}, ...[["revenue","Highest revenue"],["jobs","Highest jobs"],["name","Name A–Z"]].map(([v,l])=>el("option",{value:v,text:l,selected:cmp.sort===v})));
     sortSel.setAttribute("data-native","");
-    host.replaceChildren(
+    const dayC = dayDrillOn("cust");
+    host.replaceChildren(...[
+      ...(dayC ? [dayBanner("Active Today · "+dayLabel(dayC), "Companies With A Job Today Or Monthly Hire")] : []),
       el("div",{class:"cmp-bar"}, el("div",{class:"cmp-find"}, cmp.search), add),
-      el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA)),
-      el("div",{class:"cmp-meta"}, el("span",{style:"display:flex;align-items:center;gap:8px"}, el("span",{id:"cmpCount"}), el("button",{type:"button",class:"cmp-tinfo",onclick:tiersSheet}, "Tiers ", el("i",{text:"i"}))), sortSel));
+      dayC ? null : el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA)),
+      el("div",{class:"cmp-meta"}, el("span",{style:"display:flex;align-items:center;gap:8px"}, el("span",{id:"cmpCount"}), el("button",{type:"button",class:"cmp-tinfo",onclick:tiersSheet}, "Tiers ", el("i",{text:"i"}))), sortSel)].filter(Boolean));
     { const ob = $("#offersBtn"), list = $("#custCards"); if (ob && list && ob.nextElementSibling !== null && ob.previousElementSibling !== list){ ob.classList.add("cmp-offers"); list.after(ob); } }
     cmpRenderList(all);
   }
@@ -8485,17 +8523,19 @@ function followupTransition(status,action){
     cards.classList.remove("opgrid"); cards.classList.add("cmp-list");
     all = all || cmpData();
     const q = cmp.q.trim().toLowerCase(), qd = q.replace(/\D/g,"");
-    let rows = all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : true);
+    const dayC = dayDrillOn("cust"), dmap = dayC ? activeTodayMap(dayC) : null;
+    for (const c of all) c._dd = dmap ? dmap.get(c.id) : null;
+    let rows = dmap ? all.filter(c=>dmap.has(c.id)) : all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : true);
     if (q) rows = rows.filter(c => {
       const people = [c.name, c.code, c.status.label, c.person, ...(c.rec.contacts||[]).map(x=>x.name), c.rec.contact].filter(Boolean).join(" ").toLowerCase();
       if (people.includes(q)) return true;
       const phones = [c.phone, c.rec.phone, ...(c.rec.contacts||[]).flatMap(x=>[x.phone,x.whatsapp])].filter(Boolean).map(p=>String(p).replace(/\D/g,""));
       return qd.length>=3 && phones.some(p=>p.includes(qd) || (qd.startsWith("0") && p.endsWith(qd.slice(1))));
     });
-    const by = {revenue:(a,b)=>(b.billed>0)-(a.billed>0) || b.billed-a.billed || a.name.localeCompare(b.name) || String(a.id).localeCompare(String(b.id)),
+    const by = {revenue:dmap ? ((a,b)=>b._dd.today-a._dd.today || b._dd.month-a._dd.month || a.name.localeCompare(b.name)) : (a,b)=>(b.billed>0)-(a.billed>0) || b.billed-a.billed || a.name.localeCompare(b.name) || String(a.id).localeCompare(String(b.id)),
       jobs:(a,b)=>b.jobs-a.jobs || b.billed-a.billed || a.name.localeCompare(b.name), name:(a,b)=>a.name.localeCompare(b.name)};
     rows.sort(by[cmp.sort]||by.revenue);
-    const cnt = $("#cmpCount"); if (cnt) cnt.textContent = `${rows.length} ${rows.length===1?"company":"companies"}`;
+    const cnt = $("#cmpCount"); if (cnt) cnt.textContent = `${rows.length} ${rows.length===1?"company":"companies"}${dmap?" active today":""}`;
     $("#custCount").textContent = "";
     if (!rows.length){ cards.replaceChildren(el("div",{class:"empty",style:"background:var(--surface);border-radius:12px"}, el("strong",{text:"No matching companies"}))); return; }
     cards.replaceChildren(...rows.map(cmpCard));
@@ -8512,7 +8552,8 @@ function followupTransition(status,action){
         el("span",{class:"cmp-idrow"}, c.code ? el("small",{class:"cmp-code",text:c.code}) : null, tierPill(c), c.status.key==="nonactive" ? el("span",{class:"cmp-st nonactive",text:c.status.label}) : null),
         el("span",{class:"cmp-sts"}, st(!!c.person,"person","Contact person"), st(!!c.phone,"phone","Mobile"), st(c.hasLoc,"pin","Location")),
         tierProg(c)),
-      el("span",{class:"cmp-fig"}, el("small",{class:c.jobs?"":"zero",text:`${c.jobs} ${c.jobs===1?"Job":"Jobs"}`}), money),
+      c._dd ? el("span",{class:"cmp-fig dd"}, el("small",{text:"Today"}), el("b",{class:"cmp-amt",text:aed(c._dd.today)}), el("small",{text:"This Month"}), el("b",{class:"cmp-amt m",text:aed(c._dd.month)}))
+        : el("span",{class:"cmp-fig"}, el("small",{class:c.jobs?"":"zero",text:`${c.jobs} ${c.jobs===1?"Job":"Jobs"}`}), money),
       cIc("chev",18));
     if (c.kyc) head.querySelector(".cmp-nm .cmp-ic").classList.add("kyc");
     card.append(head);
@@ -10736,6 +10777,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   const homeView = () => views()[0];
   const tabState = () => !!(history.state && history.state.dlTab);
   function goView(v){
+    if (!S._keep){ S.dayOnly = null; S.dayKind = null; } S._keep = false;
     const home = homeView(); v = views().includes(v) ? v : home;
     if (curSheet) curSheet.close();
     if (v===home){ if (tabState()) history.back(); else if (S.view!==home) location.replace("#"+home); return; }
