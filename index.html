@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797264152">
-<meta name="dl-version" content="1.34.0">
-<script>window.DL_VERSION="1.34.0";window.DL_BUILT="14 Dec 2026, 20:02";</script>
+<meta name="dl-build" content="1797270395">
+<meta name="dl-version" content="1.35.0">
+<script>window.DL_VERSION="1.35.0";window.DL_BUILT="14 Dec 2026, 21:46";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1101,6 +1101,16 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 /* compact so Leader Board + the four tiles fit one phone screen */
 .dayrow.bleed{padding-block:10px 8px;gap:2px}.dayrow.bleed .dlist{margin-top:0}.dayrow.bleed .dl-h,.dayrow.bleed .dl-r{padding-block:5px}.dayrow.bleed .dl-h.g{padding-block:0 0}
 .dayrow.bleed .dl-r.tot{padding:6px 8px;margin-top:4px}.dayrow.bleed .sub{margin-top:2px!important}.dayrow.bleed .dh .btn{padding-block:5px}
+.fc,.op{padding-inline:16px!important}.fc-big{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 2px}.fc-big b{font-size:26px;color:var(--hdr);line-height:1.15}.fc-big em{font-style:normal;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}.fc-big em.ok{background:#e6f5ea;color:#1d7a46}.fc-big em.bad{background:#fdeaea;color:#b8302a}
+.fc-t{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:block}.fc-b{position:relative;height:10px;border-radius:10px;background:var(--line);overflow:hidden}.fc-b i{position:absolute;left:0;top:0;bottom:0;border-radius:10px}.fc-b i.p{background:#cfe58a}.fc-b i.g{background:var(--hdr)}
+.fc-k{display:flex;gap:16px;margin:8px 0 4px;font-size:11.5px;color:var(--muted)}.fc-k u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.fc-k u.g{background:var(--hdr)}.fc-k u.p{background:#cfe58a}
+.fc-fs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.fc-f{background:#f3f6f8;border-radius:14px;padding:10px 10px;display:flex;flex-direction:column;gap:2px}.fc-f b{font-size:14px;color:var(--hdr)}.fc-f small{font-size:11px;color:var(--muted)}
+.fc-n{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--hdr)}
+.op-h{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}.op-b{display:flex;gap:3px;margin-top:6px}.op-b i{position:static;height:10px;border-radius:6px}
+.op-b i.s0,.op-k u.s0{background:var(--accent)}.op-b i.s1,.op-k u.s1{background:#f0a93b}.op-b i.s2,.op-k u.s2{background:var(--bad)}
+.op-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.op-k span{display:flex;flex-direction:column;gap:1px}.op-k u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-bottom:3px}.op-k b{font-size:13px;color:var(--hdr)}.op-k small{font-size:11px;color:var(--muted)}
+.op-l{margin-top:10px;display:flex;flex-direction:column}.op-l>small{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.op-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;width:100%}.op-r .n{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.op-r .v b{font-size:13px}.op-r small{grid-column:1/3;font-size:11.5px;color:var(--muted)}.op-r small.warn{color:#b9740f;font-weight:700}.op-r small.bad{color:var(--bad);font-weight:700}
 .fd{gap:0}.fd .dh{margin-bottom:6px}.fd-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:5px;padding:8px 0;border-bottom:1px solid var(--line);cursor:default;width:100%}button.fd-r{cursor:pointer}
 .fd-r .n{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd-r .v{text-align:right;font-size:13px}.fd-r .v b{font-weight:700}.fd-r .v small{color:var(--muted);font-size:11.5px}
 .fd-b{grid-column:1/2;height:7px;border-radius:7px;background:var(--line);align-self:center}.fd-b i{display:block;height:7px;border-radius:7px;background:var(--bad)}.fd-b.ok i{background:var(--accent)}
@@ -5084,6 +5094,38 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     };
     draw(); return card;
   }
+  // Month-End Forecast + Outstanding Payments cards (Home D)
+  const FORECAST_CARD = true, OUTSTANDING_CARD = false;
+  function forecastNode(){
+    const m = thisMonth(), td = todayISO(), [y,mo] = m.split("-").map(Number), dim = daysIn(m), last = Number(td.slice(8));
+    let done = 0; for (let d=1; d<=last; d++) if (new Date(y,mo-1,d).getDay()!==0) done++;
+    const wd = workDaysIn(m), left = Math.max(0, wd-done), R0 = revTargetFor(m), R = R0 ? R0.R : 0;
+    const got = S.jobs.filter(j=>(j.date||"").startsWith(m)).reduce((a,j)=>a+jobAmount(j),0);
+    const avg = done>0 ? got/done : 0, proj = got + avg*left, need = left>0 ? Math.max(0,R-got)/left : 0, ok = R>0 && proj>=R;
+    const pc = v => R>0 ? Math.min(100, v/R*100) : 0;
+    const fact = (n,l) => el("span",{class:"fc-f"}, el("b",{text:n}), el("small",{text:l}));
+    return el("div",{class:"dayrow bleed fd fc"}, el("div",{class:"dh"}, el("b",{text:"Month-End Forecast"}), el("span",{class:"sub",text:"If This Pace Continues"})),
+      el("div",{class:"fc-big"}, el("b",{class:"num",text:aed(proj)}), R>0 ? el("em",{class:ok?"ok":"bad",text: left===0 ? (ok?"Target Met":"Target Missed") : ok ? "On Track" : "Behind By "+aed(R-proj)}) : null),
+      el("span",{class:"fc-t",text: R>0 ? `Month Target ${aed(R)}` : "No Month Target Set"}),
+      R>0 ? el("div",{class:"fc-b"}, el("i",{class:"p",style:`width:${pc(proj)}%`}), el("i",{class:"g",style:`width:${pc(got)}%`})) : null,
+      R>0 ? el("div",{class:"fc-k"}, el("span",{}, el("u",{class:"g"}), "Earned So Far"), el("span",{}, el("u",{class:"p"}), "Forecast")) : null,
+      el("div",{class:"fc-fs"}, fact(aed(got),"Earned So Far"), fact(aed(avg),"Daily Average"), fact(String(left),"Working Days Left")),
+      R>0 && left>0 && !ok ? el("p",{class:"fc-n",text:`To Reach The Target You Need AED ${Math.round(need).toLocaleString("en-US")} A Day For The Remaining ${left} Working Days.`}) : null);
+  }
+  function outstandingNode(recv){
+    const R = rules(), tot = recv.reduce((a,r)=>a+r.amt,0), n = recv.length;
+    const b = [recv.filter(r=>r.age<=R.overdue1), recv.filter(r=>r.age>R.overdue1&&r.age<=R.overdue2), recv.filter(r=>r.age>R.overdue2)].map(a=>a.reduce((x,r)=>x+r.amt,0));
+    const names = [`0–${R.overdue1} Days`, `${R.overdue1+1}–${R.overdue2} Days`, `Over ${R.overdue2} Days`];
+    const by = new Map(); for (const r of recv){ const k = (r.j.customer||"No Customer").trim(); const o = by.get(k)||{k, amt:0, n:0, age:0}; o.amt += r.amt; o.n++; o.age = Math.max(o.age, r.age); by.set(k,o); }
+    const top = [...by.values()].sort((a,c)=>c.age-a.age || c.amt-a.amt).slice(0,3);
+    const go = () => { S.jobFilter = "unpaid"; goView("jobs"); };
+    if (!n) return el("div",{class:"dayrow bleed fd op"}, el("div",{class:"dh"}, el("b",{text:"Outstanding Payments"}), el("span",{class:"sub",text:"All Paid"})), el("p",{class:"fc-n",text:"No unpaid invoices. Everything is collected."}));
+    return el("div",{class:"dayrow bleed fd op"}, el("button",{type:"button",class:"op-h",onclick:go}, el("span",{class:"dh"}, el("b",{text:"Outstanding Payments"}), el("span",{class:"sub",text:"VAT Included"})),
+        el("span",{class:"fc-big"}, el("b",{class:"num",text:aed(tot)}), el("em",{class:b[2]>0?"bad":"ok",text:`${n} Unpaid Invoice${n===1?"":"s"}`}))),
+      el("div",{class:"fc-b op-b"}, ...b.map((v,i)=>v>0?el("i",{class:"s"+i,style:`flex:${v}`}):null).filter(Boolean)),
+      el("div",{class:"op-k"}, ...b.map((v,i)=>el("span",{}, el("u",{class:"s"+i}), el("b",{text:aed(v)}), el("small",{text:names[i]})))),
+      el("div",{class:"op-l"}, el("small",{text:"Longest Waiting"}), ...top.map(o=>el("button",{type:"button",class:"op-r",onclick:go}, el("span",{class:"n",text:o.k}), el("span",{class:"v"}, el("b",{text:aed(o.amt)})), el("small",{class:o.age>R.overdue2?"bad":o.age>R.overdue1?"warn":"",text:`${o.n} Invoice${o.n===1?"":"s"} · ${o.age} Days`})))));
+  }
   function renderOwnHome(ms, recv, fleetTarget, cu, ytd){
     const host = $("#ownHome"), dash = $("#v-dashboard"); if (!host || !dash) return;
     const on = ROLE()==="owner"; dash.classList.toggle("ownhome", on);
@@ -5216,10 +5258,11 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         el("span",{class:"n",text:lab}), el("span",{class:"v"}, el("b",{text:aed(rev)}), el("small",{text: t>0 ? ` / ${aed(t)}` : (sundayOff ? " · Holiday" : " · No Target Set")})),
         t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
-      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(),
+      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
         !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), el("span",{class:"sub",text:"vs Daily Target"})),
           ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, ()=>openMachine(r.m), r.even?"Even Share":"")),
-          line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, ""))].filter(Boolean));
+          line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")),
+        !OUTSTANDING_CARD ? null : outstandingNode(recv)].filter(Boolean));
     }
   }
   function renderQA(recv){
