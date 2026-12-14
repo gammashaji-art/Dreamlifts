@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797207550">
-<meta name="dl-version" content="1.31.1">
-<script>window.DL_VERSION="1.31.1";window.DL_BUILT="14 Dec 2026, 04:19";</script>
+<meta name="dl-build" content="1797227955">
+<meta name="dl-version" content="1.31.2">
+<script>window.DL_VERSION="1.31.2";window.DL_BUILT="14 Dec 2026, 09:59";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1743,7 +1743,6 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
               <label class="field"><span class="label">TRN (Optional)</span><input id="s_trn"></label>
             </div>
             <div class="grid2">
-              <label class="field"><span class="label">Default target per forklift (AED / month)</span><input id="s_target" type="number" min="0" step="100"></label>
               <label class="field"><span class="label">Invoice Prefix</span><input id="s_prefix"></label>
             </div>
             <div class="grid2">
@@ -6845,7 +6844,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const st = settings();
     if (document.activeElement?.closest?.("#setForm")) return;
     $("#s_name").value=st.name; $("#s_phone").value=st.phone; $("#s_addr").value=st.address; $("#s_trn").value=st.trn; $("#s_legal").value=st.legalName||""; $("#s_lic").value=st.licence||"";
-    $("#s_target").value=st.target; $("#s_prefix").value=st.prefix; $("#s_bank").value=st.bank;
+    $("#s_prefix").value=st.prefix; $("#s_bank").value=st.bank;
     $("#s_incBase").value=st.incBase; $("#s_incRate").value=st.incRate;
   }
 
@@ -11094,7 +11093,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#setForm").addEventListener("submit", async e => {
     e.preventDefault();
     const data = {name:$("#s_name").value.trim(), phone:$("#s_phone").value.trim(), address:$("#s_addr").value.trim(), trn:$("#s_trn").value.trim(), legalName:$("#s_legal").value.trim(), licence:$("#s_lic").value.trim(),
-      vat:0, target:num($("#s_target").value)||3000, prefix:$("#s_prefix").value.trim()||"DL", bank:$("#s_bank").value,
+      vat:0, prefix:$("#s_prefix").value.trim()||"DL", bank:$("#s_bank").value,
       incBase:num($("#s_incBase").value), incRate:num($("#s_incRate").value)};
     try { await put("config", "settings", Object.assign({}, S.settings||{}, data)); document.activeElement?.blur?.(); toast("Details Saved"); } catch(ex){ toast(writeErr(ex)); }
   });
