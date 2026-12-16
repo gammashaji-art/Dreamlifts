@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797397657">
-<meta name="dl-version" content="1.40.5">
-<script>window.DL_VERSION="1.40.5";window.DL_BUILT="16 Dec 2026, 09:07";</script>
+<meta name="dl-build" content="1797417360">
+<meta name="dl-version" content="1.40.6">
+<script>window.DL_VERSION="1.40.6";window.DL_BUILT="16 Dec 2026, 14:36";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -696,6 +696,9 @@ tbody tr.click:hover{background:var(--sunk)}
 @keyframes memoSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.memoSpin{animation-duration:2.4s}}
 @media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:12px}}
+/* A screen that slides over the page keeps its own scrolling: the page behind it no longer moves or jumps */
+.scrim,.sheet{overscroll-behavior:contain}
+html:has(#sheetHost .scrim),body:has(#sheetHost .scrim){overflow:hidden}
 /* While typing, leave room under the form so Save can be scrolled above the phone keyboard and its floating tool bar */
 body.kbOpen .sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
