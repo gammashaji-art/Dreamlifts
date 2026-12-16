@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797429028">
-<meta name="dl-version" content="1.41.1">
-<script>window.DL_VERSION="1.41.1";window.DL_BUILT="16 Dec 2026, 17:50";</script>
+<meta name="dl-build" content="1797429793">
+<meta name="dl-version" content="1.41.3">
+<script>window.DL_VERSION="1.41.3";window.DL_BUILT="16 Dec 2026, 18:03";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1145,7 +1145,7 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .pn-tr{display:flex;align-items:flex-end;justify-content:space-around;gap:6px;padding:14px;min-height:130px}.pn-tc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1}.pn-tc i{width:70%;max-width:34px;border-radius:8px 8px 3px 3px;background:var(--accent);display:block}.pn-tc i.neg{background:var(--bad)}.pn-tc small{font-size:11px;color:var(--muted)}
 .pn-cm{display:grid;gap:4px;padding:12px 14px;font-size:12.5px;color:var(--muted)}
 .jo-tick{width:44px;height:44px;border-radius:14px;background:#2e9e4f;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px rgba(46,158,79,.18)}.jo-tick svg{width:24px;height:24px}.jo-srow.done{background:linear-gradient(0deg,rgba(46,158,79,.07),rgba(46,158,79,.07))}
-.jo-ok{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2e9e4f;color:#fff;margin-left:8px;vertical-align:middle}.jo-ok svg{width:11px;height:11px}.jo-day{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 4px 6px}.jo-day b{font-size:14.5px;color:var(--hdr)}.jo-day small{color:var(--muted);font-weight:600;font-size:12px}.jo-day .tt{color:var(--hdr);font-weight:700}.jo-took{display:block;font-size:11.5px;font-weight:700;color:var(--accent-dark,#2e7d32)}
+.jo-loc{display:inline-grid;place-items:center;margin-left:8px;vertical-align:middle}.jo-loc svg{width:22px;height:22px}.jo-loc.in{color:#2e9e4f}.jo-loc.out{color:#d63b3b}.jo-day{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 4px 6px}.jo-day b{font-size:14.5px;color:var(--hdr)}.jo-day small{color:var(--muted);font-weight:600;font-size:12px}.jo-day .tt{color:var(--hdr);font-weight:700}.jo-took{display:block;font-size:11.5px;font-weight:700;color:var(--accent-dark,#2e7d32)}
 .jo-card{display:grid;gap:4px}.jo-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}.jo-row .jt b{display:block}.jo-row .jt small{color:var(--muted);font-size:11.5px}.jo-row .jr{display:flex;align-items:center;gap:8px}.jo-row .jr b{font-size:13px;color:var(--hdr)}.jo-row .ja{grid-column:1/-1;display:flex;gap:8px}
 .jo-steps{display:grid;padding:6px 14px}.jo-step{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:8px 0;color:var(--muted)}.jo-step .d{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);display:block}.jo-step.on{color:var(--hdr)}.jo-step.on .d{background:var(--accent);border-color:var(--accent)}.jo-step small{font-weight:600}
 .jo-wait,.jo-clock{display:grid;gap:2px;justify-items:center;padding:14px;border-radius:18px;background:var(--sunk)}.jo-wait b{font-size:30px;color:var(--hdr)}.jo-wait small,.jo-clock small{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px}.jo-clock{background:var(--hdr);color:#fff}.jo-clock b{font-size:36px;letter-spacing:.04em;color:var(--hl,#c6f135)}.jo-statrow{display:flex;justify-content:space-between;align-items:center;padding:0 4px}.jo-statrow small{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--muted)}#joHostDash:not(:empty),#joHostMine:not(:empty){padding-top:34px}
@@ -1164,6 +1164,8 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .fd{gap:0}.fd .dh{margin-bottom:6px}.fd-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:5px;padding:8px 0;border-bottom:1px solid var(--line);cursor:default;width:100%}button.fd-r{cursor:pointer}
 .fd-r .n{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd-r .v{text-align:right;font-size:13px}.fd-r .v b{font-weight:700}.fd-r .v small{color:var(--muted);font-size:11.5px}
 .fd-b{grid-column:1/2;height:7px;border-radius:7px;background:var(--line);align-self:center}.fd-b i{display:block;height:7px;border-radius:7px;background:var(--bad)}.fd-b.ok i{background:var(--accent)}
+/* every bar the same length: the bar runs the full row (less room for the %), so it no longer shrinks with the width of the figures above it */
+.fd-r .n{grid-row:1;grid-column:1}.fd-r .v{grid-row:1;grid-column:2}.fd-r .fd-b{grid-row:2;grid-column:1/-1;margin-right:122px}.fd-r .p{white-space:nowrap}.fd-r .p{grid-row:2!important;grid-column:1/-1!important;justify-self:end}
 .fd-r .p{grid-column:2/3;font-size:11px;font-weight:700;color:var(--bad);text-align:right}.fd-r .p.ok{color:var(--good)}.fd-r.tot{border-bottom:0;margin-top:2px;background:var(--accent-soft);padding:9px 8px;margin-inline:-8px;width:calc(100% + 16px);border-radius:10px}
 .dayrow.bleed .rk{width:18px;height:18px;font-size:11px}
 #v-dashboard.ownhome #ownHome>.oh-g.d4 .oh-k{min-height:66px!important;padding:8px 12px!important;gap:8px!important}.oh-g.d4 .oh-ic{width:36px!important;height:36px!important}.oh-g.d4 .oh-kt small{font-size:10.5px}
@@ -5688,7 +5690,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
       host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
         !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), el("span",{class:"sub",text:"vs Daily Target"})),
-          ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, ()=>openMachine(r.m), r.even?"Even Share":"")),
+          ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, null, r.even?"Even Share":"")),
           line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")),
         !OUTSTANDING_CARD ? null : outstandingNode(recv)].filter(Boolean));
     }
@@ -9607,8 +9609,8 @@ function followupTransition(status,action){
       const t = x => x ? hhmm(x) : "–", showClock = ROLE()==="owner" && (o.status==="running" || o.status==="stopped" || o.status==="logged") && o.startedAt;
       const dur = o.startedAt ? (o.stoppedAt ? joMs(o.stoppedAt) : Date.now()) - joMs(o.startedAt) : 0;
       const approvedTxt = o.status==="rejected" ? "Rejected" : (o.approvedAt ? `${t(o.approvedAt)}${o.approvedByName?" · "+o.approvedByName:""}` : (o.autoApproved || (o.status==="pending" && joLeft(o)===0) ? hhmm(new Date(joCreated(o)+JO_WAIT).toISOString()) : "Validating…"));
-      const okTick = () => { const t = el("i",{class:"jo-ok",title:"Within site distance"}); t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; return t; };
-      const step = (l, v, on, near) => el("div",{class:"jo-step"+(on?" on":"")}, el("span",{class:"d"}), el("b",{}, l, JO_V2 && near===true ? okTick() : null), el("small",{text:v}));
+      const okTick = near => { const t = el("i",{class:"jo-loc "+(near?"in":"out"),title:near?`Within ${rules().siteRadius} m of the customer's location`:`More than ${rules().siteRadius} m from the customer's location`}); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7.5-6.4-7.5-12.1a7.5 7.5 0 0 1 15 0C19.5 15.6 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.9" r="2.9" fill="#fff"/></svg>'; return t; };
+      const step = (l, v, on, near) => el("div",{class:"jo-step"+(on?" on":"")}, el("span",{class:"d"}), el("b",{}, l, JO_V2 && typeof near==="boolean" ? okTick(near) : null), el("small",{text:v}));
       const nodes = [
         el("div",{class:"mod-hero"}, el("small",{text:`Job Order · ${o.operator}`}), el("b",{text:o.customer}), el("span",{text:[mName(o.machineId), fmtDate(o.date), o.site, o.qty && o.rate ? `${num(o.qty)} ${o.unit} · ${aed(num(o.qty)*num(o.rate))}` : ""].filter(Boolean).join(" · ")}),
           ),
