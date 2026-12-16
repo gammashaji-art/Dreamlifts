@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797429793">
-<meta name="dl-version" content="1.41.3">
-<script>window.DL_VERSION="1.41.3";window.DL_BUILT="16 Dec 2026, 18:03";</script>
+<meta name="dl-build" content="1797435602">
+<meta name="dl-version" content="1.41.4">
+<script>window.DL_VERSION="1.41.4";window.DL_BUILT="16 Dec 2026, 19:40";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5515,6 +5515,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   // Month-End Forecast + Outstanding Payments cards (Home D)
   const FORECAST_CARD = true, OUTSTANDING_CARD = false;
   const EXTRA_TILES = true;
+  const HOME_X2 = true; // Home D: Avg Jobs Per Day + Customers With No Jobs This Month
   function forecastNode(){
     const m = thisMonth(), td = todayISO(), [y,mo] = m.split("-").map(Number), dim = daysIn(m), last = Number(td.slice(8));
     let done = 0; for (let d=1; d<=last; d++) if (new Date(y,mo-1,d).getDay()!==0) done++;
@@ -5581,7 +5582,18 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       tile("doc","Receivables", aed(owed), unpaid, owed>0?null:"good", owed>0?null:"All Paid"),
       tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else repAt("fin","cash","home"); }),
       tile("task","Completed Jobs", String(jobsIn.length), ()=>{ S.jobFilter = null; goView("jobs"); }),
-      tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), ()=>goView("customers")));
+      tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), ()=>goView("customers")),
+      ...(!HOME_X2 ? [] : (() => {
+        const tdd = todayISO(), mk = S.month, from = cu ? cu.from : mk+"-01", to = cu ? cu.to : mk+"-"+String(daysIn(mk)).padStart(2,"0"), upto = to < tdd ? to : tdd;
+        let wd = 0; if (from <= upto){ for (let d = new Date(from+"T12:00:00"), e = new Date(upto+"T12:00:00"); d <= e; d.setDate(d.getDate()+1)) if (d.getDay()!==0) wd++; }
+        const avg = wd ? jobsIn.length/wd : null;
+        const had = new Set(jobsIn.map(j=>(j.customer||"").trim().toLowerCase()).filter(Boolean));
+        const all = [...new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()).filter(Boolean))], idle = all.filter(n=>!had.has(n)).length;
+        const curM = !cu && mk===thisMonth();
+        return [
+          tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; goView("jobs"); }, null, avg==null ? "No Working Days Yet" : `${jobsIn.length} Jobs · ${wd} Days`, "fl"),
+          tile("user", curM ? "No Jobs This Month" : "No Jobs In Period", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
+      })()));
     // today
     const tj = S.jobs.filter(j=>j.date===td), act = machines().filter(m=>m.active!==false);
     const monthlyOn = m => S.jobs.some(j=>j.machineId===m.id && j.unit==="Month" && (j.date||"").startsWith(td.slice(0,7)));
@@ -5613,7 +5625,20 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         const cU = cmp(uT, uP), cR = cmp(rpt, rptP);
         return [
           tile("pulse","Forklift Utilization", `${uT}%`, ()=>document.querySelector("#ownHome .fd:not(.fc):not(.op)")?.scrollIntoView({behavior:"smooth",block:"center"}), null, sundayOff ? "Sunday · Holiday" : `${nWork} Of ${act.length} On Job`, "fl"),
-          tile("bars","Revenue Per Trip", aed(rpt), drill("jobs","jobs"), null, tj.length ? cR[0] : "No Jobs Yet Today", tj.length ? cR[1] : "fl")];
+          tile("bars","Revenue Per Trip", aed(rpt), drill("jobs","jobs"), null, tj.length ? cR[0] : "No Jobs Yet Today", tj.length ? cR[1] : "fl"),
+          ...(!HOME_X2 ? [] : (() => {
+            const mk = td.slice(0,7), pk = `${pY}-${String(pM).padStart(2,"0")}`, mn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            const nJ = S.jobs.filter(j=>(j.date||"").startsWith(mk)), pJ = S.jobs.filter(j=>(j.date||"").startsWith(pk));
+            let wd = 0; for (let d=1; d<=tD; d++) if (new Date(tY,tM-1,d).getDay()!==0) wd++;
+            const avg = wd ? nJ.length/wd : null, pAvg = pJ.length ? pJ.length/workDaysIn(pk) : null;
+            let aSub = "No Working Days Yet", aCls = "fl";
+            if (avg!=null){ if (!pAvg){ aSub = `${nJ.length} Jobs In ${wd} Days`; } else { const ch = (avg-pAvg)/pAvg*100; if (Math.abs(ch)<0.5) aSub = `0% vs ${mn[pM-1]}`; else { aSub = `${ch>0?"▲ +":"▼ "}${Math.abs(Math.round(ch))}% vs ${mn[pM-1]}`; aCls = ch>0 ? "" : "dn"; } } }
+            const had = new Set(nJ.map(j=>(j.customer||"").trim().toLowerCase()).filter(Boolean));
+            const all = [...new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()).filter(Boolean))], idle = all.filter(n=>!had.has(n)).length;
+            return [
+              tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; S.dayOnly = null; goView("jobs"); }, null, aSub, aCls),
+              tile("user","No Jobs This Month", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
+          })())];
       })()));
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
     // action centre
