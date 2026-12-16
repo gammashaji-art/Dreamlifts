@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797318043">
-<meta name="dl-version" content="1.40.1">
-<script>window.DL_VERSION="1.40.1";window.DL_BUILT="15 Dec 2026, 11:00";</script>
+<meta name="dl-build" content="1797397657">
+<meta name="dl-version" content="1.40.5">
+<script>window.DL_VERSION="1.40.5";window.DL_BUILT="16 Dec 2026, 09:07";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -696,6 +696,9 @@ tbody tr.click:hover{background:var(--sunk)}
 @keyframes memoSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.memoSpin{animation-duration:2.4s}}
 @media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:12px}}
+/* While typing, leave room under the form so Save can be scrolled above the phone keyboard and its floating tool bar */
+body.kbOpen .sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+
 .sheet h2{font-size:24px}
 .shhd{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:6px;margin:-18px -18px 0;padding:12px 18px 8px 8px;background:var(--surface)}
 .shhd h2{margin:0;min-width:0;overflow-wrap:anywhere}
@@ -1137,6 +1140,7 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .pn-ln .oh-bar{margin-top:6px}.pn-g{padding:14px;display:grid;gap:8px}.pn-g .gh,.pn-ef{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pn-ef{padding:14px;flex-wrap:wrap}.pn-ef small{width:100%;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}.pn-ef b{font-size:22px;color:var(--hdr)}.pn-ef span{font-size:12px;color:var(--muted)}
 .pn-tr{display:flex;align-items:flex-end;justify-content:space-around;gap:6px;padding:14px;min-height:130px}.pn-tc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1}.pn-tc i{width:70%;max-width:34px;border-radius:8px 8px 3px 3px;background:var(--accent);display:block}.pn-tc i.neg{background:var(--bad)}.pn-tc small{font-size:11px;color:var(--muted)}
 .pn-cm{display:grid;gap:4px;padding:12px 14px;font-size:12.5px;color:var(--muted)}
+.jo-tick{width:44px;height:44px;border-radius:14px;background:#2e9e4f;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px rgba(46,158,79,.18)}.jo-tick svg{width:24px;height:24px}.jo-srow.done{background:linear-gradient(0deg,rgba(46,158,79,.07),rgba(46,158,79,.07))}
 .jo-card{display:grid;gap:4px}.jo-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}.jo-row .jt b{display:block}.jo-row .jt small{color:var(--muted);font-size:11.5px}.jo-row .jr{display:flex;align-items:center;gap:8px}.jo-row .jr b{font-size:13px;color:var(--hdr)}.jo-row .ja{grid-column:1/-1;display:flex;gap:8px}
 .jo-steps{display:grid;padding:6px 14px}.jo-step{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:8px 0;color:var(--muted)}.jo-step .d{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);display:block}.jo-step.on{color:var(--hdr)}.jo-step.on .d{background:var(--accent);border-color:var(--accent)}.jo-step small{font-weight:600}
 .jo-wait,.jo-clock{display:grid;gap:2px;justify-items:center;padding:14px;border-radius:18px;background:var(--sunk)}.jo-wait b{font-size:30px;color:var(--hdr)}.jo-wait small,.jo-clock small{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px}.jo-clock{background:var(--hdr);color:#fff}.jo-clock b{font-size:36px;letter-spacing:.04em;color:var(--hl,#c6f135)}.jo-statrow{display:flex;justify-content:space-between;align-items:center;padding:0 4px}.jo-statrow small{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--muted)}#joHostDash:not(:empty),#joHostMine:not(:empty){padding-top:34px}
@@ -2403,6 +2407,26 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"oh-card"}, ...(rows.length ? rows.map(q=>el("button",{type:"button",class:"oh-row",onclick:()=>openQuoteDetail(q.id)}, hIc("doc",18,"sm"), el("span",{class:"t"}, el("b",{text:q.customer||"Company"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:qtSub(q)})), qtPill(q), hChev())) : [el("div",{class:"oh-empty",text: L.length ? "No Quotations In This Filter" : "No Quotations Yet. Tap + New Quotation."})])),
       S.canWrite ? el("button",{type:"button",class:"sl-cta writer",onclick:()=>openQuote()}, "+ New Quotation") : null));
   }
+  // Sales > Job Orders: every job order, newest first. A green tick marks an order whose job has been created (logged).
+  const JO_SALES_TAB = true;
+  function renderJobOrdersPage(box){
+    const tab = S.joTab || "all", tabs = [["all","All"],["open","Open"],["done","Job Created"]];
+    const L = joList().slice().sort((a,b)=>joCreated(b)-joCreated(a));
+    const isDone = o => o.status==="logged", isOpen = o => !["logged","rejected"].includes(o.status);
+    const rows = L.filter(o=>tab==="all" || (tab==="open" && isOpen(o)) || (tab==="done" && isDone(o)));
+    const seg = el("div",{class:"ci-tabs",role:"tablist"}, ...tabs.map(([k,l])=>el("button",{type:"button",role:"tab","aria-selected":tab===k?"true":"false",text:l,onclick:()=>{ S.joTab = k; render(); }})));
+    const tick = () => { const t = el("span",{class:"jo-tick","aria-label":"Job Created"}); t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; return t; };
+    const tileRow = o => {
+      const [cls, label] = joState(o), done = isDone(o), job = done ? (S.jobs||[]).find(j=>j.id===o.jobId || j.jobOrderId===o.id) : null;
+      return el("button",{type:"button",class:"oh-row jo-srow"+(done?" done":""),onclick:()=>openJobOrderDetail(o.id)},
+        done ? tick() : hIc("play",18,"sm"),
+        el("span",{class:"t"}, el("b",{text:o.customer||"Customer"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(o.date||String(joIso()).slice(0,10))} · ${mName(o.machineId)} · ${o.operator||""}${job && job.invoiceNo ? " · "+job.invoiceNo : ""}`})),
+        stPill(cls, done ? "Job Created" : label), hChev());
+    };
+    box.replaceChildren(el("div",{class:"salesbox"}, el("div",{class:"mod-hero"}, el("small",{text:"Sales"}), el("b",{text:"Job Orders"}), el("span",{text:"Every Order, And Which Became A Job"})), seg,
+      el("div",{class:"oh-g"}, ohTile("play","Open", String(L.filter(isOpen).length)), ohTile("check","Job Created", String(L.filter(isDone).length))),
+      el("div",{class:"oh-card"}, ...(rows.length ? rows.map(tileRow) : [el("div",{class:"oh-empty",text: L.length ? "No Job Orders In This Filter" : "No Job Orders Yet"})]))));
+  }
   function renderBookingsPage(box){
     const tab = S.bkTab || "await", tabs = [["await","Awaiting Ops"],["conf","Confirmed"],["done","Completed"],["end","Cancelled"],["all","All"]];
     const L = bkList().slice().sort((a,b)=>String(b.start||b.createdAt||"").localeCompare(String(a.start||a.createdAt||"")));
@@ -2623,6 +2647,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const sec = t => el("div",{class:"oh-sec",text:t}), wrap = (...k) => el("div",{class:"salesbox"}, ...k);
     const tile = (ic,l,v,on) => el("button",{type:"button",class:"oh-k",onclick:on||null}, hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v})));
     const dashAt = k => () => repAt("sales", k);
+    if (JOB_ORDERS && JO_SALES_TAB && S.salesSub==="jorders"){ renderJobOrdersPage(box); return; }
     if (SALES_QB && S.salesSub==="quotes"){ renderQuotesPage(box); return; }
     if (SALES_QB && S.salesSub==="bookings"){ renderBookingsPage(box); return; }
     if (SALES_QB && S.salesSub==="fu"){ renderFollowUpsPage(box); return; }
@@ -2665,6 +2690,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"oh-card"},
         row("tgt","Performance","Revenue, Target And Gap", ()=>{ S.salesSub = "perf"; render(); window.scrollTo(0,0); }),
         row("doc","Enquiries","New Demand And Lost Business", dashAt("enq"), N.pend, "warn"),
+        ...(JOB_ORDERS && JO_SALES_TAB ? [row("task","Job Orders","All Orders And Their Jobs", ()=>{ S.salesSub = "jorders"; render(); window.scrollTo(0,0); }, joList().filter(o=>!["logged","rejected"].includes(o.status)).length, "warn")] : []),
         ...(SALES_QB ? [row("task","Quotations","Draft, Sent And Pending", ()=>{ S.salesSub = "quotes"; render(); window.scrollTo(0,0); }, qtLive().filter(q=>q.status==="draft"||q.status==="sent").length, "warn"),
           row("cal","Bookings","Awaiting Operations, Confirmed", ()=>{ S.salesSub = "bookings"; render(); window.scrollTo(0,0); }, bkList().filter(o=>o.status==="requested").length, "warn")] : []),
         row("user","Clients","Customer Directory, Tiers, Health", via(()=>goView("customers"))),
@@ -5350,6 +5376,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 
   // ---------- New owner Home: the day at a glance. Reads the same data as the reports below; nothing is stored. ----------
   const HIC = {
+    check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
     cash:'<rect x="3" y="7" width="18" height="11" rx="2.5"/><circle cx="12" cy="12.5" r="2.5"/>', doc:'<path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h6"/>',
     shield:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>', pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
@@ -7542,6 +7569,11 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     setTimeout(()=>sc.querySelector(".sheet input,.sheet select,.sheet textarea")?.focus(),30);
     return close;
   }
+  {
+    let kbT = 0;
+    document.addEventListener("focusin", e => { const t = e.target; if (t && t.closest && t.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type!=="checkbox" && t.type!=="radio"){ clearTimeout(kbT); document.body.classList.add("kbOpen"); setTimeout(()=>{ try { (t.closest("label.field")||t).scrollIntoView({block:"start",behavior:"smooth"}); } catch(_){} }, 250); } });
+    document.addEventListener("focusout", () => { clearTimeout(kbT); kbT = setTimeout(()=>{ const a = document.activeElement; if (!(a && a.closest && a.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) document.body.classList.remove("kbOpen"); }, 200); });
+  }
   window.addEventListener("popstate", e => {
     if (_pkSkip){ _pkSkip = false; return; }
     if (_pkOpen && _pkClose){ _pkClose(); return; }
@@ -9580,8 +9612,9 @@ function followupTransition(status,action){
   }
   function renderJO(){
     const dash = $("#joHostDash"), mine = $("#joHostMine"); if (!dash || !mine) return;
-    const act = joList().filter(o=>["pending","approved","running","stopped"].includes(o.status)).sort((a,b)=>joCreated(a)-joCreated(b));
     const admin = ROLE()==="owner" || isSupR();
+    // Owner and supervisors see only orders still waiting for approval or in progress; once approved (or auto-approved) and until the job starts, and after it stops, the order is not listed. The operator also keeps a stopped order until it is logged.
+    const act = joList().filter(o=>admin ? ((o.status==="pending" && joLeft(o)>0) || o.status==="running") : ["pending","approved","running","stopped"].includes(o.status)).sort((a,b)=>joCreated(a)-joCreated(b));
     dash.replaceChildren(...(admin && act.length ? [el("div",{class:"card jo-card"}, el("div",{class:"sechead"}, el("h3",{text:"Job Orders"}), el("span",{class:"pill "+(act.some(o=>o.status==="pending" && joLeft(o)>0)?"warn":"good"),text:`${act.filter(o=>o.status==="pending" && joLeft(o)>0).length} Waiting`})), ...act.map(o=>joRow(o,true)))] : []));
     const my = act.filter(o=>o.operator===opName());
     mine.replaceChildren(...(ROLE()==="operator" ? [el("div",{class:"card jo-card"}, el("div",{class:"sechead"}, el("h3",{text:"My Job Orders"}), el("button",{type:"button",class:"btn small primary writer",text:"+ New Job Order",onclick:()=>openJobOrder()})),
