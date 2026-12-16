@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797422180">
-<meta name="dl-version" content="1.40.8">
-<script>window.DL_VERSION="1.40.8";window.DL_BUILT="16 Dec 2026, 15:56";</script>
+<meta name="dl-build" content="1797427551">
+<meta name="dl-version" content="1.41.0">
+<script>window.DL_VERSION="1.41.0";window.DL_BUILT="16 Dec 2026, 17:25";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1144,6 +1144,7 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .pn-tr{display:flex;align-items:flex-end;justify-content:space-around;gap:6px;padding:14px;min-height:130px}.pn-tc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1}.pn-tc i{width:70%;max-width:34px;border-radius:8px 8px 3px 3px;background:var(--accent);display:block}.pn-tc i.neg{background:var(--bad)}.pn-tc small{font-size:11px;color:var(--muted)}
 .pn-cm{display:grid;gap:4px;padding:12px 14px;font-size:12.5px;color:var(--muted)}
 .jo-tick{width:44px;height:44px;border-radius:14px;background:#2e9e4f;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px rgba(46,158,79,.18)}.jo-tick svg{width:24px;height:24px}.jo-srow.done{background:linear-gradient(0deg,rgba(46,158,79,.07),rgba(46,158,79,.07))}
+.jo-ok{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2e9e4f;color:#fff;margin-left:8px;vertical-align:middle}.jo-ok svg{width:11px;height:11px}.jo-day{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 4px 6px}.jo-day b{font-size:14.5px;color:var(--hdr)}.jo-day small{color:var(--muted);font-weight:600;font-size:12px}.jo-day .tt{color:var(--hdr);font-weight:700}.jo-took{display:block;font-size:11.5px;font-weight:700;color:var(--accent-dark,#2e7d32)}
 .jo-card{display:grid;gap:4px}.jo-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}.jo-row .jt b{display:block}.jo-row .jt small{color:var(--muted);font-size:11.5px}.jo-row .jr{display:flex;align-items:center;gap:8px}.jo-row .jr b{font-size:13px;color:var(--hdr)}.jo-row .ja{grid-column:1/-1;display:flex;gap:8px}
 .jo-steps{display:grid;padding:6px 14px}.jo-step{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:8px 0;color:var(--muted)}.jo-step .d{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);display:block}.jo-step.on{color:var(--hdr)}.jo-step.on .d{background:var(--accent);border-color:var(--accent)}.jo-step small{font-weight:600}
 .jo-wait,.jo-clock{display:grid;gap:2px;justify-items:center;padding:14px;border-radius:18px;background:var(--sunk)}.jo-wait b{font-size:30px;color:var(--hdr)}.jo-wait small,.jo-clock small{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px}.jo-clock{background:var(--hdr);color:#fff}.jo-clock b{font-size:36px;letter-spacing:.04em;color:var(--hl,#c6f135)}.jo-statrow{display:flex;justify-content:space-between;align-items:center;padding:0 4px}.jo-statrow small{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--muted)}#joHostDash:not(:empty),#joHostMine:not(:empty){padding-top:34px}
@@ -2419,16 +2420,20 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const rows = L.filter(o=>tab==="all" || (tab==="open" && isOpen(o)) || (tab==="done" && isDone(o)));
     const seg = el("div",{class:"ci-tabs",role:"tablist"}, ...tabs.map(([k,l])=>el("button",{type:"button",role:"tab","aria-selected":tab===k?"true":"false",text:l,onclick:()=>{ S.joTab = k; render(); }})));
     const tick = () => { const t = el("span",{class:"jo-tick","aria-label":"Job Created"}); t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; return t; };
+    const dayGroups = list => { const by = new Map(); for (const o of list){ const k = o.date || String(joIso()).slice(0,10); if (!by.has(k)) by.set(k, []); by.get(k).push(o); }
+      return [...by.keys()].sort().reverse().map(k => { const g = by.get(k), tot = g.reduce((a,o)=>a+(joTook(o)||0),0);
+        return el("div",{}, el("div",{class:"jo-day"}, el("b",{text:new Date(k+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}), el("small",{}, `${g.length} ${g.length===1?"Order":"Orders"} · Total Time `, el("span",{class:"tt",text:tot ? (tot<60000 ? joDur(tot) : (()=>{ const m = Math.round(tot/60000), h = Math.floor(m/60); return h ? `${h}h ${String(m%60).padStart(2,"0")}m` : `${m}m`; })()) : "–"}))), el("div",{class:"oh-card"}, ...g.map(tileRow))); }); };
     const tileRow = o => {
       const [cls, label] = joState(o), done = isDone(o), job = done ? (S.jobs||[]).find(j=>j.id===o.jobId || j.jobOrderId===o.id) : null;
       return el("button",{type:"button",class:"oh-row jo-srow"+(done?" done":""),onclick:()=>openJobOrderDetail(o.id)},
         done ? tick() : hIc("play",18,"sm"),
-        el("span",{class:"t"}, el("b",{text:o.customer||"Customer"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(o.date||String(joIso()).slice(0,10))} · ${mName(o.machineId)} · ${o.operator||""}${job && job.invoiceNo ? " · "+job.invoiceNo : ""}`})),
+        el("span",{class:"t"}, el("b",{text:o.customer||"Customer"}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`${fmtDate(o.date||String(joIso()).slice(0,10))} · ${mName(o.machineId)} · ${o.operator||""}${job && job.invoiceNo ? " · "+job.invoiceNo : ""}`}), JO_V2 && joTook(o)!=null ? el("small",{class:"jo-took",text:`Time Taken ${joDur(joTook(o))}`}) : (JO_V2 && o.status==="running" ? el("small",{class:"jo-took",text:"Running"}) : null)),
         stPill(cls, done ? "Job Created" : label), hChev());
     };
     box.replaceChildren(el("div",{class:"salesbox"}, el("div",{class:"mod-hero"}, el("small",{text:"Sales"}), el("b",{text:"Job Orders"}), el("span",{text:"Every Order, And Which Became A Job"})), seg,
       el("div",{class:"oh-g"}, ohTile("play","Open", String(L.filter(isOpen).length)), ohTile("check","Job Created", String(L.filter(isDone).length))),
-      el("div",{class:"oh-card"}, ...(rows.length ? rows.map(tileRow) : [el("div",{class:"oh-empty",text: L.length ? "No Job Orders In This Filter" : "No Job Orders Yet"})]))));
+      ...(JO_V2 ? (rows.length ? dayGroups(rows) : [el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text: L.length ? "No Job Orders In This Filter" : "No Job Orders Yet"}))])
+        : [el("div",{class:"oh-card"}, ...(rows.length ? rows.map(tileRow) : [el("div",{class:"oh-empty",text: L.length ? "No Job Orders In This Filter" : "No Job Orders Yet"})]))])));
   }
   function renderBookingsPage(box){
     const tab = S.bkTab || "await", tabs = [["await","Awaiting Ops"],["conf","Confirmed"],["done","Completed"],["end","Cancelled"],["all","All"]];
@@ -4537,7 +4542,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   // ---------- Administration module: access, master data, policies, data quality, audit, backup, release, health ----------
   // New records: adminEvents (add-only log), accessRequests, dupLinks, policyVersions, targetPlans, dqReviews, incidents. All owner only.
   const ADM_SUBS = {};
-  const ADM_RULES_VERSION = "1.30";
+  const ADM_RULES_VERSION = "1.31";
   const admSub = k => () => { S.admSub = k; render(); window.scrollTo(0,0); };
   const ADM_BACK = {dups:"master", targets:"config", incidents:"health", release:"backup"};
   async function admLog(kind, title, text, ref){ try { await put("adminEvents", null, {at:nowISO(), by:myEmail(), byName:myName(), kind, title, text:text||"", ref:ref||""}); } catch(_){} }
@@ -9480,13 +9485,27 @@ function followupTransition(status,action){
       try { await joUpd(o, {status:"rejected", rejectReason:why.value.trim(), approvedAt:joIso(), approvedBy:myEmail(), approvedByName:myName()}); close(); toast("Job Order Rejected"); } catch(ex){ err.textContent = writeErr(ex); go.disabled = false; } }});
     const close = sheet("Reject Job Order", el("div",{style:"display:grid;gap:12px"}, el("p",{class:"note",text:`${o.customer} · ${o.operator}`}), field("Reason", why), err, el("div",{class:"actions"}, go)));
   }
+  const JO_V2 = true; // delete for owner, site check (50 m) on Start/Stop, day-wise list with time taken
+  const joSites = o => custSites(o.customer).filter(hasPin);
+  // Where the operator is right now (waits at most 6 seconds; never blocks the job if there is no fix)
+  const joHere = () => Promise.race([getHere(), new Promise((_,rej)=>setTimeout(()=>rej({code:"slow"}),6000))]).catch(()=>null);
+  // true = within the site distance of the customer's saved location, false = away, null = cannot tell (no saved location or no GPS)
+  const joNear = (loc, o) => { const sites = joSites(o); if (!hasPin(loc) || !sites.length) return null; return Math.min(...sites.map(t=>distM(loc,t))) <= rules().siteRadius; };
+  const joDur = ms => { const t = Math.max(0, Math.round(ms/1000)), h = Math.floor(t/3600), m = Math.floor(t%3600/60), sc = t%60; return h ? `${h}h ${String(m).padStart(2,"0")}m` : m ? `${m}m ${String(sc).padStart(2,"0")}s` : `${sc}s`; };
+  const joTook = o => o.startedAt && o.stoppedAt ? joMs(o.stoppedAt) - joMs(o.startedAt) : null;
   async function joStart(o){
     if (!joReady(o)){ toast("Waiting for approval"); return; }
-    try { await joUpd(o, {status:"running", startedAt:joIso(), autoApproved:o.status==="pending"}); toast("Job Started"); } catch(ex){ toast(writeErr(ex)); }
+    try {
+      const data = {status:"running", startedAt:joIso(), autoApproved:o.status==="pending"};
+      if (JO_V2){ if (joSites(o).length) toast("Checking Location…"); const here = await joHere(); if (here){ data.startLoc = here; const n = joNear(here, o); if (n!==null) data.startNear = n; } }
+      await joUpd(o, data); toast("Job Started"); } catch(ex){ toast(writeErr(ex)); }
   }
   async function joStop(o){
     if (!confirm("Stop this job now?")) return;
-    try { await joUpd(o, {status:"stopped", stoppedAt:joIso()}); toast(CLIENT_SIGN ? "Job Stopped. Now take the client's name, signature and rating." : "Job Stopped. Now log the job."); } catch(ex){ toast(writeErr(ex)); }
+    try {
+      const data = {status:"stopped", stoppedAt:joIso()};
+      if (JO_V2){ const here = await joHere(); if (here){ data.stopLoc = here; const n = joNear(here, o); if (n!==null) data.stopNear = n; } }
+      await joUpd(o, data); toast(CLIENT_SIGN ? "Job Stopped. Now take the client's name, signature and rating." : "Job Stopped. Now log the job."); } catch(ex){ toast(writeErr(ex)); }
   }
   function openJobOrder(){
     const f = {
@@ -9581,23 +9600,25 @@ function followupTransition(status,action){
       const t = x => x ? hhmm(x) : "–", showClock = ROLE()==="owner" && (o.status==="running" || o.status==="stopped" || o.status==="logged") && o.startedAt;
       const dur = o.startedAt ? (o.stoppedAt ? joMs(o.stoppedAt) : Date.now()) - joMs(o.startedAt) : 0;
       const approvedTxt = o.status==="rejected" ? "Rejected" : (o.approvedAt ? `${t(o.approvedAt)}${o.approvedByName?" · "+o.approvedByName:""}` : (o.autoApproved || (o.status==="pending" && joLeft(o)===0) ? hhmm(new Date(joCreated(o)+JO_WAIT).toISOString()) : "Validating…"));
-      const step = (l, v, on) => el("div",{class:"jo-step"+(on?" on":"")}, el("span",{class:"d"}), el("b",{text:l}), el("small",{text:v}));
+      const okTick = () => { const t = el("i",{class:"jo-ok",title:"Within site distance"}); t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; return t; };
+      const step = (l, v, on, near) => el("div",{class:"jo-step"+(on?" on":"")}, el("span",{class:"d"}), el("b",{}, l, JO_V2 && near===true ? okTick() : null), el("small",{text:v}));
       const nodes = [
         el("div",{class:"mod-hero"}, el("small",{text:`Job Order · ${o.operator}`}), el("b",{text:o.customer}), el("span",{text:[mName(o.machineId), fmtDate(o.date), o.site, o.qty && o.rate ? `${num(o.qty)} ${o.unit} · ${aed(num(o.qty)*num(o.rate))}` : ""].filter(Boolean).join(" · ")}),
           ),
         el("div",{class:"jo-statrow"}, el("small",{text:"Status"}), stPill(cls, label)),
         el("div",{class:"oh-card jo-steps"}, step("Created", t(o.clientAt||o.createdAt), true), step("Approved", approvedTxt, ["approved","running","stopped","logged"].includes(o.status) || joReady(o)),
-          step("Started", t(o.startedAt), !!o.startedAt), step("Stopped", t(o.stoppedAt), !!o.stoppedAt), step("Logged", o.loggedAt?t(o.loggedAt):"–", o.status==="logged"))
+          step("Started", t(o.startedAt), !!o.startedAt, o.startNear), step("Stopped", t(o.stoppedAt), !!o.stoppedAt, o.stopNear), step("Logged", o.loggedAt?t(o.loggedAt):"–", o.status==="logged"))
       ];
       if (o.status==="pending" && joLeft(o)>0) nodes.push(el("div",{class:"jo-clock"}, el("small",{text:"System Is Validating…"}), el("b",{class:"jo-t num","data-id":o.id,"data-k":"left",text:joMmss(joLeft(o))})));
       if (showClock) nodes.push(el("div",{class:"jo-clock"}, el("small",{text:"Stopwatch · Owner Only"}), el("b",{class:"jo-t num","data-id":o.id,"data-k":o.status==="running"?"clock":"",text:joClockTxt(dur)})));
       if (o.status==="rejected") nodes.push(el("div",{class:"lockmsg"}, `Rejected${o.rejectReason?": "+o.rejectReason:"."}`));
-      if (o.status==="logged") nodes.push(el("div",{class:"oh-card",style:"padding:12px 14px;display:grid;gap:6px"}, el("b",{text:`Signed by ${o.clientName||"client"}`}), el("span",{text:"★".repeat(num(o.clientRating))+"☆".repeat(5-num(o.clientRating)),style:"color:#e6a700;font-size:20px"}), o.clientSign ? el("img",{src:o.clientSign,alt:"Client signature",style:"max-width:100%;height:70px;object-fit:contain;object-position:left"}) : null));
+      if (o.status==="logged" && (o.clientName || o.clientSign || o.clientRating)) nodes.push(el("div",{class:"oh-card",style:"padding:12px 14px;display:grid;gap:6px"}, el("b",{text:`Signed by ${o.clientName||"client"}`}), el("span",{text:"★".repeat(num(o.clientRating))+"☆".repeat(5-num(o.clientRating)),style:"color:#e6a700;font-size:20px"}), o.clientSign ? el("img",{src:o.clientSign,alt:"Client signature",style:"max-width:100%;height:70px;object-fit:contain;object-position:left"}) : null));
       const acts = [];
       if (o.status==="pending" && admin){ acts.push(el("button",{type:"button",class:"btn primary",text:"Approve",onclick:()=>joApprove(o)}), el("button",{type:"button",class:"btn danger",text:"Reject",onclick:()=>joReject(o)})); }
       if (mine && (o.status==="pending" || o.status==="approved")) acts.push(el("button",{type:"button",class:"btn primary",text:"Start Job",disabled:!joReady(o),onclick:()=>joStart(o)}));
       if (mine && o.status==="running") acts.push(el("button",{type:"button",class:"btn danger",text:"Stop Job",onclick:()=>joStop(o)}));
       if (mine && o.status==="stopped") acts.push(el("button",{type:"button",class:"btn primary",text:CLIENT_SIGN ? "Client Sign-Off And Log Job" : "Log Job",onclick:()=>{ close(); openJoComplete(o); }}));
+      if (JO_V2 && ROLE()==="owner"){ const del = el("button",{type:"button",class:"btn danger",text:"Delete Job Order"}); armDelete(del, async()=>{ try { await remove("jobOrders", o.id); close(); toast("Job Order Deleted"); } catch(ex){ toast(writeErr(ex)); } }); acts.push(del); }
       if (acts.length) nodes.push(el("div",{class:"actions"}, ...acts));
       if (mine && o.status==="running" && !showClock) nodes.push(el("p",{class:"note",text:"The job is running. Tap Stop Job when the work is finished."}));
       box.replaceChildren(...nodes);
