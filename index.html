@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797417791">
-<meta name="dl-version" content="1.40.7">
-<script>window.DL_VERSION="1.40.7";window.DL_BUILT="16 Dec 2026, 14:43";</script>
+<meta name="dl-build" content="1797422180">
+<meta name="dl-version" content="1.40.8">
+<script>window.DL_VERSION="1.40.8";window.DL_BUILT="16 Dec 2026, 15:56";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11904,7 +11904,12 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   route();
 
   // ---------- connect store ----------
+  // Live data arrives from about 45 collections at start-up. Redrawing the whole screen for each one made the Home page lag and flicker,
+  // so redraws triggered by incoming data are gathered and done once, a moment later.
+  let _rsT = 0;
+  const renderSoon = () => { if (_rsT) return; _rsT = setTimeout(() => { _rsT = 0; try { render(); } catch (ex) { console.error(ex); } }, 90); };
   (async () => {
+    const render = renderSoon;
     const cl = window.claude;
     if (!cl || !cl.use){ status("Open this app on claude.ai to save and load your records."); S.canWrite=false; render(); return; }
     const [db, user, downloads] = await Promise.all([cl.use("db"), cl.use("user"), cl.use("downloads")]);
