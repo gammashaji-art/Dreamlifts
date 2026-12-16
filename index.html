@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797436426">
-<meta name="dl-version" content="1.41.5">
-<script>window.DL_VERSION="1.41.5";window.DL_BUILT="16 Dec 2026, 19:53";</script>
+<meta name="dl-build" content="1797439580">
+<meta name="dl-version" content="1.41.6">
+<script>window.DL_VERSION="1.41.6";window.DL_BUILT="16 Dec 2026, 20:46";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5635,8 +5635,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         const all = [...new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()).filter(Boolean))], idle = all.filter(n=>!had.has(n)).length;
         const curM = !cu && mk===thisMonth();
         return [
-          tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; goView("jobs"); }, null, avg==null ? "No Working Days Yet" : `${jobsIn.length} Jobs · ${wd} Days`, "fl"),
-          tile("user", curM ? "No Jobs This Month" : "No Jobs In Period", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
+          tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; goView("jobs"); }, null, avg==null ? "No Working Days Yet" : "", "fl"),
+          tile("user", "No Job Customers", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
       })()));
     // today
     const tj = S.jobs.filter(j=>j.date===td), act = machines().filter(m=>m.active!==false);
@@ -5681,7 +5681,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
             const all = [...new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()).filter(Boolean))], idle = all.filter(n=>!had.has(n)).length;
             return [
               tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; S.dayOnly = null; goView("jobs"); }, null, aSub, aCls),
-              tile("user","No Jobs This Month", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
+              tile("user","No Job Customers", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
           })())];
       })()));
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
