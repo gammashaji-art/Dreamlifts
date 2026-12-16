@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797435602">
-<meta name="dl-version" content="1.41.4">
-<script>window.DL_VERSION="1.41.4";window.DL_BUILT="16 Dec 2026, 19:40";</script>
+<meta name="dl-build" content="1797436426">
+<meta name="dl-version" content="1.41.5">
+<script>window.DL_VERSION="1.41.5";window.DL_BUILT="16 Dec 2026, 19:53";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1285,6 +1285,11 @@ html body #v-dashboard.ownhome #ownHome>.dayrow.bleed.fd{margin-inline:0!importa
 .da-t{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}.da-h,.da-r,.da-f{display:grid;grid-template-columns:2fr .4fr .8fr .85fr;align-items:center;padding:6px 14px;font-size:13px}.da-h span:nth-child(n+2),.da-r span:nth-child(n+2),.da-f span:nth-child(n+2){text-align:right}
 .da-h{background:var(--hdr);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.da-r:nth-child(even){background:rgba(14,42,71,.035)}.da-r .dt{font-weight:700}.da-r .dt small{display:inline;margin-left:6px;font-weight:400;font-size:11px;color:var(--muted)}.da-r.sun .dt small.hw{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:#9a5a10;background:#fdeedd;border-radius:99px;padding:2px 8px 2px 6px;font-weight:700;font-size:10.5px}.da-r.sun .dt small.hw svg{color:#e0961a}.da-r .ac{font-weight:700;color:var(--muted)}.da-r .ac.ok{color:var(--good)}.da-r .ac.lo{color:var(--bad)}
 .da-f{background:var(--accent-soft);font-weight:800;border-top:1px solid var(--line)}
+.dt-more.dmb{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:var(--hdr);background:var(--hl);padding:6px 12px;border-radius:99px}.dmrow{display:flex;justify-content:flex-end;padding:10px 4px 0}.dmsub{margin:-2px 0 6px}
+.dm-t{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow-x:auto}.dm-h,.dm-r,.dm-f{display:grid;align-items:center;gap:3px;padding:6px 8px;font-size:12.5px}.dm-h{background:var(--hdr);color:#fff;font-size:11px;font-weight:700}.dm-h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-h span:nth-child(n+2),.dm-r span:nth-child(n+2),.dm-f span:nth-child(n+2){text-align:right}
+.dm-r:nth-child(even){background:rgba(14,42,71,.035)}.dm-r .dt{font-weight:700}.dm-r .dt small{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}.dm-r.sun .dt small{color:#9a5a10;font-weight:700}.dmc.none{color:var(--muted);opacity:.55}.dmc.hit{color:var(--good);font-weight:700}.dmc.low{color:var(--bad);font-weight:700}.dmc.tt{font-weight:800}
+.dm-f{background:var(--accent-soft);font-weight:800;border-top:1px solid var(--line)}.dm-f.t,.dm-f.p{background:var(--accent-soft);border-top:0;font-weight:700}.dm-f .hit{color:var(--good)}.dm-f .low{color:var(--bad)}
+
 .da-tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.da-tl{background:#f3f6f8;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.da-tl small{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.da-tl b{font-size:20px;color:var(--hdr);line-height:1.2}.da-tl span{font-size:13px;font-weight:600;color:var(--hdr)}.da-tl em{font-style:normal;font-size:12px;color:var(--muted)}.da-tl.g{background:#e6f5ea}.da-tl.g b,.da-tl.g em{color:#1d7a46}.da-tl.r{background:#fdeaea}.da-tl.r b,.da-tl.r em{color:#b8302a}.da-sg h4{margin-bottom:8px}.da-sg h4,.da-ck b{margin:0 0 4px;font-size:14px;color:var(--hdr)}.da-sg p,.da-ck p{margin:0;font-size:13px;line-height:1.5}.da-ck{background:var(--accent-soft);border-radius:16px;padding:12px 14px}.da-ck.warn{background:#fdeedd}.da-ck.warn b{color:#9a5a10}.da-f span:first-child{white-space:nowrap}
 /* Cards sit inside the screen margins; Leader Board and tiles stay full width */
 #v-dashboard.ownhome #ownHome>:not(.oh-g):not(.dayrow):not(.oh-sec){margin-inline:0!important;width:100%!important;padding-inline:18px!important;border-radius:22px}
@@ -5430,6 +5435,45 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   }
   // Daily Revenue Analysis: day-by-day jobs, revenue and target achievement for a month (Sundays are holidays)
   const DAILY_TABLE = true;   // waiting for approval
+
+  const DAYMATRIX = true; // Day By Day screens for the Leader Board and Fleet Daily Revenue
+  function openDayMatrix(kind, m){
+    m = m || thisMonth(); const dim = daysIn(m), td = todayISO(), last = m===thisMonth() ? Number(td.slice(8)) : dim, wd = workDaysIn(m), isOps = kind==="ops";
+    const mj = S.jobs.filter(j=>(j.date||"").startsWith(m));
+    const keyOf = j => isOps ? (j.operator||"") : (j.machineId||"");
+    const cols = [];
+    if (isOps){ const set = new Set(mj.map(j=>j.operator).filter(Boolean)); if (m===thisMonth()) expectedOps().forEach(n=>set.add(n)); set.forEach(n=>cols.push({k:n, lab:n, t:0})); }
+    else { const set = new Set(mj.map(j=>j.machineId).filter(Boolean)); machines().filter(x=>x.active!==false || set.has(x.id)).forEach(x=>cols.push({k:x.id, lab:mCode(x)||x.name, sub:x.name, t:0})); }
+    const rev = {}; for (const c of cols) rev[c.k] = new Array(dim+1).fill(0); const cnt = new Array(dim+1).fill(0), tot = new Array(dim+1).fill(0);
+    for (const j of mj){ const n = Number(j.date.slice(8,10)), v = jobAmount(j); tot[n] += v; cnt[n]++; const k = keyOf(j); if (rev[k]) rev[k][n] += v; }
+    cols.forEach(c=>{ c.m = rev[c.k].reduce((a,b)=>a+b,0); }); cols.sort((a,b)=>b.m-a.m || String(a.lab).localeCompare(String(b.lab)));
+    // daily target per column: its own monthly target / working days, else an even share of the overall daily target
+    const R0 = revTargetFor(m), dT = R0 && wd ? R0.R/wd : 0;
+    const own = c => isOps ? (opTargetFor(c.k, m)||0) : (machTargetFor(c.k, m)||0), anyOwn = cols.some(c=>own(c));
+    cols.forEach(c=>{ c.t = own(c) ? own(c)/wd : (!anyOwn && dT>0 && cols.length ? dT/cols.length : 0); });
+    const tT = dT>0 ? dT : cols.reduce((a,c)=>a+c.t,0);
+    const days = []; for (let d=1; d<=last; d++){ const sun = new Date(m+"-"+pad(d)+"T12:00:00").getDay()===0; if (sun && !cnt[d]) continue; days.push({d, sun}); }
+    const nW = days.filter(x=>!x.sun).length, N = cols.length;
+    const cell = (v, t, sun) => el("span",{class:"num dmc"+(v>0 ? (t>0 && !sun ? (v>=t?" hit":v/t<.5?" low":"") : "") : " none"),text:v>0?aed(Math.round(v),{bare:1}):"–"});
+    const grid = `grid-template-columns:minmax(46px,.8fr) repeat(${N},minmax(0,1fr)) minmax(0,1.1fr);${N>4?`min-width:${44+N*56+62}px`:""}`;
+    const wk = d => new Date(m+"-"+pad(d)+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short"});
+    const tbl = el("div",{class:"dm-t"},
+      el("div",{class:"dm-h",style:grid}, el("span",{text:"Date"}), ...cols.map(c=>el("span",{title:c.sub||c.lab,text:c.lab})), el("span",{text:"Total"})),
+      ...days.map(x=>el("div",{class:"dm-r"+(x.sun?" sun":""),style:grid}, el("span",{class:"dt"}, pad(x.d)+"/"+m.slice(5,7), el("small",{text:wk(x.d)})), ...cols.map(c=>cell(rev[c.k][x.d], c.t, x.sun)), el("span",{class:"num dmc tt",text:tot[x.d]>0?aed(Math.round(tot[x.d]),{bare:1}):"–"}))),
+      el("div",{class:"dm-f",style:grid}, el("span",{text:"Total"}), ...cols.map(c=>el("span",{class:"num",text:aed(Math.round(c.m),{bare:1})})), el("span",{class:"num",text:aed(Math.round(tot.reduce((a,b)=>a+b,0)),{bare:1})})),
+      el("div",{class:"dm-f t",style:grid}, el("span",{text:"Target"}), ...cols.map(c=>el("span",{class:"num",text:c.t>0?aed(Math.round(c.t*nW),{bare:1}):"–"})), el("span",{class:"num",text:tT>0?aed(Math.round(tT*nW),{bare:1}):"–"})),
+      el("div",{class:"dm-f p",style:grid}, el("span",{text:"Achieved"}), ...cols.map(c=>{ const pl = c.t*nW; return el("span",{class:"num"+(pl>0?(c.m>=pl?" hit":c.m/pl<.5?" low":""):""),text:pl>0?Math.round(c.m/pl*100)+"%":"–"}); }), (()=>{ const pl = tT*nW, v = tot.reduce((a,b)=>a+b,0); return el("span",{class:"num"+(pl>0?(v>=pl?" hit":v/pl<.5?" low":""):""),text:pl>0?Math.round(v/pl*100)+"%":"–"}); })()));
+    const sum = tot.reduce((a,b)=>a+b,0), best = days.filter(x=>!x.sun).reduce((a,x)=>(!a||tot[x.d]>tot[a.d])?x:a, null), topc = cols[0];
+    const tile = (cls, ttl, big, sub) => el("div",{class:"da-tl "+cls}, el("small",{text:ttl}), el("b",{class:"num",text:big}), el("span",{text:sub}));
+    const tiles = []; if (topc && topc.m>0) tiles.push(tile("g", isOps?"Top Operator":"Top Forklift", topc.lab, aed(topc.m)));
+    if (best && tot[best.d]>0) tiles.push(tile("", "Best Day", aed(tot[best.d]), pad(best.d)+"/"+m.slice(5,7)+" "+wk(best.d)));
+    const body = el("div",{class:"da"},
+      el("div",{class:"da-top"}, el("small",{text:monthName(m)+(isOps?" · Operators":" · Fleet")+" · Day By Day"}), el("b",{class:"num",text:aed(sum)}), el("span",{text:`${mj.length} Jobs · ${nW} Working Days${tT>0?` · Daily Target ${aed(tT)}`:""}`})),
+      cols.length ? tbl : el("p",{class:"note",text:"No data for this month yet."}),
+      tiles.length ? el("div",{class:"da-sg"}, el("h4",{text:"Quick Summary"}), el("div",{class:"da-tg"}, ...tiles)) : null,
+      el("div",{class:"da-ck"}, el("b",{text:"How To Read"}), el("p",{text:`Green = reached the daily target. Red = under half of it. Targets are each ${isOps?"operator's":"forklift's"} monthly target divided by working days (Mon–Sat); without one, the overall daily target is shared equally. Sundays show only when a job was done.`})));
+    sheet(isOps?"Operators Day By Day":"Fleet Day By Day", body);
+  }
   function openDailyAnalysis(m){
     m = m || thisMonth(); const dim = daysIn(m), td = todayISO(), last = m===thisMonth() ? Number(td.slice(8)) : dim, wd = workDaysIn(m);
     const R0 = revTargetFor(m), tgt = R0 && wd ? R0.R/wd : 0;
@@ -5714,7 +5758,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
       host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
-        !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), el("span",{class:"sub",text:"vs Daily Target"})),
+        !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), DAYMATRIX ? el("button",{type:"button",class:"dt-more dmb",onclick:()=>openDayMatrix("fleet", thisMonth()),text:"Day By Day ›"}) : el("span",{class:"sub",text:"vs Daily Target"})), DAYMATRIX ? el("div",{class:"sub dmsub",text:"vs Daily Target"}) : null,
           ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, null, r.even?"Even Share":"")),
           line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")),
         !OUTSTANDING_CARD ? null : outstandingNode(recv)].filter(Boolean));
@@ -5775,6 +5819,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
           return el("div",{class:`dl-r ${c?"ok":showDay?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&((mode==="day"&&isNow)?revOf(n):monthRevOf(n))>0?i+1:0}`,text:String(i+1)}), n, (showDay && !c) ? warnIc() : null), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})}), ...(xCols ? xCells(tgtOf(n), v) : [])); }),
         el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Total"}), el("span",{class:"num",text:String(S.jobs.filter(j=>j.date===td).length)}), el("span",{class:"num",text:aed(todayRev,{bare:1})}), el("span",{class:"num",text:String(S.jobs.filter(j=>(j.date||"").startsWith(S.month)).length)}), el("span",{class:"num",text:aed(monthRev,{bare:1})}), ...(xCols ? xCells(names2.reduce((a,n)=>a+tgtOf(n),0), todayRev) : []))),
+      ...(DAYMATRIX && ROLE()==="owner" ? [el("div",{class:"dmrow"}, el("button",{type:"button",class:"dt-more dmb",onclick:()=>openDayMatrix("ops", S.month),text:"Day By Day ›"}))] : []),
       ...(cls===" dayonly" ? [] : [el("div",{class:"sub",style:"margin-top:8px",text:`Total = ${monthName(S.month)}`})]),
       ...(tgtLine && cls!==" dayonly" ? [el("div",{class:"sub",text:`Operator Targets: ${tgtLine}`})] : [])];
   }
