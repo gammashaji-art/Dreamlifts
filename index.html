@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797527521">
-<meta name="dl-version" content="1.43.0">
-<script>window.DL_VERSION="1.43.0";window.DL_BUILT="17 Dec 2026, 21:12";</script>
+<meta name="dl-build" content="1797528555">
+<meta name="dl-version" content="1.43.1">
+<script>window.DL_VERSION="1.43.1";window.DL_BUILT="17 Dec 2026, 21:29";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5641,6 +5641,67 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"da-ck"}, el("b",{text:"How To Read"}), el("p",{text:"Each month's target is the revenue needed to reach that month's profit target. Green = reached it. Red = under half of it. The latest month is still running."})));
     sheet("Month By Month", body);
   }
+  // Weekly Trend (MTD): revenue or jobs per Monday-Sunday week of the month shown, against a weekly target shared by working days
+  const WEEKLY = true;
+  function weekStats(m){
+    const [y,mo] = m.split("-").map(Number), dim = daysIn(m), td = todayISO(), R0 = revTargetFor(m), R = R0 ? R0.R : 0, wdAll = workDaysIn(m), weeks = [];
+    let cur = null;
+    for (let d=1; d<=dim; d++){ const dow = new Date(y,mo-1,d).getDay(); if (!cur || dow===1){ cur = {i:weeks.length+1, from:d, to:d, wd:0, rev:0, n:0}; weeks.push(cur); } cur.to = d; if (dow!==0) cur.wd++; }
+    for (const j of S.jobs){ const dt = j.date||""; if (!dt.startsWith(m)) continue; const d = Number(dt.slice(8,10)), w = weeks.find(x=>d>=x.from && d<=x.to); if (w){ w.rev += jobAmount(j); w.n++; } }
+    weeks.forEach(w=>{ w.tgt = R>0 && wdAll ? R*w.wd/wdAll : 0; const a = m+"-"+pad(w.from), b = m+"-"+pad(w.to); w.fut = a > td; w.cur = td>=a && td<=b; w.lab = w.from===w.to ? String(w.from) : w.from+"–"+w.to; w.m = m; });
+    return {weeks, R};
+  }
+  function weeklyTrendNode(){
+    const m = S.month||thisMonth(), {weeks, R} = weekStats(m), tab = S.wtab==="jobs" ? "jobs" : "rev", card = el("div",{class:"oh-dt"});
+    const W=340,H=214,L=36,Rr=8,T=14,B=42, n = weeks.length;
+    const vals = weeks.map(w=>tab==="jobs"?w.n:w.rev), mx = Math.max(...weeks.map(w=>w.tgt), 0);
+    const hi = Math.max(tab==="jobs"?10:500, ...vals, tab==="rev"?mx*1.1:0);
+    const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
+    const y0 = v => T + (top-v)/top*(H-T-B), step = (W-L-Rr)/n, X = i => L + step*(i-1) + step/2, bw = Math.min(40, step*0.62);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tab==="jobs"?"Jobs":"Revenue"} each week of ${esc(monthName(m))}">`;
+    for (const tv of ticks){ g += `<line x1="${L}" x2="${W-Rr}" y1="${y0(tv)}" y2="${y0(tv)}" class="gl"/><text x="${L-5}" y="${y0(tv)+3.5}" text-anchor="end" class="ax">${tab==="rev"&&tv>=1000?(tv/1000)+"k":tv}</text>`; }
+    weeks.forEach(w=>{
+      const v = tab==="jobs" ? w.n : w.rev, x = X(w.i);
+      if (v>0){
+        const cls = (tab==="rev" && w.tgt>0 && v>=w.tgt) ? "met" : w.cur ? "tdy" : (tab==="rev" ? "low" : "jb");
+        g += `<rect x="${x-bw/2}" y="${y0(v)}" width="${bw}" height="${Math.max(2,y0(0)-y0(v))}" rx="2" class="${cls}"><title>Week ${w.i} (${esc(w.lab)}): ${tab==="rev"?esc(aed(v)):v+" jobs"}${tab==="rev"&&w.tgt>0?" · Target "+esc(aed(w.tgt)):""}${w.cur?" · Week So Far":""}</title></rect>`;
+      } else g += `<rect x="${x-bw/2}" y="${y0(0)-2}" width="${bw}" height="2" rx="1" class="zero"/>`;
+      if (tab==="rev" && w.tgt>0) g += `<line x1="${x-step/2+3}" x2="${x+step/2-3}" y1="${y0(w.tgt)}" y2="${y0(w.tgt)}" class="tl"/>`;
+      g += `<text x="${x}" y="${H-B+16}" text-anchor="middle" class="ax${w.cur?" b":""}">Wk ${w.i}</text><text x="${x}" y="${H-B+29}" text-anchor="middle" class="ax" style="font-size:8.5px;opacity:.7">${esc(w.lab)}</text>`;
+    });
+    g += `<line x1="${L}" x2="${W-Rr}" y1="${y0(0)}" y2="${y0(0)}" class="bl"/></svg>`;
+    const leg = tab==="rev"
+      ? `<span><i class="c met"></i>Target Met</span><span><i class="c low"></i>Below Target</span><span><i class="c tdy"></i>This Week</span><span><i class="dash"></i>Weekly Target</span>`
+      : `<span><i class="c jb"></i>Jobs Per Week</span><span><i class="c tdy"></i>This Week</span>`;
+    const foot = tab==="rev" ? (R>0 ? `Weekly Target = Monthly Target Shared By Working Days · ${monthName(m)}` : "No Revenue Target Set") : `Completed Jobs Per Week · ${monthName(m)}`;
+    card.append(
+      el("div",{class:"dt-h"}, el("b",{text:"Weekly Trend"}), el("button",{type:"button",class:"dt-more",onclick:()=>openWeekTable(m),text:"Week By Week ›"})),
+      el("div",{class:"dt-seg",role:"group","aria-label":"Weekly Trend View"},
+        el("button",{type:"button","aria-pressed":String(tab==="rev"),text:"Revenue",onclick:()=>{S.wtab="rev"; card.replaceWith(weeklyTrendNode());}}),
+        el("button",{type:"button","aria-pressed":String(tab==="jobs"),text:"Jobs",onclick:()=>{S.wtab="jobs"; card.replaceWith(weeklyTrendNode());}})),
+      el("div",{class:"dt-c"}), el("div",{class:"dt-l"}), el("div",{class:"dt-f",text:foot}));
+    card.querySelector(".dt-c").innerHTML = g; card.querySelector(".dt-l").innerHTML = leg;
+    return card;
+  }
+  function openWeekTable(m){
+    const {weeks} = weekStats(m), rows = weeks;
+    const grid = "grid-template-columns:minmax(0,1.3fr) minmax(0,.6fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr)";
+    const tr = rows.reduce((a,r)=>a+r.rev,0), tj = rows.reduce((a,r)=>a+r.n,0), tt = rows.reduce((a,r)=>a+r.tgt,0), cls = (v,t) => t>0 ? (v>=t?" hit":v/t<.5?" low":"") : "";
+    const pc = (v,t) => t>0 ? Math.round(v/t*100)+"%" : "–";
+    const done = rows.filter(r=>!r.fut), best = done.reduce((a,r)=>(!a||r.rev>a.rev)?r:a, null);
+    const tbl = el("div",{class:"dm-t"},
+      el("div",{class:"dm-h",style:grid}, el("span",{text:"Week"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), el("span",{text:"Target"}), el("span",{text:"%"})),
+      ...rows.map(r=>el("div",{class:"dm-r",style:grid}, el("span",{class:"dt"}, "Week "+r.i, el("small",{text:r.lab+" "+monthName(m,true).slice(0,3)+(r.cur?" · So Far":"")})),
+        el("span",{class:"num dmc"+(r.n?"":" none"),text:r.n?String(r.n):"–"}), el("span",{class:"num dmc tt"+(r.rev?"":" none"),text:r.rev?aed(Math.round(r.rev),{bare:1}):"–"}),
+        el("span",{class:"num dmc",text:r.tgt>0?aed(Math.round(r.tgt),{bare:1}):"–"}), el("span",{class:"num dmc"+(r.fut?"":cls(r.rev,r.tgt)),text:r.fut?"–":pc(r.rev,r.tgt)}))),
+      el("div",{class:"dm-f",style:grid}, el("span",{text:"Month"}), el("span",{class:"num",text:String(tj)}), el("span",{class:"num",text:aed(Math.round(tr),{bare:1})}), el("span",{class:"num",text:tt>0?aed(Math.round(tt),{bare:1}):"–"}), el("span",{class:"num"+cls(tr,tt),text:pc(tr,tt)})));
+    const body = el("div",{class:"da"},
+      el("div",{class:"da-top"}, el("small",{text:`${monthName(m)} · Week By Week`}), el("b",{class:"num",text:aed(tr)}), el("span",{text:`${tj} Jobs`})),
+      tbl,
+      best && best.rev>0 ? el("div",{class:"da-sg"}, el("h4",{text:"Quick Summary"}), el("div",{class:"da-tg"}, el("div",{class:"da-tl g"}, el("small",{text:"Best Week"}), el("b",{class:"num",text:`Week ${best.i}`}), el("span",{text:`${best.lab} ${monthName(m,true).slice(0,3)} · ${aed(best.rev)}`})))) : null,
+      el("div",{class:"da-ck"}, el("b",{text:"How To Read"}), el("p",{text:"Weeks run Monday to Sunday and are cut at the start and end of the month. A week's target is the monthly target shared by working days (Mon–Sat; Sundays are holidays). Green = reached it. Red = under half of it. The current week is still running."})));
+    sheet("Week By Week", body);
+  }
   // Month-End Forecast + Outstanding Payments cards (Home D)
   const FORECAST_CARD = true, OUTSTANDING_CARD = false;
   const EXTRA_TILES = true;
@@ -5840,7 +5901,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       }
     }
     const ALIGN_D = true; host.classList.toggle("dal", ALIGN_D);
-    if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(MONTH_TREND ? [monthlyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), ...(SEGMENTS ? [segmentsNode()] : []), ...(BI_GOALS ? [sec("Business Intelligence"), intel, sec("Strategic Goals"), goals] : []));
+    if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(MONTH_TREND ? [monthlyTrendNode()] : []), ...(WEEKLY && MONTH_TREND ? [weeklyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), ...(SEGMENTS ? [segmentsNode()] : []), ...(BI_GOALS ? [sec("Business Intelligence"), intel, sec("Strategic Goals"), goals] : []));
     else {
       const FLEET_DAILY = true;
       const tm = thisMonth(), dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
