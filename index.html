@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797525425">
-<meta name="dl-version" content="1.42.7">
-<script>window.DL_VERSION="1.42.7";window.DL_BUILT="17 Dec 2026, 20:37";</script>
+<meta name="dl-build" content="1797527521">
+<meta name="dl-version" content="1.43.0">
+<script>window.DL_VERSION="1.43.0";window.DL_BUILT="17 Dec 2026, 21:12";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1570,6 +1570,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
           </div>
         </div>
         <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">PDF</small></span><span class="repgo">Create PDF</span></button></div>
+        <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="staffRepBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.8M18 14.4c1.8.8 3 2.6 3 4.6"/></svg></span><span class="rept"><b>Staff Report</b><small>For Supervisors And Operators</small></span><span class="repgo">Create PDF</span></button></div>
         <div data-acc="jobsmo" style="order:1">
           <div class="sechead"><h2 id="jobsH">Jobs Per Month</h2>
             <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button><button id="jd" aria-pressed="false">Daily</button></div>
@@ -5564,6 +5565,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 
   // Customer Segments card (Home MTD): how many customers sit in each tier for the selected month
   const SEGMENTS = true;
+  const STAFF_REPORT = true;
   function segmentsNode(){
     const rows = cmpData(), cnt = {diamond:0, gold:0, silver:0, bronze:0}; rows.forEach(c=>{ cnt[c.tier.key]++; });
     const gem = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9l4-6zM2 9h20M9 3l-2 6 5 12M15 3l2 6-5 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>';
@@ -12001,6 +12003,177 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       try { const logo=await loadLogo(); const blob=buildReport(m,logo); await saveFile("DreamLifts-Full-Analysis-"+monthName(m).replace(/\s+/g,"-")+".pdf", blob, "Report"); }
       catch(ex){ console.error(ex); toast("Report could not be created."); }
     };
+  })();
+
+  // =====================================================================
+  // STAFF REPORT (PDF for supervisors and operators; English or Malayalam; no salaries, costs or profit)
+  // Pages are drawn on canvas so the phone's own font can shape Malayalam, then packed into a PDF as images.
+  // =====================================================================
+  (function(){
+    if (typeof STAFF_REPORT !== "undefined" && !STAFF_REPORT) return;
+    const W=794, H=1123, MG=40, CWd=W-MG*2, SC=2;
+    const COL={dark:"#0d3b44",lime:"#c6f135",soft:"#eef9c9",grey:"#f1f5f6",line:"#d3dcde",text:"#16303a",muted:"#6a7f85",stripe:"#f7f9fa"};
+    const TC={diamond:["#7fd3e6","#0d3b44"],gold:["#f2c94c","#4a3600"],silver:["#cfd8dc","#2b3a40"],bronze:["#e0a370","#4a2a10"]};
+    const FONT='"Poppins","Noto Sans Malayalam","Malayalam Sangam MN","Kartika","Nirmala UI","Noto Sans","DejaVu Sans",sans-serif';
+    const MLM=["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"];
+    const SM=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const T={
+      en:{title:"Staff Report",note:"For supervisors and operators. This report shows jobs, forklift use, targets and customers only.",
+        s1:"Month Summary",jobs:"Total Jobs",wd:"Working Days",hire:"Fleet On Hire",cust:"Customers Served",
+        s2:"Targets",tt:"Total Target (All Forklifts)",ach:"Achieved",ft:"Forklift Targets",ot:"Operator Targets",tg:"Target",notset:"Not Set",tnone:"Target Not Set",
+        s3:"Fleet Performance",fk:"Forklift",jb:"Jobs",dy:"Days",oh:"On Hire",month:"Month",
+        s4:"Customers",cu:"Customer",tier:"Tier",share:"Share",diamond:"Diamond",gold:"Gold",silver:"Silver",bronze:"Bronze",
+        s5:"Customers With No Job This Month",lj:"Last Job",nj:"No jobs yet this month: call them or visit.",none:"Every customer had a job this month.",
+        s6:"Operators",op:"Operator",dw:"Days Worked",pd:"Jobs Per Day",
+        s7:"Next Month Checklist",ck:["Log every job with the customer, forklift and operator name.","Start and stop each job in the app while you are at the site.","Keep the forklift clean and report any fault on the same day."],
+        foot:"Figures are taken from the jobs recorded in the app.",page:"Page",of:"of",prog:(d,n)=>"Month in progress, day "+d+" of "+n,mn:m=>monthName(m),file:"English"},
+      ml:{title:"സ്റ്റാഫ് റിപ്പോർട്ട്",note:"സൂപ്പർവൈസർമാർക്കും ഓപ്പറേറ്റർമാർക്കും വേണ്ടി. ജോലികൾ, ഫോർക്ക്‌ലിഫ്റ്റ് ഉപയോഗം, ടാർഗറ്റ്, കസ്റ്റമർമാർ എന്നിവ മാത്രമാണ് ഇതിൽ ഉള്ളത്.",
+        s1:"മാസത്തിന്റെ സംഗ്രഹം",jobs:"ആകെ ജോലികൾ",wd:"ജോലി ദിവസങ്ങൾ",hire:"ഫോർക്ക്‌ലിഫ്റ്റ് ഉപയോഗം",cust:"സേവനം നൽകിയ കസ്റ്റമർമാർ",
+        s2:"ടാർഗറ്റുകൾ",tt:"ആകെ ടാർഗറ്റ് (എല്ലാ ഫോർക്ക്‌ലിഫ്റ്റും)",ach:"നേടിയത്",ft:"ഫോർക്ക്‌ലിഫ്റ്റ് ടാർഗറ്റ്",ot:"ഓപ്പറേറ്റർ ടാർഗറ്റ്",tg:"ടാർഗറ്റ്",notset:"നിശ്ചയിച്ചിട്ടില്ല",tnone:"ടാർഗറ്റ് നിശ്ചയിച്ചിട്ടില്ല",
+        s3:"ഫോർക്ക്‌ലിഫ്റ്റ് പ്രകടനം",fk:"ഫോർക്ക്‌ലിഫ്റ്റ്",jb:"ജോലികൾ",dy:"ദിവസങ്ങൾ",oh:"വാടകയിൽ",month:"മാസം",
+        s4:"കസ്റ്റമർമാർ",cu:"കസ്റ്റമർ",tier:"ടയർ",share:"വിഹിതം",diamond:"ഡയമണ്ട്",gold:"ഗോൾഡ്",silver:"സിൽവർ",bronze:"ബ്രോൺസ്",
+        s5:"ഈ മാസം ജോലി ഇല്ലാത്ത കസ്റ്റമർമാർ",lj:"അവസാന ജോലി",nj:"ഈ മാസം ഇതുവരെ ജോലി ഇല്ല: വിളിക്കുകയോ സന്ദർശിക്കുകയോ ചെയ്യുക.",none:"എല്ലാ കസ്റ്റമർമാർക്കും ഈ മാസം ജോലി ഉണ്ടായിരുന്നു.",
+        s6:"ഓപ്പറേറ്റർമാർ",op:"ഓപ്പറേറ്റർ",dw:"ജോലി ചെയ്ത ദിവസം",pd:"ദിവസം ശരാശരി ജോലി",
+        s7:"അടുത്ത മാസത്തെ ചെക്ക്‌ലിസ്റ്റ്",ck:["ഓരോ ജോലിയും കസ്റ്റമർ, ഫോർക്ക്‌ലിഫ്റ്റ്, ഓപ്പറേറ്റർ എന്നിവരുടെ പേരോടെ രേഖപ്പെടുത്തുക.","സൈറ്റിൽ ഉള്ളപ്പോൾ തന്നെ ആപ്പിൽ ജോലി തുടങ്ങുകയും നിർത്തുകയും ചെയ്യുക.","ഫോർക്ക്‌ലിഫ്റ്റ് വൃത്തിയായി സൂക്ഷിക്കുക; തകരാർ അന്നുതന്നെ അറിയിക്കുക."],
+        foot:"ആപ്പിൽ രേഖപ്പെടുത്തിയ ജോലികളിൽ നിന്നാണ് ഈ കണക്കുകൾ എടുത്തത്.",page:"പേജ്",of:"/",prog:(d,n)=>"മാസം തുടരുന്നു, "+n+" ൽ "+d+"-ാം ദിവസം",mn:m=>{const [y,mo]=m.split("-").map(Number);return MLM[mo-1]+" "+y;},file:"Malayalam"}
+    };
+
+    function Pages(title,sub,co){
+      const cvs=[], ctxs=[]; let x=null, y=0; const self=this;
+      const font=(o)=>`${o.w||400} ${o.size||12}px ${FONT}`;
+      this.W=W; this.get=()=>({y});
+      this.setY=v=>{ y=v; }; this.addY=v=>{ y+=v; }; this.y=()=>y;
+      this.rect=(rx,ry,rw,rh,fill,r)=>{ x.fillStyle=fill; if (r){ x.beginPath(); x.moveTo(rx+r,ry); x.arcTo(rx+rw,ry,rx+rw,ry+rh,r); x.arcTo(rx+rw,ry+rh,rx,ry+rh,r); x.arcTo(rx,ry+rh,rx,ry,r); x.arcTo(rx,ry,rx+rw,ry,r); x.closePath(); x.fill(); } else x.fillRect(rx,ry,rw,rh); };
+      this.line=(x1,y1,x2,y2,col)=>{ x.strokeStyle=col; x.lineWidth=1; x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y1===y2?y2:y2); x.stroke(); };
+      this.measure=(s,o)=>{ x.font=font(o||{}); return x.measureText(String(s)).width; };
+      this.text=(tx,ty,s,o)=>{ o=o||{}; x.font=font(o); x.fillStyle=o.color||COL.text; x.textAlign=o.align||"left"; x.textBaseline="alphabetic"; try{ x.letterSpacing=o.ls||"0px"; }catch(e){} x.fillText(String(s),tx,ty); try{ x.letterSpacing="0px"; }catch(e){} };
+      this.fit=(s,w,o)=>{ s=String(s); if (this.measure(s,o)<=w) return s; while (s.length>2 && this.measure(s+"…",o)>w) s=s.slice(0,-1); return s+"…"; };
+      this.wrap=(s,w,o)=>{ const out=[]; let line=""; String(s).split(/\s+/).forEach(wd=>{ const t=line?line+" "+wd:wd; if (line && this.measure(t,o)>w){ out.push(line); line=wd; } else line=t; }); if (line) out.push(line); return out; };
+      this.newPage=()=>{ const cv=document.createElement("canvas"); cv.width=W*SC; cv.height=H*SC; x=cv.getContext("2d"); x.scale(SC,SC); x.fillStyle="#fff"; x.fillRect(0,0,W,H); cvs.push(cv); ctxs.push(x);
+        this.rect(0,0,W,34,COL.dark); this.rect(0,34,W,4,COL.lime); this.text(MG,22,co,{size:13,w:700,color:"#fff"}); this.text(W-MG,22,title+" - "+sub,{size:13,color:"#fff",align:"right"}); y=64; };
+      this.need=h=>{ if (y+h>H-48) this.newPage(); };
+      this.finish=()=>{ const n=cvs.length; ctxs.forEach((c,i)=>{ x=c; this.text(MG,H-22,co+" - "+title+" - "+sub,{size:10.5,color:COL.muted}); this.text(W-MG,H-22,T_cur.page+" "+(i+1)+" "+T_cur.of+" "+n,{size:10.5,color:COL.muted,align:"right"}); }); return cvs; };
+      let T_cur=null; this.lang=t=>{ T_cur=t; };
+      this.newPage();
+    }
+
+    function h2(p,txt){ p.need(64); p.addY(14); p.rect(MG,p.y(),6,24,COL.lime,2); p.text(MG+16,p.y()+18,txt,{size:19,w:700,color:COL.dark}); p.addY(36); }
+    function h3(p,txt){ p.need(34); p.addY(6); p.text(MG,p.y()+12,txt,{size:13,w:700,color:COL.dark}); p.addY(20); }
+    function para(p,txt,o){ o=o||{}; const f={size:o.size||12,color:o.color||COL.muted}; p.wrap(txt,CWd-(o.indent||0),f).forEach(l=>{ p.need(20); p.text(MG+(o.indent||0),p.y()+14,l,f); p.addY(o.lh||19); }); p.addY(4); }
+    function bar(p,bx,by,bw,pct,col){ p.rect(bx,by,bw,9,"#e3eaec",5); if (pct>0) p.rect(bx,by,Math.max(8,bw*Math.min(pct,100)/100),9,col||COL.dark,5); }
+    function tiles(p,arr){ const gap=10, w=(CWd-gap*(arr.length-1))/arr.length, h=74; p.need(h+12);
+      arr.forEach((t,i)=>{ const bx=MG+i*(w+gap); p.rect(bx,p.y(),w,h,COL.grey,10); p.wrap(t.l,w-22,{size:11}).slice(0,2).forEach((l,k)=>p.text(bx+12,p.y()+19+k*14,l,{size:11,color:COL.muted})); p.text(bx+12,p.y()+h-13,t.v,{size:25,w:700,color:COL.dark}); }); p.addY(h+12); }
+    function table(p,cols,rows){ const rh=30; const xs=[]; let ax=MG; cols.forEach(c=>{ xs.push(ax); ax+=c.w*CWd; });
+      const hdr=()=>{ p.rect(MG,p.y(),CWd,rh,COL.dark); cols.forEach((c,i)=>{ const w=c.w*CWd; if (c.h) p.text(c.a==="r"?xs[i]+w-9:xs[i]+9,p.y()+20,p.fit(c.h,w-14,{size:11.5,w:600}),{size:11.5,w:600,color:"#fff",align:c.a==="r"?"right":"left"}); }); p.addY(rh); };
+      p.need(rh*2+8); hdr();
+      rows.forEach((r,ri)=>{ if (p.y()+rh>H-48){ p.newPage(); hdr(); } if (ri%2) p.rect(MG,p.y(),CWd,rh,COL.stripe);
+        cols.forEach((c,i)=>{ const w=c.w*CWd; let v=r[i]; const rx=c.a==="r"?xs[i]+w-9:xs[i]+9;
+          if (v && typeof v==="object" && v.bar!=null){ bar(p,xs[i]+4,p.y()+11,w-13,v.bar,COL.dark); return; }
+          if (v && typeof v==="object" && v.pill){ const f={size:11,w:600}, tw=p.measure(v.t,f)+20; p.rect(xs[i]+w-9-tw,p.y()+6,tw,19,v.pill[0],9.5); p.text(xs[i]+w-9-tw/2,p.y()+20,v.t,{size:11,w:600,color:v.pill[1],align:"center"}); return; }
+          let bold=0, col=COL.text; if (v && typeof v==="object"){ bold=v.b; col=v.c||col; v=v.t; }
+          const f={size:12.5,w:bold?700:400}; v=p.fit(v==null?"":v,w-16,f); p.text(rx,p.y()+20,v,{size:12.5,w:bold?700:400,color:col,align:c.a==="r"?"right":"left"}); });
+        p.line(MG,p.y()+rh,MG+CWd,p.y()+rh,COL.line); p.addY(rh); }); p.addY(10); }
+
+    function collect(m){
+      const ms=monthStats(m), mj=S.jobs.filter(j=>(j.date||"").startsWith(m)), rev=ms.rev;
+      const cur=m===thisMonth(), dim=daysIn(m), dayN=cur?Number(todayISO().slice(8)):dim, partial=cur&&dayN<dim;
+      const [yy,mo]=m.split("-").map(Number); let wd=0; for (let d=1; d<=dayN; d++) if (new Date(yy,mo-1,d).getDay()!==0) wd++;
+      const per=ms.per.filter(p=>p.mc.active!==false||p.jobs), util=per.length?Math.round(per.reduce((s,p)=>s+p.util,0)/per.length*100):0;
+      const rt=revTargetFor(m), anyMT=per.some(p=>machTargetFor(p.mc.id,m)), mSum=per.reduce((s,p)=>s+(machTargetFor(p.mc.id,m)||0),0);
+      const total=rt?rt.R:(mSum||0);
+      const fleet=per.map(p=>{ const t=machTargetFor(p.mc.id,m)||(!anyMT&&rt&&per.length?rt.R/per.length:0); return {n:mLabel(p.mc),jobs:p.jobs,days:p.monthly?"M":p.days+"/"+p.denom,monthly:!!p.monthly,util:Math.round(p.util*100),t,pct:t?Math.round(p.rev/t*100):null}; });
+      // operators
+      const om=new Map(); mj.forEach(j=>{ const k=(j.operator||"").trim()||"Not recorded"; const r=om.get(k)||{n:k,rev:0,jobs:0,days:new Set()}; r.rev+=jobAmount(j); r.jobs++; r.days.add(j.date); om.set(k,r); });
+      Object.keys(((settings().opTargets||{})[m.slice(0,4)])||{}).forEach(n=>{ if (opTargetFor(n,m) && !om.has(n)) om.set(n,{n,rev:0,jobs:0,days:new Set()}); });
+      const anyOp=[...om.keys()].some(n=>opTargetFor(n,m)), nOp=[...om.keys()].filter(n=>n!=="Not recorded").length;
+      const ops=[...om.values()].sort((a,b)=>b.rev-a.rev).map(r=>{ const t=r.n==="Not recorded"?0:(opTargetFor(r.n,m)||(!anyOp&&rt&&nOp?rt.R/nOp:0)); return {n:r.n,jobs:r.jobs,days:r.days.size,per:r.days.size?r.jobs/r.days.size:0,t,pct:t?Math.round(r.rev/t*100):null}; });
+      // customers and tiers
+      const key=s=>String(s||"").trim().toLowerCase(), bill=new Map();
+      mj.forEach(j=>{ const k=key(j.customer); if(!k) return; const r=bill.get(k)||{n:(j.customer||"").trim(),rev:0,jobs:0}; r.rev+=jobAmount(j); r.jobs++; bill.set(k,r); });
+      const known=new Map(); (S.customers||[]).forEach(c=>{ const k=key(c.name); if (k) known.set(k,(c.name||"").trim()); });
+      const all=new Set([...known.keys(),...bill.keys()]), cnt={diamond:0,gold:0,silver:0,bronze:0};
+      all.forEach(k=>{ cnt[tierFor((bill.get(k)||{rev:0}).rev).key]++; });
+      const cl=[...bill.values()].sort((a,b)=>b.rev-a.rev).map(r=>({n:r.n,jobs:r.jobs,share:rev?Math.round(r.rev/rev*100):0,tier:tierFor(r.rev)}));
+      const end=m+"-"+String(dim).padStart(2,"0"), last=new Map(); S.jobs.forEach(j=>{ const k=key(j.customer), d=j.date||""; if (k && d && d<=end && (!last.has(k)||d>last.get(k))) last.set(k,d); });
+      const fd=iso=>{ if(!iso) return "-"; const [y,mm,d]=iso.split("-").map(Number); return d+" "+SM[mm-1]+(y!==yy?" "+y:""); };
+      const nojob=[...known.keys()].filter(k=>!bill.has(k)).map(k=>({n:known.get(k),d:last.get(k)||""})).sort((a,b)=>(b.d||"").localeCompare(a.d||"")||a.n.localeCompare(b.n)).map(r=>({n:r.n,l:fd(r.d)}));
+      return {m,jobs:mj.length,wd,util,customers:bill.size,total,achieved:total?Math.round(rev/total*100):null,fleet,ops,cnt,cl:cl.slice(0,15),nojob,dim,dayN,partial};
+    }
+
+    function draw(D,lang){
+      const t=T[lang], sub=t.mn(D.m), co=(settings().name||"DreamLifts");
+      const p=new Pages(t.title,sub,co); p.lang(t);
+      // cover
+      p.rect(MG,p.y(),CWd,D.partial?150:128,COL.dark,12); const cy=p.y();
+      p.text(MG+26,cy+34,"DREAMLIFTS",{size:12,w:700,color:COL.lime,ls:"1px"}); p.text(MG+26,cy+76,t.title,{size:33,w:700,color:"#fff"}); p.text(MG+26,cy+104,sub,{size:17,color:"#fff"});
+      if (D.partial) p.text(MG+26,cy+130,t.prog(D.dayN,D.dim),{size:12,color:COL.lime}); p.addY((D.partial?150:128)+14);
+      para(p,t.note,{size:12});
+      h2(p,"1. "+t.s1);
+      tiles(p,[{l:t.jobs,v:String(D.jobs)},{l:t.wd,v:String(D.wd)},{l:t.hire,v:D.util+"%"},{l:t.cust,v:String(D.customers)}]);
+      h2(p,"2. "+t.s2);
+      { const h=104; p.need(h+12); p.rect(MG,p.y(),CWd,h,COL.soft,12);
+        p.text(MG+18,p.y()+26,t.tt,{size:12.5,color:"#4a5f66"});
+        if (D.total){ p.text(MG+18,p.y()+58,"AED "+Math.round(D.total).toLocaleString("en-US"),{size:27,w:700,color:COL.dark}); p.text(MG+18,p.y()+78,t.ach+" "+D.achieved+"%",{size:13,w:700}); bar(p,MG+18,p.y()+88,CWd-36,D.achieved,COL.dark); }
+        else p.text(MG+18,p.y()+62,t.tnone,{size:20,w:700,color:COL.muted});
+        p.addY(h+12); }
+      const tgRows=(arr)=>arr.map(r=>[r.n,{t:r.t?"AED "+Math.round(r.t).toLocaleString("en-US"):t.notset,c:r.t?COL.text:COL.muted},{t:r.pct==null?"-":r.pct+"%",b:1},r.pct==null?"":{bar:r.pct}]);
+      if (D.fleet.length){ h3(p,t.ft); table(p,[{h:t.fk,w:.34},{h:t.tg,w:.2,a:"r"},{h:t.ach,w:.14,a:"r"},{h:"",w:.32}],tgRows(D.fleet)); }
+      if (D.ops.length){ h3(p,t.ot); table(p,[{h:t.op,w:.34},{h:t.tg,w:.2,a:"r"},{h:t.ach,w:.14,a:"r"},{h:"",w:.32}],tgRows(D.ops)); }
+      h2(p,"3. "+t.s3);
+      table(p,[{h:t.fk,w:.4},{h:t.jb,w:.18,a:"r"},{h:t.dy,w:.22,a:"r"},{h:t.oh,w:.2,a:"r"}],D.fleet.map(r=>[r.n,r.jobs,r.monthly?t.month:r.days,{t:r.util+"%",b:1}]));
+      h2(p,"4. "+t.s4);
+      { const gap=10, w=(CWd-gap*3)/4, h=46; p.need(h+14); ["diamond","gold","silver","bronze"].forEach((k,i)=>{ const bx=MG+i*(w+gap); p.rect(bx,p.y(),w,h,TC[k][0],10); p.text(bx+12,p.y()+32,String(D.cnt[k]),{size:26,w:700,color:TC[k][1]}); p.text(bx+14+p.measure(String(D.cnt[k]),{size:26,w:700}),p.y()+31,p.fit(t[k],w-30-p.measure(String(D.cnt[k]),{size:26,w:700}),{size:13,w:600}),{size:13,w:600,color:TC[k][1]}); }); p.addY(h+14); }
+      if (D.cl.length) table(p,[{h:t.cu,w:.46},{h:t.jb,w:.14,a:"r"},{h:t.share,w:.16,a:"r"},{h:t.tier,w:.24,a:"r"}],D.cl.map(r=>[r.n,r.jobs,r.share+"%",{t:t[r.tier.key],pill:TC[r.tier.key]}]));
+      h2(p,"5. "+t.s5+" ("+D.nojob.length+")");
+      if (D.nojob.length){ para(p,t.nj,{size:12}); table(p,[{h:t.cu,w:.7},{h:t.lj,w:.3,a:"r"}],D.nojob.map(r=>[r.n,r.l])); } else para(p,t.none,{size:12.5});
+      h2(p,"6. "+t.s6);
+      table(p,[{h:t.op,w:.34},{h:t.jb,w:.16,a:"r"},{h:t.dw,w:.26,a:"r"},{h:t.pd,w:.24,a:"r"}],D.ops.map(r=>[r.n,r.jobs,r.days,(Math.round(r.per*10)/10).toFixed(1)]));
+      { const need=64+t.ck.reduce((q,c)=>q+p.wrap(c,CWd-34,{size:13}).length*22+4,0)+40; p.need(need); }
+      h2(p,"7. "+t.s7);
+      t.ck.forEach(c=>{ const ls=p.wrap(c,CWd-34,{size:13}); p.need(ls.length*22+6); p.rect(MG+10,p.y()+8,5,5,COL.dark,3); ls.forEach((l,i)=>{ p.text(MG+26,p.y()+14+i*22,l,{size:13}); }); p.addY(ls.length*22+4); });
+      p.addY(8); para(p,t.foot,{size:11});
+      return p.finish();
+    }
+
+    async function pdfFrom(cvs,title){
+      const parts=[], offs=[]; let len=0;
+      const push=b=>{ if (typeof b==="string"){ const u=new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i)&255; b=u; } parts.push(b); len+=b.length; };
+      const jpgs=[]; for (const cv of cvs){ const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.88)); jpgs.push(new Uint8Array(await bl.arrayBuffer())); }
+      const PW=595.28, PH=841.89, n=jpgs.length;
+      push("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
+      const obj=(id,body)=>{ offs[id]=len; push(id+" 0 obj\n"+body+"\nendobj\n"); };
+      obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2,"<< /Type /Pages /Kids ["+jpgs.map((_,i)=>(5+i*3)+" 0 R").join(" ")+"] /Count "+n+" >>");
+      jpgs.forEach((b,i)=>{ const im=3+i*3, ct=4+i*3, pg=5+i*3;
+        offs[im]=len; push(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+(W*SC)+" /Height "+(H*SC)+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+b.length+" >>\nstream\n"); push(b); push("\nendstream\nendobj\n");
+        const c="q "+PW+" 0 0 "+PH+" 0 0 cm /Im0 Do Q"; obj(ct,"<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream");
+        obj(pg,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>"); });
+      const total=3+n*3; const infoId=total; obj(infoId,"<< /Title ("+String(title).replace(/[^\x20-\x7e]/g,"").replace(/[()\\]/g,"")+") /Producer (DreamLifts) >>");
+      const xr=len; let x="xref\n0 "+(infoId+1)+"\n0000000000 65535 f \n"; for (let i=1;i<=infoId;i++) x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+      push(x+"trailer\n<< /Size "+(infoId+1)+" /Root 1 0 R /Info "+infoId+" 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+      return new Blob(parts,{type:"application/pdf"});
+    }
+
+    window.dlMakeStaffReport = async function(m,lang){
+      try { try{ await Promise.all([document.fonts.load("700 20px Poppins"),document.fonts.load("400 14px Poppins")]); }catch(e){}
+        const D=collect(m), cvs=draw(D,lang), blob=await pdfFrom(cvs,"Staff Report "+monthName(m));
+        await saveFile("DreamLifts-Staff-Report-"+monthName(m).replace(/\s+/g,"-")+"-"+T[lang].file+".pdf",blob,"Report"); return true; }
+      catch(ex){ console.error(ex); toast("Report could not be created."); return false; }
+    };
+    function openSheet(){
+      if (document.querySelector(".mpk")) return;
+      const ov=document.createElement("div"); ov.className="mpk"; const sh=document.createElement("div"); sh.className="sh";
+      const close=()=>{ ov.remove(); document.removeEventListener("keydown",key); }; const key=e=>{ if (e.key==="Escape") close(); };
+      const mk=(tag,cls,txt)=>{ const n=document.createElement(tag); if (cls) n.className=cls; if (txt!=null) n.textContent=txt; return n; };
+      const m=S.month||thisMonth();
+      sh.append(mk("div","gr"),mk("div","cdl","STAFF REPORT"),mk("div","cdh",monthName(m)),mk("p","cdnote","For supervisors and operators. No salaries, costs or profit. Choose the language."));
+      const act=mk("div","cdact"); act.style.cssText="display:flex;gap:10px;flex-wrap:wrap;align-items:center";
+      const mkb=(txt,lang)=>{ const b=mk("button","cdok",txt); b.type="button"; b.onclick=async()=>{ b.disabled=true; act.querySelectorAll("button").forEach(x=>x.disabled=true); const old=b.textContent; b.textContent="Creating..."; const ok=await window.dlMakeStaffReport(m,lang); if (ok) close(); else { b.textContent=old; act.querySelectorAll("button").forEach(x=>x.disabled=false); } }; return b; };
+      const c=mk("button","cdcancel","CANCEL"); c.type="button"; c.onclick=close;
+      act.append(mkb("English","en"),mkb("മലയാളം","ml"),c); sh.append(act); ov.append(sh);
+      ov.addEventListener("click",e=>{ if (e.target===ov) close(); }); document.addEventListener("keydown",key); document.body.append(ov);
+    }
+    const b=document.getElementById("staffRepBtn"); if (b) b.addEventListener("click",openSheet);
   })();
 
   (function(){
