@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797439580">
-<meta name="dl-version" content="1.41.6">
-<script>window.DL_VERSION="1.41.6";window.DL_BUILT="16 Dec 2026, 20:46";</script>
+<meta name="dl-build" content="1797483318">
+<meta name="dl-version" content="1.41.8">
+<script>window.DL_VERSION="1.41.8";window.DL_BUILT="17 Dec 2026, 08:55";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -5556,6 +5556,73 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     };
     draw(); return card;
   }
+
+  // Monthly Trend card (Home MTD): one bar per month of the year, Revenue or Jobs, with each month's target
+  const MONTH_TREND = true;
+  function monthStatsY(y){
+    const cur = thisMonth(), rows = [];
+    for (let mo=1; mo<=12; mo++){
+      const m = y+"-"+pad(mo); if (m > cur) break;
+      let rev = 0, n = 0; for (const j of S.jobs){ if ((j.date||"").startsWith(m)){ rev += jobAmount(j); n++; } }
+      const R0 = revTargetFor(m); rows.push({m, mo, rev, n, tgt: R0 ? R0.R : 0, cur: m===cur});
+    }
+    return rows;
+  }
+  function monthlyTrendNode(){
+    const y = (S.month||thisMonth()).slice(0,4), rows = monthStatsY(y);
+    const tab = S.mtab==="jobs" ? "jobs" : "rev", card = el("div",{class:"oh-dt"});
+    const W=340,H=200,L=36,R=8,T=14,B=28;
+    const draw = () => {
+      const vals = rows.map(r=>tab==="jobs"?r.n:r.rev), tg = rows.map(r=>r.tgt), mx = Math.max(...tg, 0);
+      const hi = Math.max(tab==="jobs"?10:1000, ...vals, tab==="rev"?mx*1.1:0);
+      const ticks = niceTicks(0, hi, 4), top = ticks[ticks.length-1] >= hi ? ticks[ticks.length-1] : hi;
+      const y0 = v => T + (top-v)/top*(H-T-B), step = (W-L-R)/12, X = i => L + step*(i-1) + step/2, bw = step*0.62;
+      let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tab==="jobs"?"Jobs":"Revenue"} each month of ${esc(y)}">`;
+      for (const tv of ticks){ g += `<line x1="${L}" x2="${W-R}" y1="${y0(tv)}" y2="${y0(tv)}" class="gl"/><text x="${L-5}" y="${y0(tv)+3.5}" text-anchor="end" class="ax">${tab==="rev"&&tv>=1000?(tv/1000)+"k":tv}</text>`; }
+      rows.forEach(r=>{
+        const v = tab==="jobs" ? r.n : r.rev, x = X(r.mo), nm = monthName(r.m,true);
+        if (v>0){
+          const cls = (tab==="rev" && r.tgt>0 && v>=r.tgt) ? "met" : r.cur ? "tdy" : (tab==="rev" ? "low" : "jb");
+          g += `<rect x="${x-bw/2}" y="${y0(v)}" width="${bw}" height="${Math.max(2,y0(0)-y0(v))}" rx="2" class="${cls}"><title>${esc(nm)}: ${tab==="rev"?esc(aed(v)):v+" jobs"}${tab==="rev"&&r.tgt>0?" · Target "+esc(aed(r.tgt)):""}${r.cur?" · Month So Far":""}</title></rect>`;
+        } else g += `<rect x="${x-bw/2}" y="${y0(0)-2}" width="${bw}" height="2" rx="1" class="zero"/>`;
+        if (tab==="rev" && r.tgt>0) g += `<line x1="${x-step/2}" x2="${x+step/2}" y1="${y0(r.tgt)}" y2="${y0(r.tgt)}" class="tl"/>`;
+        g += `<text x="${x}" y="${H-B+16}" text-anchor="middle" class="ax${r.cur?" b":""}">${esc(nm.slice(0,3))}</text>`;
+      });
+      g += `<line x1="${L}" x2="${W-R}" y1="${y0(0)}" y2="${y0(0)}" class="bl"/></svg>`;
+      const leg = tab==="rev"
+        ? `<span><i class="c met"></i>Target Met</span><span><i class="c low"></i>Below Target</span><span><i class="c tdy"></i>This Month</span><span><i class="dash"></i>Target</span>`
+        : `<span><i class="c jb"></i>Jobs Per Month</span><span><i class="c tdy"></i>This Month</span>`;
+      const uniq = [...new Set(tg.filter(v=>v>0).map(v=>Math.round(v)))];
+      const foot = tab==="rev"
+        ? (uniq.length===1 ? `Monthly Target ${aed(uniq[0])} · ${y}` : uniq.length ? `Targets Differ By Month · ${y}` : "No Revenue Target Set")
+        : `Completed Jobs Per Month · ${y}`;
+      card.replaceChildren(
+        el("div",{class:"dt-h"}, el("b",{text:"Monthly Trend"}), el("button",{type:"button",class:"dt-more",onclick:()=>openMonthTable(y),text:"Month By Month ›"})),
+        el("div",{class:"dt-seg",role:"group","aria-label":"Monthly Trend View"},
+          el("button",{type:"button","aria-pressed":String(tab==="rev"),text:"Revenue",onclick:()=>{S.mtab="rev"; card.replaceWith(monthlyTrendNode());}}),
+          el("button",{type:"button","aria-pressed":String(tab==="jobs"),text:"Jobs",onclick:()=>{S.mtab="jobs"; card.replaceWith(monthlyTrendNode());}})),
+        el("div",{class:"dt-c"}), el("div",{class:"dt-l"}), el("div",{class:"dt-f",text:foot}));
+      card.querySelector(".dt-c").innerHTML = g; card.querySelector(".dt-l").innerHTML = leg;
+    };
+    draw(); return card;
+  }
+  function openMonthTable(y){
+    let rows = monthStatsY(y); while (rows.length && !rows[0].n && !(rows[0].tgt>0)) rows = rows.slice(1); // skip the empty months before the first activity
+    const grid = "grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr)";
+    const tr = rows.reduce((a,r)=>a+r.rev,0), tj = rows.reduce((a,r)=>a+r.n,0), tt = rows.reduce((a,r)=>a+r.tgt,0), cls = (v,t) => t>0 ? (v>=t?" hit":v/t<.5?" low":"") : "";
+    const pc = (v,t) => t>0 ? Math.round(v/t*100)+"%" : "–";
+    const best = rows.reduce((a,r)=>(!a||r.rev>a.rev)?r:a, null), trT = rows.filter(r=>r.tgt>0).reduce((a,r)=>a+r.rev,0); // % only counts months that have a target
+    const tbl = el("div",{class:"dm-t"},
+      el("div",{class:"dm-h",style:grid}, el("span",{text:"Month"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), el("span",{text:"Target"}), el("span",{text:"%"})),
+      ...rows.map(r=>el("div",{class:"dm-r",style:grid}, el("span",{class:"dt"}, monthName(r.m,true).slice(0,3), r.cur ? el("small",{text:"So Far"}) : null), el("span",{class:"num dmc"+(r.n?"":" none"),text:r.n?String(r.n):"–"}), el("span",{class:"num dmc tt"+(r.rev?"":" none"),text:r.rev?aed(Math.round(r.rev),{bare:1}):"–"}), el("span",{class:"num dmc",text:r.tgt>0?aed(Math.round(r.tgt),{bare:1}):"–"}), el("span",{class:"num dmc"+cls(r.rev,r.tgt),text:pc(r.rev,r.tgt)}))),
+      el("div",{class:"dm-f",style:grid}, el("span",{text:"Total"}), el("span",{class:"num",text:String(tj)}), el("span",{class:"num",text:aed(Math.round(tr),{bare:1})}), el("span",{class:"num",text:tt>0?aed(Math.round(tt),{bare:1}):"–"}), el("span",{class:"num"+cls(trT,tt),text:pc(trT,tt)})));
+    const body = el("div",{class:"da"},
+      el("div",{class:"da-top"}, el("small",{text:`${y} · Month By Month`}), el("b",{class:"num",text:aed(tr)}), el("span",{text:`${tj} Jobs${rows.length?` · Average ${aed(tr/rows.length)} A Month`:""}`})),
+      rows.length ? tbl : el("p",{class:"note",text:"No months to show yet."}),
+      best && best.rev>0 ? el("div",{class:"da-sg"}, el("h4",{text:"Quick Summary"}), el("div",{class:"da-tg"}, el("div",{class:"da-tl g"}, el("small",{text:"Best Month"}), el("b",{class:"num",text:monthName(best.m)}), el("span",{text:aed(best.rev)})))) : null,
+      el("div",{class:"da-ck"}, el("b",{text:"How To Read"}), el("p",{text:"Each month's target is the revenue needed to reach that month's profit target. Green = reached it. Red = under half of it. The latest month is still running."})));
+    sheet("Month By Month", body);
+  }
   // Month-End Forecast + Outstanding Payments cards (Home D)
   const FORECAST_CARD = true, OUTSTANDING_CARD = false;
   const EXTRA_TILES = true;
@@ -5742,7 +5809,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       }
     }
     const ALIGN_D = true; host.classList.toggle("dal", ALIGN_D);
-    if (S.homeMode==="MTD") host.replaceChildren(kpis, sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
+    if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(MONTH_TREND ? [monthlyTrendNode()] : []), sec("Financial Health"), healthCard, sec("Machine Performance"), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
     else {
       const FLEET_DAILY = true;
       const tm = thisMonth(), dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
@@ -8946,8 +9013,10 @@ function followupTransition(status,action){
   // Asia/Dubai business date, independent of the phone's own time zone.
   const cmpToday = () => new Date(Date.now() + 4*3600*1000).toISOString().slice(0,10);
   function cmpRange(p){
-    const t = cmpToday(), cur = t.slice(0,7), first = m => m + "-01";
+    // Everything is measured from the month picked in the top bar (this month, until another is chosen), so the list and the tiers always agree
+    const t0 = cmpToday(), first = m => m + "-01";
     const lastDay = m => { const [y,mo] = m.split("-").map(Number); return `${m}-${pad(new Date(y, mo, 0).getDate())}`; };
+    const cur = S.month || t0.slice(0,7), t = cur===t0.slice(0,7) ? t0 : lastDay(cur);
     if (p==="this") return {from:first(cur), to:t};
     if (p==="year") return {from:`${t.slice(0,4)}-01-01`, to:t};
     const prev = shiftMonth(cur,-1);
@@ -8955,6 +9024,7 @@ function followupTransition(status,action){
     const n = p==="3m" ? 3 : 6;
     return {from:first(shiftMonth(cur,-n)), to:lastDay(prev)};
   }
+  const cmpPL = (v, l) => { if (S.month && S.month!==cmpToday().slice(0,7)){ if (v==="this") return monthName(S.month); if (v==="last") return monthName(shiftMonth(S.month,-1)); } return l; };
   const cmpKey = n => String(n||"").trim().toLowerCase();
   // Company status: Active or Inactive only, changed by hand. Every company counts as Active unless it is set to Inactive.
   const CMP_STATUS = {active:"Active", nonactive:"Inactive"};
@@ -9100,8 +9170,8 @@ function followupTransition(status,action){
       cmp.search.addEventListener("input", e=>{ cmp.q = e.target.value; cmpRenderList(); });
     }
     cmp.search.value = cmp.q;
-    const perLabel = (CMP_PERIODS.find(x=>x[0]===cmp.period)||CMP_PERIODS[0])[1];
-    const menu = el("div",{class:"cmp-menu",role:"listbox","aria-label":"Period",hidden:true}, ...CMP_PERIODS.map(([v,l]) => el("button",{type:"button",role:"option",class:"cmp-opt","aria-selected":cmp.period===v?"true":"false",onclick:()=>{ cmp.period=v; cmp.open=null; cmpRenderTop(); }}, l, cmp.period===v ? cIc("check",18) : null)));
+    const perLabel = (p0 => cmpPL(p0[0], p0[1]))(CMP_PERIODS.find(x=>x[0]===cmp.period)||CMP_PERIODS[0]);
+    const menu = el("div",{class:"cmp-menu",role:"listbox","aria-label":"Period",hidden:true}, ...CMP_PERIODS.map(([v,l]) => el("button",{type:"button",role:"option",class:"cmp-opt","aria-selected":cmp.period===v?"true":"false",onclick:()=>{ cmp.period=v; cmp.open=null; cmpRenderTop(); }}, cmpPL(v,l), cmp.period===v ? cIc("check",18) : null)));
     const perBtn = el("div",{class:"cmp-per"}, el("button",{type:"button",class:"cmp-pbtn","aria-haspopup":"listbox","aria-expanded":"false","aria-label":`Period: ${perLabel}`,onclick:e=>{
       const o = menu.hidden; menu.hidden = !o; e.currentTarget.setAttribute("aria-expanded", String(o));
       if (o){ const away = ev => { if (!perBtn.contains(ev.target)){ menu.hidden = true; document.removeEventListener("click", away, true); } }; setTimeout(()=>document.addEventListener("click", away, true), 0); }
@@ -9168,7 +9238,7 @@ function followupTransition(status,action){
     const locText = c.pinSite ? ((c.pinSite.label||"") + (c.addr?` · ${c.addr}`:"") || "Pinned Location") : c.addr;
     const act = (icon, label, href) => href ? el("a",{class:"cmp-act",href,target:href.startsWith("http")?"_blank":null,rel:"noopener"}, cIc(icon,18), label) : el("span",{class:"cmp-act off","aria-disabled":"true"}, cIc(icon,18), label);
     const nav = c.pinSite ? navUrl(c.pinSite) : (c.addr ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.addr)}` : "");
-    const per = (CMP_PERIODS.find(x=>x[0]===cmp.period)||CMP_PERIODS[0])[1];
+    const per = (p0 => cmpPL(p0[0], p0[1]))(CMP_PERIODS.find(x=>x[0]===cmp.period)||CMP_PERIODS[0]);
     const tile = (cls, label, val) => el("div",{class:"cmp-tile "+cls}, el("small",{text:label}), el("b",{text:val}));
     return el("div",{class:"cmp-body"},
       el("div",{class:"cmp-sec"}, el("h4",{text:"Company Information"}), S.canWrite ? el("button",{type:"button",class:"cmp-pen","aria-label":`Edit ${c.name}`,onclick:()=>openCustomer(c.name)}, cIc("pen",18)) : null),
@@ -9182,7 +9252,7 @@ function followupTransition(status,action){
   // Opens the Jobs screen narrowed to this company. The Jobs screen works by calendar month, so a one-month period sets that month.
   function cmpHistory(c){
     S.jobQ = c.name; const q = $("#jobQ"); if (q) q.value = c.name;
-    if (cmp.period==="this") S.month = cmpToday().slice(0,7); else if (cmp.period==="last") S.month = shiftMonth(cmpToday().slice(0,7),-1);
+    if (cmp.period==="last") S.month = shiftMonth(S.month,-1);
     cmp.keep = true; S.jobsFrom = {name:c.name};
     if (curSheet) curSheet.close();
     // A normal step forward, so the phone's Back button returns to this company. (A sheet closed earlier leaves one spare history entry; reuse it.)
