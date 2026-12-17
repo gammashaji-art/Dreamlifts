@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797489996">
-<meta name="dl-version" content="1.42.1">
-<script>window.DL_VERSION="1.42.1";window.DL_BUILT="17 Dec 2026, 10:46";</script>
+<meta name="dl-build" content="1797511583">
+<meta name="dl-version" content="1.42.5">
+<script>window.DL_VERSION="1.42.5";window.DL_BUILT="17 Dec 2026, 16:46";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1287,6 +1287,7 @@ html body #v-dashboard.ownhome #ownHome>.dayrow.bleed.fd{margin-inline:0!importa
 .da-f{background:var(--accent-soft);font-weight:800;border-top:1px solid var(--line)}
 .oh-sec.mvh{display:flex;align-items:center;justify-content:space-between}.mvt{display:inline-flex;background:var(--accent-soft);border:1px solid var(--line);border-radius:99px;padding:2px}.mvt button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;color:var(--muted)}.mvt button.on{background:var(--hdr);color:#fff}.dh .mvt{margin-left:auto}
 .dlist.mv .dl-h,.dlist.mv .dl-r{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.7fr)}
+.oh-dt.sg{margin-top:14px}.sg-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.sg-t{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px 12px;border-radius:18px;background:rgba(255,255,255,.07);text-align:center}.sg-t svg{width:26px;height:26px}.sg-t b{font-size:26px;line-height:1.1}.sg-t span{font-size:12.5px;font-weight:600}.sg-t.diamond{color:#c8f23a}.sg-t.gold{color:#e8c76a}.sg-t.silver{color:#bcd0dc}.sg-t.bronze{color:#cf9b7f}.sg-t:active{transform:scale(.97)}
 .dt-more.dmb{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:var(--hdr);background:var(--hl);padding:6px 12px;border-radius:99px}.dmrow{display:flex;justify-content:flex-end;padding:10px 4px 0}.dmsub{margin:-2px 0 6px}
 .dm-t{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow-x:auto}.dm-h,.dm-r,.dm-f{display:grid;align-items:center;gap:3px;padding:6px 8px;font-size:12.5px}.dm-h{background:var(--hdr);color:#fff;font-size:11px;font-weight:700}.dm-h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-h span:nth-child(n+2),.dm-r span:nth-child(n+2),.dm-f span:nth-child(n+2){text-align:right}
 .dm-r:nth-child(even){background:rgba(14,42,71,.035)}.dm-r .dt{font-weight:700}.dm-r .dt small{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}.dm-r.sun .dt small{color:#9a5a10;font-weight:700}.dmc.none{color:var(--muted);opacity:.55}.dmc.hit{color:var(--good);font-weight:700}.dmc.low{color:var(--bad);font-weight:700}.dmc.tt{font-weight:800}
@@ -5560,6 +5561,18 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     draw(); return card;
   }
 
+
+  // Customer Segments card (Home MTD): how many customers sit in each tier for the selected month
+  const SEGMENTS = true;
+  function segmentsNode(){
+    const rows = cmpData(), cnt = {diamond:0, gold:0, silver:0, bronze:0}; rows.forEach(c=>{ cnt[c.tier.key]++; });
+    const gem = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9l4-6zM2 9h20M9 3l-2 6 5 12M15 3l2 6-5 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    const medal = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 13.2 7 21l5-3 5 3-1.5-7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    const tile = t => { const b = el("button",{type:"button",class:"sg-t "+t.key,onclick:()=>{ cmp.period="this"; cmp.filter=t.key; cmp.q=""; cmp.open=null; if (cmp.search) cmp.search.value=""; cmp.keep=true; goView("customers"); },"aria-label":`${t.name}: ${cnt[t.key]} customers. Open Them In Clients`}); b.innerHTML = (t.key==="diamond"?gem:medal); b.append(el("b",{class:"num",text:String(cnt[t.key])}), el("span",{text:t.name})); return b; };
+    return el("div",{class:"oh-dt sg"}, el("div",{class:"dt-h"}, el("b",{text:"Customer Segments"})),
+      el("div",{class:"sg-g"}, ...TIERS.map(tile)),
+      el("div",{class:"dt-f",text:`By Revenue Billed In ${monthName(S.month)} · ${rows.length} Customers`}));
+  }
   // Monthly Trend card (Home MTD): one bar per month of the year, Revenue or Jobs, with each month's target
   const MONTH_TREND = true;
   function monthStatsY(y){
@@ -5769,10 +5782,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const sc = ownScores(X, recv, rev, np, tgt, paidEx);
     const why = (title, lines) => () => sheet(title, el("div",{class:"dinfo"}, ...lines.map(l=>el("p",{text:l}))));
     const itile = (ic, l, v, on) => tile(ic, l, v, on);
-    const intel = el("div",{class:"oh-g"},
+    const intelTop = [
       itile("ppl","Relationship Health", sc.rel==null?"–":`${sc.rel}/100`, why("Relationship Health", ["The average of every customer's health score in Customer Intelligence.", sc.rel==null?"Not enough dated job records yet to score customers.":`Now: ${sc.rel} out of 100.`, "Open a customer to see why their score is what it is."])),
-      itile("fork","Fleet Utilization", sc.util==null?"–":`${sc.util}%`, why("Fleet Utilization", ["Days on hire against days available, averaged across active forklifts. A monthly contract counts as fully used.", "Idle forklifts still cost their share of salaries and fixed costs."])),
+      itile("fork","Fleet Utilization", sc.util==null?"–":`${sc.util}%`, why("Fleet Utilization", ["Days on hire against days available, averaged across active forklifts. A monthly contract counts as fully used.", "Idle forklifts still cost their share of salaries and fixed costs."]))];
+    const intel = el("div",{class:"oh-g"},
       itile("tgt","Market Opportunities", String(sc.opp), why("Market Opportunities", ["Work you could win or bring back right now:", ...sc.oppParts.map(([a,b])=>`${a}: ${b}`), "Open Enquiries or Customers to act on them."])));
+    if (MTD_VIEWS) kpis.append(...intelTop); // Relationship Health + Fleet Utilization sit with the top tiles, above Monthly Trend
     // goals
     const yr = S.month.slice(0,4), yt = yearTarget(yr), gl = [];
     const grow = (l, a, b) => el("div",{class:"oh-gl"}, el("div",{class:"gh"}, el("span",{text:l}), el("b",{text:`${aed(a)} / ${aed(b)}`})), el("span",{class:"oh-bar dark"}, el("i",{style:`width:${Math.max(0,Math.min(100,b>0?a/b*100:0))}%`})));
@@ -5823,7 +5838,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       }
     }
     const ALIGN_D = true; host.classList.toggle("dal", ALIGN_D);
-    if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(MONTH_TREND ? [monthlyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), sec("Business Intelligence"), intel, sec("Strategic Goals"), goals);
+    if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(MONTH_TREND ? [monthlyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), ...(SEGMENTS ? [segmentsNode()] : []), ...(BI_GOALS ? [sec("Business Intelligence"), intel, sec("Strategic Goals"), goals] : []));
     else {
       const FLEET_DAILY = true;
       const tm = thisMonth(), dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
@@ -5877,6 +5892,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 
   // MTD Machine Performance + Leader Board: switch between Revenue (against target) and Jobs
   const MTD_VIEWS = true;
+  const BI_GOALS = false; // Business Intelligence + Strategic Goals sections on Home MTD (hidden)
   function mtdWD(cu0){   // working days (Mon-Sat) from the start of the period up to today, or all of a past period
     const tdd = todayISO(), mk = S.month, from = cu0 ? cu0.from : mk+"-01", to = cu0 ? cu0.to : mk+"-"+pad(daysIn(mk)), upto = to < tdd ? to : tdd; let n = 0;
     if (from <= upto) for (let d = new Date(from+"T12:00:00"), e = new Date(upto+"T12:00:00"); d <= e; d.setDate(d.getDate()+1)) if (d.getDay()!==0) n++;
@@ -9245,7 +9261,7 @@ function followupTransition(status,action){
     host.replaceChildren(...[
       ...(dayC ? [dayBanner("Active Today · "+dayLabel(dayC), "Companies With A Job Today Or Monthly Hire")] : []),
       el("div",{class:"cmp-bar"}, el("div",{class:"cmp-find"}, cmp.search), add),
-      dayC ? null : el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA)),
+      dayC ? null : el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA), ...(TIERS.some(t=>t.key===cmp.filter) ? [(t=>chip(t.key, t.name+" Tier", all.filter(c=>c.tier.key===t.key).length))(TIERS.find(t=>t.key===cmp.filter))] : [])),
       el("div",{class:"cmp-meta"}, el("span",{style:"display:flex;align-items:center;gap:8px"}, el("span",{id:"cmpCount"}), el("button",{type:"button",class:"cmp-tinfo",onclick:tiersSheet}, "Tiers ", el("i",{text:"i"}))), sortSel)].filter(Boolean));
     { const ob = $("#offersBtn"), list = $("#custCards"); if (ob && list && ob.nextElementSibling !== null && ob.previousElementSibling !== list){ ob.classList.add("cmp-offers"); list.after(ob); } }
     cmpRenderList(all);
@@ -9257,7 +9273,7 @@ function followupTransition(status,action){
     const q = cmp.q.trim().toLowerCase(), qd = q.replace(/\D/g,"");
     const dayC = dayDrillOn("cust"), dmap = dayC ? activeTodayMap(dayC) : null;
     for (const c of all) c._dd = dmap ? dmap.get(c.id) : null;
-    let rows = dmap ? all.filter(c=>dmap.has(c.id)) : all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : true);
+    let rows = dmap ? all.filter(c=>dmap.has(c.id)) : all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : TIERS.some(t=>t.key===cmp.filter) ? c.tier.key===cmp.filter : true);
     if (q) rows = rows.filter(c => {
       const people = [c.name, c.code, c.status.label, c.person, ...(c.rec.contacts||[]).map(x=>x.name), c.rec.contact].filter(Boolean).join(" ").toLowerCase();
       if (people.includes(q)) return true;
