@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797627958">
-<meta name="dl-version" content="1.46.0">
-<script>window.DL_VERSION="1.46.0";window.DL_BUILT="19 Dec 2026, 01:05";</script>
+<meta name="dl-build" content="1797629369">
+<meta name="dl-version" content="1.47.0">
+<script>window.DL_VERSION="1.47.0";window.DL_BUILT="19 Dec 2026, 01:29";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1361,7 +1361,7 @@ button.oh-pill{border:1.5px solid transparent;cursor:pointer;font-family:inherit
 .fin-pill{font-size:11px;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--accent-soft);color:var(--accent-strong)}.fin-pill.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.fin-pill.no{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.fin-pill.nv{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
 .fc-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:6px;padding:7px 0;font-size:12.5px;border-bottom:1px solid var(--line,#eef0f3)}.fc-row:last-child{border:0}.fc-row.h{font-weight:700;color:var(--muted);font-size:11px}.fc-row span:not(:first-child),.fc-row b{text-align:right}.fc-row .neg{color:var(--bad)}
 .salesbox{display:grid;gap:14px}.oh-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.oh-g3 .oh-k{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}
-.sl-cta{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:var(--hl);color:var(--hdr);font-weight:800;border-radius:16px;padding:13px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)}.sl-cta:active{transform:scale(.98)}
+.sl-cta{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:var(--hl);color:var(--hdr);font-weight:800;border-radius:16px;padding:13px;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)}.dpbtn{display:block;margin:12px 0}.sl-cta:active{transform:scale(.98)}
 #v-fleet [data-sec],#v-operators [data-sec]{display:none!important}
 body[data-sec="fleet"] #v-fleet [data-sec="fleet"],body[data-sec="types"] #v-fleet [data-sec="types"],body[data-sec="rules"] #v-fleet [data-sec="rules"],body[data-sec="targets"] #v-fleet [data-sec="targets"],body[data-sec="biz"] #v-fleet [data-sec="biz"],body[data-sec="backup"] #v-fleet [data-sec="backup"],body[data-sec="vcard"] #v-operators [data-sec="vcard"]{display:block!important}
 body[data-sec="look"] #v-fleet #looks:not([hidden]){display:grid!important}
@@ -5654,6 +5654,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 
   // Customer Segments card (Home MTD): how many customers sit in each tier for the selected month
   const SEGMENTS = true;
+  const DAILY_POSTER = true;
   const STAFF_REPORT = true;
   function segmentsNode(){
     const rows = cmpData(), cnt = {royal:0, sapphire:0, diamond:0, gold:0, silver:0, bronze:0, copper:0, nojob:0}, rv = {royal:0, sapphire:0, diamond:0, gold:0, silver:0, bronze:0, copper:0, nojob:0}; rows.forEach(c=>{ cnt[c.tier.key]++; rv[c.tier.key] += c.tierRev||0; }); const totRev = Object.values(rv).reduce((a,b)=>a+b,0);
@@ -6014,7 +6015,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         el("span",{class:"n",text:lab}), el("span",{class:"v"}, el("b",{text:aed(rev)}), el("small",{text: t>0 ? ` / ${aed(t)}` : (sundayOff ? " · Holiday" : " · No Target Set")})),
         t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
-      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
+      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !DAILY_POSTER ? null : el("button",{type:"button",class:"sl-cta dpbtn",onclick:()=>openDayPoster(td)}, "Daily Summary Poster"), !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
         !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), DAYMATRIX ? el("button",{type:"button",class:"dt-more dmb",onclick:()=>openDayMatrix("fleet", thisMonth()),text:"Day By Day ›"}) : el("span",{class:"sub",text:"vs Daily Target"})), DAYMATRIX ? el("div",{class:"sub dmsub",text:"vs Daily Target"}) : null,
           ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, null, r.even?"Even Share":"")),
           line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")),
@@ -11047,6 +11048,100 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (window.AndroidBridge && window.AndroidBridge.saveBase64){ window.AndroidBridge.saveBase64(fname, await blobToB64(blob)); return; }
     const u = URL.createObjectURL(blob), a = el("a",{href:u,download:fname}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Picture Saved");
   }
+  // ---------- Daily Summary Poster (owner): one picture of a day's results, to save or send on WhatsApp ----------
+  function dayPosterData(d){
+    const m = d.slice(0,7), jobs = (S.jobs||[]).filter(j=>j.date===d), rev = jobs.reduce((a,j)=>a+jobAmount(j),0);
+    const first = new Map(); for (const j of S.jobs||[]){ const n = String(j.customer||"").trim().toLowerCase(); if (!n || !j.date) continue; if (!first.has(n) || j.date < first.get(n)) first.set(n, j.date); }
+    const newC = [...first.values()].filter(x=>x===d).length;
+    const grp = (keyFn, labFn) => { const g = new Map(); for (const j of jobs){ const k = keyFn(j); const r = g.get(k) || {k, label:labFn(j), rev:0, n:0}; r.rev += jobAmount(j); r.n++; g.set(k, r); } return [...g.values()].sort((a,b)=>b.rev-a.rev); };
+    const byOp = grp(j=>j.operator||"", j=>j.operator||"Not Recorded");
+    const byM = grp(j=>j.machineId||"", j=>{ const q = machines().find(x=>x.id===j.machineId); return q ? (q.name + (q.capacity ? " "+q.capacity : "")) : "Other"; });
+    const mj = (S.jobs||[]).filter(j=>(j.date||"").startsWith(m) && j.date<=d), mRev = mj.reduce((a,j)=>a+jobAmount(j),0);
+    let R0 = null; try { R0 = revTargetFor(m); } catch(_){}
+    const mT = R0 && R0.R>0 ? R0.R : 0, sunday = new Date(d+"T12:00:00").getDay()===0, dT = (mT && !sunday) ? mT/workDaysIn(m) : 0;
+    return {d, jobs:jobs.length, rev, avg: jobs.length ? rev/jobs.length : 0, newC, byOp, byM, mRev, mJobs:mj.length, mT, dT, sunday};
+  }
+  async function drawDayPoster(d){
+    const D = dayPosterData(d), st = settings(), W = 1080, M = 70;
+    const opRows = D.byOp.slice(0,6), mRows = D.byM.slice(0,6);
+    const opH = (opRows.length||1)*104 + 20, mH = (mRows.length||1)*82 + 20;
+    const y0 = 362, tilesY = y0 + 332, opSecY = tilesY + 150 + 50, opCardY = opSecY + 32, mSecY = opCardY + opH + 40, mCardY = mSecY + 32, monY = mCardY + mH + 22, monH = 190, footY = monY + monH + 56;
+    const c = document.createElement("canvas"); c.width = W; c.height = footY + 40; const ctx = c.getContext("2d");
+    const F = getComputedStyle(document.documentElement).getPropertyValue("--f-body").trim() || "Poppins, sans-serif";
+    try { await Promise.all([document.fonts.load(`800 100px ${F}`), document.fonts.load(`700 30px ${F}`), document.fonts.load(`500 20px ${F}`)]); } catch(_){}
+    const LIME = "#c6f135", INK = "#0d3b44", MUTE = "#9db8be";
+    const rr = (x,y,w,h,r) => { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); };
+    const tx = (t,x,y,font,color,align,ls) => { ctx.font = font.replace("FF", F); ctx.fillStyle = color; ctx.textAlign = align||"left"; ctx.textBaseline = "alphabetic"; try { ctx.letterSpacing = ls||"0px"; } catch(_){} ctx.fillText(t,x,y); try { ctx.letterSpacing = "0px"; } catch(_){} };
+    const fit = (t,max,font) => { ctx.font = font.replace("FF", F); let s = t; while (ctx.measureText(s).width > max && s.length > 3) s = s.slice(0,-2); return s===t ? t : s.trimEnd()+"…"; };
+    ctx.fillStyle = INK; ctx.fillRect(0,0,W,c.height);
+    const gl = ctx.createRadialGradient(W-60,60,10,W-60,60,560); gl.addColorStop(0,"rgba(76,160,80,.55)"); gl.addColorStop(1,"rgba(13,59,68,0)"); ctx.fillStyle = gl; ctx.fillRect(0,0,W,700);
+    // brand
+    rr(M,68,76,76,22); ctx.fillStyle = LIME; ctx.fill();
+    ctx.save(); ctx.translate(M+12,80); ctx.scale(52/64,52/64); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(10,50); ctx.lineTo(10,18); ctx.moveTo(10,22); ctx.lineTo(26,22); ctx.lineTo(26,48); ctx.moveTo(10,50); ctx.lineTo(40,50); ctx.moveTo(26,34); ctx.lineTo(50,34); ctx.lineTo(50,50); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(18,52,4,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(40,52,4,0,7); ctx.fill(); ctx.restore();
+    tx(st.name||"DreamLifts", 164, 106, "800 38px FF", "#fff"); tx("Forklift Rental · Sharjah", 164, 136, "500 19px FF", MUTE);
+    rr(W-M-274,79,274,58,29); ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fill(); tx("DAILY SUMMARY", W-M-137, 117, "700 22px FF", LIME, "center", "3px");
+    const today = todayISO(), isToday = d===today, dt = new Date(d+"T12:00:00");
+    tx(isToday ? "TODAY AT A GLANCE" : "DAY AT A GLANCE", M, 236, "700 30px FF", LIME, "left", "8px");
+    tx(dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(",",","), M, 298, "800 50px FF", "#fff");
+    // hero
+    rr(M,y0,W-M*2,310,44); ctx.fillStyle = "#fff"; ctx.fill();
+    tx(isToday ? "REVENUE TODAY" : "REVENUE THIS DAY", M+46, y0+82, "700 22px FF", "#5b7a82", "left", "4px");
+    tx("AED", M+46, y0+190, "700 44px FF", "#5b7a82"); const aw = ctx.measureText("AED").width;
+    tx(Math.round(D.rev).toLocaleString("en-US"), M+46+aw+14, y0+190, "800 104px FF", INK);
+    const diff = Math.round(D.rev - D.dT);
+    const status = D.dT>0 ? (diff>=0 ? `▲ AED ${diff.toLocaleString("en-US")} Above Target Of AED ${Math.round(D.dT).toLocaleString("en-US")}` : `▼ AED ${Math.abs(diff).toLocaleString("en-US")} Short Of Target Of AED ${Math.round(D.dT).toLocaleString("en-US")}`) : (D.sunday ? (D.rev>0 ? "Bonus Revenue On A Holiday" : "Sunday · Holiday") : "No Daily Target Set");
+    tx(status, M+46, y0+244, "700 26px FF", D.dT>0 && diff<0 ? "#b8302a" : "#1d7a46");
+    if (D.dT>0){ const cx = W-M-46-115, cy = y0+155, pc = D.rev/D.dT;
+      ctx.lineWidth = 38; ctx.strokeStyle = "#e1e9eb"; ctx.beginPath(); ctx.arc(cx,cy,96,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = LIME; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(cx,cy,96,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pc)); ctx.stroke(); ctx.lineCap = "butt";
+      tx(Math.round(pc*100)+"%", cx, cy+10, "800 46px FF", INK, "center"); tx("OF TARGET", cx, cy+40, "700 15px FF", "#5b7a82", "center", "1px"); }
+    // tiles
+    const tile = (i, v, l) => { const w = (W-M*2-40)/3, x = M + i*(w+20); rr(x,tilesY,w,150,32); ctx.fillStyle = "rgba(255,255,255,.09)"; ctx.fill(); tx(v, x+w/2, tilesY+88, "800 60px FF", "#fff", "center"); tx(l, x+w/2, tilesY+128, "600 22px FF", "#b8cdd2", "center"); };
+    tile(0, String(D.jobs), D.jobs===1 ? "Job Done" : "Jobs Done"); tile(1, D.jobs ? Math.round(D.avg).toLocaleString("en-US") : "–", "Avg AED Per Job"); tile(2, String(D.newC), D.newC===1 ? "New Customer" : "New Customers");
+    // lists
+    const list = (secY, cardY, title, rows, rowH, showN, h) => {
+      tx(title, M, secY, "700 22px FF", MUTE, "left", "5px");
+      rr(M,cardY,W-M*2,h,34); ctx.fillStyle = "rgba(255,255,255,.09)"; ctx.fill();
+      if (!rows.length){ tx("No Jobs Logged", M+30, cardY+rowH/2+10+10, "600 26px FF", MUTE); return; }
+      const mx = Math.max(...rows.map(r=>r.rev), 1);
+      rows.forEach((r,i)=>{ const y = cardY+10+i*rowH, mid = y+rowH/2;
+        tx(fit(r.label, 230, "700 28px FF"), M+30, showN ? mid-2 : mid+10, "700 28px FF", "#fff"); if (showN) tx(`${r.n} job${r.n===1?"":"s"}`, M+30, mid+26, "500 18px FF", MUTE);
+        rr(348,mid-10,454,20,10); ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fill(); if (r.rev>0){ rr(348,mid-10,Math.max(20,454*r.rev/mx),20,10); ctx.fillStyle = LIME; ctx.fill(); }
+        tx("AED "+Math.round(r.rev).toLocaleString("en-US"), W-M-30, mid+11, "800 31px FF", "#fff", "right");
+        if (i<rows.length-1){ ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(M+30,y+rowH,W-M*2-60,1); } });
+    };
+    list(opSecY, opCardY, "BY OPERATOR", opRows, 104, true, opH); list(mSecY, mCardY, "BY FORKLIFT", mRows, 82, false, mH);
+    // month so far
+    rr(M,monY,W-M*2,monH,34); ctx.fillStyle = LIME; ctx.fill();
+    tx("THIS MONTH SO FAR", M+34, monY+54, "700 20px FF", INK, "left", "3px");
+    if (D.mT>0) tx(`${Math.round(D.mRev/D.mT*100)}% Of AED ${Math.round(D.mT).toLocaleString("en-US")}`, W-M-34, monY+54, "700 24px FF", INK, "right");
+    tx("AED "+Math.round(D.mRev).toLocaleString("en-US"), M+34, monY+112, "800 46px FF", INK); tx(`${D.mJobs} Job${D.mJobs===1?"":"s"}`, W-M-34, monY+112, "700 24px FF", INK, "right");
+    rr(M+34,monY+130,W-M*2-68,22,11); ctx.fillStyle = "rgba(13,59,68,.2)"; ctx.fill(); if (D.mT>0 && D.mRev>0){ rr(M+34,monY+130,Math.max(22,(W-M*2-68)*Math.min(1,D.mRev/D.mT)),22,11); ctx.fillStyle = INK; ctx.fill(); }
+    tx([st.name||"DreamLifts", st.address||"Sajaa Industrial Area, Sharjah"].join(" · "), W/2, footY, "500 21px FF", MUTE, "center");
+    return new Promise(res=>c.toBlob(res,"image/png"));
+  }
+  function openDayPoster(d0){
+    let d = d0 || todayISO(), url = null, blob = null, token = 0;
+    const date = el("input",{type:"date",value:d,max:todayISO(),style:"min-width:0"}), img = el("img",{alt:"Daily Summary Poster Preview",style:"width:100%;border-radius:14px;box-shadow:var(--shadow);display:block;min-height:120px;background:var(--line)"}), hint = el("p",{class:"note",style:"margin:0"});
+    const phone = el("input",{type:"tel",inputmode:"tel",placeholder:"WhatsApp Number (Optional)"});
+    const fname = () => `DreamLifts-Daily-Summary-${d}.png`;
+    const text = () => { const D = dayPosterData(d); return [`${settings().name||"DreamLifts"} · Daily Summary`, new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}), `Revenue ${aed(D.rev)} · ${D.jobs} Job${D.jobs===1?"":"s"}`].join("\n"); };
+    const load = async () => { const my = ++token; hint.textContent = "Preparing The Poster…"; let b = null; try { b = await drawDayPoster(d); } catch(ex){ console.error(ex); }
+      if (my!==token) return; if (!b){ hint.textContent = "The poster could not be drawn."; return; } blob = b; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = url; hint.textContent = ""; };
+    date.addEventListener("change", ()=>{ if (date.value && date.value<=todayISO()){ d = date.value; load(); } });
+    const canAndroid = !!(window.AndroidBridge && window.AndroidBridge.shareImage);
+    const send = el("button",{type:"button",class:"btn primary",text:"Send On WhatsApp",onclick:async ()=>{ if (!blob) return;
+      if (canAndroid){ window.AndroidBridge.shareImage(await blobToB64(blob), fname(), phoneDigits(phone.value), text()); return; }
+      try { const f = new File([blob], fname(), {type:"image/png"}); if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:text(), title:"Daily Summary"}); return; } } catch(ex){ if (ex && ex.name==="AbortError") return; }
+      try { await cardSaveBlob(blob, fname()); } catch(_){} window.open(`https://wa.me/${phoneDigits(phone.value)}?text=${encodeURIComponent(text()+"\n\n(Poster saved on your phone. Attach it here.)")}`, "_blank"); }});
+    const save = el("button",{type:"button",class:"btn",text:"Save Picture",onclick:()=>{ if (blob) cardSaveBlob(blob, fname()); }});
+    const body = el("div",{style:"display:grid;gap:12px"}, field("Date", date), img, hint, field("WhatsApp Number", phone), el("div",{class:"actions"}, send, save));
+    sheet("Daily Summary Poster", body, ()=>{ token++; if (url) URL.revokeObjectURL(url); });
+    load();
+  }
+  window.dlOpenDayPoster = openDayPoster;
   async function shareCard(d, p, toNumber){
     const blob = await cardPng(d, p), fname = `${(p.name||"DreamLifts").replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")}-Visiting-Card.png`;
     const text = [`${p.name}${p.title?` · ${p.title}`:""}`, d.company, (p.phone||d.phone)||"", d.email||""].filter(Boolean).join("\n");
