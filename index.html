@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797590859">
-<meta name="dl-version" content="1.44.1">
-<script>window.DL_VERSION="1.44.1";window.DL_BUILT="18 Dec 2026, 14:47";</script>
+<meta name="dl-build" content="1797618126">
+<meta name="dl-version" content="1.44.2">
+<script>window.DL_VERSION="1.44.2";window.DL_BUILT="18 Dec 2026, 22:22";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1461,7 +1461,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 .cmp-st{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#e7ecef;color:#3f4b55}.cmp-st.active{background:var(--accent-soft);color:var(--accent-strong)}.cmp-st.new{background:#e4ecf8;color:#24498a}.cmp-st.slowing,.cmp-st.hold{background:#fdeedd;color:#8a5200}.cmp-st.inactive,.cmp-st.nonactive{background:#eceff1;color:#5b6670}.cmp-st.blocked{background:#fde6e6;color:#8a2c2c}.cmp-st.prospect{background:#e7e4f6;color:#4a3c8a}
 .cmp-nm.off{color:var(--bad)}.cmp-st.nonactive{background:var(--bad-soft);color:var(--bad)}
 .cmp-sts{display:flex;gap:12px}.cmp-sts .on{color:var(--accent-strong)}.cmp-sts .off{color:#bec6cb}
-.cmp-fig{flex:none;text-align:right;display:grid;gap:2px}.cmp-fig small{font-size:11.5px;color:var(--muted)}.cmp-fig .cmp-cr{color:var(--accent-strong,var(--muted));font-weight:700}.cmp-fig small.zero{color:#9ca3af}.cmp-amt{font-size:13.5px;color:var(--fg)}.cmp-amt.zero{color:#9ca3af}
+.cmp-fig{flex:none;text-align:right;display:grid;gap:2px}.cmp-fig small{font-size:11.5px;color:var(--muted)}.cmp-fig .cmp-cr{color:var(--accent-strong,var(--muted));font-weight:700}.cmp-fig small.zero{color:#9ca3af}.cmp-fig small.cmp-avg{font-size:10.5px;white-space:nowrap}.cmp-amt{font-size:13.5px;color:var(--fg)}.cmp-amt.zero{color:#9ca3af}
 .cmp-head>.cmp-ic:last-child{color:var(--muted);transition:transform .15s}.cmp-card.open .cmp-head>.cmp-ic:last-child{transform:rotate(180deg)}
 .cmp-body{padding:4px 12px 14px;display:grid;gap:10px;border-top:1px solid var(--line)}
 .cmp-sec{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.cmp-sec h4{margin:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.cmp-pen{min-width:44px;min-height:44px;border:0;background:none;color:#16815d;cursor:pointer;display:grid;place-items:center}
@@ -9453,7 +9453,7 @@ function followupTransition(status,action){
         el("span",{class:"cmp-sts"}, st(!!c.person,"person","Contact person"), st(!!c.phone,"phone","Mobile"), st(c.hasLoc,"pin","Location")),
         tierProg(c)),
       c._dd ? el("span",{class:"cmp-fig dd"}, el("small",{text:"Today"}), el("b",{class:"cmp-amt",text:aed(c._dd.today)}), el("small",{text:"This Month"}), el("b",{class:"cmp-amt m",text:aed(c._dd.month)}))
-        : el("span",{class:"cmp-fig"}, el("small",{class:c.jobs?"":"zero",text:`${c.jobs} ${c.jobs===1?"Job":"Jobs"}`}), money),
+        : el("span",{class:"cmp-fig"}, el("small",{class:c.jobs?"":"zero",text:`${c.jobs} ${c.jobs===1?"Job":"Jobs"}`}), money, (c.jobs>0 && c.billed>0) ? el("small",{class:"cmp-avg",text:`Avg ${aed(Math.round(c.billed/c.jobs))} Per Job`}) : null),
       cIc("chev",18));
     if (c.kyc) head.querySelector(".cmp-nm .cmp-ic").classList.add("kyc");
     card.append(head);
