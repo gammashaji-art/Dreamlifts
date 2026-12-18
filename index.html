@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797629369">
-<meta name="dl-version" content="1.47.0">
-<script>window.DL_VERSION="1.47.0";window.DL_BUILT="19 Dec 2026, 01:29";</script>
+<meta name="dl-build" content="1797630262">
+<meta name="dl-version" content="1.48.0">
+<script>window.DL_VERSION="1.48.0";window.DL_BUILT="19 Dec 2026, 01:44";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1370,7 +1370,16 @@ body[data-sec="vcard"] #v-operators > *:not([data-sec="vcard"]){display:none!imp
 body[data-sec="targets"] #v-fleet #targets .accbody{display:block}
 body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mNext,body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #monthWrap,body[data-view="modules"] #mPrev,body[data-view="modules"] #mNext,body[data-view="modules"] #monthWrap{display:none}
 .mwrap .rngtxt{display:inline-block;white-space:nowrap;border:1px solid var(--hdr-line);border-radius:18px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--hdr-fg)}
-.mwrap.rng input{display:none}
+.mwrap.rng input,.mwrap.dayw input{display:none}
+#mNext:disabled{opacity:.35;pointer-events:none}
+.dc{display:grid;gap:10px}.dc-hd{display:flex;align-items:center;justify-content:space-between}.dc-hd b{font-size:16px;color:var(--ink)}
+.dc-nv{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;color:#0d3b44;cursor:pointer}.dc-nv:disabled{opacity:.3}
+.dc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dc-w{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#5b7076)}.dc-w.su{color:#b3bcc0}
+.dc-d{position:relative;aspect-ratio:1/1;border-radius:12px;border:1px solid transparent;background:#f3f7f6;color:#0d3b44;font:600 13.5px var(--f-body,inherit);cursor:pointer;display:grid;place-items:center;padding:0}
+.dc-d i{position:absolute;bottom:3px;left:0;right:0;font-style:normal;font-size:9.5px;font-weight:700;color:#5b7a20}.dc-d.has{background:#ecf7c4}
+.dc-d.su{background:#eceff0;color:#9aa6aa}.dc-d.td{border-color:#c6f135;box-shadow:inset 0 0 0 2px #c6f135}.dc-d.sel{background:#0d3b44;color:#fff}.dc-d.sel i{color:#c6f135}
+.dc-d:disabled{opacity:.3;cursor:default}
+.dc-k{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:11px;color:var(--mut,#5b7076)}.dc-k span{display:inline-block;width:12px;height:12px;border-radius:4px}.dc-k .k1{background:#ecf7c4}.dc-k .k2{box-shadow:inset 0 0 0 2px #c6f135}.dc-k .k3{background:#eceff0}
 .mpk .cdbtn{width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:14px;padding:14px;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .mpk .cdbtn.on{background:var(--hl);color:var(--hdr);border-color:var(--hl)}
 .mpk .cdl{font-size:12px;letter-spacing:.08em;opacity:.7;margin-bottom:4px}.mpk .cdh{font-size:21px;font-weight:700;margin-bottom:12px}
@@ -1918,6 +1927,50 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function pad(n){return String(n).padStart(2,"0");}
   function todayISO(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
   function thisMonth(){return todayISO().slice(0,7);}
+  // Owner Home, Day view: the chosen day (null = today). The header arrows and date button pick it.
+  const homeDayISO = () => (ROLE()==="owner" && S.homeDay && S.homeDay < todayISO()) ? S.homeDay : todayISO();
+  const dayHdr = () => ROLE()==="owner" && S.view==="dashboard" && !S.custom && S.month===thisMonth() && S.homeMode!=="MTD";
+  const dayShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",","");
+  const dwd = d => d===todayISO() ? "Today" : "On That Day";
+  function syncDayHdr(){
+    const w = $("#monthWrap"); if (!w) return; const on = dayHdr(); let r = $("#dayTxt");
+    if (on){ if (!r){ r = el("span",{id:"dayTxt",class:"rngtxt"}); w.append(r); } r.textContent = dayShort(homeDayISO()) + " ▾"; w.classList.add("dayw"); }
+    else { if (r) r.remove(); w.classList.remove("dayw"); }
+    const nx = $("#mNext"); if (nx) nx.disabled = on && homeDayISO()>=todayISO();
+  }
+  function setHomeDay(d){
+    S.homeDay = (d && d < todayISO()) ? d : null;
+    if (S.view==="dashboard" && S._oh){ try { renderOwnHome(...S._oh); } catch(e){ console.error(e); } }
+    syncDayHdr();
+  }
+  function stepHomeDay(n){
+    const d = new Date(homeDayISO()+"T12:00:00"); d.setDate(d.getDate()+n);
+    const iso = isoOf(d); if (iso > todayISO() || iso < "2020-01-01") return; setHomeDay(iso);
+  }
+  function openDayPicker(){
+    const today = todayISO(); let sel = homeDayISO(), vm = sel.slice(0,7), close = null;
+    const cnt = {}; for (const j of S.jobs){ const d = j.date||""; if (d) cnt[d] = (cnt[d]||0)+1; }
+    const body = el("div",{class:"dc"}), nice = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+    const paint = () => {
+      const [y,m] = vm.split("-").map(Number), first = new Date(y,m-1,1), lead = (first.getDay()+6)%7, dim = daysIn(vm);
+      const prevOk = vm > "2020-01", nextOk = vm < today.slice(0,7);
+      const hd = el("div",{class:"dc-hd"},
+        el("button",{type:"button",class:"dc-nv","aria-label":"Previous Month",disabled:!prevOk,onclick:()=>{ vm = shiftMonth(vm,-1); paint(); },text:"‹"}),
+        el("b",{text:monthName(vm)}),
+        el("button",{type:"button",class:"dc-nv","aria-label":"Next Month",disabled:!nextOk,onclick:()=>{ vm = shiftMonth(vm,1); paint(); },text:"›"}));
+      const grid = el("div",{class:"dc-g"}, ...["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>el("small",{class:"dc-w"+(w==="Sun"?" su":""),text:w})));
+      for (let i=0;i<lead;i++) grid.append(el("span",{}));
+      for (let d=1; d<=dim; d++){
+        const iso = vm+"-"+String(d).padStart(2,"0"), dow = new Date(y,m-1,d).getDay(), fut = iso>today, n = cnt[iso]||0;
+        grid.append(el("button",{type:"button",class:"dc-d"+(iso===sel?" sel":"")+(iso===today?" td":"")+(dow===0?" su":"")+(n?" has":""),disabled:fut,"aria-label":nice(iso)+(n?`, ${n} jobs`:""),onclick:()=>{ sel = iso; paint(); }},
+          el("span",{text:String(d)}), n ? el("i",{text:String(n)}) : null));
+      }
+      const go = el("button",{type:"button",class:"btn primary",text:sel===today ? "Show Today" : "Show "+nice(sel),onclick:()=>{ close && close(); setHomeDay(sel===today ? null : sel); }});
+      const back = el("button",{type:"button",class:"btn",text:"Back To Today",onclick:()=>{ close && close(); setHomeDay(null); }});
+      body.replaceChildren(hd, grid, el("div",{class:"dc-k"}, el("span",{class:"k1"}), "Has Jobs", el("span",{class:"k2"}), "Today", el("span",{class:"k3"}), "Sunday · Holiday"), el("div",{class:"actions"}, go, back));
+    };
+    paint(); close = sheet("Pick A Day", body);
+  }
   function shiftMonth(m, k){let [y,mo]=m.split("-").map(Number);mo+=k;while(mo<1){mo+=12;y--;}while(mo>12){mo-=12;y++;}return `${y}-${pad(mo)}`;}
   function daysIn(m){const [y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate();}
   // Sundays are the weekly holiday: daily targets are spread over the remaining (working) days only
@@ -2148,6 +2201,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     { const w = $("#monthWrap"), on = !!(S.custom && ROLE()==="owner" && S.view==="dashboard"); let r = $("#rngTxt");
       if (on){ if (!r){ r = el("span",{id:"rngTxt",class:"rngtxt"}); w.append(r); } r.textContent = rangeLabel(S.custom.from, S.custom.to) + " ▾"; w.classList.add("rng"); }
       else { if (r) r.remove(); w.classList.remove("rng"); } }
+    syncDayHdr();
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
     const fab=$("#fab"); fab.hidden = !isStaffR() || !(S.view==="dashboard"||S.view==="jobs"||S.view==="expenses");
     fab.textContent = S.view==="expenses" ? "+ Log Expense" : "+ Log Job";
@@ -5845,7 +5899,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (pastView){ if (S._prefMode==null) S._prefMode = S.homeMode; S.homeMode = "MTD"; }
     else if (S._prefMode!=null){ S.homeMode = S._prefMode; S._prefMode = null; }
     if (S.homeMode!=="MTD") S.homeMode = "D";
-    const vat = 1 + num(settings().vat)/100, td = todayISO();
+    const vat = 1 + num(settings().vat)/100, td = homeDayISO(), isTd = td===todayISO(), dm = td.slice(0,7);
     const X = cu ? cu.stats : ms, tgt = cu ? cu.target : fleetTarget;
     const jobsIn = cu ? S.jobs.filter(j=>j.date>=cu.from && j.date<=cu.to) : ms.jobs;
     const paidIn = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j)*vat, 0), paidEx = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j), 0);
@@ -5888,7 +5942,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const monthlyOn = m => S.jobs.some(j=>j.machineId===m.id && j.unit==="Month" && (j.date||"").startsWith(td.slice(0,7)));
     const state = m => tj.some(j=>j.machineId===m.id) ? "Working" : monthlyOn(m) ? "Monthly Hire" : "Available";
     const nWork = act.filter(m=>state(m)!=="Available").length;
-    const revTodayN = tj.reduce((a,j)=>a+jobAmount(j),0), R0 = revTargetFor(thisMonth()), sundayOff = new Date(td+"T12:00:00").getDay()===0, dTarget = (R0 && !sundayOff) ? R0.R/workDaysIn(thisMonth()) : 0;
+    const revTodayN = tj.reduce((a,j)=>a+jobAmount(j),0), R0 = revTargetFor(dm), sundayOff = new Date(td+"T12:00:00").getDay()===0, dTarget = (R0 && !sundayOff) ? R0.R/workDaysIn(dm) : 0;
     const collToday = S.jobs.filter(j=>j.paid && j.paidDate===td).reduce((a,j)=>a+jobAmount(j)*vat,0);
     const enqToday = (S.enquiries||[]).filter(e=>e.date===td).length, expToday = (S.expenses||[]).filter(e=>e.date===td).reduce((a,e)=>a+num(e.amount),0);
     const actOn = d => new Set(S.jobs.filter(j=>j.date===d || (j.unit==="Month" && (j.date||"").startsWith(d.slice(0,7)))).map(j=>(j.customer||"").trim()).filter(Boolean)).size;
@@ -5900,12 +5954,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const cmp = (cur, prev) => { if (!prev) return cur>0 ? ["New · No Jobs On "+pdLbl,"fl"] : ["No Data For "+pdLbl,"fl"]; const ch = (cur-prev)/prev*100; if (Math.abs(ch)<0.5) return ["0% vs "+pdLbl,"fl"]; return [(ch>0?"▲ +":"▼ ")+Math.abs(Math.round(ch))+"% vs "+pdLbl, ch>0?"":"dn"]; };
     const cJ = cmp(tj.length, S.jobs.filter(j=>j.date===pd).length), cC = cmp(actCust, actOn(pd));
     const dPct = dTarget>0 ? revTodayN/dTarget*100 : null;
-    const dayCard = rvCard("Daily Revenue", aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : (sundayOff ? "Sunday · Holiday" : "No Target Set"), dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : (sundayOff ? (revTodayN>0 ? "Bonus Revenue On A Holiday" : "No Target Today") : ""), dTarget>0 && revTodayN>=dTarget, drill("jobs","jobs"));
+    const dayCard = rvCard(isTd ? "Daily Revenue" : "Daily Revenue · "+dayShort(td), aed(revTodayN), dTarget>0 ? `Target ${aed(dTarget)}` : (sundayOff ? "Sunday · Holiday" : "No Target Set"), dPct, dTarget>0 ? (revTodayN>=dTarget ? "Target Met" : `Revenue Gap · ${aed(dTarget-revTodayN)}`) : (sundayOff ? (revTodayN>0 ? "Bonus Revenue On A Holiday" : "No Target Today") : ""), dTarget>0 && revTodayN>=dTarget, drill("jobs","jobs"));
     const dayTiles = el("div",{class:"oh-g d4"},
-      tile("jobs","Jobs Today", String(tj.length), drill("jobs","jobs"), null, cJ[0], cJ[1]),
+      tile("jobs",isTd?"Jobs Today":"Jobs", String(tj.length), drill("jobs","jobs"), null, cJ[0], cJ[1]),
       tile("ppl","Active Customers", String(actCust), drill("customers","cust"), null, cC[0], cC[1]),
-      tile("cash","Today's Receipts", aed(collToday), drill("jobs","receipts")),
-      tile("coin","Today's Expenses", aed(expToday), drill("expenses","exp")),
+      tile("cash",isTd?"Today's Receipts":"Receipts", aed(collToday), drill("jobs","receipts")),
+      tile("coin",isTd?"Today's Expenses":"Expenses", aed(expToday), drill("expenses","exp")),
       ...(!EXTRA_TILES ? [] : (() => {
         const utilOn = d => act.filter(m=>S.jobs.some(j=>j.machineId===m.id && (j.date===d || (j.unit==="Month" && (j.date||"").startsWith(d.slice(0,7)))))).length;
         const uT = act.length ? Math.round(utilOn(td)/act.length*100) : 0, uP = act.length ? Math.round(utilOn(pd)/act.length*100) : 0;
@@ -5914,7 +5968,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         const cU = cmp(uT, uP), cR = cmp(rpt, rptP);
         return [
           tile("pulse","Forklift Utilization", `${uT}%`, ()=>document.querySelector("#ownHome .fd:not(.fc):not(.op)")?.scrollIntoView({behavior:"smooth",block:"center"}), null, sundayOff ? "Sunday · Holiday" : `${nWork} Of ${act.length} On Job`, "fl"),
-          tile("bars","Revenue Per Trip", aed(rpt), drill("jobs","jobs"), null, tj.length ? cR[0] : "No Jobs Yet Today", tj.length ? cR[1] : "fl"),
+          tile("bars","Revenue Per Trip", aed(rpt), drill("jobs","jobs"), null, tj.length ? cR[0] : (isTd ? "No Jobs Yet Today" : "No Jobs"), tj.length ? cR[1] : "fl"),
           ...(!HOME_X2 ? [] : (() => {
             const mk = td.slice(0,7), pk = `${pY}-${String(pM).padStart(2,"0")}`, mn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
             const nJ = S.jobs.filter(j=>(j.date||"").startsWith(mk)), pJ = S.jobs.filter(j=>(j.date||"").startsWith(pk));
@@ -5995,15 +6049,17 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         let row = wrap.querySelector(".oh-hrow");
         if (!row){ row = el("div",{class:"oh-hrow"}, el("span",{class:"l"}), el("span",{class:"r"})); wrap.insertBefore(row, wrap.firstChild); row.firstChild.append(...[wrap.querySelector(".greet"), wrap.querySelector(".hl")].filter(Boolean)); }
         row.lastChild.replaceChildren(ncBell(), ...(pastView ? [] : [swEl]));
+        { const hl = wrap.querySelector(".hl"); if (hl){ const dd = (!pastView && !cu && S.homeMode!=="MTD") ? new Date(td+"T12:00:00") : new Date(); hl.textContent = dd.toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+dd.toLocaleDateString("en-GB",{weekday:"long"}); } }
         wrap.querySelector(".oh-hcard")?.remove();
         wrap.append(el("div",{class:"oh-hcard"}, S.homeMode==="MTD" ? hero : dayCard));
       }
     }
+    syncDayHdr();
     const ALIGN_D = true; host.classList.toggle("dal", ALIGN_D);
     if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(MONTH_TREND ? [monthlyTrendNode()] : []), ...(WEEKLY && MONTH_TREND ? [weeklyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), ...(SEGMENTS ? [segmentsNode()] : []), ...(BI_GOALS ? [sec("Business Intelligence"), intel, sec("Strategic Goals"), goals] : []));
     else {
       const FLEET_DAILY = true;
-      const tm = thisMonth(), dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
+      const tm = dm, dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
       const rows = act.map(m=>{
         const rev = tj.filter(j=>j.machineId===m.id).reduce((a,j)=>a+jobAmount(j),0);
         const mt = machTargetFor(m.id, tm), t = sundayOff ? 0 : (mt ? mt/workDaysIn(tm) : (!anyMT && dTarget>0 && act.length ? dTarget/act.length : 0));
@@ -6015,7 +6071,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         el("span",{class:"n",text:lab}), el("span",{class:"v"}, el("b",{text:aed(rev)}), el("small",{text: t>0 ? ` / ${aed(t)}` : (sundayOff ? " · Holiday" : " · No Target Set")})),
         t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
-      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !DAILY_POSTER ? null : el("button",{type:"button",class:"sl-cta dpbtn",onclick:()=>openDayPoster(td)}, "Daily Summary Poster"), !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
+      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
         !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), DAYMATRIX ? el("button",{type:"button",class:"dt-more dmb",onclick:()=>openDayMatrix("fleet", thisMonth()),text:"Day By Day ›"}) : el("span",{class:"sub",text:"vs Daily Target"})), DAYMATRIX ? el("div",{class:"sub dmsub",text:"vs Daily Target"}) : null,
           ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, null, r.even?"Even Share":"")),
           line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")),
@@ -6099,7 +6155,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function dayBoardNodes(mode){   // mode: "day" (today only), "month" (month total only) or "both" (supervisor Home)
     mode = mode || "both";
     if (MTD_VIEWS && mode==="month") return mtdBoardNodes();
-    const td = todayISO(), ops = expectedOps(), isNow = S.month===thisMonth(), showDay = isNow && mode!=="month", cls = mode==="both" ? (isNow?"":" past") : (mode==="day" && isNow ? " dayonly" : " past");
+    const td = mode==="day" ? homeDayISO() : todayISO(), isTdB = td===todayISO(), dmB = td.slice(0,7), ops = expectedOps(), isNow = S.month===thisMonth(), showDay = isNow && mode!=="month", cls = mode==="both" ? (isNow?"":" past") : (mode==="day" && isNow ? " dayonly" : " past");
     const cnt = n => S.jobs.filter(j=>j.date===td && j.operator===n).length;
     const miss = ops.filter(n=>!cnt(n));
     const late = lateHour();
@@ -6108,20 +6164,20 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const revOf = n => S.jobs.filter(j=>j.date===td && j.operator===n).reduce((x,j)=>x+jobAmount(j),0);
     const monthRevOf = n => mJobs(n).reduce((x,j)=>x+jobAmount(j),0);
     const names2 = [...new Set(S.month!==thisMonth() ? S.jobs.filter(j=>(j.date||"").startsWith(S.month) && j.operator).map(j=>j.operator) : [...ops, ...S.jobs.filter(j=>j.date===td && j.operator).map(j=>j.operator)])].sort((a,b)=> (mode==="day" && isNow) ? (revOf(b)-revOf(a) || monthRevOf(b)-monthRevOf(a) || a.localeCompare(b)) : (monthRevOf(b)-monthRevOf(a) || a.localeCompare(b)));
-    const btn = el("button",{type:"button",class:"btn small",text: isSupR() ? "Send Day Summary" : "Share Day Summary",onclick:sendDaySummary});
+    const btn = (DAILY_POSTER && ROLE()==="owner") ? el("button",{type:"button",class:"btn small",text:"Daily Summary Poster",onclick:()=>openDayPoster(td)}) : el("button",{type:"button",class:"btn small",text: isSupR() ? "Send Day Summary" : "Share Day Summary",onclick:sendDaySummary});
     const tgtLine = names2.map(n=>[n, opTargetFor(n, S.month)]).filter(x=>x[1]).map(([n,t])=>`${n} ${Math.round(monthRevOf(n)/t*100)}% Of ${aed(t)}`).join(" · ");
     // Owner Home (today only): each operator's daily target (monthly target / working days, Sundays off) and the share of it reached today
     const xCols = LB_TGT && mode==="day" && isNow;
-    const wdN = workDaysIn(S.month), sunOff = new Date(td+"T12:00:00").getDay()===0, ovr = revTargetFor(S.month), dT = (ovr && !sunOff) ? ovr.R/wdN : 0, anyOp = names2.some(n=>opTargetFor(n, S.month));
-    const tgtOf = n => sunOff ? 0 : (anyOp ? (opTargetFor(n, S.month)||0)/wdN : (dT && names2.length ? dT/names2.length : 0));
+    const wdN = workDaysIn(dmB), sunOff = new Date(td+"T12:00:00").getDay()===0, ovr = revTargetFor(dmB), dT = (ovr && !sunOff) ? ovr.R/wdN : 0, anyOp = names2.some(n=>opTargetFor(n, dmB));
+    const tgtOf = n => sunOff ? 0 : (anyOp ? (opTargetFor(n, dmB)||0)/wdN : (dT && names2.length ? dT/names2.length : 0));
     const xCells = (t, v) => [el("span",{class:"num x",text:t>0?aed(Math.round(t),{bare:1}):"–"}), el("span",{class:"num x pc"+(t>0 ? (v>=t?" hit":v/t<.5?" low":"") : ""),text:t>0?Math.round(v/t*100)+"%":"–"})];
     return [
       el("div",{class:"dh"}, el("b",{text:"Leader Board"}), !showDay ? el("span",{}) : btn),
       el("div",{class:"dlist"+cls+(xCols?" xc":"")},
-        el("div",{class:"dl-h g"}, el("span",{}), el("span",{class:"grp",text:"Today"}), el("span",{class:"grp",text:"Total"})),
+        el("div",{class:"dl-h g"}, el("span",{}), el("span",{class:"grp",text:isTdB ? "Today" : dayShort(td).split(" ").slice(1).join(" ")}), el("span",{class:"grp",text:"Total"})),
         el("div",{class:"dl-h"}, el("span",{text:"Operator"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), el("span",{text:"Jobs"}), el("span",{text:"Revenue"}), ...(xCols ? [el("span",{class:"x tg",text:"Target",title:"Daily Target"}), el("span",{class:"x tg",text:"%",title:"Percent Of Daily Target Achieved"})] : [])),
         ...names2.map((n,i)=>{ const c = cnt(n), v = revOf(n), mj = mJobs(n);
-          return el("div",{class:`dl-r ${c?"ok":showDay?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&((mode==="day"&&isNow)?revOf(n):monthRevOf(n))>0?i+1:0}`,text:String(i+1)}), n, (showDay && !c) ? warnIc() : null), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})}), ...(xCols ? xCells(tgtOf(n), v) : [])); }),
+          return el("div",{class:`dl-r ${c?"ok":(showDay&&isTdB)?"miss":""}`}, el("span",{class:"n"}, el("span",{class:`rk r${i<3&&((mode==="day"&&isNow)?revOf(n):monthRevOf(n))>0?i+1:0}`,text:String(i+1)}), n, (showDay && !c && isTdB) ? warnIc() : null), el("span",{class:"num",text:String(c)}), el("span",{class:"num",text:c?aed(v,{bare:1}):"–"}), el("span",{class:"num",text:String(mj.length)}), el("span",{class:"num",text:aed(mj.reduce((x,j)=>x+jobAmount(j),0),{bare:1})}), ...(xCols ? xCells(tgtOf(n), v) : [])); }),
         el("div",{class:"dl-r tot"}, el("span",{class:"n",text:"Total"}), el("span",{class:"num",text:String(S.jobs.filter(j=>j.date===td).length)}), el("span",{class:"num",text:aed(todayRev,{bare:1})}), el("span",{class:"num",text:String(S.jobs.filter(j=>(j.date||"").startsWith(S.month)).length)}), el("span",{class:"num",text:aed(monthRev,{bare:1})}), ...(xCols ? xCells(names2.reduce((a,n)=>a+tgtOf(n),0), todayRev) : []))),
       ...(DAYMATRIX && ROLE()==="owner" ? [el("div",{class:"dmrow"}, el("button",{type:"button",class:"dt-more dmb",onclick:()=>openDayMatrix("ops", S.month),text:"Day By Day ›"}))] : []),
       ...(cls===" dayonly" ? [] : [el("div",{class:"sub",style:"margin-top:8px",text:`Total = ${monthName(S.month)}`})]),
@@ -6398,7 +6454,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
           el("div",{class:"tri"}, el("div",{}, "Jobs", el("b",{text:String(mj.length)})), el("div",{}, "Revenue", el("b",{text:aed(mrev,{bare:1})})), el("div",{}, "Collection", el("b",{text:aed(mcoll,{bare:1})})))));
       } else
       $("#hero").replaceChildren(
-        el("div",{style:"width:100%"}, el("div",{class:"greet",text:greeting(true)}), el("div",{class:"hl",text:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+new Date().toLocaleDateString("en-GB",{weekday:"long"})}),
+        el("div",{style:"width:100%"}, el("div",{class:"greet",text:greeting(true)}), el("div",{class:"hl",text:(dayHdr() ? new Date(homeDayISO()+"T12:00:00") : new Date()).toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+(dayHdr() ? new Date(homeDayISO()+"T12:00:00") : new Date()).toLocaleDateString("en-GB",{weekday:"long"})}),
           el("div",{class:"tri"},
             el("div",{}, "Today's Jobs", el("b",{text:String(tj.length)})),
             el("div",{}, "Today's Revenue", el("b",{text:aed(trev,{bare:1})})),
@@ -7753,13 +7809,13 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     $("#jobsCount").textContent = `· ${list.length} · ${aed(sum(list))}`;
     const billed = sum(inMonth), paidAmt = sum(paidM), pctPaid = billed>0 ? Math.round(paidAmt/billed*100) : 0;
     $("#jobsSum").replaceChildren(
-      el("div",{class:"jh-t",text:dayOn ? `${recKind?"Receipts":"Jobs"} Today · ${dayLabel(dayOn)} · ${inMonth.length}` : `Jobs ${monthName(S.month,true)} · ${inMonth.length}`}),
+      el("div",{class:"jh-t",text:dayOn ? `${recKind?"Receipts":"Jobs"} ${dwd(dayOn)} · ${dayLabel(dayOn)} · ${inMonth.length}` : `Jobs ${monthName(S.month,true)} · ${inMonth.length}`}),
       el("div",{class:"jh-v num"}, el("span",{class:"cur",text:"AED"}), aed(billed,{bare:1}), el("small",{text:recKind?"Received":"Billed"})),
       el("div",{class:"jh-bar"}, el("i",{style:`width:${pctPaid}%`})),
       el("div",{class:"jh-l"}, el("span",{}, "Paid ", el("b",{class:"num",text:"AED "+aed(paidAmt,{bare:1})})), el("span",{class:"u"}, "Unpaid ", el("b",{class:"num",text:"AED "+aed(sum(unpaidM),{bare:1})}))));
     const tabs = [["all","All",inMonth.length],["unpaid","Unpaid",unpaidAll.length],["paid","Paid",paidM.length]];
     $("#jobTabs").replaceChildren(
-      ...(dayOn ? [dayBanner("Today Only · "+dayLabel(dayOn), recKind ? "Jobs Paid Today" : "Jobs Logged Today")] : []),
+      ...(dayOn ? [dayBanner((dayOn===todayISO()?"Today":"Day")+" Only · "+dayLabel(dayOn), recKind ? "Jobs Paid "+dwd(dayOn) : "Jobs Logged "+dwd(dayOn))] : []),
       ...tabs.map(([k,l,n])=>el("button",{type:"button",class:"jchip"+(tab===k?" on":""),"aria-pressed":String(tab===k),onclick:()=>{S.jobTab=k;render();}}, l, el("em",{text:String(n)}))),
       ...(ops.length>1?ops.map(o=>el("button",{type:"button",class:"jchip op"+(S.jobOp===o?" on":""),"aria-pressed":String(S.jobOp===o),onclick:()=>{S.jobOp = S.jobOp===o?null:o; render();},text:o})):[]));
     const host = $("#jobsTbl");
@@ -7806,21 +7862,21 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     { const cb = $("#catBox"); if (cb) cb.hidden = !!dayX; }
     const list = S.expenses.filter(e=>(dayX ? e.date===dayX : (e.date||"").startsWith(S.month)) && (!S.catFilter || (e.category||"Other")===S.catFilter) && (!eq || [e.category,e.note,e.operator,mName(e.machineId)].filter(Boolean).join(" ").toLowerCase().includes(eq))).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const total = list.reduce((s,e)=>s+num(e.amount),0);
-    $("#expCount").textContent = dayX ? `· Today · ${aed(total)} paid` : `· ${monthName(S.month,true)} · ${aed(total)} paid`;
+    $("#expCount").textContent = dayX ? `· ${dayX===todayISO()?"Today":dayLabel(dayX)} · ${aed(total)} paid` : `· ${monthName(S.month,true)} · ${aed(total)} paid`;
     // Earlier spread costs still landing in this month
     const carried = dayX ? [] : S.expenses.filter(e=>!(e.date||"").startsWith(S.month) && expShare(e, S.month)>0);
     const carriedAmt = carried.reduce((s,e)=>s+expShare(e,S.month),0);
     const cn = $("#carryNote");
     cn.textContent = carried.length ? `Also counted this month: ${aed(carriedAmt)} from ${carried.length} cost${carried.length===1?"":"s"} paid earlier and spread (${carried.map(e=>`${e.category}${e.note?" – "+e.note:""}`).slice(0,3).join(", ")}${carried.length>3?"…":""}).` : "";
     cn.hidden = !carried.length;
-    const host = $("#expTbl"), ban = dayX ? [dayBanner("Today Only · "+dayLabel(dayX), "Expenses Logged Today")] : [];
+    const host = $("#expTbl"), ban = dayX ? [dayBanner((dayX===todayISO()?"Today":"Day")+" Only · "+dayLabel(dayX), "Expenses Logged "+dwd(dayX))] : [];
     // Calculated incentive (owner view): one line per operator for the month, already counted in the totals
     const incRows = [];
     if (!dayX && !isSupR() && (!S.catFilter || S.catFilter==="Incentive")){
       const byOp = new Map(); for (const e of monthStats(S.month).exps){ if (!e.incAuto) continue; byOp.set(e.operator, (byOp.get(e.operator)||0) + num(e.amount)); }
       for (const [op, amt] of [...byOp].sort((a,b)=>b[1]-a[1])) if (amt > 0 && (!eq || ("incentive calculated "+op).toLowerCase().includes(eq))) incRows.push({op, amt});
     }
-    if (!list.length && !incRows.length){ host.replaceChildren(...ban, el("div",{class:"empty"}, el("strong",{text:dayX?"No Expenses Logged Today":"No Expenses Logged For This Month"}), "Log fuel, repairs, wages and insurance against each forklift so the dashboard shows real surplus, not revenue.")); return; }
+    if (!list.length && !incRows.length){ host.replaceChildren(...ban, el("div",{class:"empty"}, el("strong",{text:dayX?"No Expenses Logged "+dwd(dayX):"No Expenses Logged For This Month"}), "Log fuel, repairs, wages and insurance against each forklift so the dashboard shows real surplus, not revenue.")); return; }
     const groups = [];
     for (const e of list){ const last = groups[groups.length-1]; if (last && last.d===e.date) last.l.push(e); else groups.push({d:e.date,l:[e]}); }
     const dayLbl = d => { if(!d) return "No Date"; const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",",""); };
@@ -9529,7 +9585,7 @@ function followupTransition(status,action){
     sortSel.setAttribute("data-native","");
     const dayC = dayDrillOn("cust");
     host.replaceChildren(...[
-      ...(dayC ? [dayBanner("Active Today · "+dayLabel(dayC), "Companies With A Job Today Or Monthly Hire")] : []),
+      ...(dayC ? [dayBanner((dayC===todayISO()?"Active Today":"Active")+" · "+dayLabel(dayC), "Companies With A Job "+dwd(dayC)+" Or Monthly Hire")] : []),
       el("div",{class:"cmp-bar"}, el("div",{class:"cmp-find"}, cmp.search), add),
       dayC ? null : el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA), ...(TIERS.some(t=>t.key===cmp.filter) ? [(t=>chip(t.key, t.key==="nojob" ? t.name : t.name+" Tier", all.filter(c=>c.tier.key===t.key).length))(TIERS.find(t=>t.key===cmp.filter))] : [])),
       el("div",{class:"cmp-meta"}, el("span",{style:"display:flex;align-items:center;gap:8px"}, el("span",{id:"cmpCount"}), el("button",{type:"button",class:"cmp-tinfo",onclick:tiersSheet}, "Tiers ", el("i",{text:"i"}))), sortSel)].filter(Boolean));
@@ -12749,11 +12805,11 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       document.body.append(ov);
     }
     const w=$("#monthWrap");
-    w.addEventListener("click",()=>{ if (S.custom && ROLE()==="owner" && S.view==="dashboard") openCustomDates(); else openMonthPicker(); });
+    w.addEventListener("click",()=>{ if (dayHdr()) openDayPicker(); else if (S.custom && ROLE()==="owner" && S.view==="dashboard") openCustomDates(); else openMonthPicker(); });
     w.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();w.click()}});
   })();
-  $("#mPrev").addEventListener("click", ()=>{S.custom=null;S.month=shiftMonth(S.month,-1);render();});
-  $("#mNext").addEventListener("click", ()=>{S.custom=null;S.month=shiftMonth(S.month,1);render();});
+  $("#mPrev").addEventListener("click", ()=>{ if (dayHdr()){ stepHomeDay(-1); return; } S.custom=null;S.month=shiftMonth(S.month,-1);render();});
+  $("#mNext").addEventListener("click", ()=>{ if (dayHdr()){ stepHomeDay(1); return; } S.custom=null;S.month=shiftMonth(S.month,1);render();});
   $("#addOp").addEventListener("click", ()=>openOperator({}));
   $("#addCust").addEventListener("click", ()=>openCustomer(""));
   $("#offersBtn").addEventListener("click", ()=>openOffers());
