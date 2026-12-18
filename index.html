@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797626109">
-<meta name="dl-version" content="1.44.4">
-<script>window.DL_VERSION="1.44.4";window.DL_BUILT="19 Dec 2026, 00:35";</script>
+<meta name="dl-build" content="1797626789">
+<meta name="dl-version" content="1.44.5">
+<script>window.DL_VERSION="1.44.5";window.DL_BUILT="19 Dec 2026, 00:46";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1285,7 +1285,7 @@ html body #v-dashboard.ownhome #ownHome>.dayrow.bleed.fd{margin-inline:0!importa
 .da-f{background:var(--accent-soft);font-weight:800;border-top:1px solid var(--line)}
 .oh-sec.mvh{display:flex;align-items:center;justify-content:space-between}.mvt{display:inline-flex;background:var(--accent-soft);border:1px solid var(--line);border-radius:99px;padding:2px}.mvt button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;color:var(--muted)}.mvt button.on{background:var(--hdr);color:#fff}.dh .mvt{margin-left:auto}
 .dlist.mv .dl-h,.dlist.mv .dl-r{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.7fr)}
-.oh-dt.sg{margin-top:14px}.sg-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.sg-t{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px 12px;border-radius:18px;background:rgba(255,255,255,.07);text-align:center}.sg-t svg{width:26px;height:26px}.sg-t b{font-size:26px;line-height:1.1}.sg-t span{font-size:12.5px;font-weight:600}.sg-t.diamond{color:#c8f23a}.sg-t.gold{color:#e8c76a}.sg-t.silver{color:#bcd0dc}.sg-t em{font-style:normal;font-size:12px;font-weight:700;opacity:.95;margin-top:2px;white-space:nowrap}.sg-t .sg-s{font-size:10.5px;font-weight:600;opacity:.7;white-space:nowrap}.sg-t.bronze{color:#cf9b7f}.sg-t.copper{color:#f08a6a}.sg-t.royal{color:#ffb02e}.sg-t.sapphire{color:#6fa0ff}.sg-t.nojob{color:#9db8be}.sg-g.six{grid-template-columns:repeat(3,1fr)}.sg-t:active{transform:scale(.97)}
+.oh-dt.sg{margin-top:14px}.sg-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.sg-t{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px 12px;border-radius:18px;background:rgba(255,255,255,.07);text-align:center}.sg-t svg{width:26px;height:26px}.sg-t b{font-size:26px;line-height:1.1}.sg-t span{font-size:12.5px;font-weight:600}.sg-t.diamond{color:#c8f23a}.sg-t.gold{color:#e8c76a}.sg-t.silver{color:#bcd0dc}.sg-t em{font-style:normal;font-size:12px;font-weight:700;opacity:.95;margin-top:2px;white-space:nowrap}.sg-t .sg-s{font-size:10.5px;font-weight:600;opacity:.7;white-space:nowrap}.sg-t.bronze{color:#cf9b7f}.sg-t.copper{color:#f08a6a}.sg-t.royal{color:#ffb02e}.sg-t.sapphire{color:#6fa0ff}.sg-t.nojob{color:#9db8be}.sg-t.newc{color:#ffffff}.sg-g.six{grid-template-columns:repeat(3,1fr)}.sg-t:active{transform:scale(.97)}
 .dt-more.dmb{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:var(--hdr);background:var(--hl);padding:6px 12px;border-radius:99px}.dmrow{display:flex;justify-content:flex-end;padding:10px 4px 0}.dmsub{margin:-2px 0 6px}
 .dm-t{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow-x:auto}.dm-h,.dm-r,.dm-f{display:grid;align-items:center;gap:3px;padding:6px 8px;font-size:12.5px}.dm-h{background:var(--hdr);color:#fff;font-size:11px;font-weight:700}.dm-h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-h span:nth-child(n+2),.dm-r span:nth-child(n+2),.dm-f span:nth-child(n+2){text-align:right}
 .dm-r:nth-child(even){background:rgba(14,42,71,.035)}.dm-r .dt{font-weight:700}.dm-r .dt small{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}.dm-r.sun .dt small{color:#9a5a10;font-weight:700}.dmc.none{color:var(--muted);opacity:.55}.dmc.hit{color:var(--good);font-weight:700}.dmc.low{color:var(--bad);font-weight:700}.dmc.tt{font-weight:800}
@@ -5588,8 +5588,14 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const crownIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 10H5zM5 21h14" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></svg>';
     const vis = TIERS.filter(t=>!t.hide);
     const tile = t => { const b = el("button",{type:"button",class:"sg-t "+t.key,onclick:()=>{ cmp.period="this"; cmp.filter=t.key; cmp.q=""; cmp.open=null; if (cmp.search) cmp.search.value=""; cmp.keep=true; goView("customers"); },"aria-label":`${t.name}: ${cnt[t.key]} customers. Open Them In Clients`}); b.innerHTML = (t.key==="diamond"||t.key==="sapphire"?gem:t.key==="royal"?crownIc:t.key==="nojob"?nojobIc:medal); b.append(el("b",{class:"num",text:String(cnt[t.key])}), el("span",{text:t.name}), el("em",{class:"sg-r num",text:rv[t.key]>0 ? aed(rv[t.key]) : "AED 0"}), el("small",{class:"sg-s",text:(totRev>0 ? Math.round(rv[t.key]/totRev*100) : 0)+"% Share"})); return b; };
+    // New customers of the selected month: first job ever falls in this month
+    const nm = newCustMonth(S.month);
+    const newTile = () => { const b = el("button",{type:"button",class:"sg-t newc",onclick:()=>openNewCustMonth(S.month),"aria-label":`New Customers In ${monthName(S.month)}: ${nm.list.length}. Open List`});
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.300 9.300l6.100-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+      b.append(el("b",{class:"num",text:String(nm.list.length)}), el("span",{text:"New"}), el("em",{class:"sg-r num",text:nm.rev>0 ? aed(nm.rev) : "AED 0"}), el("small",{class:"sg-s",text:(totRev>0 ? Math.round(nm.rev/totRev*100) : 0)+"% Share"})); return b; };
+    const tiles = vis.map(tile); if (nm) tiles.push(newTile());
     return el("div",{class:"oh-dt sg"}, el("div",{class:"dt-h"}, el("b",{text:"Customer Segments"})),
-      el("div",{class:"sg-g"+(vis.length>4?" six":"")}, ...vis.map(tile)),
+      el("div",{class:"sg-g"+(tiles.length>4?" six":"")}, ...tiles),
       el("div",{class:"dt-f",text:`By Revenue Billed In ${monthName(S.month)} · ${rows.length} Customers · Total ${aed(totRev)}`}));
   }
   // Monthly Trend card (Home MTD): one bar per month of the year, Revenue or Jobs, with each month's target
@@ -7600,6 +7606,30 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const from = new Date(Date.now()-30*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Dubai"});
     let seen = ncSeen(); if (!seen){ ncMark(); seen = Date.now(); }
     return [...first.values()].filter(x=>x.j.date>=from).sort((a,b)=>b.ms-a.ms).map(x=>({...x, fresh:x.ms>seen}));
+  }
+  // Customers whose very first job is in month m (needs all jobs loaded, so owner only)
+  function newCustMonth(m){
+    if (!S.loaded || !S.loaded.jobs || isSupR()) return null;
+    const first = new Map(), rev = new Map();
+    for (const j of S.jobs||[]){
+      const n = String(j.customer||"").trim(); if (!n || !j.date) continue;
+      const k = n.toLowerCase(), ms = jobMs(j) || new Date(j.date+"T12:00:00").getTime(), cur = first.get(k);
+      if (!cur || j.date < cur.j.date || (j.date===cur.j.date && ms && ms < cur.ms)) first.set(k,{name:n, j, ms});
+      if (j.date.startsWith(m)) rev.set(k, (rev.get(k)||0) + jobAmount(j));
+    }
+    const list = [...first].filter(([k,x])=>x.j.date.startsWith(m)).map(([k,x])=>({...x, rev:rev.get(k)||0})).sort((a,b)=>b.ms-a.ms);
+    return {list, rev:list.reduce((t,x)=>t+x.rev,0)};
+  }
+  function openNewCustMonth(m){
+    const L = (newCustMonth(m)||{list:[]}).list;
+    const mach = id => { const q=(S.machines||[]).find(x=>x.id===id); return q ? (q.name||id) : ""; };
+    const rowFor = x => { const j = x.j, d = new Date(x.j.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+      return el("button",{type:"button",class:"ncrow",onclick:()=>{ close(); openCustomer(x.name); }},
+        el("i",{class:"ncic",text:"★"}),
+        el("span",{class:"nctx"}, el("b",{text:x.name}), el("span",{text:[j.operator ? `First job by ${j.operator}` : "First job", mach(j.machineId)].filter(Boolean).join(", ")}), el("small",{text:`${d} · ${aed(x.rev)} billed in ${monthName(m,true)}`}))); };
+    const body = el("div",{}, el("p",{class:"note",style:"margin:0 0 8px",text:`Customers whose first ever job is in ${monthName(m)}.`}),
+      ...(L.length ? L.map(rowFor) : [el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text:"No New Customers This Month"}))]));
+    const close = sheet("New Customers · "+monthName(m,true), body);
   }
   function openNewCustAlerts(){
     const L = newCustomerAlerts() || [];
