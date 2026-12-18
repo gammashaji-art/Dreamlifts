@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797582703">
-<meta name="dl-version" content="1.44.0">
-<script>window.DL_VERSION="1.44.0";window.DL_BUILT="18 Dec 2026, 12:31";</script>
+<meta name="dl-build" content="1797590859">
+<meta name="dl-version" content="1.44.1">
+<script>window.DL_VERSION="1.44.1";window.DL_BUILT="18 Dec 2026, 14:47";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1392,6 +1392,13 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 .repcard:disabled{opacity:.6}
 .repgo.ar{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(198,241,53,.16);color:var(--hl);margin-left:auto}
 #v-dashboard.ownhome .repcard .repgo.ar{padding:0;width:34px;height:34px}
+.hero .oh-hrow .r{display:flex;align-items:center;gap:8px}
+.nbell{position:relative;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.nbell i{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#e5484d;color:#fff;font-weight:700;font-size:11px;line-height:15px;font-family:inherit;font-style:normal;text-align:center;box-sizing:border-box;border:2px solid var(--hdr)}
+.ncrow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(13,59,68,.08);font-family:inherit;color:var(--ink,#0d3b44);cursor:pointer}
+.ncrow.fresh{box-shadow:0 0 0 2px var(--hl),0 2px 8px rgba(13,59,68,.08)}
+.ncic{flex:none;width:36px;height:36px;border-radius:50%;background:#e4f8cf;color:#2d6a00;display:grid;place-items:center;font-style:normal;font-size:16px}
+.nctx{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}.nctx b{font-size:14px}.nctx small{color:#6b868d;font-size:11.5px}
 .rvsub{font-size:13px;color:var(--muted,#5b7a82);margin:2px 0 10px}
 .rvsw{display:flex;gap:8px;margin:0 0 12px}.rvsw .rvb{flex:1;border:0;border-radius:99px;padding:10px 0;font-weight:700;font-size:14px;font-family:inherit;background:#e3ecee;color:#4d6a72;cursor:pointer}.rvsw .rvb.on{background:var(--hdr);color:var(--hl)}
 .rvpg{display:block;width:100%;height:auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(13,59,68,.2);margin:0 0 12px}
@@ -5907,7 +5914,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         wrap.querySelector(".tri")?.remove();
         let row = wrap.querySelector(".oh-hrow");
         if (!row){ row = el("div",{class:"oh-hrow"}, el("span",{class:"l"}), el("span",{class:"r"})); wrap.insertBefore(row, wrap.firstChild); row.firstChild.append(...[wrap.querySelector(".greet"), wrap.querySelector(".hl")].filter(Boolean)); }
-        row.lastChild.replaceChildren(...(pastView ? [] : [swEl]));
+        row.lastChild.replaceChildren(ncBell(), ...(pastView ? [] : [swEl]));
         wrap.querySelector(".oh-hcard")?.remove();
         wrap.append(el("div",{class:"oh-hcard"}, S.homeMode==="MTD" ? hero : dayCard));
       }
@@ -7579,6 +7586,46 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   // Newest first: by job date, then by the time it was created, then by memo number
   const jobMs = j => { const c = j && j.createdAt; if (!c) return 0; const t = new Date(c.toDate ? c.toDate() : c).getTime(); return isNaN(t) ? 0 : t; };
   const newestFirst = (a,b) => (b.date||"").localeCompare(a.date||"") || (jobMs(b)-jobMs(a)) || String(b.invoiceNo||"").localeCompare(String(a.invoiceNo||""), undefined, {numeric:true});
+  // ---- New customer alerts (bell on the owner Home) ----
+  // A customer is new when their name first appears on a job. The list covers the last 30 days; the red number counts ones not yet seen on this phone.
+  const NC_KEY = "dl_nc_seen";
+  const ncSeen = () => { try { const v = Number(localStorage.getItem(NC_KEY)); return v>0 ? v : 0; } catch(e){ return 0; } };
+  const ncMark = () => { try { localStorage.setItem(NC_KEY, String(Date.now())); } catch(e){} };
+  function newCustomerAlerts(){
+    if (!S.loaded || !S.loaded.jobs) return null;
+    const first = new Map();
+    for (const j of S.jobs||[]){
+      const n = String(j.customer||"").trim(); if (!n || !j.date) continue;
+      const k = n.toLowerCase(), ms = jobMs(j) || new Date(j.date+"T12:00:00").getTime(), cur = first.get(k);
+      if (!cur || j.date < cur.j.date || (j.date===cur.j.date && ms && ms < cur.ms)) first.set(k,{name:n, j, ms});
+    }
+    const from = new Date(Date.now()-30*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Dubai"});
+    let seen = ncSeen(); if (!seen){ ncMark(); seen = Date.now(); }
+    return [...first.values()].filter(x=>x.j.date>=from).sort((a,b)=>b.ms-a.ms).map(x=>({...x, fresh:x.ms>seen}));
+  }
+  function openNewCustAlerts(){
+    const L = newCustomerAlerts() || [];
+    const mach = id => { const m=(S.machines||[]).find(q=>q.id===id); return m ? (m.name||id) : ""; };
+    const rowFor = x => {
+      const j = x.j, d = x.ms ? new Date(x.ms) : null;
+      const when = d ? d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}) + (jobMs(j) ? ", " + d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true}).toLowerCase() : "") : "";
+      const by = j.operator ? `First job logged by ${j.operator}` : "First job logged", det = [mach(j.machineId), aed(jobAmount(j))].filter(Boolean).join(", ");
+      return el("button",{type:"button",class:"ncrow"+(x.fresh?" fresh":""),onclick:()=>{ close(); openCustomer(x.name); }},
+        el("i",{class:"ncic",text:"★"}),
+        el("span",{class:"nctx"}, el("b",{text:"New Customer: "+x.name}), el("span",{text:det ? `${by}, ${det}` : by}), el("small",{text:when})));
+    };
+    const body = el("div",{}, el("p",{class:"note",style:"margin:0 0 8px",text:"New customers in the last 30 days. A customer is new when their name appears on a job for the first time. Alerts show when you open the app."}),
+      ...(L.length ? L.map(rowFor) : [el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text:"No New Customers In The Last 30 Days"}))]));
+    const close = sheet("Notifications", body);
+    ncMark(); try { render(); } catch(e){}
+  }
+  function ncBell(){
+    const L = newCustomerAlerts(), n = L ? L.filter(x=>x.fresh).length : 0;
+    const b = el("button",{type:"button",class:"nbell","aria-label":n ? `Notifications, ${n} new` : "Notifications",onclick:openNewCustAlerts});
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>';
+    if (n) b.append(el("i",{text:n>9?"9+":String(n)}));
+    return b;
+  }
   function jobStamp(j){
     const c = j.createdAt, d = c ? new Date(c && c.toDate ? c.toDate() : c) : null; if (!d || isNaN(d)) return "";
     return d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true}).toLowerCase() + " " + d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
