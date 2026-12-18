@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797579391">
-<meta name="dl-version" content="1.43.9">
-<script>window.DL_VERSION="1.43.9";window.DL_BUILT="18 Dec 2026, 11:36";</script>
+<meta name="dl-build" content="1797582703">
+<meta name="dl-version" content="1.44.0">
+<script>window.DL_VERSION="1.44.0";window.DL_BUILT="18 Dec 2026, 12:31";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1390,6 +1390,13 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 .rept{flex:1;min-width:0;display:flex;flex-direction:column}.rept b{font-size:15px}.rept small{font-size:12px;opacity:.75}
 .repgo{background:var(--hl);color:var(--hdr);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
 .repcard:disabled{opacity:.6}
+.repgo.ar{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(198,241,53,.16);color:var(--hl);margin-left:auto}
+#v-dashboard.ownhome .repcard .repgo.ar{padding:0;width:34px;height:34px}
+.rvsub{font-size:13px;color:var(--muted,#5b7a82);margin:2px 0 10px}
+.rvsw{display:flex;gap:8px;margin:0 0 12px}.rvsw .rvb{flex:1;border:0;border-radius:99px;padding:10px 0;font-weight:700;font-size:14px;font-family:inherit;background:#e3ecee;color:#4d6a72;cursor:pointer}.rvsw .rvb.on{background:var(--hdr);color:var(--hl)}
+.rvpg{display:block;width:100%;height:auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(13,59,68,.2);margin:0 0 12px}
+.rvbar{position:sticky;bottom:0;z-index:5;border-top:1px solid #e3ecee;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-top:4px}
+.rvbar .btn{width:100%;padding:14px 0;font-size:15px}
 .mpk .sh.cal .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:11px;opacity:.6;margin-bottom:6px}
 .mpk .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .mpk .cd{border:0;padding:10px 0;border-radius:50%;font-size:14px;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;cursor:pointer}
@@ -1571,8 +1578,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
             <div class="legend"><span style="--c:var(--data)">Revenue</span><span class="owner-only" style="--c:var(--muted)">Costs</span><span class="owner-only" style="--c:var(--good)">Surplus (green) / loss (red) below each month</span></div>
           </div>
         </div>
-        <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">PDF</small></span><span class="repgo">Create PDF</span></button></div>
-        <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="staffRepBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.8M18 14.4c1.8.8 3 2.6 3 4.6"/></svg></span><span class="rept"><b>Staff Report</b><small>For Supervisors And Operators</small></span><span class="repgo">Create PDF</span></button></div>
+        <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="repBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-4M12 17v-6M15 17v-2"/></svg></span><span class="rept"><b>Full Analysis Report</b><small id="repSub">View And PDF</small></span><span class="repgo ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></div>
+        <div class="owner-only" data-rep="1" style="order:9;margin:0"><button type="button" id="staffRepBtn" class="repcard"><span class="repic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.8M18 14.4c1.8.8 3 2.6 3 4.6"/></svg></span><span class="rept"><b>Staff Report</b><small>For Supervisors And Operators</small></span><span class="repgo ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></div>
         <div data-acc="jobsmo" style="order:1">
           <div class="sechead"><h2 id="jobsH">Jobs Per Month</h2>
             <div class="seg" role="group" aria-label="Graph"><button id="j6" aria-pressed="true">Each Month</button><button id="j12" aria-pressed="false">Same Day</button><button id="jd" aria-pressed="false">Daily</button></div>
@@ -7195,7 +7202,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     $("#trend").innerHTML = s;
     $("#r6").setAttribute("aria-pressed", n===6); $("#r12").setAttribute("aria-pressed", n===12);
     renderJobsTrend();
-    { const rs=$("#repSub"); if (rs && !$("#repBtn").disabled) rs.textContent = monthName(S.month)+" · PDF"; }
+    { const rs=$("#repSub"); if (rs && !$("#repBtn").disabled) rs.textContent = monthName(S.month)+" · View And PDF"; }
   }
 
   // Daily bars: jobs logged on each day of the selected month (days still to come are left empty)
@@ -11870,7 +11877,50 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       btn.addEventListener("click", ()=>{ const o = !box.classList.contains("open"); set(o); st[key]=o; try { localStorage.setItem("dl_acc", JSON.stringify(st)); } catch(e){} });
     });
   })();
-  (function(){ const b=$("#repBtn"); if(!b) return; b.addEventListener("click", async ()=>{ b.disabled=true; const sub=$("#repSub"); const old=sub.textContent; sub.textContent="Creating..."; try{ await window.dlMakeReport(S.month); } finally { b.disabled=false; sub.textContent=old; } }); })();
+  (function(){
+    const mkc=(tag,cls,txt)=>{ const n=document.createElement(tag); if (cls) n.className=cls; if (txt!=null) n.textContent=txt; return n; };
+    // Small confirmation pop-up, same look as the other pop-ups
+    function pdfConfirm(title, sub, note, onYes){
+      if (document.querySelector(".mpk")) return;
+      const ov=mkc("div","mpk"), sh=mkc("div","sh");
+      const close=()=>{ ov.remove(); document.removeEventListener("keydown",key); }; const key=e=>{ if (e.key==="Escape") close(); };
+      sh.append(mkc("div","gr"),mkc("div","cdl",title),mkc("div","cdh",sub),mkc("p","cdnote",note));
+      const act=mkc("div","cdact"); act.style.cssText="display:flex;gap:10px;flex-wrap:wrap;align-items:center";
+      const ok=mkc("button","cdok","Create PDF"); ok.type="button"; ok.onclick=()=>{ close(); onYes(); };
+      const c=mkc("button","cdcancel","CANCEL"); c.type="button"; c.onclick=close;
+      act.append(ok,c); sh.append(act); ov.append(sh);
+      ov.addEventListener("click",e=>{ if (e.target===ov) close(); }); document.addEventListener("keydown",key); document.body.append(ov);
+    }
+    // On-screen report: pages are drawn in the app and shown here; Create PDF is at the bottom
+    function openReportView(o){
+      let lang = o.langs ? o.langs[0][0] : null, urls = [], token = 0, busy = false;
+      const revoke = () => { urls.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(_){} }); urls = []; };
+      const box = el("div",{class:"rvbox"}), pages = el("div",{class:"rvpages"});
+      box.append(el("div",{class:"rvsub",text:o.sub}));
+      let sw = null;
+      if (o.langs){ sw = el("div",{class:"rvsw"}); const paint = () => [...sw.children].forEach((n,i)=>n.classList.toggle("on", o.langs[i][0]===lang));
+        o.langs.forEach(([k,l])=>sw.append(el("button",{type:"button",class:"rvb",text:l,onclick:()=>{ if (busy || k===lang) return; lang=k; paint(); load(); }}))); paint(); box.append(sw); }
+      const go = el("button",{type:"button",class:"btn primary",text:"Create PDF",onclick:()=>pdfConfirm(o.title.toUpperCase(), o.month, o.confirm(lang), async ()=>{ go.disabled=true; const old=go.textContent; go.textContent="Creating..."; try{ await o.create(lang); } finally { go.disabled=false; go.textContent=old; } })});
+      box.append(pages, el("div",{class:"rvbar"}, go));
+      const close = sheet(o.title, box, revoke);
+      async function load(){ const my=++token; busy=true; go.disabled=true; revoke(); pages.replaceChildren(el("p",{class:"note",text:"Preparing The Report..."}));
+        let u=[]; try{ u = await o.load(lang); } catch(ex){ console.error(ex); }
+        busy=false; go.disabled=false;
+        if (my!==token){ u.forEach(x=>{ try{ URL.revokeObjectURL(x); }catch(_){} }); return; }
+        if (!u.length){ pages.replaceChildren(el("p",{class:"note",text:"The report could not be shown."})); return; }
+        urls=u; pages.replaceChildren(...u.map((x,i)=>el("img",{class:"rvpg",src:x,alt:"Page "+(i+1)})));
+      }
+      load(); return close;
+    }
+    window.dlOpenReportView = openReportView;
+    const b=$("#repBtn"); if(!b) return;
+    b.addEventListener("click", ()=>{
+      const m=S.month||thisMonth();
+      openReportView({title:"Full Analysis Report", month:monthName(m), sub:monthName(m)+" · Owner copy with salaries, costs and profit", load:()=>window.dlReportPreview(m),
+        confirm:()=>"Owner copy with salaries, costs and profit. Create the PDF now?",
+        create:()=>window.dlMakeReport(m)});
+    });
+  })();
   $("#periodSel").addEventListener("change", e=>{ S.period = e.target.value; S.month = S.period==="lastmonth" ? shiftMonth(thisMonth(),-1) : thisMonth(); render(); });
   $("#monthSel").addEventListener("change", e=>{ if(e.target.value){S.custom=null; S.month=e.target.value; render();} });
 
@@ -11947,7 +11997,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     // ---- the report ----
     function mix(h,t){ const n=parseInt(h.slice(1),16), c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*t)); return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join(""); }
     function loadLogo(){ return new Promise(res=>{ try{ const im=new Image(); im.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=240; cv.height=240; const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,240,240); const k=Math.min(220/im.width,220/im.height); x.drawImage(im,(240-im.width*k)/2,(240-im.height*k)/2,im.width*k,im.height*k); const b64=cv.toDataURL("image/jpeg",0.92).split(",")[1], bin=atob(b64), u=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); res({bytes:u,w:240,h:240}); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=LOGO_FULL; }catch(e){ res(null); } }); }
-    function buildReport(m,logo){
+    function buildReport(m,logo,asDoc){
       const pal=palColors(), st=settings(); C=Object.assign({},C,{dark:pal.hdr||"#0d3b44",lime:pal.hl||"#c6f135",limeSoft:mix(pal.hl||"#c6f135",0.8),grey:mix(pal.hdr||"#0d3b44",0.94)});
       const ms=monthStats(m), prevM=shiftMonth(m,-1), pms=monthStats(prevM), name=monthName(m), pname=monthName(prevM);
       const cur=m===thisMonth(), dayN=cur?Number(todayISO().slice(8)):daysIn(m), dim=daysIn(m), partial=cur&&dayN<dim;
@@ -12094,8 +12144,62 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
         d.text(MG+12,d.y+14,a.p==="Good"?"Keep Going":a.p+" Priority",{size:9,bold:1,color:col}); ls.forEach((l,i)=>d.text(MG+100,d.y+14+i*13,l,{size:9.5})); d.text(PW-MG-6,d.y+14,secNames[a.sec]||"",{size:8,color:C.muted,align:"r"}); d.y+=h+4; });
       d.y+=8; box(d,"Next Month Checklist",["Collect all unpaid jobs older than 15 days in the first week.","Log every job with customer, forklift and operator names so this report stays accurate.","Record every expense on the day it happens.","Check Same Day Jobs on the Dashboard every week to see if the month is on track.","Read this report again at month end and compare with "+name+"."],C.limeSoft);
       d.text(MG,PH-34,"Generated by "+(st.name||"DreamLifts")+". Figures are taken from the jobs and expenses recorded in the app.",{size:8,color:C.muted});
-      return d.save();
+      return asDoc ? d : d.save();
     }
+
+    // Draws the report pages on screen: reads the same page instructions that go into the PDF
+    function runOps(g,src,logoImg){
+      const re=/\((?:\\.|[^\\)])*\)|\/[A-Za-z0-9]+|-?\d*\.?\d+|[A-Za-z*]+/g, st=[], stk=[];
+      let fill="#000", stroke="#000", lw=1, bold=false, size=10, path=[], tx=0, ty=0, ct=null, t;
+      const hx=a=>"#"+a.map(v=>Math.max(0,Math.min(255,Math.round(parseFloat(v)*255))).toString(16).padStart(2,"0")).join("");
+      const un=x=>x.slice(1,-1).replace(/\\([()\\])/g,"$1");
+      const doPath=(f,s)=>{ g.beginPath();
+        path.forEach(o=>{ if (o[0]==="re"){ g.rect(o[1],PH-o[2]-o[4],o[3],o[4]); } else if (o[0]==="m") g.moveTo(o[1],PH-o[2]); else if (o[0]==="l") g.lineTo(o[1],PH-o[2]); else if (o[0]==="c") g.bezierCurveTo(o[1],PH-o[2],o[3],PH-o[4],o[5],PH-o[6]); });
+        if (f){ g.fillStyle=fill; g.fill(); } if (s){ g.strokeStyle=stroke; g.lineWidth=lw; g.lineJoin="round"; g.lineCap="round"; g.stroke(); } path=[]; };
+      while ((t=re.exec(src))){ const k=t[0];
+        if (/^[-.\d(\/]/.test(k)){ st.push(k); continue; }
+        switch(k){
+          case "rg": fill=hx(st.splice(-3)); break;
+          case "RG": stroke=hx(st.splice(-3)); break;
+          case "w": lw=parseFloat(st.pop()); break;
+          case "j": case "J": st.pop(); break;
+          case "re": { const a=st.splice(-4).map(parseFloat); path.push(["re",a[0],a[1],a[2],a[3]]); break; }
+          case "m": { const a=st.splice(-2).map(parseFloat); path.push(["m",a[0],a[1]]); break; }
+          case "l": { const a=st.splice(-2).map(parseFloat); path.push(["l",a[0],a[1]]); break; }
+          case "c": { const a=st.splice(-6).map(parseFloat); path.push(["c"].concat(a)); break; }
+          case "f": doPath(true,false); break;
+          case "S": doPath(false,true); break;
+          case "B": doPath(true,true); break;
+          case "BT": case "ET": break;
+          case "Tf": size=parseFloat(st.pop()); bold = st.pop()==="/F2"; break;
+          case "Td": { const a=st.splice(-2).map(parseFloat); tx=a[0]; ty=a[1]; break; }
+          case "Tj": { const s2=un(st.pop()); g.fillStyle=fill; g.font=(bold?"700 ":"400 ")+size+'px Helvetica, Arial, "Roboto", sans-serif'; g.textBaseline="alphabetic"; g.fillText(s2,tx,PH-ty); break; }
+          case "q": stk.push(ct); ct=null; break;
+          case "cm": ct=st.splice(-6).map(parseFloat); break;
+          case "Do": if (ct && logoImg){ g.drawImage(logoImg,ct[4],PH-ct[5]-ct[3],ct[0],ct[3]); } st.pop(); break;
+          case "Q": ct=stk.pop()||null; break;
+          default: break;
+        }
+      }
+    }
+    async function pagesToUrls(d){
+      const K=1.6, urls=[]; let logoImg=null;
+      if (d.logo){ try{ const u=URL.createObjectURL(new Blob([d.logo.bytes],{type:"image/jpeg"})); logoImg=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=u; }); }catch(e){} }
+      const n=d.pages.length;
+      for (let i=0;i<n;i++){
+        const cv=document.createElement("canvas"); cv.width=Math.round(PW*K); cv.height=Math.round(PH*K);
+        const g=cv.getContext("2d"); g.scale(K,K); g.fillStyle="#fff"; g.fillRect(0,0,PW,PH);
+        runOps(g,d.pages[i].join(""),logoImg);
+        g.fillStyle=C.muted; g.font='400 8px Helvetica, Arial, sans-serif'; g.textAlign="center"; g.fillText("Page "+(i+1)+" of "+n,PW/2,PH-22); g.textAlign="start";
+        const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.85)); urls.push(URL.createObjectURL(bl));
+        await new Promise(r=>setTimeout(r,0));
+      }
+      return urls;
+    }
+    window.dlReportPreview = async function(m){
+      try { const logo=await loadLogo(); const d=buildReport(m,logo,true); return await pagesToUrls(d); }
+      catch(ex){ console.error(ex); return []; }
+    };
 
     window.dlMakeReport = async function(m){
       try { const logo=await loadLogo(); const blob=buildReport(m,logo); await saveFile("DreamLifts-Full-Analysis-"+monthName(m).replace(/\s+/g,"-")+".pdf", blob, "Report"); }
@@ -12258,20 +12362,33 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
         await saveFile("DreamLifts-Staff-Report-"+monthName(m).replace(/\s+/g,"-")+"-"+T[lang].file+".pdf",blob,"Report"); return true; }
       catch(ex){ console.error(ex); toast("Report could not be created."); return false; }
     };
+    window.dlStaffPreview = async function(m,lang){
+      try { try{ await Promise.all([document.fonts.load("700 20px Poppins"),document.fonts.load("400 14px Poppins")]); }catch(e){}
+        const cvs=draw(collect(m),lang), urls=[], PWd=Math.round(W*1.5), PHd=Math.round(H*1.5);
+        for (const cv of cvs){ const sc=document.createElement("canvas"); sc.width=PWd; sc.height=PHd; sc.getContext("2d").drawImage(cv,0,0,PWd,PHd); const bl=await new Promise(r=>sc.toBlob(r,"image/jpeg",0.85)); urls.push(URL.createObjectURL(bl)); }
+        return urls; }
+      catch(ex){ console.error(ex); return []; }
+    };
     function openSheet(){
       if (document.querySelector(".mpk")) return;
       const ov=document.createElement("div"); ov.className="mpk"; const sh=document.createElement("div"); sh.className="sh";
       const close=()=>{ ov.remove(); document.removeEventListener("keydown",key); }; const key=e=>{ if (e.key==="Escape") close(); };
       const mk=(tag,cls,txt)=>{ const n=document.createElement(tag); if (cls) n.className=cls; if (txt!=null) n.textContent=txt; return n; };
       const m=S.month||thisMonth();
-      sh.append(mk("div","gr"),mk("div","cdl","STAFF REPORT"),mk("div","cdh",monthName(m)),mk("p","cdnote","For supervisors and operators. No salaries, costs or profit. Choose the language."));
+      sh.append(mk("div","gr"),mk("div","cdl","STAFF REPORT"),mk("div","cdh",monthName(m)),mk("p","cdnote","Create the Staff Report PDF? For supervisors and operators, no salaries, costs or profit. Tap a language to create it."));
       const act=mk("div","cdact"); act.style.cssText="display:flex;gap:10px;flex-wrap:wrap;align-items:center";
       const mkb=(txt,lang)=>{ const b=mk("button","cdok",txt); b.type="button"; b.onclick=async()=>{ b.disabled=true; act.querySelectorAll("button").forEach(x=>x.disabled=true); const old=b.textContent; b.textContent="Creating..."; const ok=await window.dlMakeStaffReport(m,lang); if (ok) close(); else { b.textContent=old; act.querySelectorAll("button").forEach(x=>x.disabled=false); } }; return b; };
       const c=mk("button","cdcancel","CANCEL"); c.type="button"; c.onclick=close;
       act.append(mkb("English","en"),mkb("മലയാളം","ml"),c); sh.append(act); ov.append(sh);
       ov.addEventListener("click",e=>{ if (e.target===ov) close(); }); document.addEventListener("keydown",key); document.body.append(ov);
     }
-    const b=document.getElementById("staffRepBtn"); if (b) b.addEventListener("click",openSheet);
+    const b=document.getElementById("staffRepBtn"); if (b) b.addEventListener("click",()=>{
+      const m=S.month||thisMonth();
+      window.dlOpenReportView({title:"Staff Report", month:monthName(m), sub:monthName(m)+" · No salaries, costs or profit", langs:[["en","English"],["ml","മലയാളം"]],
+        load:lang=>window.dlStaffPreview(m,lang),
+        confirm:lang=>"Create the Staff Report PDF in "+(lang==="ml"?"Malayalam":"English")+"? For supervisors and operators, no salaries, costs or profit.",
+        create:lang=>window.dlMakeStaffReport(m,lang)});
+    });
   })();
 
   (function(){
