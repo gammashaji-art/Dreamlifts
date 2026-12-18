@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797626789">
-<meta name="dl-version" content="1.44.5">
-<script>window.DL_VERSION="1.44.5";window.DL_BUILT="19 Dec 2026, 00:46";</script>
+<meta name="dl-build" content="1797627505">
+<meta name="dl-version" content="1.45.2">
+<script>window.DL_VERSION="1.45.2";window.DL_BUILT="19 Dec 2026, 00:58";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1859,6 +1859,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
               <label class="field"><span class="label">Operator incentive starts above (AED / month)</span><input id="s_incBase" type="number" min="0" step="100"></label>
               <label class="field"><span class="label">Incentive % On The Amount Above</span><input id="s_incRate" type="number" min="0" step="0.5"></label>
             </div>
+            <label class="field"><span class="label">Incentive Is Based On</span><select id="s_incBasis"><option value="revenue">Revenue (All Jobs Billed)</option><option value="paid">Paid (Only Jobs The Customer Has Paid)</option></select></label>
             <label class="field"><span class="label">Bank Details Printed On Invoices</span><textarea id="s_bank"></textarea></label>
             <div class="actions"><button class="btn primary writer" type="submit" id="s_save">Save Details</button></div>
           </form>
@@ -1976,9 +1977,25 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   const FIXED_RE = /salar|wage|accommod|depreci|visa|labou?r|insur|regist|licen|medical|\brent\b|lease|\bemi\b/i;
   function catGroup(cat){ const o = (settings().catGroup||{})[cat]; if (o==="fixed"||o==="oper"||o==="admin") return o; const t = String(cat||""); return OPER_RE.test(t) ? "oper" : FIXED_RE.test(t) ? "fixed" : "admin"; }
   const grpIcon = (g, px) => { const n = el("span",{class:`gic ${g}`,"aria-hidden":"true"}); n.innerHTML = `<svg viewBox="0 0 24 24" width="${px||16}" height="${px||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GRP_IC[g]}</svg>`; return n; };
-  // Incentive rule for one operator: their own figures if set on their profile, otherwise the company rule in Settings
-  function incRule(name){ const st = settings(), o = (S.operators||[]).find(x=>x.name===name) || {}, has = v => v!==undefined && v!==null && v!=="";
-    return {base: has(o.incBase) ? num(o.incBase) : num(st.incBase), rate: has(o.incRate) ? num(o.incRate) : num(st.incRate), own: has(o.incBase) || has(o.incRate)}; }
+  // Incentive rule for one operator: their own slabs if set on their profile, otherwise the company rule in Settings.
+  // Slabs are step rates: each rate applies only to the part of revenue inside its slab.
+  function incRule(name){
+    const st = settings(), o = (S.operators||[]).find(x=>x.name===name) || {}, has = v => v!==undefined && v!==null && v!=="";
+    let slabs, kind;
+    if (o.incMode==="own" && Array.isArray(o.incSlabs) && o.incSlabs.length){ slabs = o.incSlabs.map(x=>({from:num(x.from), rate:num(x.rate)})); kind = "own"; }
+    else if (o.incMode!=="company" && (has(o.incBase) || has(o.incRate))){ slabs = [{from: has(o.incBase) ? num(o.incBase) : num(st.incBase), rate: has(o.incRate) ? num(o.incRate) : num(st.incRate)}]; kind = "own"; }
+    else { slabs = [{from:num(st.incBase), rate:num(st.incRate)}]; kind = "company"; }
+    slabs.sort((a,b)=>a.from-b.from);
+    return {slabs, kind, own:kind==="own", none:slabs.every(x=>x.rate<=0)};
+  }
+  // What an operator's incentive is counted on: "revenue" (everything billed) or "paid" (only jobs the customer has paid)
+  function incBasisFor(name){ const o = (S.operators||[]).find(x=>x.name===name) || {}; return (o.incBasis==="paid" || o.incBasis==="revenue") ? o.incBasis : (settings().incBasis==="paid" ? "paid" : "revenue"); }
+  function incCalc(slabs, paid){
+    let total = 0; const parts = [];
+    slabs.forEach((sl,i)=>{ const up = i+1<slabs.length ? slabs[i+1].from : Infinity, part = Math.max(0, Math.min(paid, up) - sl.from);
+      if (part>0 && sl.rate>0){ const amt = part*sl.rate/100; total += amt; parts.push({part, rate:sl.rate, amt}); } });
+    return {total, parts};
+  }
   function isDirect(e){ return !!(e.operator || e.opAuto) || typeClass(e.category||"Other")==="direct"; }
   function pct(a,b){ return b ? Math.round(a/b*100) : 0; }
   function monthStats(m, win){
@@ -2002,14 +2019,14 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         exps.push({id:"rec-"+o.id+"-"+it.id, auto:true, opAuto:true, date:m+"-01", category:it.category||"Other", machineId:"shared", operator:o.name, note:it.label||"", amount:per*F});
       }
     }
-    // Operator incentive: earned on jobs worked this month and paid by the customer, charged to the forklifts that earned it
+    // Operator incentive: earned on jobs billed this month (all of them, or only paid ones, per the basis chosen), charged to the forklifts that earned it
     { {
         const byOp = new Map();
-        for (const j of mjobs){ if (!j.paid || !j.operator) continue;
+        for (const j of mjobs){ if (!j.operator || (!j.paid && incBasisFor(j.operator)==="paid")) continue;
           const r = byOp.get(j.operator) || {total:0, byM:{}}; const a = jobAmount(j);
           r.total += a; r.byM[j.machineId] = (r.byM[j.machineId]||0) + a; byOp.set(j.operator, r); }
         for (const [name, r] of byOp){
-          const rl = incRule(name), inc = Math.max(0, r.total - rl.base) * rl.rate/100; if (!inc) continue;
+          const inc = incCalc(incRule(name).slabs, r.total).total; if (!inc) continue;
           for (const [mid, a] of Object.entries(r.byM))
             exps.push({id:`inc-${name}-${mid}`, auto:true, incAuto:true, date:m+"-01", category:"Incentive", machineId:mid, operator:name, note:"Calculated", amount: inc * a / r.total * F});
         }
@@ -2260,7 +2277,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       {k:"mkt", ic:"mkt", t:"Marketing", sub:"Prospects, Research, Market Reports", items:[]},
       {k:"bi", ic:"bi", t:"Intelligence", sub:"Customers, Finance, Fleet, Goals, Decisions", items:[]},
       {k:"adm", ic:"adm", t:"Administration", sub:"Business Details, Targets, Settings", items:[
-        {ic:"cust", t:"Business Details", sub:"Name, Phone, TRN, Bank, Invoice Prefix", go:fl("biz")},
+        {ic:"cust", t:"Business Details", sub:"Name, Phone, TRN, Bank, Invoice Prefix, Incentive", go:fl("biz")},
         {ic:"tgt", t:"Targets", sub:"Overall, Machines, Operators", go:fl("targets")},
         {ic:"rul", t:"Business Rules", sub:"Incentives, Salary, Cost Rules", go:fl("rules")},
         {ic:"typ", t:"Expense Types", sub:"Direct Or Overhead", go:fl("types")},
@@ -3190,7 +3207,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     lines.push(["Fixed Cost This Month", aed(L.fixed)], ["Incentive This Month", aed(L.inc)], ["Total Employer Cost", aed(L.total)]);
     const rowsEl = lines.map(([a,b],i)=>el("div",{style:"display:flex;justify-content:space-between;padding:6px 0;font-size:13px;"+(i>=lines.length-3?"font-weight:700":"")}, el("span",{text:a}), el("b",{text:b})));
     const box = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card",style:"padding:6px 14px"}, ...rowsEl),
-      el("p",{class:"note",style:"margin:0",text:`Incentive policy: ${num(st.incRate)}% of what an operator bills and is paid above ${aed(num(st.incBase))} a month. An operator's own rate, set on their profile, replaces this. This is employer cost, not cash paid. Paying salaries is recorded in Finance.`}));
+      el("p",{class:"note",style:"margin:0",text:`Incentive policy: ${num(st.incRate)}% of what an operator bills above ${aed(num(st.incBase))} a month. An operator's own rate, set on their profile, replaces this. This is employer cost, not cash paid. Paying salaries is recorded in Finance.`}));
     box.append(el("button",{type:"button",class:"btn primary",text:"Edit Pay And Costs",onclick:()=>{ close(); S.modFrom = "ppl"; S.adminSec = null; goView("operators"); }}));
     const close = sheet(`${empLabel(o)} · Compensation`, box);
   }
@@ -3266,7 +3283,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       if (s===2) kids.push(field("Needs An App Login?", sel("acc",["No","Yes"])), field("User Type", sel("utype",["Operator","Supervisor","Technician"])), field("Login Email", inp("lem",{type:"email",placeholder:"Needed if Yes"})), el("p",{class:"note",style:"margin:0",text:"This only records the request. Logins are created the way you do today. Operators never see Finance or People."}));
       if (s===3) kids.push(el("div",{class:"grid2"}, field("Department", sel("dept",["Operations","Sales","Service","Administration"])), field("Branch Or Zone", inp("br"))), field("Reports To", inp("mg",{placeholder:"Optional"})), field("Assigned Forklift", sel("mc",[["","No Fixed Forklift"], ...machines().filter(m=>m.active!==false).map(m=>[m.id,mLabel(m)])])));
       if (s===4) kids.push(field("Basic Salary Per Month (AED) *", inp("sal",{type:"number",inputmode:"decimal",min:"0"})), field("Accommodation Per Month (AED)", inp("acm",{type:"number",inputmode:"decimal",min:"0"})), el("div",{class:"grid2"}, field("Visa And Labour Total (AED)", inp("visa",{type:"number",inputmode:"decimal",min:"0"})), field("Covers (Months)", inp("visaM",{type:"number",min:"1"}))), el("div",{class:"grid2"}, field("Licence / Insurance Total (AED)", inp("lic",{type:"number",inputmode:"decimal",min:"0"})), field("Covers (Months)", inp("licM",{type:"number",min:"1"}))),
-        (()=>{ const fx = num(W.sal)+num(W.acm)+(num(W.visa)/Math.max(1,num(W.visaM)))+(num(W.lic)/Math.max(1,num(W.licM))); return el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:`Fixed cost estimate: ${aed(fx)} a month`}), el("small",{style:"display:block;color:var(--muted)",text:`Incentive: ${num(settings().incRate)}% above ${aed(num(settings().incBase))} billed and paid. Cost allocation is not cash paid.`})); })());
+        (()=>{ const fx = num(W.sal)+num(W.acm)+(num(W.visa)/Math.max(1,num(W.visaM)))+(num(W.lic)/Math.max(1,num(W.licM))); return el("div",{class:"oh-card",style:"padding:10px 14px"}, el("b",{text:`Fixed cost estimate: ${aed(fx)} a month`}), el("small",{style:"display:block;color:var(--muted)",text:`Incentive: ${num(settings().incRate)}% above ${aed(num(settings().incBase))} billed. Cost allocation is not cash paid.`})); })());
       if (s===5){ const types = DOC_TYPES.operators.filter(t=>t!=="Other"); kids.push(el("p",{class:"note",style:"margin:0",text:"Tick the documents this employee must provide. You attach the photos or PDFs from Employee 360 after saving."}), el("div",{class:"oh-card"}, ...types.map(t=>{ const cb = el("input",{type:"checkbox"}); cb.checked = W.docs.includes(t); cb.addEventListener("change",()=>{ W.docs = cb.checked ? [...new Set([...W.docs,t])] : W.docs.filter(x=>x!==t); save(); }); return el("label",{class:"check",style:"padding:9px 14px"}, cb, t); }))); }
       if (s===6) kids.push(el("div",{class:"oh-card",style:"padding:6px 14px"}, ...[["Name",W.name],["Designation",W.des+" · "+W.typ],["Joining Date",W.jd],["Login",W.acc==="Yes"?`${W.utype} · ${W.lem}`:"None"],["Department",W.dept+" · "+W.br],["Forklift",(machines().find(m=>m.id===W.mc)||{}).name||"None"],["Basic Salary",aed(num(W.sal))],["Documents Required",String(W.docs.length)]].map(([a,b])=>el("div",{style:"display:flex;justify-content:space-between;padding:5px 0;font-size:13px"}, el("span",{text:a}), el("b",{text:b})))), el("p",{class:"note",style:"margin:0",text:"Saved as Pending. Nothing counts and no login exists until you approve activation."}));
       kids.push(err);
@@ -7514,25 +7531,26 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function nCustAll(list){ return list.length; }
   function renderOps(ms){
     const st = settings(), vat = num(st.vat), incBase = num(st.incBase), incRate = num(st.incRate);
-    const incentive = r => { if (r.name==="No operator") return 0; const rl = incRule(r.name); return Math.max(0, r.paidRev - rl.base) * rl.rate/100; };
+    const incentive = r => r.name==="No operator" ? 0 : incCalc(incRule(r.name).slabs, incBasisFor(r.name)==="paid" ? r.paidRev : r.rev).total;
     const rows = new Map();
     const row = n => { if (!rows.has(n)) rows.set(n,{name:n, jobs:0, days:new Set(), rev:0, paidRev:0, unpaid:0, wages:0}); return rows.get(n); };
     for (const j of ms.jobs){ const r=row(j.operator||"No operator"); r.jobs++; r.days.add(j.date); r.rev+=jobAmount(j); if(j.paid) r.paidRev+=jobAmount(j); else r.unpaid+=jobAmount(j)*(1+vat/100); }
     for (const e of ms.exps) if (e.operator) row(e.operator).wages+=num(e.amount);
     const list = [...rows.values()].sort((a,b)=>b.rev-a.rev);
-    $("#opNote").textContent = `${monthName(S.month)} · incentive ${incRate}% of paid revenue above AED ${incBase.toLocaleString("en-US")}, counted as a cost automatically`;
+    $("#opNote").textContent = `${monthName(S.month)} · incentive ${incRate}% above AED ${incBase.toLocaleString("en-US")}, counted as a cost automatically`;
     const host = $("#opStats");
     if (!list.length){ host.replaceChildren(el("div",{class:"empty"}, el("strong",{text:"No Operator Activity This Month"}), "Pick an operator on each job, and tag wage expenses to them, to see who earns what here.")); return; }
     const tb = el("tbody"); let T={jobs:0,days:0,rev:0,unpaid:0,wages:0,inc:0};
     for (const r of list){
       const ratio = r.wages ? r.rev/r.wages : null;
-      const inc = incentive(r), rlr = incRule(r.name), gap = rlr.base - r.paidRev;
+      const inc = incentive(r), rlr = incRule(r.name), ibs = incBasisFor(r.name)==="paid", ibase = ibs ? r.paidRev : r.rev, ic = incCalc(rlr.slabs, ibase), firstOn = rlr.slabs.find(x=>x.rate>0), gap = firstOn ? firstOn.from - ibase : 0;
       T.jobs+=r.jobs; T.days+=r.days.size; T.rev+=r.rev; T.unpaid+=r.unpaid; T.wages+=r.wages; T.inc+=inc;
       const subs = [];
-      if (r.name!=="No operator") subs.push(inc>0 ? `Incentive: (${aed(r.paidRev,{bare:1})} paid − ${aed(rlr.base,{bare:1})}) × ${rlr.rate}%${rlr.own?" (Own Rate)":""}` : rlr.rate>0 ? `${aed(gap)} more paid revenue to start earning incentive` : "No incentive set");
+      if (r.name!=="No operator") subs.push(inc>0 ? `Incentive On ${ibs?"Paid":"Revenue"}: ${ic.parts.map(x=>`(${aed(x.part,{bare:1})} × ${x.rate}%)`).join(" + ")}` : !rlr.none ? `${aed(gap)} more ${ibs?"paid revenue":"revenue"} to start earning incentive` : "No incentive set");
       if (ratio!=null) subs.push(`Earns ${ratio.toFixed(1)}× their cost`);
       tb.append(el("tr",{},
-        el("td",{}, el("div",{text:r.name}), subs.length?el("div",{class:"sub",text:subs.join(" · ")}):null),
+        el("td",{}, el("div",{}, r.name, r.name==="No operator" ? null : (()=>{ const none = rlr.none, t = none ? "No Incentive" : !rlr.own ? "Company Rule" : rlr.slabs.length>1 ? "Own Slabs" : "Own Rate", c = none ? "background:#fdeaea;color:#a1302a" : rlr.own ? "background:#e6f5d0;color:#2c5a00" : "background:#eef3f4;color:#5b7a82";
+            return el("span",{style:`${c};font-weight:800;font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:1px;white-space:nowrap`,text:t}); })()), subs.length?el("div",{class:"sub",text:subs.join(" · ")}):null),
         el("td",{class:"r num",text:r.jobs}),
         el("td",{class:"r num",text:r.days.size}),
         el("td",{class:"r num",text:aed(r.rev,{bare:1})}),
@@ -7752,7 +7770,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       kids.push(el("div",{class:"jgrp"}, el("span",{text:"Calculated Incentive"}), el("b",{class:"num",text:`${incRows.length} Operator${incRows.length===1?"":"s"} · ${aed(incRows.reduce((t,r)=>t+r.amt,0))}`})));
       for (const r of incRows) kids.push(el("div",{class:"jrow"},
         expTile("Incentive",44),
-        el("div",{class:"jmid2"}, el("b",{text:"Incentive"}), el("span",{text:r.op}), el("span",{class:"l3",text:"Calculated From Paid Jobs · Counted Automatically"})),
+        el("div",{class:"jmid2"}, el("b",{text:"Incentive"}), el("span",{text:r.op}), el("span",{class:"l3",text:`Calculated From ${incBasisFor(r.op)==="paid"?"Paid Jobs":"Revenue"} · Counted Automatically`})),
         el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(r.amt,{bare:1})}))));
     }
     for (const g of groups){
@@ -7843,7 +7861,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     if (document.activeElement?.closest?.("#setForm")) return;
     $("#s_name").value=st.name; $("#s_phone").value=st.phone; $("#s_addr").value=st.address; $("#s_trn").value=st.trn; $("#s_legal").value=st.legalName||""; $("#s_lic").value=st.licence||"";
     $("#s_prefix").value=st.prefix; $("#s_bank").value=st.bank;
-    $("#s_incBase").value=st.incBase; $("#s_incRate").value=st.incRate;
+    $("#s_incBase").value=st.incBase; $("#s_incRate").value=st.incRate; $("#s_incBasis").value = st.incBasis==="paid" ? "paid" : "revenue";
   }
 
   // ---------- sheets ----------
@@ -10191,7 +10209,7 @@ function followupTransition(status,action){
         el("span",{class:"amt",text:aed(e.amount,{bare:1})})));
       const oneTot = mine.reduce((s,e)=>s+num(e.amount),0);
       const incTot = ms.exps.filter(e=>e.incAuto && e.operator===o.name).reduce((s,e)=>s+e.amount,0);
-      if (incTot) one.prepend(el("div",{class:"items"}, el("button",{type:"button",onclick:()=>{goView("dashboard");}}, el("span",{class:"lbl"}, "Incentive", el("small",{text:"Calculated from paid jobs · counted automatically"})), el("span",{class:"amt",text:aed(incTot,{bare:1})}))));
+      if (incTot) one.prepend(el("div",{class:"items"}, el("button",{type:"button",onclick:()=>{goView("dashboard");}}, el("span",{class:"lbl"}, "Incentive", el("small",{text:`Calculated from ${incBasisFor(o.name)==="paid"?"paid jobs":"revenue"} · counted automatically`})), el("span",{class:"amt",text:aed(incTot,{bare:1})}))));
       if (incTot && !mine.length) one.querySelector(".sub")?.remove();
       return cardAcc("op:"+(o.id||o.name), o.name, `Total ${monthName(m,true)}: ${aed(fixed+oneTot+incTot)}`, [el("span",{class:`pill ${status[0]}`,text:status[1]})], [
         el("h4",{text:"Recurring"}), items,
@@ -10273,9 +10291,38 @@ function followupTransition(status,action){
       salary: el("input",{id:"op_sal",type:"number",min:"0",step:"50",value:o.salary??"",placeholder:"AED Per Month",inputmode:"decimal"}),
       from: el("input",{id:"op_from",type:"month",value:o.fromMonth||thisMonth()}),
       to: el("input",{id:"op_to",type:"month",value:o.toMonth||""}),
-      ib: el("input",{id:"op_incb",type:"number",min:"0",step:"100",value:o.incBase??"",placeholder:`Company: ${num(settings().incBase)}`,inputmode:"decimal"}),
-      ir: el("input",{id:"op_incr",type:"number",min:"0",step:"0.5",value:o.incRate??"",placeholder:`Company: ${num(settings().incRate)}`,inputmode:"decimal"}),
     };
+    // Incentive slabs for this operator
+    const stg = settings(), hasV = v => v!==undefined && v!==null && v!=="";
+    let incMode = (o.incMode==="own" || (o.incMode!=="company" && (hasV(o.incBase) || hasV(o.incRate)))) ? "own" : "company";
+    const startSlabs = (Array.isArray(o.incSlabs) && o.incSlabs.length) ? o.incSlabs.map(x=>({from:num(x.from), rate:num(x.rate)}))
+      : [{from: hasV(o.incBase) ? num(o.incBase) : num(stg.incBase), rate: hasV(o.incRate) ? num(o.incRate) : num(stg.incRate)}];
+    const slabRows = [];
+    const swCo = el("button",{type:"button",class:"btn small",text:"Company Rule"}), swOwn = el("button",{type:"button",class:"btn small",text:"Own Slabs"});
+    const slabHost = el("div",{style:"display:grid;gap:8px"}), coNote = el("p",{class:"note",style:"margin:0"}), exBox = el("div",{class:"calc",style:"display:block;line-height:1.7"});
+    const readSlabs = () => slabRows.map(r=>({from:num(r.from.value), rate:num(r.rate.value)}));
+    const incRefresh = () => {
+      const sorted = readSlabs().sort((a,b)=>a.from-b.from);
+      slabRows.forEach(r=>{ const fr = num(r.from.value), nx = sorted.find(x=>x.from>fr); r.tag.textContent = nx ? `AED ${fr.toLocaleString("en-US")} up to ${nx.from.toLocaleString("en-US")}` : `AED ${fr.toLocaleString("en-US")} and above`; r.del.disabled = slabRows.length<2; });
+      const c = incCalc(sorted, 6000);
+      exBox.replaceChildren(el("b",{text:"Example: AED 6,000 In A Month"}), ...(c.parts.length ? c.parts.map(x=>el("div",{text:`${aed(x.part,{bare:1})} × ${x.rate}% = ${aed(x.amt)}`})) : [el("div",{text:"Nothing earned at this amount"})]), el("div",{style:"font-weight:800",text:`Incentive ${aed(c.total)}`}));
+    };
+    const addSlab = (sl) => {
+      const r = {from: el("input",{type:"number",min:"0",step:"100",value:sl.from,inputmode:"decimal"}), rate: el("input",{type:"number",min:"0",max:"100",step:"0.5",value:sl.rate,inputmode:"decimal"}), tag: el("small",{class:"note"}), del: el("button",{type:"button",class:"btn small danger",text:"×","aria-label":"Remove Slab"})};
+      r.from.addEventListener("input", incRefresh); r.rate.addEventListener("input", incRefresh);
+      r.del.addEventListener("click", ()=>{ if (slabRows.length<2) return; slabRows.splice(slabRows.indexOf(r),1); r.box.remove(); incRefresh(); });
+      r.box = el("div",{style:"background:var(--accent-soft,#f4f7f8);border-radius:16px;padding:10px 12px;display:grid;gap:6px"}, el("div",{style:"display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:end"}, field("Above (AED)", r.from), field("Rate %", r.rate), r.del), r.tag);
+      slabRows.push(r); slabHost.append(r.box); incRefresh();
+    };
+    startSlabs.forEach(addSlab);
+    const addBtn = el("button",{type:"button",class:"btn",text:"+ Add Slab",onclick:()=>{ const last = readSlabs().sort((a,b)=>a.from-b.from).pop() || {from:0,rate:0}; addSlab({from:last.from+2000, rate:last.rate+2}); }});
+    const incOwn = el("div",{style:"display:grid;gap:8px"}, slabHost, addBtn, exBox, el("p",{class:"note",style:"margin:0",text:"Each rate applies only to the part of revenue inside its slab. Nothing is paid below the first slab. Use 0% on a slab to pay nothing there."}));
+    const setMode = m => { incMode = m; swCo.classList.toggle("primary", m==="company"); swOwn.classList.toggle("primary", m==="own"); incOwn.hidden = m!=="own"; coNote.hidden = m!=="company";
+      coNote.textContent = `This operator follows the company rule in Business Rules: ${num(stg.incRate)}% on paid revenue above ${aed(num(stg.incBase))} a month.`; };
+    swCo.addEventListener("click", ()=>setMode("company")); swOwn.addEventListener("click", ()=>setMode("own")); setMode(incMode);
+    const basisSel = el("select",{id:"op_incbasis"}, el("option",{value:"",text:`Company Default (${stg.incBasis==="paid"?"Paid":"Revenue"})`}), el("option",{value:"revenue",text:"Revenue (All Jobs Billed)"}), el("option",{value:"paid",text:"Paid (Only Paid Jobs)"}));
+    basisSel.value = (o.incBasis==="paid"||o.incBasis==="revenue") ? o.incBasis : "";
+    const incSec = el("div",{style:"display:grid;gap:8px"}, el("b",{text:"Incentive"}), el("div",{style:"display:flex;gap:8px"}, swCo, swOwn), coNote, incOwn, field("Counted On", basisSel));
     const n = machines().filter(m=>m.active!==false).length;
     const split = el("div",{class:"calc"}, el("span",{class:"label",text:"Each Forklift Carries"}), el("span",{class:"num"}));
     const upd = () => { split.lastChild.textContent = n ? `${aed(num(f.salary.value)/n)} / month` : "No Active Forklift"; };
@@ -10288,8 +10335,7 @@ function followupTransition(status,action){
       el("div",{class:"grid2"}, field("Name", f.name), field("Basic Salary (AED / Month)", f.salary)),
       split,
       el("div",{class:"grid2"}, field("Salary Counted From", f.from), field("Left In (Blank If Still Working)", f.to)),
-      el("div",{class:"grid2"}, field("Incentive Starts Above (AED / Month)", f.ib), field("Incentive % Above That", f.ir)),
-      el("p",{class:"note",style:"margin:0",text:"Incentive For This Operator Only. Leave Blank To Use The Company Rule From Settings. Enter 0 In The Percentage To Give This Operator No Incentive."}),
+      incSec,
       el("p",{class:"note",style:"margin:0",text:`The salary is added as a cost every month and split equally across your ${n} active forklifts. Log only overtime and bonuses as Wages expenses, or the salary is counted twice. Incentive is calculated for you. If someone leaves, set the month they left instead of deleting them, so past months stay correct.`}),
       err, actions);
     form.addEventListener("submit", async ev => {
@@ -10298,7 +10344,8 @@ function followupTransition(status,action){
       if (!name){ err.textContent="Enter the operator's name."; return; }
       if (f.to.value && f.from.value && f.to.value < f.from.value){ err.textContent="The month they left can't be before the start month."; return; }
       if (isNew && S.operators.some(x=>x.name.toLowerCase()===name.toLowerCase())){ err.textContent="That operator is already on the list."; return; }
-      const keep = Object.assign({}, isNew ? {} : o); delete keep.id; const data = Object.assign(keep, {name, salary:num(f.salary.value), fromMonth:f.from.value||thisMonth(), toMonth:f.to.value||"", recurring:o.recurring||[], incBase:f.ib.value==="" ? "" : num(f.ib.value), incRate:f.ir.value==="" ? "" : num(f.ir.value)});
+      if (incMode==="own"){ const sl = readSlabs(); if (sl.some(x=>x.from<0 || x.rate<0 || x.rate>100)){ err.textContent="Each slab needs an amount of 0 or more and a rate from 0 to 100."; return; } if (new Set(sl.map(x=>x.from)).size !== sl.length){ err.textContent="Two slabs start at the same amount. Change one of them."; return; } }
+      const keep = Object.assign({}, isNew ? {} : o); delete keep.id; const data = Object.assign(keep, {name, salary:num(f.salary.value), fromMonth:f.from.value||thisMonth(), toMonth:f.to.value||"", recurring:o.recurring||[], incBasis:basisSel.value, incMode:incMode, incSlabs:incMode==="own" ? readSlabs().sort((a,b)=>a.from-b.from) : (o.incSlabs||[]), incBase:"", incRate:""});
       save.disabled = true;
       try { await put("operators", isNew?null:o.id, data); close(); toast("Operator Saved"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
@@ -12622,7 +12669,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     e.preventDefault();
     const data = {name:$("#s_name").value.trim(), phone:$("#s_phone").value.trim(), address:$("#s_addr").value.trim(), trn:$("#s_trn").value.trim(), legalName:$("#s_legal").value.trim(), licence:$("#s_lic").value.trim(),
       vat:0, prefix:$("#s_prefix").value.trim()||"DL", bank:$("#s_bank").value,
-      incBase:num($("#s_incBase").value), incRate:num($("#s_incRate").value)};
+      incBase:num($("#s_incBase").value), incRate:num($("#s_incRate").value), incBasis:$("#s_incBasis").value==="paid" ? "paid" : "revenue"};
     try { await put("config", "settings", Object.assign({}, S.settings||{}, data)); document.activeElement?.blur?.(); toast("Details Saved"); } catch(ex){ toast(writeErr(ex)); }
   });
 
