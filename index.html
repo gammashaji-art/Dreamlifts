@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797668009">
-<meta name="dl-version" content="1.53.0">
-<script>window.DL_VERSION="1.53.0";window.DL_BUILT="19 Dec 2026, 12:13";</script>
+<meta name="dl-build" content="1797676260">
+<meta name="dl-version" content="1.53.1">
+<script>window.DL_VERSION="1.53.1";window.DL_BUILT="19 Dec 2026, 14:31";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -594,6 +594,7 @@ main section,main section>div,main section>div>div{min-width:0}
 /* chart */
 .chartbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;overflow-x:auto}
 .chartbox svg{display:block;width:100%;min-width:420px;height:auto}
+#mtd svg{min-width:0}
 .mtdcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
 @media (max-width:640px){.mtdcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mtdcards>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
@@ -7711,7 +7712,7 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
         i===0 ? el("div",{class:"d",style:"color:var(--muted)",text: isCur?"So Far This Month":"Whole Month"})
               : el("div",{class:"d",style:`color:var(--${diff==null?"muted":diff>=0?"good":"bad"})`, text: diff==null ? `Whole Month ${aed(s.full)}` : `${monthName(cur,true)} is ${diff>=0?"▲":"▼"} ${Math.abs(diff)}% vs this`}));
     }));
-    const W=640,H=230,L=48,R=12,T=12,B=28, maxD=31;
+    const W = Math.max(300, Math.min(640, Math.round(($("#mtd").parentElement.clientWidth || 640) - 32))), H=230,L=48,R=12,T=12,B=28, maxD=31; // fits the screen: no sideways scrolling
     const hi = Math.max(1000, ...series.map(s=>s.full));
     const ticks = niceTicks(0, hi, 4), top = Math.max(hi, ticks[ticks.length-1]);
     const x = d => L + (d-1)/(maxD-1)*(W-L-R), y = v => T + (top-v)/top*(H-T-B);
@@ -10257,7 +10258,7 @@ function followupTransition(status,action){
     const chk = !isNew ? locCheck(j) : null;
     const logged = ROLE()==="owner" && !isNew && (hasPin(j.logLoc)||hasPin(j.invoiceLoc)) ? el("div",{class:"locstat "+(chk&&chk.far?"bad":"ok"),style:"margin-top:-6px;display:block"},
       ...[["Job Logged",j.logLoc],["Cash Memo Made",j.invoiceLoc]].filter(([,x])=>hasPin(x)).flatMap(([w,x],i)=>[i?el("br"):null, `${w}: ${pinText(x).replace(/^Pinned /,"")} · `, el("a",{href:mapsUrl(x),target:"_blank",rel:"noopener",text:"Open Map"})]),
-      chk ? el("div",{style:"font-weight:600;margin-top:4px",text: chk.far ? "⚠ "+chk.rows.filter(r=>r.far).map(r=>`${r.what} ${r.d>=1000?(r.d/1000).toFixed(1)+" km":r.d+" m"} from the customer's registered location`).join("; ") : `✓ Within ${AT_SITE_M} m Of The Customer's location`}) : null) : null;
+      chk ? el("div",{style:"font-weight:600;margin-top:4px",text: chk.far ? "⚠ "+chk.rows.filter(r=>r.far).map(r=>`${r.what} ${r.d>=1000?(r.d/1000).toFixed(1)+" km":r.d+" m"} from the customer's registered location`).join("; ") : `✓ Within ${rules().siteRadius} m Of The Customer's location`}) : null) : null;
     const calcV = el("span",{class:"num"}); const vat=num(settings().vat);
     const upd = () => { const a=num(f.qty.value)*num(f.rate.value); calcV.textContent = aed(a)+(vat?` + ${vat}% VAT`:""); };
     [f.qty,f.rate].forEach(i=>i.addEventListener("input",()=>{ upd(); onDurChange(); })); upd();
