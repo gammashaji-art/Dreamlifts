@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797667417">
+<meta name="dl-build" content="1797667745">
 <meta name="dl-version" content="1.53.0">
-<script>window.DL_VERSION="1.53.0";window.DL_BUILT="19 Dec 2026, 12:03";</script>
+<script>window.DL_VERSION="1.53.0";window.DL_BUILT="19 Dec 2026, 12:09";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1145,6 +1145,8 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .pn-forgot{all:unset;cursor:pointer;color:var(--accent-strong);font-weight:700;font-size:13px;margin-top:8px}
 /* App PIN lock (owner, this phone only) */
 #dlLock{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#0d3b44,#062c33);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;font-family:Poppins,system-ui,sans-serif;text-align:center;overflow:auto}
+#dlLock,#dlLock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#dlLock .lk-k,#dlLock .lk-f{touch-action:manipulation}
 #dlLock .lk-logo{width:76px;height:76px;border-radius:21px;box-shadow:0 0 0 2px rgba(198,241,53,.35);margin-bottom:6px}
 #dlLock .lk-t{font-size:24px;font-weight:800;margin:0}#dlLock .lk-s{margin:0;font-size:14px;color:rgba(255,255,255,.72);min-height:20px}#dlLock .lk-s.bad{color:#ff8f8f;font-weight:700}
 #dlLock .lk-dots{display:flex;gap:16px;margin:12px 0 8px}#dlLock .lk-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #c6f135;display:block}#dlLock .lk-dots i.on{background:#c6f135}
@@ -4896,7 +4898,12 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
         if (r){ msg.textContent = r; msg.classList.add("bad"); o.classList.remove("shake"); void o.offsetWidth; o.classList.add("shake"); }
       }
     };
-    const key = (t, on, cls) => el("button",{type:"button",class:"lk-k"+(cls?" "+cls:""),onclick:on,"aria-label":t}, t);
+    // A key counts the moment the finger touches it. A long press can no longer start Android's text selection, which swallowed the next taps.
+    const key = (t, on, cls) => { const b = el("button",{type:"button",class:"lk-k"+(cls?" "+cls:""),"aria-label":t}, t);
+      b.addEventListener("pointerdown", e => { if (e.pointerType==="mouse" && e.button!==0) return; e.preventDefault(); on(); });
+      b.addEventListener("click", e => { if (e.detail===0) on(); }); // keyboard Enter / Space
+      b.addEventListener("contextmenu", e => e.preventDefault());
+      return b; };
     paint();
     const left = opts.cancel ? key("Cancel",()=>opts.cancel(),"txt") : key("Clear",()=>{ v = ""; paint(); },"txt");
     o.append(logo, el("h2",{class:"lk-t",text:opts.title}), msg, dots,
