@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797642576">
-<meta name="dl-version" content="1.50.3">
-<script>window.DL_VERSION="1.50.3";window.DL_BUILT="19 Dec 2026, 05:09";</script>
+<meta name="dl-build" content="1797642979">
+<meta name="dl-version" content="1.50.4">
+<script>window.DL_VERSION="1.50.4";window.DL_BUILT="19 Dec 2026, 05:16";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1145,6 +1145,10 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .fc-k{display:flex;gap:16px;margin:8px 0 4px;font-size:11.5px;color:var(--muted)}.fc-k u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.fc-k u.g{background:var(--hdr)}.fc-k u.p{background:#cfe58a}
 .fc-fs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.fc-f{background:#f3f6f8;border-radius:14px;padding:10px 10px;display:flex;flex-direction:column;gap:2px}.fc-f b{font-size:14px;color:var(--hdr)}.fc-f small{font-size:11px;color:var(--muted)}
 .fc-n{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--hdr)}
+/* dark theme: text and boxes that were fixed to the light navy / light grey */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.qt-net b,.pn-t,.pn-k,.pn-mb button,.pn-ef b,.jo-day b,.jo-row .jr b,.jo-wait b,.fc-big b,.fc-f b,.fc-n,.op-k b,.da-tl b,.da-tl span,.da-sg h4,.da-ck b){color:var(--fg)}:root:not([data-theme="light"]) :is(.fc-f,.da-tl){background:var(--sunk)}:root:not([data-theme="light"]) :is(.fc-b i.g,.fc-k u.g){background:#2bb5b7}}
+:root[data-theme="dark"] :is(.qt-net b,.pn-t,.pn-k,.pn-mb button,.pn-ef b,.jo-day b,.jo-row .jr b,.jo-wait b,.fc-big b,.fc-f b,.fc-n,.op-k b,.da-tl b,.da-tl span,.da-sg h4,.da-ck b){color:var(--fg)}:root[data-theme="dark"] :is(.fc-f,.da-tl){background:var(--sunk)}:root[data-theme="dark"] :is(.fc-b i.g,.fc-k u.g){background:#2bb5b7}
+
 .op-h{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}.op-b{display:flex;gap:3px;margin-top:6px}.op-b i{position:static;height:10px;border-radius:6px}
 .op-b i.s0,.op-k u.s0{background:var(--accent)}.op-b i.s1,.op-k u.s1{background:#f0a93b}.op-b i.s2,.op-k u.s2{background:var(--bad)}
 .op-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.op-k span{display:flex;flex-direction:column;gap:1px}.op-k u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-bottom:3px}.op-k b{font-size:13px;color:var(--hdr)}.op-k small{font-size:11px;color:var(--muted)}
