@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797642979">
-<meta name="dl-version" content="1.50.4">
-<script>window.DL_VERSION="1.50.4";window.DL_BUILT="19 Dec 2026, 05:16";</script>
+<meta name="dl-build" content="1797650176">
+<meta name="dl-version" content="1.52.0">
+<script>window.DL_VERSION="1.52.0";window.DL_BUILT="19 Dec 2026, 07:16";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -674,6 +674,23 @@ tbody tr.click:hover{background:var(--sunk)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(.95)}
 .btn.danger{color:var(--bad)}
+#mDuty:empty{display:none}#mDuty .dty{margin-top:34px}
+.dty{display:grid;gap:10px;text-align:center}
+.dty .dh{display:flex;align-items:center;justify-content:space-between;text-align:left}
+.dty .dh b{font-size:15px}
+.dty-badge{display:inline-flex;align-items:center;gap:7px;justify-self:center;background:var(--good-soft);color:var(--good);font-weight:700;font-size:13px;border-radius:20px;padding:6px 13px}
+.dty-badge i{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(26,127,90,.2)}
+.dty-big{font-size:34px;font-weight:700;letter-spacing:1px;color:var(--fg)}
+.dty-st{display:flex;gap:8px;text-align:left}.dty-st>div{flex:1;background:var(--sunk);border-radius:12px;padding:9px 11px}
+.dty-st small{display:block;color:var(--muted);font-size:11px}.dty-st b{font-size:13.5px;color:var(--fg)}
+.dty .btn{width:100%;padding:14px;font-weight:700}
+.dty .btn.end{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.dty .note{margin:0;text-align:left}
+.lv-map{height:280px;border-radius:16px;overflow:hidden;margin-bottom:10px;background:var(--sunk)}
+.lv-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.lv-row:last-child{border:0}
+.lv-row .t{flex:1;min-width:0}.lv-row .t b{display:block;font-size:14px;color:var(--fg)}.lv-row .t small{color:var(--muted);font-size:11.5px}
+.lv-row button.btn{padding:7px 11px;font-size:12px}
+
 .btn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
 .btn.small{padding:4px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -1126,6 +1143,18 @@ body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .pn-dots{display:flex;gap:14px;margin:6px 0 4px}.pn-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--hdr);display:block}.pn-dots i.on{background:var(--hdr)}
 .pn-keys{display:grid;grid-template-columns:repeat(3,76px);gap:12px;margin-top:6px}.pn-k{all:unset;box-sizing:border-box;height:62px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--hdr);cursor:pointer}.pn-k:active{background:var(--accent-soft)}.pn-k.del{font-size:20px}
 .pn-forgot{all:unset;cursor:pointer;color:var(--accent-strong);font-weight:700;font-size:13px;margin-top:8px}
+/* App PIN lock (owner, this phone only) */
+#dlLock{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#0d3b44,#062c33);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;font-family:Poppins,system-ui,sans-serif;text-align:center;overflow:auto}
+#dlLock .lk-logo{width:76px;height:76px;border-radius:21px;box-shadow:0 0 0 2px rgba(198,241,53,.35);margin-bottom:6px}
+#dlLock .lk-t{font-size:24px;font-weight:800;margin:0}#dlLock .lk-s{margin:0;font-size:14px;color:rgba(255,255,255,.72);min-height:20px}#dlLock .lk-s.bad{color:#ff8f8f;font-weight:700}
+#dlLock .lk-dots{display:flex;gap:16px;margin:12px 0 8px}#dlLock .lk-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #c6f135;display:block}#dlLock .lk-dots i.on{background:#c6f135}
+#dlLock .lk-keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin-top:6px}
+#dlLock .lk-k{all:unset;box-sizing:border-box;width:68px;height:68px;justify-self:center;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:25px;font-weight:700;color:#fff;cursor:pointer}#dlLock .lk-k:active{background:rgba(198,241,53,.35)}
+#dlLock .lk-k.txt{background:none;font-size:14px;color:rgba(255,255,255,.72)}#dlLock .lk-k.del{font-size:22px;background:none}
+#dlLock .lk-f{all:unset;cursor:pointer;color:#c6f135;font-weight:700;font-size:14px;margin-top:12px;padding:6px 10px}
+#dlLock.shake .lk-dots{animation:lkshake .35s}@keyframes lkshake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.lk-sw{flex:none;width:46px;height:26px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}.lk-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.lk-sw.on{background:#a9d61c}.lk-sw.on::after{left:23px;background:#0d3b44}
+
 .pn-hero{position:relative}.pn-hero.big b{font-size:30px}.pn-tools{position:absolute;top:12px;right:12px;display:flex;gap:6px}.pn-tools{gap:8px!important}.pn-tools button{all:unset;cursor:pointer;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14)}.pn-tools .oh-ic{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;display:grid;place-items:center}
 .pn-mb{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px}.pn-mb button{all:unset;cursor:pointer;width:40px;height:36px;display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--hdr)}.pn-mb button:disabled{opacity:.3}.pn-mb b{font-size:15px}
 .oh-kt b.bad,.oh-row b.bad,.gh b.bad,small.bad{color:var(--bad)}small.good{color:var(--good)}.oh-bar.dark.bad i{background:var(--bad)}.oh-bar.dark.warn i{background:#f0a93b}
@@ -1673,6 +1702,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     <section id="v-mine" data-view="mine" hidden>
       <div style="display:grid;gap:22px">
         <div id="mNoName" hidden></div>
+        <div id="mDuty"></div>
         <div id="joHostMine"></div>
         <div class="qa today3" id="mqa" aria-label="Today"></div>
         <div class="tasksHost"></div>
@@ -4114,10 +4144,10 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       ohSec("Operations"),
       el("div",{class:"oh-card"}, ohRow("task","Jobs","Today, Running, Upcoming, History", opsSub("jobs"), jt, ""), ohRow("jobs","Dispatch","Accepted Bookings To Assign", opsSub("dispatch"), dq, "warn"), ohRow("fork","Fleet","Machines, Status, Costs", opsSub("fleet")),
         ohRow("shield","Service","Work Orders, Breakdowns, Downtime", opsSub("service"), open, "warn"), ohRow("doc","Inspections","Daily Checks And Defects", opsSub("insp"), defects, "warn"), ohRow("bars","Reports","Utilization, Availability, Reliability", opsSub("reports")),
-        ohRow("doc","Data Check","Jobs Missing Details", ()=>{ S.modFrom = "ops"; repAt("ops","dq"); }), ohRow("task","Tasks",`${nTask} Open`, ()=>{ S.modFrom = "ops"; goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }),
+        ohRow("tgt","Live Locations","Operators On Duty, Map", openLive), ohRow("doc","Data Check","Jobs Missing Details", ()=>{ S.modFrom = "ops"; repAt("ops","dq"); }), ohRow("task","Tasks",`${nTask} Open`, ()=>{ S.modFrom = "ops"; goView("dashboard"); setTimeout(()=>{ const d=$("#v-dashboard"); d.classList.add("tasks-open"); d.querySelector(".tasksHost")?.scrollIntoView({behavior:"smooth",block:"start"}); },450); }),
         ohRow("shield","Repairs", settings().repairService ? "Customer Machines" : "Switched Off", opsSub("repairs"))),
       el("button",{type:"button",class:"sl-cta writer",onclick:()=>openJob()}, "+ Log Job"),
-      ohNote("No live tracking is shown. Every status comes from something you or your team recorded.")];
+      ohNote("Statuses come from what you or your team recorded. The only live location is Live Locations, and it shows an operator only while they are on duty.")];
   };
   function renderOpsPage(box){
     const sub = S.opsSub || "", fn = OPS_SUBS[sub] || OPS_SUBS[""];
@@ -4815,10 +4845,99 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     try { box.replaceChildren(el("div",{class:"salesbox"}, ...fn())); }
     catch(ex){ box.replaceChildren(el("div",{class:"salesbox"}, finHead("Marketing","Something Went Wrong","This page could not open"), el("div",{class:"oh-card",style:"padding:14px"}, el("p",{class:"note",style:"margin:0 0 8px",text:"Please send a screenshot of this message to Claude."}), el("code",{style:"font-size:12px;word-break:break-word",text:`${sub||"home"}: ${ex && ex.message}`})))); try { console.error(ex); } catch(_){} }
   }
+  // ---------- App PIN lock: owner login only, kept on this phone only (scrambled), asks every time the app opens ----------
+  var LOCK_AWAY = 30000, lockHiddenAt = 0, lockWrong = 0, lockWaitUntil = 0;
+  function lockActive(){ return window.DL_ROLE==="owner" && !!window.DL_AUTH && !!window.DL_AUTH.email; }
+  function lockKey(){ return "dl_lock_" + String(window.DL_AUTH.email||"").toLowerCase(); }
+  function lockRead(){ try { return JSON.parse(localStorage.getItem(lockKey())||"null") || {}; } catch(_){ return {}; } }
+  function lockSave(o){ try { if (o && (o.on || o.h)) localStorage.setItem(lockKey(), JSON.stringify(o)); else localStorage.removeItem(lockKey()); } catch(_){} }
+  async function lockHash(pin){ const t = "dl-applock:" + String(window.DL_AUTH.email||"").toLowerCase() + ":" + pin; try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); } catch(_){ let h = 7; for (const c of t) h = (h*31 + c.charCodeAt(0)) >>> 0; return "x"+h; } }
+  function lockClose(){ const o = document.getElementById("dlLock"); if (o){ if (o._key) document.removeEventListener("keydown", o._key, true); o.remove(); } }
+  // One PIN screen. opts: title, sub, cancel (fn), forgot (fn), onDone(pin) -> error text or nothing
+  function lockPad(opts){
+    lockClose();
+    const o = el("div",{id:"dlLock",role:"dialog","aria-label":"PIN Lock"});
+    let v = "", busy = false;
+    const logo = el("img",{class:"lk-logo",src:"icon-192.png",alt:"DreamLifts"}); logo.onerror = () => logo.remove();
+    const msg = el("p",{class:"lk-s",text:opts.sub||""}), dots = el("div",{class:"lk-dots"});
+    const paint = () => dots.replaceChildren(...[0,1,2,3].map(i=>el("i",{class:i<v.length?"on":""})));
+    const press = async d => {
+      if (busy || v.length>=4) return;
+      if (Date.now() < lockWaitUntil){ msg.textContent = "Too Many Tries. Wait " + Math.ceil((lockWaitUntil-Date.now())/1000) + " Seconds"; msg.classList.add("bad"); return; }
+      v += d; paint();
+      if (v.length===4){
+        const pin = v; busy = true;
+        let r; try { r = await opts.onDone(pin); } catch(_){ r = "Something Went Wrong. Try Again"; }
+        busy = false; v = ""; paint();
+        if (r){ msg.textContent = r; msg.classList.add("bad"); o.classList.remove("shake"); void o.offsetWidth; o.classList.add("shake"); }
+      }
+    };
+    const key = (t, on, cls) => el("button",{type:"button",class:"lk-k"+(cls?" "+cls:""),onclick:on,"aria-label":t}, t);
+    paint();
+    const left = opts.cancel ? key("Cancel",()=>opts.cancel(),"txt") : key("Clear",()=>{ v = ""; paint(); },"txt");
+    o.append(logo, el("h2",{class:"lk-t",text:opts.title}), msg, dots,
+      el("div",{class:"lk-keys"}, ...[1,2,3,4,5,6,7,8,9].map(n=>key(String(n),()=>press(String(n)))), left, key("0",()=>press("0")), key("⌫",()=>{ v = v.slice(0,-1); paint(); },"del")),
+      opts.forgot ? el("button",{type:"button",class:"lk-f",onclick:opts.forgot,text:"Forgot PIN?"}) : null);
+    o._key = e => { if (/^[0-9]$/.test(e.key)){ e.preventDefault(); press(e.key); } else if (e.key==="Backspace"){ e.preventDefault(); v = v.slice(0,-1); paint(); } };
+    document.addEventListener("keydown", o._key, true);
+    document.body.appendChild(o);
+    return o;
+  }
+  // Ask for the current PIN, then run done()
+  function lockAsk(title, sub, done, cancel, withForgot){
+    const rec = lockRead();
+    lockPad({title, sub, cancel, forgot: withForgot ? lockForgot : null, onDone: async pin => {
+      if (Date.now() < lockWaitUntil) return "Too Many Tries. Wait " + Math.ceil((lockWaitUntil-Date.now())/1000) + " Seconds";
+      if (await lockHash(pin) === rec.h){ lockWrong = 0; lockClose(); done(); return; }
+      lockWrong++; if (lockWrong >= 5){ lockWrong = 0; lockWaitUntil = Date.now() + 30000; return "Too Many Tries. Wait 30 Seconds"; }
+      return "Wrong PIN. " + (5-lockWrong) + (5-lockWrong===1?" Try Left":" Tries Left");
+    }});
+  }
+  // Choose a new PIN (twice), then save it and run done()
+  function lockSet(done, cancel){
+    const step1 = () => lockPad({title:"Set Your PIN", sub:"Choose a 4-digit PIN for this app", cancel, onDone: async p1 => {
+      lockPad({title:"Confirm Your PIN", sub:"Enter it once more to confirm", cancel, onDone: async p2 => {
+        if (p2 !== p1){ setTimeout(step1, 700); return "PINs Do Not Match. Start Again"; }
+        lockSave({on:true, h: await lockHash(p1)}); lockClose(); if (done) done();
+      }});
+    }});
+    step1();
+  }
+  function lockForgot(){
+    if (!confirm("Forgot your PIN?\n\nYou will sign in again with your email and password, then choose a new PIN. Your records are not touched.")) return;
+    lockSave({on:true, h:""});
+    try { const r = window.DL_AUTH.signOut(); if (r && r.then) r.then(()=>location.reload()); else location.reload(); } catch(_){ location.reload(); }
+  }
+  // At every open (and when the app comes back after being away), cover the app until the PIN is entered
+  function lockGate(){
+    if (!lockActive()) return;
+    const rec = lockRead(); if (!rec.on) return;
+    if (!rec.h) lockSet(null, null); // PIN was reset: a new one must be chosen before using the app
+    else lockAsk("Enter Your PIN", "DreamLifts is locked", ()=>{}, null, true);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!lockActive()) return;
+    if (document.hidden){ lockHiddenAt = Date.now(); return; }
+    if (lockHiddenAt && Date.now()-lockHiddenAt > LOCK_AWAY && !document.getElementById("dlLock")) lockGate();
+  });
+  // Administration → App Lock settings
+  function lockCard(){
+    if (!lockActive()) return null;
+    const rec = lockRead(), on = !!(rec.on && rec.h);
+    const re = () => { lockClose(); render(); };
+    const toggle = () => { if (!on) lockSet(re, re); else lockAsk("Enter Your PIN", "Turn off the PIN lock", ()=>{ lockSave({}); toast("PIN Lock Off"); re(); }, re, false); };
+    const change = () => { if (!on){ toast("Turn On PIN Lock First"); return; } lockAsk("Enter Your Old PIN", "Then you will choose a new one", ()=>lockSet(()=>{ toast("PIN Changed"); re(); }, re), re, false); };
+    const sub = t => el("small",{text:t,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"});
+    return [ohSec("App Lock"),
+      el("div",{class:"oh-card"},
+        el("button",{type:"button",class:"oh-row",onclick:toggle}, hIc("shield",18,"sm"), el("span",{class:"t"}, el("b",{text:"PIN Lock"}), sub(on?"On. Asks Every Time The App Opens":"Off. Ask For A PIN To Open The App")), el("span",{class:"lk-sw"+(on?" on":""),role:"switch","aria-checked":on?"true":"false"})),
+        el("button",{type:"button",class:"oh-row",onclick:change}, hIc("doc",18,"sm"), el("span",{class:"t"}, el("b",{text:"Change PIN"}), sub("Enter The Old PIN First")), hChev())),
+      ohNote("The PIN stays on this phone only, scrambled. Forgot PIN: sign in again with your email and password, then choose a new PIN. Records are not touched. After 5 wrong tries the app waits 30 seconds.")];
+  }
   // ---------- Administration module: access, master data, policies, data quality, audit, backup, release, health ----------
   // New records: adminEvents (add-only log), accessRequests, dupLinks, policyVersions, targetPlans, dqReviews, incidents. All owner only.
   const ADM_SUBS = {};
-  const ADM_RULES_VERSION = "1.32";
+  const ADM_RULES_VERSION = "1.33";
   const admSub = k => () => { S.admSub = k; render(); window.scrollTo(0,0); };
   const ADM_BACK = {dups:"master", targets:"config", incidents:"health", release:"backup"};
   async function admLog(kind, title, text, ref){ try { await put("adminEvents", null, {at:nowISO(), by:myEmail(), byName:myName(), kind, title, text:text||"", ref:ref||""}); } catch(_){} }
@@ -4847,6 +4966,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"oh-card"}, ohRow("user","Users And Access","Logins, Requests, History", admSub("users"), pend||null, "warn"), ohRow("shield","Role Templates","What Each Role Can Do", admSub("roles")), ohRow("doc","Master Data","Companies, Fleet, Team, Lists", admSub("master"), dups||null, "warn"),
         ohRow("shield","Configuration","Policies, Targets, Version History", admSub("config")), ohRow("task","Data Quality","Exceptions To Review", admSub("dq"), dq.exceptions||null, "warn"), ohRow("doc","Audit Trail","Who Changed What", admSub("audit")),
         ohRow("bars","Backup And Release","Backups, Versions, Sign-Off", admSub("backup")), ohRow("pulse","System Health","Failed Saves, Incidents", admSub("health"), inc||null, "warn"), ohRow("doc","Reporting Rules","Periods, Formulas, Exports", admSub("report"))),
+      ...(lockCard()||[]),
       ohSec("Settings You Already Have"),
       el("div",{class:"oh-card"}, ...items.map(it=>el("button",{type:"button",class:"oh-row",onclick:()=>{ S.modFrom = "adm"; it.go(); }}, modIc(it.ic,18), el("span",{class:"t"}, el("b",{text:it.t}), el("small",{text:it.sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), hChev()))),
       ohNote("Only the owner login can open Administration. Nothing here is deleted or merged automatically.")];
@@ -10047,7 +10167,7 @@ function followupTransition(status,action){
     }
     draw(); ov.addEventListener("click",e=>{ if (e.target===ov) close(); }); document.addEventListener("keydown",key); document.body.append(ov);
   }
-  function openJob(j){
+  function openJob(j, editing){
     const isNew = !j; j = j || {date:todayISO(), unit:"Trip", qty:1, machineId:""};
     const f = {
       date: dateField("j_date", j.date||todayISO(), jobDateLimits()),
@@ -10106,26 +10226,29 @@ function followupTransition(status,action){
     // A supervisor sees every job: their own stay editable, other operators' jobs are view only
     const ownJob = !isNew && j.operator===opName();
     const viewOnly = isSupR() && !isNew && !ownJob;
-    const locked = isOpR() && !isNew && !(isSupR() && ownJob);
+    // The owner sees a saved job as a locked invoice too. Tap Edit Job to change anything; marking it paid needs no edit.
+    const adminLocked = ROLE()==="owner" && !isNew && !editing;
+    const locked = (isOpR() && !isNew && !(isSupR() && ownJob)) || adminLocked;
     let lockMsg = null;
     if (locked){
-      for (const k of Object.keys(f)){ if (k==="paid") continue; const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea").forEach(x=>x.disabled=true); }
+      for (const k of Object.keys(f)){ if (k==="paid") continue; const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea,button").forEach(x=>x.disabled=true); }
       pinBtn.hidden = true;
       if (viewOnly){ f.paid.disabled = true; save.hidden = true;
         lockMsg = el("div",{class:"lockmsg"}, `👁 View only. This is ${j.operator||"another operator"}'s job.`); }
       else if (j.paid){ f.paid.disabled = true; save.hidden = true;
-        lockMsg = el("div",{class:"lockmsg paid"}, "🔒 Paid. This invoice is locked."); }
+        lockMsg = el("div",{class:"lockmsg paid"}, adminLocked ? "🔒 Paid. This invoice is locked. Tap Edit Job if something must change." : "🔒 Paid. This invoice is locked."); }
       else { save.disabled = true; save.textContent = "Save Payment";
         f.paid.addEventListener("change", ()=>{ save.disabled = !f.paid.checked || !S.canWrite; });
-        lockMsg = el("div",{class:"lockmsg"}, "🔒 Saved invoice. Only the payment can be updated: tick “Customer has paid”, then Save."); }
+        lockMsg = el("div",{class:"lockmsg"}, adminLocked ? "🔒 Saved invoice. Tap Edit Job to change anything. You can still tick “Customer has paid” and Save Payment." : "🔒 Saved invoice. Only the payment can be updated: tick “Customer has paid”, then Save."); }
     }
+    if (adminLocked) actions.prepend(el("button",{class:"btn primary",type:"button",text:"✎ Edit Job",onclick:()=>{ close(); openJob(j, true); }}));
     if (!isNew){
       actions.append(el("button",{class:"btn",type:"button",text:"Send On WhatsApp",onclick:()=>{ close(); openWhatsAppInvoice(j); }}));
       prewarmMemo(j);
       actions.append(el("button",{class:"btn",type:"button",text:"Download Cash Memo",onclick:()=>downloadInvoice(j)}));
       actions.append(el("button",{class:"btn",type:"button",text:"Job Steps",onclick:()=>{ close(); openJobSteps(j); }}));
       if (ROLE()==="owner") actions.append(el("button",{class:"btn",type:"button",text:"History",onclick:()=>openJobHistory(j)}));
-      if (S.canWrite && !isOpR()){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job Deleted"); }); actions.append(del); }
+      if (S.canWrite && !isOpR() && !adminLocked){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job Deleted"); }); actions.append(del); }
     }
     const signOff = !isNew && j.clientName ? el("div",{class:"oh-card",style:"padding:12px 14px;display:grid;gap:6px"}, el("small",{style:"font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)",text:"Client Sign-Off"}), el("b",{text:j.clientName}),
       el("span",{text:"★".repeat(num(j.clientRating))+"☆".repeat(Math.max(0,5-num(j.clientRating))),style:"color:#e6a700;font-size:20px","aria-label":`${num(j.clientRating)} of 5 stars`}), j.clientSign ? el("img",{src:j.clientSign,alt:"Client signature",style:"max-width:100%;height:70px;object-fit:contain;object-position:left"}) : null) : null;
@@ -10193,7 +10316,7 @@ function followupTransition(status,action){
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
     addCreated(form, isNew?null:j);
-    const close = sheet(isNew?"Log A Job":"Job Details", form);
+    const close = sheet(isNew?"Log A Job":editing?"Edit Job":"Job Details", form);
   }
 
   // ---------- Job orders: operator creates, admin approves (or it approves itself after 2 minutes), start, stop, client signs and rates, then the job is logged ----------
@@ -12081,9 +12204,140 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     wrap.sel = input;
     return wrap;
   }
+  // ---------- Duty and live location ----------
+  // dutyLive/{email}: {email, name, onDuty, startedAt, endAt, endedAt, endedBy, lat, lng, acc, at, updatedAt}.
+  // An operator shares their phone location only between Start Duty and End Duty (or the auto end time). End Duty overwrites the record without any position.
+  const DUTY_EVERY = 180000, duty = {timer:null, wake:null, last:null, wrote:0, busy:false};
+  const dutyEmail = () => String(myEmail()||"").toLowerCase();
+  const dutyKey = () => "dl_duty_" + dutyEmail();
+  const dutyRead = () => { try { return JSON.parse(localStorage.getItem(dutyKey())||"null"); } catch(_){ return null; } };
+  const dutySave = v => { try { if (v) localStorage.setItem(dutyKey(), JSON.stringify(v)); else localStorage.removeItem(dutyKey()); } catch(_){} };
+  const dutyEndTxt = () => /^\d{1,2}:\d{2}$/.test(String(settings().dutyEnd||"")) ? settings().dutyEnd : "18:00";
+  function dutyEndAt(){
+    const [h,m] = dutyEndTxt().split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0);
+    if (d.getTime() < Date.now()+30*60000) return new Date(Date.now()+2*3600000);   // started late: never run past 2 more hours, never overnight
+    return d;
+  }
+  function dutyName(){ return opName() || personName(myEmail()) || dutyEmail(); }
+  function dutyWrite(extra){
+    const st = dutyRead(); if (!st || !S.db || !dutyEmail()) return Promise.resolve();
+    const x = duty.last, now = new Date().toISOString();
+    const data = Object.assign({email:dutyEmail(), name:dutyName(), onDuty:true, startedAt:st.startedAt, endAt:st.endAt, updatedAt:now}, x ? {lat:x.lat, lng:x.lng, acc:x.acc, at:x.at} : {}, extra||{});
+    duty.wrote = Date.now();
+    return S.db.collection("dutyLive").doc(dutyEmail()).set(data).catch(ex=>{ toast(writeErr(ex)); });
+  }
+  function dutyFix(){
+    if (duty.busy || !navigator.geolocation) return; duty.busy = true;
+    navigator.geolocation.getCurrentPosition(p => {
+      duty.busy = false;
+      duty.last = {lat:+p.coords.latitude.toFixed(5), lng:+p.coords.longitude.toFixed(5), acc:Math.round(p.coords.accuracy), at:new Date().toISOString()};
+      dutyWrite(); dutyPaint();
+    }, e => {
+      duty.busy = false;
+      if (e && e.code===1){ toast("Location is blocked, so duty has ended. Allow location for this app and start again."); endDuty(false); return; }
+      if (duty.last) dutyWrite(); dutyPaint();
+    }, {enableHighAccuracy:true, maximumAge:30000, timeout:25000});
+  }
+  function dutyStopLocal(){ clearInterval(duty.timer); duty.timer = null; try { duty.wake && duty.wake.release(); } catch(_){} duty.wake = null; duty.last = null; duty.busy = false; }
+  function dutyTick(){
+    const st = dutyRead(); if (!st){ dutyStopLocal(); dutyPaint(); return; }
+    if (Date.now() >= new Date(st.endAt).getTime()){ endDuty(true); return; }
+    if (Date.now()-duty.wrote >= DUTY_EVERY-5000) dutyFix(); else dutyPaint();
+  }
+  function dutyRun(){
+    if (duty.timer) return;
+    duty.timer = setInterval(dutyTick, 30000);
+    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ duty.wake = w; }).catch(()=>{}); } catch(_){}
+    dutyFix();
+  }
+  function startDuty(){
+    if (!navigator.geolocation){ toast("This phone can't share its location"); return; }
+    dutySave({startedAt:new Date().toISOString(), endAt:dutyEndAt().toISOString()});
+    duty.wrote = 0; dutyRun(); dutyPaint();
+  }
+  async function endDuty(auto){
+    const st = dutyRead(); dutyStopLocal(); dutySave(null);
+    if (st && S.db && dutyEmail()){
+      const now = new Date().toISOString();
+      try { await S.db.collection("dutyLive").doc(dutyEmail()).set({email:dutyEmail(), name:dutyName(), onDuty:false, startedAt:st.startedAt, endedAt:now, endedBy:auto?"auto":"operator", updatedAt:now}); }
+      catch(ex){ toast(writeErr(ex)); }
+    }
+    if (auto) toast("Duty ended automatically");
+    dutyPaint();
+  }
+  function dutyResume(){ if (dutyRead() && !duty.timer) dutyRun(); }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !dutyRead()) return;
+    try { if (navigator.wakeLock && !duty.wake) navigator.wakeLock.request("screen").then(w=>{ duty.wake = w; }).catch(()=>{}); } catch(_){}
+    dutyTick();
+  });
+  const hm = ms => { const m = Math.max(0, Math.floor(ms/60000)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
+  function dutyCard(){
+    const st = dutyRead();
+    if (!st) return el("div",{class:"card dty"},
+      el("div",{class:"dh"}, el("b",{text:"Duty"}), el("span",{class:"pill idle",text:"Not Started"})),
+      el("button",{type:"button",class:"btn primary",text:"▶ Start Duty",onclick:startDuty}),
+      el("p",{class:"note",text:`Your location is shared with DreamLifts only while you are on duty. It stops when you tap End Duty or at ${dutyEndTxt()}. Nothing is collected off duty.`}));
+    const last = duty.last ? ago(duty.last.at) : "waiting for GPS";
+    return el("div",{class:"card dty"},
+      el("div",{class:"dty-badge"}, el("i"), "Location On"),
+      el("div",{class:"dty-big",text:hm(Date.now()-new Date(st.startedAt).getTime())}), el("small",{class:"note",style:"text-align:center",text:"Hours On Duty"}),
+      el("div",{class:"dty-st"}, el("div",{}, el("small",{text:"Last Update"}), el("b",{text:last})), el("div",{}, el("small",{text:"Auto Ends"}), el("b",{text:new Date(st.endAt).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}))),
+      el("button",{type:"button",class:"btn end",text:"■ End Duty",onclick:()=>endDuty(false)}),
+      el("p",{class:"note",text:"Keep DreamLifts open on your phone so your location keeps updating."}));
+  }
+  function dutyPaint(){ const h = $("#mDuty"); if (h && S.view==="mine") h.replaceChildren(dutyCard()); }
+
+  // Owner: Live Locations
+  const LV_STALE = 15*60000;
+  let lvClose = null, lvMap = null;
+  function lvRows(){
+    const todayJobs = (S.jobs||[]).filter(j=>j.date===todayISO());
+    return (S.duty||[]).slice().sort((a,b)=>(b.onDuty?1:0)-(a.onDuty?1:0) || String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))).map(d=>{
+      const last = todayJobs.filter(j=>j.operator===d.name).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0];
+      const age = d.at ? Date.now()-new Date(d.at).getTime() : null;
+      const stale = d.onDuty && (age==null || age>LV_STALE);
+      return {d, machine:last ? mName(last.machineId) : "", stale, age};
+    });
+  }
+  function lvBody(){
+    const rows = lvRows(), on = rows.filter(r=>r.d.onDuty), pts = on.filter(r=>r.d.lat!=null && r.d.lng!=null);
+    const mapEl = el("div",{class:"lv-map"});
+    const list = el("div",{class:"card",style:"padding:4px 14px"});
+    if (!rows.length) list.append(el("div",{class:"empty"}, el("strong",{text:"No One Has Started Duty Yet"}), el("div",{text:"When an operator taps Start Duty, they appear here."})));
+    for (const r of rows){
+      const d = r.d, sub = d.onDuty ? [r.machine, d.at ? `Updated ${ago(d.at)}` : "Waiting For GPS"].filter(Boolean).join(" · ") : `Ended Duty ${d.endedAt ? new Date(d.endedAt).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) : ""}${d.endedBy==="auto"?" · Auto":""}`;
+      list.append(el("div",{class:"lv-row"},
+        el("span",{class:"pill "+(d.onDuty ? (r.stale?"warn":"good") : "idle"),text:d.onDuty ? (r.stale?"No Signal":"On Duty") : "Off Duty"}),
+        el("div",{class:"t"}, el("b",{text:d.name||d.email}), el("small",{text:sub})),
+        d.onDuty && d.lat!=null ? el("button",{type:"button",class:"btn small",text:"Open Map",onclick:()=>window.open(`https://www.google.com/maps?q=${d.lat},${d.lng}`,"_blank")}) : null));
+    }
+    if (pts.length){
+      loadLeaflet().then(L => {
+        if (!mapEl.isConnected) return;
+        if (lvMap){ try { lvMap.remove(); } catch(_){} lvMap = null; }
+        const m = L.map(mapEl,{zoomControl:true,attributionControl:true}); lvMap = m;
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+        const b = [];
+        for (const r of pts){ const d = r.d; L.marker([d.lat,d.lng],{icon:L.divIcon({className:"mk tech",html:`<span>${lvEsc((d.name||"?").slice(0,1).toUpperCase())}</span>`,iconSize:[34,34],iconAnchor:[17,17]})}).bindTooltip(d.name||"").addTo(m); b.push([d.lat,d.lng]); }
+        if (b.length>1) m.fitBounds(b,{padding:[36,36]}); else m.setView(b[0],14);
+        setTimeout(()=>m.invalidateSize(),50);
+      }).catch(()=>{ mapEl.replaceChildren(el("div",{class:"empty",text:"The map couldn't load. Use Open Map on each row."})); });
+    } else mapEl.replaceChildren(el("div",{class:"empty",style:"padding-top:110px",text:"No one is sharing a location right now."}));
+    return [mapEl, list, el("p",{class:"note",text:"Locations are shared only while an operator is on duty. The phone must stay open for updates, and a row with No Signal has not reported for 15 minutes."})];
+  }
+  const lvEsc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function openLive(){
+    const body = el("div",{style:"display:grid;gap:4px"}, ...lvBody());
+    lvClose = sheet("Live Locations", body, ()=>{ lvClose = null; if (lvMap){ try { lvMap.remove(); } catch(_){} lvMap = null; } });
+    lvBody.host = body;
+  }
+  function liveRefresh(){ if (lvClose && lvBody.host && lvBody.host.isConnected) lvBody.host.replaceChildren(...lvBody()); }
+
   function renderMine(){
     const me = opName(), vat = num(settings().vat), st = settings();
     const mineAll = S.jobs.filter(j=>!me || j.operator===me);
+    dutyPaint(); dutyResume();
     const month = mineAll.filter(j=>(j.date||"").startsWith(S.month));
     const withVat = j => jobAmount(j)*(1+vat/100);
     const value = month.reduce((s,j)=>s+jobAmount(j),0);
@@ -13092,6 +13346,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     try { sessionStorage.removeItem("dlRetry"); } catch(e){}
     const [db, user, downloads] = await Promise.all([cl.use("db"), cl.use("user"), cl.use("downloads")]);
     S.downloads = downloads;
+    lockGate();
     if (!db){ status("Sign in to claude.ai to load and save your records."); S.canWrite=false; render(); return; }
     S.db = db;
     if (window.DL_ROLE) route();
@@ -13175,6 +13430,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     db.collection("equipment").onSnapshot(s=>{ S.equipment=toList(s); render(); }, soft);
     db.collection("offers").onSnapshot(onOffers, soft);
     if (role==="owner") db.collection("members").onSnapshot(s=>{ S.members=toList(s); }, soft);
+    if (role==="owner") db.collection("dutyLive").onSnapshot(s=>{ S.duty=toList(s); liveRefresh(); }, soft);
     if (role==="owner") db.collection("leads").onSnapshot(s=>{ S.leads=toList(s); render(); }, soft);
     if (role==="owner"){
       db.collection("cashLog").onSnapshot(s=>{ S.cash=toList(s); render(); }, soft);
