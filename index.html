@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797650176">
-<meta name="dl-version" content="1.52.0">
-<script>window.DL_VERSION="1.52.0";window.DL_BUILT="19 Dec 2026, 07:16";</script>
+<meta name="dl-build" content="1797666583">
+<meta name="dl-version" content="1.53.0">
+<script>window.DL_VERSION="1.53.0";window.DL_BUILT="19 Dec 2026, 11:49";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1547,6 +1547,29 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 .ci-fb{display:flex;justify-content:space-between;font-size:13px}.ci-ctx{background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-size:13px}
 .ci-qf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ci-qf select{min-height:44px;min-width:0}
 .ci-task{display:grid;gap:12px}.ci-ev{border-top:1px solid var(--line);padding:6px 0;font-size:13px}.ci-ev small{display:block;color:var(--muted)}.ci-row{display:flex;gap:8px;align-items:center}.ci-row input{flex:1;min-height:44px}
+
+/* v1.53 New style: banner on every screen, labels above the fields, big Save at the bottom, Time Taken box, Start Trip card */
+.shhd{background:linear-gradient(150deg,var(--hdr,#0d3b44),color-mix(in srgb,var(--hdr,#0d3b44) 70%,var(--accent)));color:#fff;margin:-18px -18px 6px;padding:14px 18px 18px 8px;border-radius:0 0 26px 26px}
+.sheet .shhd h2{color:#fff;font-size:22px}
+.shhd .shback{color:#fff}
+.field{padding-top:0;gap:6px}
+.field>.label{position:static;max-width:none;padding:0 2px;background:none;white-space:normal;overflow:visible;text-overflow:clip;font-size:12.5px;line-height:1.3}
+.field input,.field select,.field textarea{min-height:50px;padding:12px 14px!important;border-width:1px!important}
+.sheet form>.actions:has(>.btn.primary:only-child){position:sticky;bottom:-18px;z-index:2;background:linear-gradient(to bottom,transparent,var(--surface) 30%);padding:16px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-bottom:-18px}
+.sheet form>.actions>.btn.primary:only-child{flex:1;width:100%;min-height:54px;border-radius:18px;font-size:16px;font-weight:800}
+.btn.primary.notready{background:var(--sunk,#dbe4e6);border-color:transparent;color:var(--muted)}
+.tbox{border:1.5px solid var(--accent);border-radius:18px;padding:12px;display:grid;gap:10px;background:var(--surface)}
+.tbox.bad{border-color:#d6361f;background:color-mix(in srgb,#d6361f 8%,var(--surface))}
+.tbox .th{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.dchips{display:flex;flex-wrap:wrap;gap:7px}
+.dchip{min-height:42px;padding:8px 13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--muted) 38%,var(--line));background:var(--surface);color:var(--fg);font-weight:600;font-size:14px;cursor:pointer}
+.dchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dchip:disabled{opacity:.6}
+.dother{min-height:46px;border-radius:12px;border:1px solid var(--line);padding:8px 12px;font-size:16px;background:var(--surface);color:var(--fg);width:100%;box-sizing:border-box}
+.dtag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent-strong)}
+.dtag:empty{display:none}.dtag.t{background:color-mix(in srgb,#2c9a3d 18%,var(--surface));color:#2c7a1a}
+.dmsg{font-size:12.5px;font-weight:700;color:#d6361f}.dmsg:empty{display:none}
+.drate{font-size:12.5px;color:var(--muted);font-weight:600}.drate:empty{display:none}
 </style>
 
 <header class="top">
@@ -6605,7 +6628,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   }
 
   // ---- invoice edit history: who changed what, kept in jobLog (only the owner can read it) ----
-  const LOG_FIELDS = {date:"Date", customer:"Customer", machineId:"Forklift", operator:"Operator", site:"Site", unit:"Billed Per", qty:"Quantity", rate:"Rate", paid:"Paid", notes:"Notes"};
+  const LOG_FIELDS = {date:"Date", customer:"Customer", machineId:"Forklift", operator:"Operator", site:"Site", unit:"Billed Per", qty:"Quantity", rate:"Rate", durMin:"Time Taken (Min)", paid:"Paid", notes:"Notes"};
   function logVal(k, v){ if (k==="machineId") return mName(v); if (k==="paid") return v ? "Yes" : "No"; if (k==="date") return v ? fmtDate(v) : "–"; return v==null || v==="" ? "–" : String(v); }
   async function logJobEdit(before, after){
     const changes = Object.keys(LOG_FIELDS).filter(k=>String(before[k]??"")!==String(after[k]??"")).map(k=>({f:k, from:logVal(k,before[k]), to:logVal(k,after[k])}));
@@ -10167,6 +10190,17 @@ function followupTransition(status,action){
     }
     draw(); ov.addEventListener("click",e=>{ if (e.target===ov) close(); }); document.addEventListener("keydown",key); document.body.append(ov);
   }
+  // Owner: how many of an operator's timed trips this month had the time picked by hand instead of the Start Trip timer
+  function handShare(j, isNew){
+    if (isNew || ROLE()!=="owner") return null;
+    const ym = String(j.date||"").slice(0,7); if (!ym) return null;
+    const by = {};
+    for (const x of (S.jobs||[])){ if (!String(x.date||"").startsWith(ym) || !(num(x.durMin)>0)) continue; const o = x.operator||"No Name"; (by[o] = by[o]||{n:0,h:0}).n++; if (x.durSrc!=="timer") by[o].h++; }
+    const rows = Object.entries(by).sort((a,b)=>b[1].n-a[1].n); if (!rows.length) return null;
+    return el("div",{class:"card",style:"padding:12px 14px;display:grid;gap:6px"}, el("b",{text:"Share Of Trips Picked By Hand"}),
+      el("small",{class:"note",text:`${monthName(ym)}. Trips timed with Start Trip count as timed.`}),
+      ...rows.map(([o,v])=>el("div",{class:"ci-comp"}, el("span",{text:o}), el("b",{text:`${v.h} of ${v.n} · ${Math.round(v.h/v.n*100)}%`}))));
+  }
   function openJob(j, editing){
     const isNew = !j; j = j || {date:todayISO(), unit:"Trip", qty:1, machineId:""};
     const f = {
@@ -10218,7 +10252,37 @@ function followupTransition(status,action){
       chk ? el("div",{style:"font-weight:600;margin-top:4px",text: chk.far ? "⚠ "+chk.rows.filter(r=>r.far).map(r=>`${r.what} ${r.d>=1000?(r.d/1000).toFixed(1)+" km":r.d+" m"} from the customer's registered location`).join("; ") : `✓ Within ${AT_SITE_M} m Of The Customer's location`}) : null) : null;
     const calcV = el("span",{class:"num"}); const vat=num(settings().vat);
     const upd = () => { const a=num(f.qty.value)*num(f.rate.value); calcV.textContent = aed(a)+(vat?` + ${vat}% VAT`:""); };
-    [f.qty,f.rate].forEach(i=>i.addEventListener("input",upd)); upd();
+    [f.qty,f.rate].forEach(i=>i.addEventListener("input",()=>{ upd(); onDurChange(); })); upd();
+    // Time Taken: how long the trip took. Required on a new job. A trip timed with Start Trip fills it by itself.
+    let dur = num(j.durMin)>0 ? Math.round(num(j.durMin)) : null, durSrc = j.durSrc || (dur ? "hand" : ""), onDurChange = ()=>{};
+    const DUR_CH = [["10 Min",10],["15 Min",15],["20 Min",20],["30 Min",30],["45 Min",45],["1 Hour",60],["Half Day",240],["Full Day",480]];
+    const fmtDur = m => m>=60 ? `${Math.floor(m/60)} h${m%60?` ${m%60} min`:""}` : `${m} min`;
+    const durTag = el("span",{class:"dtag"}), durOut = el("b",{class:"num"}), durMsg = el("div",{class:"dmsg",role:"alert"}), durRate = el("div",{class:"drate"});
+    const durOther = el("input",{type:"number",min:"1",max:"1440",step:"1",inputmode:"numeric",placeholder:"Minutes Taken","aria-label":"Minutes taken",class:"dother",hidden:true});
+    const chipBtns = DUR_CH.map(([t,m])=>el("button",{type:"button",class:"dchip",text:t,"data-m":String(m)}));
+    const otherBtn = el("button",{type:"button",class:"dchip",text:"Other","data-m":"other"});
+    // Required only on jobs dated from the day this started. Older dates (and every job saved before) stay as they are, and can be edited to add a time.
+    const DUR_FROM = "2026-12-19", durReq = () => isNew && (f.date.value || todayISO()) >= DUR_FROM, durLbl = el("span");
+    const durBox = el("div",{class:"tbox"}, el("div",{class:"th"}, durLbl, durTag),
+      el("div",{class:"dchips"}, ...chipBtns, otherBtn), durOther, el("div",{class:"calc"}, el("span",{class:"label",text:"Duration"}), durOut), durRate, durMsg);
+    const paintDur = () => {
+      chipBtns.forEach(b=>b.classList.toggle("on", dur===num(b.dataset.m)));
+      otherBtn.classList.toggle("on", (dur>0 && !DUR_CH.some(([,m])=>m===dur)) || !durOther.hidden);
+      durLbl.textContent = durReq() ? "Time Taken *" : "Time Taken (Optional)";
+      durOut.textContent = dur>0 ? fmtDur(dur) : "Not Set";
+      durTag.textContent = dur>0 ? (durSrc==="timer" ? "Timer" : "Picked By Hand") : "";
+      durTag.className = "dtag"+(durSrc==="timer"?" t":"");
+      if (dur>0){ durBox.classList.remove("bad"); durMsg.textContent = ""; }
+      const amt = num(f.qty.value)*num(f.rate.value);
+      durRate.textContent = (ROLE()==="owner" && dur>0 && amt>0) ? `Rate Per Hour: ${aed(amt/(dur/60))}` : "";
+      onDurChange();
+    };
+    chipBtns.forEach(b=>b.addEventListener("click",()=>{ dur = num(b.dataset.m); durSrc = "hand"; durOther.hidden = true; paintDur(); }));
+    otherBtn.addEventListener("click",()=>{ durOther.hidden = false; durOther.value = dur>0 && !DUR_CH.some(([,m])=>m===dur) ? String(dur) : ""; durOther.focus(); paintDur(); });
+    durOther.addEventListener("input",()=>{ const v = Math.round(num(durOther.value)); dur = v>0 && v<=1440 ? v : null; durSrc = "hand"; paintDur(); });
+    onDurChange = ()=>{};
+    f.dur = durBox;
+    f.date.addEventListener("change", ()=>{ durBox.classList.remove("bad"); durMsg.textContent = ""; paintDur(); });
     const err = el("div",{class:"err",role:"alert"});
     const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save Job":"Save Changes",disabled:!S.canWrite});
     const actions = el("div",{class:"actions"}, save);
@@ -10250,6 +10314,8 @@ function followupTransition(status,action){
       if (ROLE()==="owner") actions.append(el("button",{class:"btn",type:"button",text:"History",onclick:()=>openJobHistory(j)}));
       if (S.canWrite && !isOpR() && !adminLocked){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("jobs", j.id); close(); toast("Job Deleted"); }); actions.append(del); }
     }
+    onDurChange = () => save.classList.toggle("notready", durReq() && !locked && !(dur>0));
+    paintDur();
     const signOff = !isNew && j.clientName ? el("div",{class:"oh-card",style:"padding:12px 14px;display:grid;gap:6px"}, el("small",{style:"font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)",text:"Client Sign-Off"}), el("b",{text:j.clientName}),
       el("span",{text:"★".repeat(num(j.clientRating))+"☆".repeat(Math.max(0,5-num(j.clientRating))),style:"color:#e6a700;font-size:20px","aria-label":`${num(j.clientRating)} of 5 stars`}), j.clientSign ? el("img",{src:j.clientSign,alt:"Client signature",style:"max-width:100%;height:70px;object-fit:contain;object-position:left"}) : null) : null;
     const form = el("form",{style:"display:grid;gap:12px"}, isNew ? null : jobStages(j), signOff, lockMsg,
@@ -10259,6 +10325,7 @@ function followupTransition(status,action){
       el("div",{class:"grid2"}, field("Operator *", f.operator), field("Site", f.site)), siteList,
       el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:-4px"}, pinBtn, locStat), logged,
       el("div",{class:"grid2"}, field("Billed Per", f.unit), field("Quantity", f.qty)),
+      durBox, handShare(j, isNew),
       field("Rate Per Unit (AED)", f.rate),
       el("div",{class:"calc"}, el("span",{class:"label",text:"Job Value"}), calcV),
       el("label",{class:"check"}, f.paid, "Customer Has Paid"),
@@ -10280,11 +10347,13 @@ function followupTransition(status,action){
       { const lim = jobDateLimits(), dv = f.date.value; if (!dv){ err.textContent="Pick the job date."; return; }
         if ((isNew || dv!==j.date) && ((lim.min && dv<lim.min) || (lim.max && dv>lim.max))){ err.textContent="Only yesterday and today can be used. Ask the owner to add older jobs."; return; } }
       if (isNew && !f.machine.value){ err.textContent="Select the forklift used for this job."; f.machine.focus(); return; }
+      if ((durReq() || num(j.durMin)>0) && !(dur>0)){ durBox.classList.add("bad"); durMsg.textContent = "Please Enter The Time Taken Before Saving."; err.textContent = "Please enter the time taken before saving."; try { durBox.scrollIntoView({block:"center",behavior:"smooth"}); } catch(_){} return; }
       if (!(num(f.qty.value)>0) || !(num(f.rate.value)>0)){ err.textContent="Quantity and rate must both be more than zero."; return; }
       const data = Object.assign({}, isNew?{}:j, {
         date:f.date.value, customer:cust, machineId:f.machine.value, operator:op, site:f.site.value.trim(),
         unit:f.unit.value, qty:num(f.qty.value), rate:num(f.rate.value), paid:f.paid.checked, notes:f.notes.value.trim(), updatedAt:new Date().toISOString()
       });
+      if (dur>0){ data.durMin = dur; data.durSrc = durSrc || "hand"; }
       const savedSite = custSites(cust).find(x=>x.label===data.site);
       data.loc = loc || (savedSite && hasPin(savedSite) ? {lat:savedSite.lat, lng:savedSite.lng, acc:savedSite.acc??null, at:savedSite.at||null} : null);
       if (isNew) data.logLoc = autoLoc || null;
@@ -10322,7 +10391,7 @@ function followupTransition(status,action){
   // ---------- Job orders: operator creates, admin approves (or it approves itself after 2 minutes), start, stop, client signs and rates, then the job is logged ----------
   // jobOrders/{id}: {status: pending|approved|rejected|running|stopped|logged, customer, machineId, operator, site, unit, qty, rate, notes, createdAt (server time), clientAt,
   //   approvedAt, approvedBy, rejectReason, autoApproved, startedAt, stoppedAt, clientName, clientSign (small PNG), clientRating 1-5, jobId, loggedAt}
-  const JOB_ORDERS = true;
+  const JOB_ORDERS = false; // Job Orders are switched off: operators log jobs directly
   const JO_WAIT = 30000;
   const CLIENT_SIGN = false; // client name, signature and star rating at job completion: switched off for now, set true to bring it back
   const joList = () => S.jorders || [];
@@ -10444,6 +10513,7 @@ function followupTransition(status,action){
         const data = {date, customer:o.customer, machineId:o.machineId, operator:o.operator, site:site.value.trim(), unit:unit.value, qty:num(qty.value), rate:num(rate.value), paid:false, notes:notes.value.trim(), updatedAt:now,
           loc:null, logLoc:o.logLoc||null, jobOrderId:o.id,
           steps:{assignedAt:new Date(joCreated(o)).toISOString(), dispatchedAt:approvedAt, startedAt:o.startedAt, completedAt:o.stoppedAt}, stepLog:[]};
+        { const tk = joTook(o); if (tk>0){ data.durMin = Math.max(1, Math.round(tk/60000)); data.durSrc = "timer"; } }
         if (CLIENT_SIGN) Object.assign(data, {clientName:name.value.trim(), clientSign:pad.data(), clientRating:rating});
         const cs = custSites(o.customer).find(x=>x.label===data.site); if (cs && hasPin(cs)) data.loc = {lat:cs.lat, lng:cs.lng, acc:cs.acc??null, at:cs.at||null};
         const mn = await makeMemoNo(date, true); if (mn) data.invoiceNo = mn;
@@ -12265,9 +12335,9 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (auto) toast("Duty ended automatically");
     dutyPaint();
   }
-  function dutyResume(){ if (dutyRead() && !duty.timer) dutyRun(); }
+  function dutyResume(){ if (DUTY_ON && dutyRead() && !duty.timer) dutyRun(); }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden || !dutyRead()) return;
+    if (!DUTY_ON || document.hidden || !dutyRead()) return;
     try { if (navigator.wakeLock && !duty.wake) navigator.wakeLock.request("screen").then(w=>{ duty.wake = w; }).catch(()=>{}); } catch(_){}
     dutyTick();
   });
@@ -12286,7 +12356,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       el("button",{type:"button",class:"btn end",text:"■ End Duty",onclick:()=>endDuty(false)}),
       el("p",{class:"note",text:"Keep DreamLifts open on your phone so your location keeps updating."}));
   }
-  function dutyPaint(){ const h = $("#mDuty"); if (h && S.view==="mine") h.replaceChildren(dutyCard()); }
+  const DUTY_ON = false; // Start Duty / Live Locations are on hold
+  function dutyPaint(){ const h = $("#mDuty"); if (h && S.view==="mine") h.replaceChildren(...(DUTY_ON ? [dutyCard()] : [])); }
 
   // Owner: Live Locations
   const LV_STALE = 15*60000;
