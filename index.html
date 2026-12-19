@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797681740">
-<meta name="dl-version" content="1.55.0">
-<script>window.DL_VERSION="1.55.0";window.DL_BUILT="19 Dec 2026, 16:02";</script>
+<meta name="dl-build" content="1797682412">
+<meta name="dl-version" content="1.55.1">
+<script>window.DL_VERSION="1.55.1";window.DL_BUILT="19 Dec 2026, 16:13";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1576,7 +1576,7 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
 .drate{font-size:12.5px;color:var(--muted);font-weight:600}.drate:empty{display:none}
 
 /* Time Analysis card on Home */
-.oh-card.ta{padding:14px 14px 12px}
+.oh-card.ta,.oh-card.be{padding:14px 14px 12px}
 .ta-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ta-h b{font-size:15px;font-weight:700;color:var(--fg)}.ta-h span{font-size:11px;color:var(--muted);font-weight:500;text-align:right}
 .ta-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.ta-mini>div{background:var(--accent-soft,rgba(128,128,128,.12));border-radius:12px;padding:8px 9px}.ta-mini small{display:block;font-size:10px;color:var(--muted);font-weight:500}.ta-mini b{font-size:16px;font-weight:700;color:var(--fg)}.ta-mini b span{font-size:10px;color:var(--muted);font-weight:600}
 .ta-s{font-size:12px;font-weight:700;color:var(--fg);margin-top:13px}
@@ -1598,6 +1598,10 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
 .be-pj{margin-top:11px;background:rgba(246,192,38,.16);border-radius:12px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:var(--fg);font-weight:500}.be-pj b{font-weight:700}.be-pj.ok{background:rgba(127,181,18,.18)}
 .be-opt{display:grid;gap:6px;margin-top:7px}.be-opt>div{display:flex;justify-content:space-between;gap:10px;background:var(--accent-soft,rgba(128,128,128,.12));border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:600;color:var(--fg)}.be-opt b{white-space:nowrap;font-weight:700}
 .be-mb{margin-top:10px}.be-mb small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px}.ta-bar i.rd{background:#e0563f}.ta-bar i.gn{background:#7fb512}
+.ta-hd{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.ta-hd b{font-size:15px;font-weight:700;color:var(--fg)}.ta-hd>span{flex:1;white-space:nowrap;font-size:11px;color:var(--muted);font-weight:500;text-align:right}
+.ta-chev{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#1a1a10);transform:rotate(90deg);transition:transform .2s}.ta-chev svg{display:block;width:16px;height:16px}.oh-card.open .ta-chev{transform:rotate(-90deg)}
+.ta-peek{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:7px}
+.ta-bd[hidden]{display:none}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
 </style>
@@ -6298,6 +6302,16 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
               tile("user","No Job Customers", String(idle), toCust("zero"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
           })())];
       })()));
+    // Cards that stay folded to a header and one line until the arrow is tapped (state kept while the app is open)
+    const foldCard = (card, key) => {
+      const kids = [...card.children], hd = kids[0], open0 = !!S["fold_"+key];
+      const peek = kids.slice(1).filter(k=>k.classList.contains("peek")), bd = el("div",{class:"ta-bd"}, ...kids.slice(1).filter(k=>!k.classList.contains("peek")));
+      bd.hidden = !open0; card.classList.toggle("open", open0);
+      const chev = hChev(); chev.className = "ta-chev";
+      const btn = el("button",{type:"button",class:"ta-hd","aria-expanded":String(open0),"aria-label":(hd.firstChild ? hd.firstChild.textContent : "Details")+" Details"}, ...[...hd.childNodes], chev);
+      btn.addEventListener("click", () => { const o = bd.hidden; bd.hidden = !o; card.classList.toggle("open", o); btn.setAttribute("aria-expanded", String(o)); S["fold_"+key] = o; });
+      card.replaceChildren(btn, ...peek, bd); return card;
+    };
     // Time Analysis: tiles + card on Home (owner only), built from the Time Taken saved on each job; follows the D / MTD switch
     { const isM = S.homeMode==="MTD", MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
       const timed = a => a.filter(j=>num(j.durMin)>0), sumMin = a => a.reduce((x,j)=>x+num(j.durMin),0), sumAmt = a => a.reduce((x,j)=>x+jobAmount(j),0);
@@ -6343,14 +6357,16 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
           ...shown.map(r=>el("div",{class:"ta-tb"}, el("span",{class:"nm"}, r.k, (tab==="customer" && minH2>0 && r.n>=2 && r.eph!=null && r.eph<minH2) ? el("i",{class:"ta-fl",text:"Low Rate"}) : null), el("span",{text:String(r.n)}), el("span",{text:fm(r.avg)}), el("b",{text:r.eph!=null ? aed(Math.round(r.eph)) : "–"}))),
           rowsG.length>lim ? el("button",{type:"button",class:"ta-all",text:S.taAll ? "Show Fewer" : `Show All ${rowsG.length}`,onclick:()=>{ S.taAll = !S.taAll; mtdRerender(); }}) : null);
       }
-      const label = isM ? (cu ? rangeLabel(cu.from, cu.to) : monthName(S.month)) : (isTd ? "Today" : dayShort(td));
+      const label = isM ? (cu ? rangeLabel(cu.from, cu.to) : monthName(S.month,true)) : (isTd ? "Today" : dayShort(td));
       const skipped = curAll.length - curT.length;
       S._ta = el("div",{class:"oh-card ta"},
-        el("div",{class:"ta-h"}, el("b",{text:"Time Analysis"}), el("span",{text:`${label} · ${curT.length} Of ${curAll.length} ${curAll.length===1?"Job":"Jobs"} Timed`})),
+        el("div",{class:"ta-h"}, el("b",{text:"Time Analysis"}), el("span",{text:`${label} · ${curT.length} Of ${curAll.length} Timed`})),
+        el("div",{class:"ta-peek peek",text: curT.length ? `${hv} Hrs Logged · Avg ${fm(avgC)} · ${aed(Math.round(ephC))} Per Hour` : "No Time Logged Yet"}),
         curT.length ? el("div",{class:"ta-mini"}, mini("Hours Logged", hv, "hrs"), mini("Busy", busy==null ? "–" : busy+"%", ""), mini("Longest Job", fm(longest), "")) : el("div",{class:"oh-empty",text:"Time Taken Appears Here As Jobs Are Logged With A Time"}),
         curT.length ? taTabs : null, curT.length ? taBody : null,
         watch,
         skipped>0 && curT.length ? el("div",{class:"ta-note",text:`${skipped} Job${skipped===1?"":"s"} Without A Time ${skipped===1?"Is":"Are"} Left Out.`}) : null);
+      foldCard(S._ta, "ta");
     }
     // Break-Even (owner Home): revenue needed to cover every cost this month, how far along, and what it takes to close the gap
     S._be = null;
@@ -6372,8 +6388,8 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
           card = el("div",{class:"oh-card be"},
             el("div",{class:"ta-h"}, el("b",{text:"Break-Even"}), el("span",{text:monthName(S.month)})),
             el("div",{class:"be-big"}, el("b",{text:aed(Math.round(cost))}), el("small",{text:"Revenue needed this month to cover all costs"})),
-            el("div",{class:"be-pg"+(reached?" ok":"")}, el("i",{style:`width:${Math.min(100,Math.max(2,pctB))}%`})),
-            el("div",{class:"be-pl"}, el("span",{text:`${aed(Math.round(revM))} earned · ${pctB}%`}), el("span",{text: reached ? "Reached ✓" : `${aed(Math.round(toGo))} to go`})),
+            el("div",{class:"peek be-pg"+(reached?" ok":"")}, el("i",{style:`width:${Math.min(100,Math.max(2,pctB))}%`})),
+            el("div",{class:"peek be-pl"}, el("span",{text:`${aed(Math.round(revM))} earned · ${pctB}%`}), el("span",{text: reached ? "Reached ✓" : `${aed(Math.round(toGo))} to go`})),
             el("div",{class:"ta-mini"}, mini("Per Working Day", aed(Math.round(perDay))), mini("Your Average", avg==null ? "–" : aed(Math.round(avg))), mini(reached ? "Above Costs" : (wdLeft>0 ? "Needed Per Day" : "Short By"), reached ? aed(Math.round(revM-cost)) : (wdLeft>0 ? aed(Math.round(need)) : aed(Math.round(toGo))))),
             reached ? el("div",{class:"be-pj ok"}, el("b",{text:"Covered · "}), "Every extra job from here is profit.")
               : (proj!=null && curMo ? el("div",{class:"be-pj"}, el("b",{text:"At this pace "}), `${monthName(S.month,true)} ends near ${aed(Math.round(proj))}, ${gap>0 ? `about ${aed(Math.round(gap))} short of break-even` : `about ${aed(Math.round(-gap))} above break-even`}. ${wdLeft} working day${wdLeft===1?"":"s"} left.`)
@@ -6381,7 +6397,7 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
             ways.length ? el("div",{class:"ta-s",text:"Ways To Close The Gap"}) : null,
             ways.length ? el("div",{class:"be-opt"}, ...ways.map(([a,b])=>el("div",{}, el("span",{text:a}), el("b",{text:b})))) : null);
         }
-        S._be = card;
+        S._be = foldCard(card, "be");
       } else if (!isM){
         const dShort = revTodayN - perDay, dRes = sundayOff ? ["Sunday · Holiday","fl"] : (dShort>=0 ? [`▲ ${aed(Math.round(dShort))} above today`,""] : [`▼ ${aed(Math.round(-dShort))} short today`,"dn"]);
         const mRes = pctB==null ? ["No Costs Yet","fl"] : (pctB>=100 ? ["Reached ✓",""] : [`${aed(Math.round(toGo))} to go`,"fl"]);
@@ -6389,12 +6405,15 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
                     tile("task","Month Break-Even", pctB==null ? "–" : pctB+"%", null, null, mRes[0], mRes[1])];
         dayTiles.append(...bt);
         const rowsF = (ms.per||[]).filter(q=>q.mc.active!==false);
+        const covN = rowsF.filter(q=>num(q.cost)>0 && num(q.rev)>=num(q.cost)).length;
         S._be = el("div",{class:"oh-card be"}, el("div",{class:"ta-h"}, el("b",{text:"Break-Even By Forklift"}), el("span",{text:"Month To Date"})),
+          el("div",{class:"ta-peek peek",text: rowsF.length ? `${covN} Of ${rowsF.length} Forklifts Covered` : "No Active Forklifts"}),
           ...(rowsF.length ? rowsF.map(q=>{ const c = num(q.cost), r = num(q.rev), pc = c>0 ? Math.round(r/c*100) : null, tone = pc==null ? "" : pc>=100 ? "gn" : pc<40 ? "rd" : "";
             return el("div",{class:"be-mb"}, el("div",{class:"ta-t"}, el("span",{text:`${mCode(q.mc)?mCode(q.mc)+" · ":""}${q.mc.name} ${q.mc.capacity||""}`.trim()}), el("b",{text:`${aed(Math.round(r))} of ${aed(Math.round(c))}`})),
               el("span",{class:"ta-bar"}, el("i",{class:tone,style:`width:${Math.min(100,pc==null?0:Math.max(2,pc))}%`})),
               el("small",{text: pc==null ? "No Costs Yet" : pc>=100 ? `Covered · ${aed(Math.round(r-c))} above` : `${pc}% · Needs ${aed(Math.round(c-r))} more`})); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]),
           el("div",{class:"be-pj"}, el("b",{text:"Reading This "}), "A forklift is covered when its revenue pays for its own costs plus its share of salaries and fixed costs."));
+        foldCard(S._be, "bef");
       }
     }
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
