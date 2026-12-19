@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797680895">
-<meta name="dl-version" content="1.54.1">
-<script>window.DL_VERSION="1.54.1";window.DL_BUILT="19 Dec 2026, 15:48";</script>
+<meta name="dl-build" content="1797681740">
+<meta name="dl-version" content="1.55.0">
+<script>window.DL_VERSION="1.55.0";window.DL_BUILT="19 Dec 2026, 16:02";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1593,6 +1593,11 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
 .rcv-top{background:var(--accent-soft,rgba(128,128,128,.12));border-radius:16px;padding:12px 14px;margin-bottom:10px}.rcv-top small{display:block;font-size:11px;color:var(--muted);font-weight:600}.rcv-top b{display:block;font-size:24px;font-weight:700;color:var(--fg)}.rcv-top em{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500}
 .rcv-r{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:5px;width:100%;text-align:left;font:inherit;background:var(--surface);border:0;border-top:1px solid var(--line);padding:12px 2px;color:var(--fg);cursor:pointer}.rcv-r .n{font-size:14px;font-weight:600;overflow-wrap:anywhere}.rcv-r b{font-size:14px;font-weight:700;white-space:nowrap}
 .rcv-b{grid-column:1/-1;display:block;height:5px;border-radius:4px;background:var(--line);overflow:hidden}.rcv-b i{display:block;height:100%;background:var(--accent);border-radius:4px}.rcv-r small{grid-column:1/-1;font-size:11px;color:var(--muted);font-weight:500}.rcv-r small.warn{color:#c58a00}.rcv-r small.bad{color:#c0392b;font-weight:600}
+.be-big{margin-top:8px}.be-big b{display:block;font-size:26px;font-weight:700;color:var(--fg)}.be-big small{font-size:10.5px;color:var(--muted);font-weight:500}
+.be-pg{height:10px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden}.be-pg i{display:block;height:100%;background:var(--accent);border-radius:6px}.be-pg.ok i{background:#7fb512}.be-pl{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:var(--fg);margin:5px 0 10px}
+.be-pj{margin-top:11px;background:rgba(246,192,38,.16);border-radius:12px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:var(--fg);font-weight:500}.be-pj b{font-weight:700}.be-pj.ok{background:rgba(127,181,18,.18)}
+.be-opt{display:grid;gap:6px;margin-top:7px}.be-opt>div{display:flex;justify-content:space-between;gap:10px;background:var(--accent-soft,rgba(128,128,128,.12));border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:600;color:var(--fg)}.be-opt b{white-space:nowrap;font-weight:700}
+.be-mb{margin-top:10px}.be-mb small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px}.ta-bar i.rd{background:#e0563f}.ta-bar i.gn{background:#7fb512}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
 </style>
@@ -6347,6 +6352,51 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
         watch,
         skipped>0 && curT.length ? el("div",{class:"ta-note",text:`${skipped} Job${skipped===1?"":"s"} Without A Time ${skipped===1?"Is":"Are"} Left Out.`}) : null);
     }
+    // Break-Even (owner Home): revenue needed to cover every cost this month, how far along, and what it takes to close the gap
+    S._be = null;
+    { const isM = S.homeMode==="MTD", cost = num(isM ? X.cost : ms.cost), revM = num(isM ? X.rev : ms.rev), pctB = cost>0 ? Math.round(revM/cost*100) : null;
+      const mkE = isM ? S.month : dm, wdAll = Math.max(1, workDaysIn(mkE)), perDay = cost/wdAll, curMo = mkE===thisMonth();
+      const wdSo = curMo ? mtdWD(null) : wdAll, wdLeft = Math.max(0, wdAll - wdSo), toGo = Math.max(0, cost - revM);
+      const mini = (l, v) => el("div",{}, el("small",{text:l}), el("b",{text:v}));
+      if (isM && !cu){
+        let card;
+        if (!(cost>0)) card = el("div",{class:"oh-card be"}, el("div",{class:"ta-h"}, el("b",{text:"Break-Even"}), el("span",{text:monthName(S.month)})), el("div",{class:"oh-empty",text:"No Costs Recorded For This Month Yet"}));
+        else {
+          const reached = revM >= cost, avg = wdSo>0 ? revM/wdSo : null, need = wdLeft>0 ? toGo/wdLeft : null;
+          const proj = (curMo && wdSo>=3 && avg!=null) ? avg*wdAll : null, gap = proj!=null ? cost - proj : null;
+          const rpt = X.jobs && X.jobs.length ? revM/X.jobs.length : 0, tm = S.jobs.filter(j=>(j.date||"").startsWith(S.month) && num(j.durMin)>0), tmMin = tm.reduce((a,j)=>a+num(j.durMin),0), eph = tmMin>0 ? tm.reduce((a,j)=>a+jobAmount(j),0)/(tmMin/60) : null;
+          const ways = [];
+          if (!reached){ if (rpt>0) ways.push(["More trips at "+aed(Math.round(rpt))+" each", "+"+Math.ceil(toGo/rpt)+" trips"]);
+            if (eph>0) ways.push(["Or more hours at "+aed(Math.round(eph))+" per hour", "+"+(Math.round(toGo/eph*10)/10)+" hrs"]);
+            if (gap!=null && gap>0 && proj>0) ways.push(["Or raise rates on the same work", "+"+Math.max(1,Math.ceil(gap/proj*100))+"% covers it"]); }
+          card = el("div",{class:"oh-card be"},
+            el("div",{class:"ta-h"}, el("b",{text:"Break-Even"}), el("span",{text:monthName(S.month)})),
+            el("div",{class:"be-big"}, el("b",{text:aed(Math.round(cost))}), el("small",{text:"Revenue needed this month to cover all costs"})),
+            el("div",{class:"be-pg"+(reached?" ok":"")}, el("i",{style:`width:${Math.min(100,Math.max(2,pctB))}%`})),
+            el("div",{class:"be-pl"}, el("span",{text:`${aed(Math.round(revM))} earned · ${pctB}%`}), el("span",{text: reached ? "Reached ✓" : `${aed(Math.round(toGo))} to go`})),
+            el("div",{class:"ta-mini"}, mini("Per Working Day", aed(Math.round(perDay))), mini("Your Average", avg==null ? "–" : aed(Math.round(avg))), mini(reached ? "Above Costs" : (wdLeft>0 ? "Needed Per Day" : "Short By"), reached ? aed(Math.round(revM-cost)) : (wdLeft>0 ? aed(Math.round(need)) : aed(Math.round(toGo))))),
+            reached ? el("div",{class:"be-pj ok"}, el("b",{text:"Covered · "}), "Every extra job from here is profit.")
+              : (proj!=null && curMo ? el("div",{class:"be-pj"}, el("b",{text:"At this pace "}), `${monthName(S.month,true)} ends near ${aed(Math.round(proj))}, ${gap>0 ? `about ${aed(Math.round(gap))} short of break-even` : `about ${aed(Math.round(-gap))} above break-even`}. ${wdLeft} working day${wdLeft===1?"":"s"} left.`)
+                : (!curMo ? el("div",{class:"be-pj"}, el("b",{text:"Month closed · "}), `${aed(Math.round(toGo))} short of break-even.`) : null)),
+            ways.length ? el("div",{class:"ta-s",text:"Ways To Close The Gap"}) : null,
+            ways.length ? el("div",{class:"be-opt"}, ...ways.map(([a,b])=>el("div",{}, el("span",{text:a}), el("b",{text:b})))) : null);
+        }
+        S._be = card;
+      } else if (!isM){
+        const dShort = revTodayN - perDay, dRes = sundayOff ? ["Sunday · Holiday","fl"] : (dShort>=0 ? [`▲ ${aed(Math.round(dShort))} above today`,""] : [`▼ ${aed(Math.round(-dShort))} short today`,"dn"]);
+        const mRes = pctB==null ? ["No Costs Yet","fl"] : (pctB>=100 ? ["Reached ✓",""] : [`${aed(Math.round(toGo))} to go`,"fl"]);
+        const bt = [tile("coin","Daily Break-Even", cost>0 ? aed(Math.round(perDay)) : "–", null, null, cost>0 ? dRes[0] : "No Costs Yet", cost>0 ? dRes[1] : "fl"),
+                    tile("task","Month Break-Even", pctB==null ? "–" : pctB+"%", null, null, mRes[0], mRes[1])];
+        dayTiles.append(...bt);
+        const rowsF = (ms.per||[]).filter(q=>q.mc.active!==false);
+        S._be = el("div",{class:"oh-card be"}, el("div",{class:"ta-h"}, el("b",{text:"Break-Even By Forklift"}), el("span",{text:"Month To Date"})),
+          ...(rowsF.length ? rowsF.map(q=>{ const c = num(q.cost), r = num(q.rev), pc = c>0 ? Math.round(r/c*100) : null, tone = pc==null ? "" : pc>=100 ? "gn" : pc<40 ? "rd" : "";
+            return el("div",{class:"be-mb"}, el("div",{class:"ta-t"}, el("span",{text:`${mCode(q.mc)?mCode(q.mc)+" · ":""}${q.mc.name} ${q.mc.capacity||""}`.trim()}), el("b",{text:`${aed(Math.round(r))} of ${aed(Math.round(c))}`})),
+              el("span",{class:"ta-bar"}, el("i",{class:tone,style:`width:${Math.min(100,pc==null?0:Math.max(2,pc))}%`})),
+              el("small",{text: pc==null ? "No Costs Yet" : pc>=100 ? `Covered · ${aed(Math.round(r-c))} above` : `${pc}% · Needs ${aed(Math.round(c-r))} more`})); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]),
+          el("div",{class:"be-pj"}, el("b",{text:"Reading This "}), "A forklift is covered when its revenue pays for its own costs plus its share of salaries and fixed costs."));
+      }
+    }
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
     // action centre
     const over = recv.filter(r=>r.age>rules().overdue2).length, unsent = S.jobs.filter(j=>!j.paid && !j.invoiceSentAt).length;
@@ -6420,7 +6470,7 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
     }
     syncDayHdr();
     const ALIGN_D = true; host.classList.toggle("dal", ALIGN_D);
-    if (S.homeMode==="MTD") host.replaceChildren(kpis, S._ta, ...(MONTH_TREND ? [monthlyTrendNode()] : []), ...(WEEKLY && MONTH_TREND ? [weeklyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), ...(SEGMENTS ? [segmentsNode()] : []), ...(BI_GOALS ? [sec("Business Intelligence"), intel, sec("Strategic Goals"), goals] : []));
+    if (S.homeMode==="MTD") host.replaceChildren(kpis, ...(S._be ? [S._be] : []), S._ta, ...(MONTH_TREND ? [monthlyTrendNode()] : []), ...(WEEKLY && MONTH_TREND ? [weeklyTrendNode()] : []), sec("Financial Health"), healthCard, ...(MTD_VIEWS ? [el("div",{class:"oh-sec mvh"}, el("span",{text:"Machine Performance"}), mvToggle("mmv", mtdRerender))] : [sec("Machine Performance")]), ...machCards, el("div",{class:"dayrow bleed"}, ...dayBoardNodes("month")), ...(SEGMENTS ? [segmentsNode()] : []), ...(BI_GOALS ? [sec("Business Intelligence"), intel, sec("Strategic Goals"), goals] : []));
     else {
       const FLEET_DAILY = true;
       const tm = dm, dim = daysIn(tm), anyMT = act.some(m=>machTargetFor(m.id, tm));
@@ -6435,7 +6485,7 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
         el("span",{class:"n",text:lab}), el("span",{class:"v"}, el("b",{text:aed(rev)}), el("small",{text: t>0 ? ` / ${aed(t)}` : (sundayOff ? " · Holiday" : " · No Target Set")})),
         t>0 ? el("div",{class:"fd-b"+(pc>=100?" ok":"")}, el("i",{style:`width:${Math.min(100,pc)}%`})) : null,
         t>0 ? el("span",{class:"p"+(pc>=100?" ok":""),text:`${Math.round(pc)}%${note?" · "+note:""}`}) : null);
-      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, S._ta, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
+      host.replaceChildren(...[el("div",{class:"dayrow bleed"}, ...dayBoardNodes("day")), dayTiles, S._be, S._ta, !TREND_DAILY ? null : dailyTrendNode(), !FORECAST_CARD ? null : forecastNode(),
         !FLEET_DAILY ? null : el("div",{class:"dayrow bleed fd"}, el("div",{class:"dh"}, el("b",{text:"Fleet Daily Revenue"}), DAYMATRIX ? el("button",{type:"button",class:"dt-more dmb",onclick:()=>openDayMatrix("fleet", thisMonth()),text:"Day By Day ›"}) : el("span",{class:"sub",text:"vs Daily Target"})), DAYMATRIX ? el("div",{class:"sub dmsub",text:"vs Daily Target"}) : null,
           ...rows.map(r=>line(`${mCode(r.m)?mCode(r.m)+" · ":""}${r.m.name}${r.m.capacity?" "+r.m.capacity:""}`, r.rev, r.t, r.pc, false, null, r.even?"Even Share":"")),
           line("Fleet", totRev, totT, totT>0?totRev/totT*100:0, true, null, "")),
