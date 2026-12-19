@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797667745">
+<meta name="dl-build" content="1797668009">
 <meta name="dl-version" content="1.53.0">
-<script>window.DL_VERSION="1.53.0";window.DL_BUILT="19 Dec 2026, 12:09";</script>
+<script>window.DL_VERSION="1.53.0";window.DL_BUILT="19 Dec 2026, 12:13";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -8394,7 +8394,7 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
   }
   {
     let kbT = 0;
-    document.addEventListener("focusin", e => { const t = e.target; if (t && t.closest && t.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type!=="checkbox" && t.type!=="radio"){ clearTimeout(kbT); document.body.classList.add("kbOpen"); setTimeout(()=>{ try { (t.closest("label.field")||t).scrollIntoView({block:"start",behavior:"smooth"}); } catch(_){} }, 250); } });
+    document.addEventListener("focusin", e => { const t = e.target; if (t && t.closest && t.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type!=="checkbox" && t.type!=="radio" && !t.readOnly){ clearTimeout(kbT); document.body.classList.add("kbOpen"); setTimeout(()=>{ try { (t.closest("label.field")||t).scrollIntoView({block:"start",behavior:"smooth"}); } catch(_){} }, 250); } });
     document.addEventListener("focusout", () => { clearTimeout(kbT); kbT = setTimeout(()=>{ const a = document.activeElement; if (!(a && a.closest && a.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) document.body.classList.remove("kbOpen"); }, 200); });
   }
   window.addEventListener("popstate", e => {
