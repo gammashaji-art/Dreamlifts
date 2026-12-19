@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797630262">
-<meta name="dl-version" content="1.48.0">
-<script>window.DL_VERSION="1.48.0";window.DL_BUILT="19 Dec 2026, 01:44";</script>
+<meta name="dl-build" content="1797641212">
+<meta name="dl-version" content="1.50.0">
+<script>window.DL_VERSION="1.50.0";window.DL_BUILT="19 Dec 2026, 04:46";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -30,8 +30,6 @@
 #dlSplash .dls-wm .dls-lf{color:var(--w2)}
 #dlSplash .dls-bar{width:64px;height:5px;border-radius:3px;background:var(--bar);margin:18px 0 16px;transform:scaleX(0)}
 #dlSplash .dls-tg{color:var(--tg);font-weight:500;font-size:clamp(14px,4.2vw,16px);letter-spacing:.03em;opacity:0;white-space:nowrap}
-#dlSplash .dls-glow{position:absolute;left:50%;top:50%;width:360px;height:360px;margin:-230px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 62%);opacity:0}
-#dlSplash .dls-ring{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-155px 0 0 -75px;border-radius:50%;border:2px solid var(--ring);opacity:0}
 #dlSplash.dls-play .dls-lock{animation:dlsPress calc(.5s*var(--k)) calc(2.75s*var(--k)) cubic-bezier(.3,0,.2,1) both}
 #dlSplash.dls-play .dls-d{animation:dlsDraw calc(.75s*var(--k)) calc(.2s*var(--k)) cubic-bezier(.5,0,.2,1) forwards}
 #dlSplash.dls-play .dls-l{animation:dlsDraw calc(.4s*var(--k)) calc(.85s*var(--k)) cubic-bezier(.5,0,.2,1) forwards}
@@ -40,24 +38,17 @@
 #dlSplash.dls-play .dls-wm span{animation:dlsLet calc(.5s*var(--k)) cubic-bezier(.3,1.25,.5,1) forwards;animation-delay:calc((1.65s + var(--i)*.04s)*var(--k))}
 #dlSplash.dls-play .dls-bar{animation:dlsBar calc(.4s*var(--k)) calc(2.05s*var(--k)) cubic-bezier(.3,1.2,.4,1) forwards}
 #dlSplash.dls-play .dls-tg{animation:dlsUp calc(.5s*var(--k)) calc(2.2s*var(--k)) ease-out forwards}
-#dlSplash.dls-play .dls-glow{animation:dlsGlow calc(.8s*var(--k)) calc(3s*var(--k)) ease-out forwards}
-#dlSplash.dls-play .dls-ring{animation:dlsRing calc(.9s*var(--k)) calc(3s*var(--k)) ease-out forwards}
-#dlSplash.dls-play .dls-shk{animation:dlsShake calc(.22s*var(--k)) calc(3s*var(--k)) linear both}
 @keyframes dlsDraw{to{stroke-dashoffset:0}}
 @keyframes dlsLet{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes dlsBar{to{transform:scaleX(1)}}
 @keyframes dlsUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes dlsPress{0%{transform:translateY(-52%) scale(1)}35%{transform:translateY(-52%) scale(1.07)}62%{transform:translateY(-52%) scale(.97)}82%{transform:translateY(-52%) scale(1.012)}100%{transform:translateY(-52%) scale(1)}}
-@keyframes dlsGlow{0%{opacity:0;transform:scale(.5)}25%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
-@keyframes dlsRing{0%{opacity:.85;transform:scale(.9)}100%{opacity:0;transform:scale(2.6)}}
-@keyframes dlsShake{0%{transform:translate(0,0)}25%{transform:translate(-2px,2px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(0,0)}}
 @media(prefers-reduced-motion:reduce){#dlSplash.dls-play *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 <div id="dlSplash" class="dls-gn" role="img" aria-label="DreamLifts. Lifting Your Business Forward.">
  <div class="dls-bg"></div>
  <div class="dls-shk">
-  <div class="dls-glow"></div><div class="dls-ring"></div>
-  <div class="dls-lock">
+    <div class="dls-lock">
    <svg class="dls-mark" viewBox="18 14 72 80" aria-hidden="true"><g transform="translate(54 54) scale(.92) translate(-54 -54) translate(-0.5 0)">
     <path class="dls-d" pathLength="1" d="M30 28 h18 a26 26 0 0 1 0 52 h-18z"/>
     <path class="dls-l" pathLength="1" d="M44 42 V66 H62"/>
@@ -81,7 +72,7 @@
   "DreamLifts".split("").forEach(function(c,i){ var s=d.createElement("span"); s.textContent=c; s.style.setProperty("--i",i); if(i>=5) s.className="dls-lf"; wm.appendChild(s); });
   try{ if(B && B.setBars) B.setBars("#073b3f"); }catch(e){}
   sp.classList.add("dls-play");
-  var MIN=4000*k, MAX=(window.__dlSplashMax||12000);
+  var MIN=3400*k, MAX=(window.__dlSplashMax||12000);
   function end(){ if(done) return; done=true; sp.classList.add("dls-out"); setTimeout(function(){ try{ sp.remove(); }catch(e){} try{ d.dispatchEvent(new Event("dlsplashend")); }catch(e){} }, 500*k+80); }
   function tryEnd(){ if(done) return; var el=Date.now()-t0; if((ready && el>=MIN) || el>MAX) end(); }
   var iv=setInterval(function(){ if(done){ clearInterval(iv); return; } tryEnd(); }, 100);
@@ -1253,7 +1244,15 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .oh-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.oh-g>.oh-k:last-child:nth-child(odd){grid-column:1/-1}
 .oh-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:18px;padding:11px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 20px -10px rgba(14,42,71,.14);min-width:0}
 .oh-kt{min-width:0}.oh-kt small{display:block;font-size:11px;color:var(--muted)}.oh-kt b{font-size:15px;color:var(--fg);display:block}.oh-kt em{display:block;font-style:normal;font-size:10.5px;color:var(--good);font-weight:600}.oh-kt em.dn{color:var(--bad)}.oh-kt em.fl{color:var(--muted)}.oh-k.bad b{color:var(--bad)}.oh-k.good b{color:var(--fg)}
-.oh-k:active,.oh-row:active,.oh-hero:active{transform:scale(.98)}.oh-k:focus-visible,.oh-row:focus-visible,.oh-hero:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tiersheet,.tm-body,.tm-c,.tm-r,.tm-n{min-width:0;max-width:100%}.tiersheet{width:100%;box-sizing:border-box}.tm-seg{display:flex;background:var(--sunk);border-radius:99px;padding:3px;margin:0 0 10px}.tm-seg button{all:unset;box-sizing:border-box;flex:1;text-align:center;font-size:12px;font-weight:800;padding:8px;border-radius:99px;cursor:pointer;color:var(--muted)}.tm-seg button.on{background:var(--accent);color:#0d3b44}
+.tm-c{padding:12px;margin:0 0 10px;background:var(--surface);border-radius:18px;border:1px solid var(--line)}.tm-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tm-h b{font-size:14px;color:var(--fg)}.tm-h em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.tm-pies{display:flex;justify-content:space-around;align-items:flex-start;color:var(--fg)}.tm-pie{text-align:center}.tm-pie small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}.tm-svg{display:block;line-height:0}
+.tm-lg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin-top:8px;font-size:10.5px;font-weight:600;color:var(--fg)}.tm-lg span{display:flex;align-items:center;gap:5px}.tm-lg u{width:9px;height:9px;border-radius:50%;display:block}
+.tm-sum{display:flex;gap:8px;margin-bottom:6px}.tm-b{flex:1;border-radius:14px;padding:8px 10px;font-size:10.5px;font-weight:600;color:var(--muted);background:var(--sunk)}.tm-b b{display:block;font-size:19px;color:var(--fg)}.tm-b.u{background:#eaf7c8}.tm-b.u b{color:#34571a}.tm-b.d{background:#fde4e0}.tm-b.d b{color:#a3281c}
+.tm-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;border-top:1px solid var(--line)}.tm-r:active{opacity:.7}.tm-av{width:32px;height:32px;flex:none;border-radius:10px;background:var(--sunk);display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--fg)}
+.tm-n{flex:1;min-width:0}.tm-n b{display:block;font-size:12px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-n small{display:block;font-size:10px;color:var(--muted)}
+.tm-p{font-size:10px;font-weight:800;color:#fff;border-radius:99px;padding:3px 8px;white-space:nowrap}.tm-p.nj{color:#3d4f55}.tm-ar{font-style:normal;font-size:11px;color:var(--muted)}.tm-d{font-size:13px;font-weight:900}.tm-d.up{color:#2f8a1d}.tm-d.dn{color:#c0392b}
+.oh-k:active,.oh-row:active,.oh-hero:active{transform:scale(.98)}.oh-k.nc,.oh-mp.nc{cursor:default}.oh-k.nc:active,.oh-mp.nc:active{transform:none}.oh-k:focus-visible,.oh-row:focus-visible,.oh-hero:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #ownHome{display:grid;gap:14px;padding-top:14px}
 /* Owner Home: every block runs the full width of the green header, like the Leader Board */
 #v-dashboard.ownhome #ownHome>*{margin-inline:-16px}
@@ -4466,7 +4465,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       ohSec("Profile"),
       el("div",{class:"oh-card"},
         ohRow("ppl","Company And Site", `${sites.length} Site${sites.length===1?"":"s"} · ${p.phone||p.email||"No Public Contact"}`, ()=>openMktCompany(p)),
-        ohRow("fork","Rental Requirement", q.ext && q.ext!=="unknown" ? `${mktLbl(MKT_EXT,q.ext)} · ${mktLbl(MKT_RT,q.rtype)} · ${mktLbl(MKT_CAP,q.cap)}` : "Unknown · Tap To Record", ()=>openMktQual(p)),
+        ohRow("fork","Rental Requirement", q.ext && q.ext!=="unknown" ? `${mktLbl(MKT_EXT,q.ext)} · ${mktLbl(MKT_RT,q.rtype)} · ${mktLbl(MKT_CAP,q.cap)}${q.supplier?` · Now: ${q.supplier}`:""}` : "Unknown · Tap To Record", ()=>openMktQual(p)),
         ohRow("cal","Follow-Up", openF ? `${openF.note} · ${fmtDate(openF.due)}` : "None Open", ()=>openMktFups(p, ()=>{ S.mktSub="p360"; })),
         ohRow("doc","Evidence Timeline", `${(p.trail||[]).length} Entries`, ()=>openMktTrail(p)),
         ohRow("jobs","Convert To Client", p.handover ? "Handed Over To Sales" : c ? "Linked To Client Record" : "Qualify, Link, Hand Over", ()=>openMktConvert(p))),
@@ -4503,6 +4502,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       el("div",{class:"oh-g"}, ohTile("ppl","Qualified", String(s.qual.length), mktSub("opp")), ohTile("flag","Hot Prospects", String(s.hot.length), mktSub("opp")), ohTile("pulse","Unknown Need", String(s.unknown.length), ()=>{ S.mktF = "unknown"; mktSub("dir")(); }), ohTile("cal","Follow-Ups Due", String(s.fu), mktSub("opp"))),
       ohSec("Marketing"),
       el("div",{class:"oh-card"}, ohRow("ppl","Company Directory","Prospects, Clients, Sites", ()=>{ S.mktF = "all"; mktSub("dir")(); }, s.D.length, ""), ohRow("task","Research","Assign, Review, Corrections", mktSub("research"), s.review+s.corr, "warn"),
+        ohRow("flag","Field Survey","Researcher Links, Incoming Entries", mktSub("field"), fsList("waiting").length||null, "warn"),
         ohRow("flag","Opportunities","Next Follow-Up, Handover", mktSub("opp"), s.hot.length, ""), ohRow("tgt","Market Map","Verified Zones And Sites", mktSub("map")), ohRow("bars","Market Reports","Coverage, Funnel, Demand, Size", mktSub("reports")),
         ohRow("coin","Coverage Target", s.target ? `${s.target} Companies` : "Not Set", ()=>openMktTarget())),
       el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktForm(null)}, "+ Add Prospect"),
@@ -4564,6 +4564,122 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       by.size ? el("div",{class:"oh-card"}, ...[...by.entries()].map(([k,o])=>ohRow("user", k, `${o.ap} Accepted Of ${o.sub} Submitted${o.corr?` · ${o.corr} To Correct`:""}`, null, o.sub?`${Math.round(o.ap/o.sub*100)}%`:"N/A"))) : null,
       el("button",{type:"button",class:"sl-cta writer",onclick:()=>openMktTask(null)}, "+ Assign Research Task"),
       ohNote("A researcher sees only their own task and records and cannot approve their own work. Duplicates and unreviewed rows earn no credit.")].filter(Boolean);
+  };
+
+  // ---------- Field Survey (rules 1.32): a researcher sends entries from survey.html with a personal code. Nothing counts until the owner approves it. ----------
+  // fieldCodes/{code}: {label, active, createdAt, createdBy}.  fieldEntries/{id}: {code, uid, status:"waiting|approved|linked|correction|rejected", company, contact, phone,
+  //   use, days, rate, cap, supplier, biz, decision, loc, notes, createdAt, reason, prospectId, linkedTo, decidedAt, decidedBy}
+  const FS_USE = {rents_regularly:"Rents Regularly", rents_sometimes:"Rents Sometimes", owns:"Owns Forklifts", none:"Does Not Use"};
+  const FS_CAP = {"3T":"3T", "7T":"7T", both:"3T + 7T", other:"Other Size"};
+  const fsTime = v => { try { if (!v) return ""; const d = v.toDate ? v.toDate() : new Date(v); return isNaN(d) ? "" : d.toISOString(); } catch(_){ return ""; } };
+  const fsWhen = v => { const t = fsTime(v); if (!t) return ""; const d = new Date(t), td = new Date(), same = d.toDateString()===td.toDateString(); return (same ? "Today" : d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})) + " " + d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); };
+  const fsLabel = code => { const c = (S.fieldCodes||[]).find(x=>x.id===code); return c ? (c.label||"Researcher") : "Researcher"; };
+  const fsUrl = code => new URL("survey.html?c="+encodeURIComponent(code), location.href).href;
+  const fsList = st => (S.fieldEntries||[]).filter(e=>Array.isArray(st) ? st.includes(e.status) : e.status===st).sort((a,b)=>fsTime(b.createdAt).localeCompare(fsTime(a.createdAt)));
+  const fsFacts = e => [FS_USE[e.use]||"", e.days!=null && e.days!=="" ? `${e.days} Days/Mo` : "", FS_CAP[e.cap]||"", e.rate!=null && e.rate!=="" ? `AED ${e.rate}/Day` : ""].filter(Boolean).join(" · ");
+  const fsEnt = (id, patch) => S.db.collection("fieldEntries").doc(id).update(Object.assign({}, patch, {decidedAt:nowISO(), decidedBy:myEmail()}));
+  function fsMatch(e){
+    const m = mktMatches(e.company, e.phone, null), hit = m.exact[0] || m.similar[0] || null; if (!hit) return null;
+    const hp = mktPhone(hit.kind==="prospect" ? hit.p.phone : hit.kind==="client" ? hit.c.phone : (hit.l||{}).phone);
+    const strong = !!m.exact[0] || (!!mktPhone(e.phone) && hp===mktPhone(e.phone));
+    const isClient = hit.kind==="client" || (hit.kind==="prospect" && (!!mktClient(hit.p) || mktAcquired(hit.p)));
+    return {hit, strong, label: isClient ? "Already A Client" : hit.kind==="lead" ? "Already An Operator Lead" : strong ? "Already In Directory" : "Possible Match"};
+  }
+  function fsQual(e, who, day){
+    const q = {own:"unknown", ext:"unknown", rtype:"unknown", cap:"unknown", jobs:"", avg:"", evidence:`Field survey by ${who}. Told by the business.`, evidenceDate:day, conf:"told", temp:"auto", pref:"any", next:"", at:nowISO(), by:myEmail()};
+    if (e.use==="rents_regularly") q.ext = "confirmed"; else if (e.use==="rents_sometimes") q.ext = "occasional"; else if (e.use==="owns") q.own = "yes"; else if (e.use==="none"){ q.own = "no"; q.ext = "none"; }
+    q.cap = e.cap==="3T" ? "3T" : e.cap==="7T" ? "7T" : e.cap ? "other" : "unknown";
+    if (e.days!=null && e.days!=="") q.jobs = num(e.days); if (e.rate!=null && e.rate!=="") q.avg = num(e.rate);
+    if (e.supplier) q.supplier = e.supplier; return q;
+  }
+  async function fsApprove(e){
+    const day = isoOf(new Date(fsTime(e.createdAt) || Date.now())), who = fsLabel(e.code);
+    const rec = {name:e.company, sector:e.biz||"", zone:"Sajaa", siteNote:"", sites:[], phone:e.phone||"", email:"", contactName:e.contact||"", contactRole:e.decision==="yes"?"Decision Maker":"", source:"Research", sourceNote:`Field Survey · ${who}`, sourceDate:day,
+      loc:e.loc ? {lat:e.loc.lat, lng:e.loc.lng, acc:e.loc.acc==null?null:e.loc.acc, at:fsTime(e.createdAt)||null} : null,
+      review:{status:"approved", by:myEmail(), at:nowISO(), checks:"Approved From Field Survey"},
+      trail:[{at:nowISO(), by:myEmail(), byName:myName(), t:"Approved From Field Survey", text:[who, fsFacts(e), e.supplier?`Supplier ${e.supplier}`:""].filter(Boolean).join(" · ")}],
+      qual:fsQual(e, who, day), fieldEntry:e.id, fieldCode:e.code, createdBy:myEmail()};
+    const id = await put("prospects", null, rec);
+    await fsEnt(e.id, {status:"approved", prospectId:id});
+    return id;
+  }
+  async function fsLinkTo(e, m){
+    const hit = m.hit, to = {kind:hit.kind, id:hit.id, name:hit.name||""};
+    if (hit.kind==="prospect" && (!hit.p.qual || !hit.p.qual.ext || hit.p.qual.ext==="unknown")){
+      const day = isoOf(new Date(fsTime(e.createdAt) || Date.now())), q = fsQual(e, fsLabel(e.code), day);
+      try { await mktSave(hit.p, {qual:q, trail:mktTrail(hit.p, "Field Survey Details Added", fsFacts(e))}); } catch(_){}
+    }
+    await fsEnt(e.id, {status:"linked", linkedTo:to});
+  }
+  function fsAsk(title, label, ph, required, ok){
+    const t = el("textarea",{rows:"3",placeholder:ph,style:"width:100%"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px",onsubmit:async ev=>{ ev.preventDefault(); const v = t.value.trim(); if (required && !v){ err.textContent = "Write a short reason."; return; }
+      [...form.querySelectorAll("button")].forEach(b=>b.disabled = true); try { await ok(v); close(); } catch(ex){ err.textContent = writeErr(ex); [...form.querySelectorAll("button")].forEach(b=>b.disabled = false); } }},
+      field(label, t), err, el("div",{class:"actions"}, el("button",{type:"submit",class:"btn primary",text:title,disabled:!S.canWrite})));
+    const close = sheet(title, form);
+  }
+  function fsCard(e, tab){
+    const m = tab==="in" ? fsMatch(e) : null, who = fsLabel(e.code);
+    const [cls, txt] = e.status==="approved" ? ["ok","Approved"] : e.status==="linked" ? ["ok","Already Listed"] : e.status==="correction" ? ["wa","Sent Back"] : e.status==="rejected" ? ["no","Rejected"] : m ? ["wa", m.label] : ["ok","New Company"];
+    const lines = [[e.contact, e.phone, e.biz].filter(Boolean).join(" · "), fsFacts(e), e.supplier ? `Supplier: ${e.supplier}` : "", e.notes ? `Note: ${e.notes}` : ""].filter(Boolean);
+    const card = el("div",{style:"padding:12px 14px;border-top:1px solid var(--line)"},
+      el("div",{style:"display:flex;justify-content:space-between;gap:8px;align-items:center"}, el("b",{text:e.company||"Company",style:"font-size:14px;overflow-wrap:anywhere"}), stPill(cls, txt)),
+      ...lines.map((t,i)=>el("div",{text:t,style:"font-size:12px;margin-top:3px;"+(i===1?"font-weight:700;":"color:var(--muted);")})),
+      el("div",{style:"font-size:11px;color:var(--muted);margin-top:3px"}, `${who} · ${fsWhen(e.createdAt)}`, e.loc && e.loc.lat!=null ? el("span",{}, " · ", el("a",{href:`https://www.google.com/maps?q=${encodeURIComponent(e.loc.lat+","+e.loc.lng)}`,target:"_blank",rel:"noopener",style:"color:inherit;font-weight:700",text:"📍 Map"})) : null));
+    if (m) card.append(el("div",{style:"font-size:11.5px;margin-top:4px;color:var(--bad,#a13020);font-weight:600",text:`${m.strong?"Matches":"Looks Like"}: ${m.hit.name}`}));
+    if (e.status==="correction" || e.status==="rejected") card.append(el("div",{style:"font-size:11.5px;margin-top:4px;font-weight:600",text:e.reason ? `${e.status==="rejected"?"Reason":"Sent back"}: ${e.reason}` : ""}));
+    const acts = el("div",{style:"display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"}), mk = (t, cl, fn, again) => { const b = el("button",{type:"button",class:"btn small"+(cl?" "+cl:""),text:t,disabled:!S.canWrite}); b.addEventListener("click", async()=>{ b.disabled = true; try { await fn(); if (again) b.disabled = false; } catch(ex){ toast(writeErr(ex)); b.disabled = false; } }); return b; };
+    if (tab==="in"){
+      if (!m || !m.strong) acts.append(mk("Approve","primary", async()=>{ await fsApprove(e); toast("Company Added As Verified"); }));
+      if (m) acts.append(mk("Link To Existing","", async()=>{ await fsLinkTo(e, m); toast("Linked To Existing Company"); }));
+      acts.append(mk("Send Back","", async()=>{ fsAsk("Send Back","What should they check?","e.g. Phone number looks wrong",true, async v=>{ await fsEnt(e.id,{status:"correction", reason:v}); toast("Sent Back To Researcher"); }); }, true));
+      acts.append(mk("Reject","danger", async()=>{ fsAsk("Reject Entry","Reason (optional)","e.g. Not a real business",false, async v=>{ await fsEnt(e.id,{status:"rejected", reason:v}); toast("Entry Rejected"); }); }, true));
+    } else if (e.prospectId && (S.prospects||[]).some(p=>p.id===e.prospectId)){
+      acts.append(el("button",{type:"button",class:"btn small",text:"Open Company",onclick:()=>{ S.mktSub = "p360"; S.mktSel = e.prospectId; render(); window.scrollTo(0,0); }}));
+    }
+    if (acts.childNodes.length) card.append(acts);
+    return card;
+  }
+  function openFsCode(c){
+    const url = fsUrl(c.id), mine = (S.fieldEntries||[]).filter(e=>e.code===c.id);
+    const box = el("input",{value:url,readonly:"readonly",style:"width:100%",onfocus:e=>e.target.select()}), msg = `Hello ${c.label||""}, please open this link to enter the businesses you visit for DreamLifts: ${url}`;
+    const copy = el("button",{type:"button",class:"btn small primary",text:"Copy Link",onclick:async()=>{ try { await navigator.clipboard.writeText(url); toast("Link Copied"); } catch(_){ box.focus(); box.select(); toast("Press And Hold To Copy"); } }});
+    const tog = el("button",{type:"button",class:"btn small",text:c.active ? "Switch Off" : "Switch On",disabled:!S.canWrite,onclick:async()=>{ tog.disabled = true; try { await S.db.collection("fieldCodes").doc(c.id).update({active:!c.active, updatedAt:nowISO()}); close(); toast(c.active?"Link Switched Off":"Link Switched On"); } catch(ex){ toast(writeErr(ex)); tog.disabled = false; } }});
+    const del = mine.length ? null : (()=>{ const d = el("button",{type:"button",class:"btn small danger",text:"Delete Link"}); armDelete(d, async()=>{ await remove("fieldCodes", c.id); close(); toast("Link Deleted"); }); return d; })();
+    const n = st => mine.filter(e=>Array.isArray(st)?st.includes(e.status):e.status===st).length;
+    const body = el("div",{style:"display:grid;gap:12px"},
+      el("p",{class:"note",style:"margin:0",text:`${c.label||"Researcher"} · ${c.active?"Active":"Switched Off"}`}), field("Link To Send", box),
+      el("div",{class:"actions",style:"flex-wrap:wrap"}, copy, el("a",{class:"btn small",href:`https://wa.me/?text=${encodeURIComponent(msg)}`,target:"_blank",rel:"noopener",text:"Send On WhatsApp"}), tog, del),
+      el("div",{class:"oh-card"}, ohRow("jobs","Sent", `${n("waiting")} Waiting`, null, mine.length), ohRow("shield","Approved","Counts For Payment", null, n("approved")), ohRow("ppl","Already Listed","Not A New Company", null, n("linked")), ohRow("warn","Sent Back Or Rejected","", null, n(["correction","rejected"]))),
+      el("p",{class:"note",style:"margin:0",text:"Switch the link off when the work ends or if it is shared with someone else. Entries already sent stay here."}));
+    const close = sheet("Researcher Link", body);
+  }
+  function openFsNew(){
+    const nm = el("input",{placeholder:"Researcher name",maxlength:"60"}), err = el("div",{class:"err",role:"alert"});
+    const form = el("form",{style:"display:grid;gap:12px",onsubmit:async ev=>{ ev.preventDefault(); const label = nm.value.trim(); if (label.length<2){ err.textContent = "Type the researcher's name."; return; }
+      const b = form.querySelector("button[type=submit]"); b.disabled = true;
+      try { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let code = "";
+        for (let k=0;k<3;k++){ const r = new Uint8Array(8); crypto.getRandomValues(r); code = [...r].map(x=>A[x%A.length]).join(""); const ex = await S.db.collection("fieldCodes").doc(code).get(); if (!ex.exists) break; code = ""; }
+        if (!code) throw {code:"unavailable"};
+        await S.db.collection("fieldCodes").doc(code).set({label, active:true, createdAt:nowISO(), createdBy:myEmail()}); close(); toast("Researcher Link Created");
+        setTimeout(()=>{ const c = (S.fieldCodes||[]).find(x=>x.id===code); openFsCode(c || {id:code, label, active:true}); }, 400);
+      } catch(ex){ err.textContent = writeErr(ex); b.disabled = false; } }},
+      el("p",{class:"note",style:"margin:0",text:"Each researcher gets their own link. You can see who sent what and switch the link off at any time."}), field("Researcher Name *", nm), err,
+      el("div",{class:"actions"}, el("button",{type:"submit",class:"btn primary",text:"Create Link",disabled:!S.canWrite})));
+    const close = sheet("New Researcher Link", form);
+  }
+  MKT_SUBS.field = () => {
+    const tab = S.fsTab || "in", wait = fsList("waiting"), ap = fsList(["approved","linked"]), back = fsList(["correction","rejected"]), codes = (S.fieldCodes||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    const list = tab==="in" ? wait : tab==="ok" ? ap : back, host = el("div",{class:"oh-card"}), chips = el("div",{class:"chips",style:"margin:2px 0 8px"});
+    host.replaceChildren(...(list.length ? list.slice(0,100).map(e=>fsCard(e, tab)) : [w1Empty(tab==="in"?"Nothing Waiting":"Nothing Here", tab==="in" ? "New entries from your researchers appear here live." : "")]));
+    [["in",`Incoming ${wait.length}`],["ok","Approved"],["back","Sent Back"]].forEach(([v,l])=>chips.append(el("button",{type:"button",class:"chip2",role:"radio","aria-checked":String(v===tab),text:l,onclick:()=>{ S.fsTab = v; render(); }})));
+    return [finHead("Marketing","Field Survey","Researcher Links And Incoming Entries"),
+      el("div",{class:"oh-g"}, ohTile("jobs","Waiting", String(wait.length)), ohTile("shield","Approved", String(fsList("approved").length)), ohTile("warn","Sent Back", String(fsList("correction").length))),
+      chips, host,
+      ohSec("Researcher Links"),
+      el("div",{class:"oh-card"}, ...(codes.length ? codes.map(c=>{ const mine = (S.fieldEntries||[]).filter(e=>e.code===c.id); return ohRow("user", c.label||"Researcher", `${mine.length} Sent · ${mine.filter(e=>e.status==="approved").length} Approved · ${c.active?"Active":"Switched Off"}`, ()=>openFsCode(c)); }) : [w1Empty("No Links Yet","Create a link for each researcher.")])),
+      el("button",{type:"button",class:"sl-cta writer",onclick:openFsNew}, "+ New Researcher Link"),
+      ohNote("Entries count only after you approve them. A match with a client or a company already in the Directory is flagged and never added twice.")];
   };
   // --- Map
   MKT_SUBS.map = () => {
@@ -4698,7 +4814,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   // ---------- Administration module: access, master data, policies, data quality, audit, backup, release, health ----------
   // New records: adminEvents (add-only log), accessRequests, dupLinks, policyVersions, targetPlans, dqReviews, incidents. All owner only.
   const ADM_SUBS = {};
-  const ADM_RULES_VERSION = "1.31";
+  const ADM_RULES_VERSION = "1.32";
   const admSub = k => () => { S.admSub = k; render(); window.scrollTo(0,0); };
   const ADM_BACK = {dups:"master", targets:"config", incidents:"health", release:"backup"};
   async function admLog(kind, title, text, ref){ try { await put("adminEvents", null, {at:nowISO(), by:myEmail(), byName:myName(), kind, title, text:text||"", ref:ref||""}); } catch(_){} }
@@ -4982,7 +5098,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
       ohNote("Shows who, what, when and why. It does not show pay, bank numbers or full records. Administration entries are add-only and cannot be edited from the app. The latest 100 are shown.")];
   };
   // --- Backup: the app can create and check a backup file. It never restores, and it never overwrites live data.
-  const ADM_COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","leads","offers","tasks","enquiries","quotes","cashLog","cashTransfers","cashRecon","payables","payPayments","budgets","assets","attendance","leaves","empEvents","payroll","inspections","fleetEvents","fleetFin","prospects","researchTasks","mktObs","jobLog","counters","members","adminEvents","accessRequests","dupLinks","policyVersions","targetPlans","dqReviews","incidents"];
+  const ADM_COLLS = ["jobs","expenses","customers","expenseTypes","operators","machines","orders","equipment","leads","offers","tasks","enquiries","quotes","cashLog","cashTransfers","cashRecon","payables","payPayments","budgets","assets","attendance","leaves","empEvents","payroll","inspections","fleetEvents","fleetFin","prospects","researchTasks","mktObs","fieldCodes","fieldEntries","jobLog","counters","members","adminEvents","accessRequests","dupLinks","policyVersions","targetPlans","dqReviews","incidents"];
   async function admSha(text){ try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); } catch(_){ return ""; } }
   async function admReadAll(){ const data = {}, counts = {}; for (const c of ADM_COLLS){ try { const s = await S.db.collection(c).get(); data[c] = {}; s.docs.forEach(d=>{ data[c][d.id] = d.data(); }); counts[c] = s.docs.length; } catch(_){ counts[c] = null; } } return {data, counts}; }
   async function admBackup(btn){
@@ -5904,7 +6020,9 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const jobsIn = cu ? S.jobs.filter(j=>j.date>=cu.from && j.date<=cu.to) : ms.jobs;
     const paidIn = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j)*vat, 0), paidEx = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j), 0);
     const owed = recv.reduce((a,r)=>a+r.amt,0), rev = X.rev, np = X.np;
-    const unpaid = () => { S.jobFilter = "unpaid"; goView("jobs"); };
+    const toJobsList = f => () => { S.jobFilter = f; S.jobTab = f==="unpaid" ? "unpaid" : f==="paid" ? "paid" : "all"; S.jobOp = null; S.jobQ = ""; S.dayOnly = null; S.dayKind = null; goView("jobs"); };
+    const unpaid = toJobsList("unpaid");
+    const toCust = f => () => cmpOpenWith(f);
     const pl = () => repAt("fin","pl","home");
     const rt = cu ? null : revTargetFor(S.month);
     const pct = rt ? Math.round(rev/rt.R*1000)/10 : tgt>0 ? Math.round(Math.max(0,np)/tgt*1000)/10 : 0;
@@ -5918,14 +6036,14 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     const gapM = rt ? (rev >= rt.R ? "Target Met" : `Revenue Gap · ${aed(rt.R - rev)}`) : "";
     const hero = rvCard(label, aed(rev), rt ? `Needed For ${aed(rt.t)} Profit` : heroSub, (rt||tgt>0) ? pct : null, gapM, rt && rev>=rt.R, pl);
     const su = cashSetup(); let resv = null; if (su.ok) resv = cashAt(cashEvents(), su, "9999-12-31").res/100;
-    const tile = (ic, l, v, on, tone, sub, subCls) => el("button",{type:"button",class:"oh-k"+(tone?" "+tone:""),onclick:on}, hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v}), sub?el("em",{class:subCls||"",text:sub}):null));
+    const tile = (ic, l, v, on, tone, sub, subCls) => el("button",Object.assign({type:"button",class:"oh-k"+(tone?" "+tone:"")+(on?"":" nc")}, on ? {onclick:on} : {tabindex:"-1","aria-disabled":"true"}), hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v}), sub?el("em",{class:subCls||"",text:sub}):null));
     const kpis = el("div",{class:"oh-g"},
       tile("coin","Net Profit", aed(np), pl, np<0?"bad":null),
-      tile("cash","Collections", aed(paidIn), ()=>{ S.jobFilter = null; goView("jobs"); }),
+      tile("cash","Collections", aed(paidIn), toJobsList("paid")),
       tile("doc","Receivables", aed(owed), unpaid, owed>0?null:"good", owed>0?null:"All Paid"),
       tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else repAt("fin","cash","home"); }),
-      tile("task","Completed Jobs", String(jobsIn.length), ()=>{ S.jobFilter = null; goView("jobs"); }),
-      tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), ()=>goView("customers")),
+      tile("task","Completed Jobs", String(jobsIn.length), toJobsList("all")),
+      tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), toCust("with")),
       ...(!HOME_X2 ? [] : (() => {
         const tdd = todayISO(), mk = S.month, from = cu ? cu.from : mk+"-01", to = cu ? cu.to : mk+"-"+String(daysIn(mk)).padStart(2,"0"), upto = to < tdd ? to : tdd;
         let wd = 0; if (from <= upto){ for (let d = new Date(from+"T12:00:00"), e = new Date(upto+"T12:00:00"); d <= e; d.setDate(d.getDate()+1)) if (d.getDay()!==0) wd++; }
@@ -5934,8 +6052,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         const all = [...new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()).filter(Boolean))], idle = all.filter(n=>!had.has(n)).length;
         const curM = !cu && mk===thisMonth();
         return [
-          tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; goView("jobs"); }, null, avg==null ? "No Working Days Yet" : "", "fl"),
-          tile("user", "No Job Customers", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
+          tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), null, null, avg==null ? "No Working Days Yet" : "", "fl"),
+          tile("user", "No Job Customers", String(idle), toCust("zero"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
       })()));
     // today
     const tj = S.jobs.filter(j=>j.date===td), act = machines().filter(m=>m.active!==false);
@@ -5979,8 +6097,8 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
             const had = new Set(nJ.map(j=>(j.customer||"").trim().toLowerCase()).filter(Boolean));
             const all = [...new Set(S.customers.map(c=>(c.name||"").trim().toLowerCase()).filter(Boolean))], idle = all.filter(n=>!had.has(n)).length;
             return [
-              tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), ()=>{ S.jobFilter = null; S.dayOnly = null; goView("jobs"); }, null, aSub, aCls),
-              tile("user","No Job Customers", String(idle), ()=>goView("customers"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
+              tile("cal","Avg Jobs Per Day", avg==null ? "–" : (Math.round(avg*10)/10).toFixed(1), null, null, aSub, aCls),
+              tile("user","No Job Customers", String(idle), toCust("zero"), null, all.length ? `Customers · Of ${all.length}` : "No Customers Yet", "fl")];
           })())];
       })()));
     const fleet = el("div",{class:"oh-card"}, ...(act.length ? act.map(m=>{ const st = state(m); return el("button",{type:"button",class:"oh-row",onclick:()=>openMachine(m)}, hIc("fork",18,"sm"), el("span",{class:"t",text:`${mCode(m)?mCode(m)+" · ":""}${m.name} ${m.capacity||""}`.trim()}), el("span",{class:"oh-pill "+(st==="Available"?"av":"wk"),text:st}), hChev()); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})]));
@@ -6033,7 +6151,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         else if (MTD_VIEWS){ bar = 0; note = ["No Target Set", `${mRT ? Math.round(q.rev/mRT*100) : 0}% Share Of Total Revenue`]; }
         else { bar = u; note = `${u}% Days Used${t?` · ${Math.round(q.rev/t*100)}% Of ${aed(t)} Target`:""}`; }
       } else { right = `${mJ[i]} Job${mJ[i]===1?"":"s"}`; bar = mJT ? Math.round(mJ[i]/mJT*100) : 0; note = [`${bar}% Of All Jobs`, `${wdSo ? (Math.round(mJ[i]/wdSo*10)/10).toFixed(1) : "0.0"} Jobs Per Day`]; }
-      return el("button",{type:"button",class:"oh-mp",onclick:()=>openMachine(q.mc)},
+      return el("button",{type:"button",class:"oh-mp nc",tabindex:"-1","aria-disabled":"true"},
       el("span",{class:"t"}, el("span",{class:"n"}, hIc("fork",18,"sm"), el("b",{text:`${q.mc.name} ${q.mc.capacity||""}`.trim()})), el("b",{text:right})),
       el("span",{class:"bb"+(MTD_VIEWS?" wrap":"")}, el("span",{class:"oh-bar dark"}, el("i",{style:`width:${bar}%`})), Array.isArray(note) ? el("em",{}, el("span",{text:note[0]}), el("span",{text:note[1]})) : el("em",{text:note}))); }) : [el("div",{class:"oh-empty",text:"No Active Forklifts"})];
     const sec = t => el("div",{class:"oh-sec",text:t});
@@ -7794,6 +7912,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
   function renderJobs(){
     const vat = num(settings().vat);
     if (S.jobFilter==="unpaid"){ S.jobTab="unpaid"; S.jobFilter="month"; }
+    else if (S.jobFilter==="paid"){ S.jobTab="paid"; S.jobFilter="month"; }
     const tab = S.jobTab||"all";
     const sum = a=>a.reduce((t,j)=>t+jobAmount(j),0);
     const dayOn = dayDrillOn("jobs") || dayDrillOn("receipts"), recKind = !!dayDrillOn("receipts");
@@ -9405,6 +9524,7 @@ function followupTransition(status,action){
   const cIc = (n, sz) => { const s = document.createElement("span"); s.className = "cmp-ic"; s.setAttribute("aria-hidden","true"); if (sz) s.style.cssText = `width:${sz}px;height:${sz}px`; s.innerHTML = `<svg viewBox="0 0 24 24">${CMP_ICONS[n]||""}</svg>`; return s; };
   const CMP_PERIODS = [["this","This Month"],["last","Last Month"],["3m","Last 3 Months"],["6m","Last 6 Months"],["year","This Year"]];
   const cmp = { period:"this", filter:"all", sort:"revenue", q:"", open:null, keep:false };
+  function cmpOpenWith(f){ cmp.period="this"; cmp.filter=f; cmp.q=""; cmp.open=null; if (cmp.search) cmp.search.value=""; cmp.keep=true; S.dayOnly=null; S.dayKind=null; goView("customers"); }
   function cmpReset(){ cmp.period="this"; cmp.filter="all"; cmp.sort="revenue"; cmp.q=""; cmp.open=null; if (cmp.search) cmp.search.value=""; }
   // Asia/Dubai business date, independent of the phone's own time zone.
   const cmpToday = () => new Date(Date.now() + 4*3600*1000).toISOString().slice(0,10);
@@ -9538,11 +9658,69 @@ function followupTransition(status,action){
     wrap.append(n ? el("small",{}, el("b",{text:"AED "+Math.round(n.min - c.tierRev).toLocaleString("en-US")}), ` more to reach ${n.name}`) : el("small",{}, el("b",{text:"Top Tier"}), " · Best Customers"));
     return wrap;
   }
+  // Tier movement: how every company's billing tier changed against the month before (pies + who moved)
+  function tierMoves(){
+    rules();
+    const mo = S.month, pv = shiftMonth(mo,-1), known = new Set(S.customers.map(c=>c.id)), rev = {[mo]:new Map(), [pv]:new Map()};
+    for (const j of S.jobs){
+      const d = (j.date||"").slice(0,7); if (d!==mo && d!==pv) continue;
+      if (!cmpKey(j.customer) && !j.customerId) continue;
+      const k = (j.customerId && known.has(j.customerId)) ? j.customerId : "name:"+cmpKey(j.customer);
+      rev[d].set(k, (rev[d].get(k)||0) + jobAmount(j));
+    }
+    const order = TIERS.filter(t=>!t.hide).map(t=>t.key).reverse();
+    const rk = t => order.indexOf(t.key);
+    const rows = names("customers").map(n => { const c = cmpInfo(n), a = rev[pv].get(c.id)||0, b = rev[mo].get(c.id)||0, ta = tierFor(a), tb = tierFor(b); return {name:n, a, b, ta, tb, d: rk(tb)-rk(ta)}; });
+    return {mo, pv, rows, keys: order.slice().reverse()};
+  }
+  function tierDonut(counts, keys, size){
+    const tot = keys.reduce((a,k)=>a+counts[k],0), cx = size/2, r = size/2-2, ri = r*.58; let a = -Math.PI/2, out = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Companies by tier">`;
+    if (!tot) out += `<circle cx="${cx}" cy="${cx}" r="${(r+ri)/2}" fill="none" stroke="#dfe6e8" stroke-width="${r-ri}"/>`;
+    for (const k of keys){
+      const v = counts[k]; if (!v) continue;
+      const a2 = tot===v ? a+2*Math.PI-.0001 : a+2*Math.PI*v/tot, lg = a2-a>Math.PI ? 1 : 0, P = (rr,t)=>`${(cx+rr*Math.cos(t)).toFixed(1)},${(cx+rr*Math.sin(t)).toFixed(1)}`;
+      out += `<path d="M${P(r,a)} A${r},${r} 0 ${lg} 1 ${P(r,a2)} L${P(ri,a2)} A${ri},${ri} 0 ${lg} 0 ${P(ri,a)}Z" fill="${TIER_COL[k]}" stroke="#fff" stroke-width="2"/>`;
+      if (v/tot > .07){ const m = (a+a2)/2, rr = (r+ri)/2; out += `<text x="${(cx+rr*Math.cos(m)).toFixed(1)}" y="${(cx+rr*Math.sin(m)+4).toFixed(1)}" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">${v}</text>`; }
+      a = a2;
+    }
+    out += `<text x="${cx}" y="${cx+1}" font-size="19" font-weight="800" text-anchor="middle" fill="currentColor">${tot}</text><text x="${cx}" y="${cx+14}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6">companies</text></svg>`;
+    const w = el("span",{class:"tm-svg"}); w.innerHTML = out; return w;
+  }
+  function tierMoveView(){
+    const M = tierMoves(), cnt = f => { const o = {}; M.keys.forEach(k=>o[k]=0); M.rows.forEach(r=>{ o[f(r).key]++; }); return o; };
+    const up = M.rows.filter(r=>r.d>0).sort((x,y)=>y.d-x.d || y.b-x.b), dn = M.rows.filter(r=>r.d<0).sort((x,y)=>x.d-y.d || y.a-x.a), same = M.rows.length-up.length-dn.length;
+    const pill = t => el("span",{class:"tm-p"+(t.key==="nojob"?" nj":""),style:`background:${TIER_COL[t.key]}`,text:t.name});
+    const box = (cls, big, lab) => el("div",{class:"tm-b "+cls}, el("b",{text:big}), lab);
+    const pie = (lab, counts) => el("div",{class:"tm-pie"}, tierDonut(counts, M.keys, 128), el("small",{text:lab}));
+    const legend = el("div",{class:"tm-lg"}, ...M.keys.map(k=>el("span",{}, el("u",{style:`background:${TIER_COL[k]}`}), TK(k).name)));
+    const row = r => {
+      const b = el("button",{type:"button",class:"tm-r",onclick:()=>openCustomer(r.name)}, el("span",{class:"tm-av",text:(r.name||"?").trim().charAt(0).toUpperCase()}),
+        el("span",{class:"tm-n"}, el("b",{text:r.name}), el("small",{text:`Billed ${aed(r.b)} In ${monthName(M.mo,true)}`})), pill(r.ta), el("i",{class:"tm-ar",text:"→"}), pill(r.tb),
+        el("span",{class:"tm-d "+(r.d>0?"up":"dn"),text:r.d>0?"▲":"▼","aria-label":r.d>0?"Moved up":"Moved down"}));
+      return b;
+    };
+    const mm = monthName(M.mo,true), pm = monthName(M.pv,true);
+    return [
+      el("div",{class:"card tm-c"}, el("div",{class:"tm-h"}, el("b",{text:"How The Companies Split"}), el("em",{text:"Number Of Companies"})),
+        el("div",{class:"tm-pies"}, pie(monthName(M.pv), cnt(r=>r.ta)), pie(monthName(M.mo), cnt(r=>r.tb))), legend),
+      el("div",{class:"card tm-c"}, el("div",{class:"tm-h"}, el("b",{text:"Who Moved"}), el("em",{text:`${mm} Against ${pm}`})),
+        el("div",{class:"tm-sum"}, box("u","▲ "+up.length,"Moved Up"), box("d","▼ "+dn.length,"Moved Down"), box("s",String(same),"Same")),
+        ...(up.length||dn.length ? [...up, ...dn].map(row) : [el("p",{class:"note",text:"Nobody changed tier against "+monthName(M.pv)+"."})])),
+      el("p",{class:"note",text:(S.month===thisMonth() ? `${monthName(M.mo)} is still running, so tiers can still change. ` : "") + "Tap a company to open it. Tiers are worked out again every month from what each company was billed, before VAT."})];
+  }
   function tiersSheet(){
     rules();
-    const wrap = el("div",{class:"tiersheet"}, el("p",{class:"note",style:"margin:0 0 6px",text:`Ranked by what each customer was billed in ${monthName(S.month)} (the month at the top of the screen), before VAT.`}));
-    TIERS.filter(t=>!t.hide).forEach(t => { const r = el("div",{class:"trow",style:`--tc:${TIER_COL[t.key]}`}, el("span",{class:"tbig"}), el("div",{}, el("div",{class:"tn"}, t.name, tierPips(t)), el("div",{class:"tr",text:t.key==="nojob" ? "Billed nothing this month" : t.key==="copper" ? `AED ${t.range.replace("–"," To ")}` : t.key==="bronze" ? (TK("bronze").min>0 ? `AED ${TK("bronze").range.replace("–"," To ")}` : `Under AED ${TK("silver").min.toLocaleString("en-US")}`) : (t.key==="royal" || (t.key==="diamond" && TK("royal").hide) ? `AED ${t.min.toLocaleString("en-US")} And Above` : `AED ${t.range.replace("–"," To ")}`)}), el("div",{class:"td",text:TIER_DESC[t.key]}))); r.querySelector(".tbig").innerHTML = tierBadge(t.key); wrap.append(r); });
-    wrap.append(el("p",{class:"note",text:"Tiers are worked out again every month. A customer can move up or down as their billing changes." + (ROLE()==="owner" ? " The owner can change the amounts under Fleet & Settings, Business Rules." : "")}));
+    let tab = "move";
+    const wrap = el("div",{class:"tiersheet"}), body = el("div",{class:"tm-body"});
+    const levels = () => {
+      const w = el("div",{}, el("p",{class:"note",style:"margin:0 0 6px",text:`Ranked by what each customer was billed in ${monthName(S.month)} (the month at the top of the screen), before VAT.`}));
+      TIERS.filter(t=>!t.hide).forEach(t => { const r = el("div",{class:"trow",style:`--tc:${TIER_COL[t.key]}`}, el("span",{class:"tbig"}), el("div",{}, el("div",{class:"tn"}, t.name, tierPips(t)), el("div",{class:"tr",text:t.key==="nojob" ? "Billed nothing this month" : t.key==="copper" ? `AED ${t.range.replace("–"," To ")}` : t.key==="bronze" ? (TK("bronze").min>0 ? `AED ${TK("bronze").range.replace("–"," To ")}` : `Under AED ${TK("silver").min.toLocaleString("en-US")}`) : (t.key==="royal" || (t.key==="diamond" && TK("royal").hide) ? `AED ${t.min.toLocaleString("en-US")} And Above` : `AED ${t.range.replace("–"," To ")}`)}), el("div",{class:"td",text:TIER_DESC[t.key]}))); r.querySelector(".tbig").innerHTML = tierBadge(t.key); w.append(r); });
+      w.append(el("p",{class:"note",text:"Tiers are worked out again every month. A customer can move up or down as their billing changes." + (ROLE()==="owner" ? " The owner can change the amounts under Fleet & Settings, Business Rules." : "")}));
+      return w;
+    };
+    const paint = () => { seg.replaceChildren(...[["move","Movement"],["lvl","Tier Levels"]].map(([k,l])=>el("button",{type:"button",class:tab===k?"on":"","aria-pressed":String(tab===k),text:l,onclick:()=>{ tab = k; paint(); }}))); body.replaceChildren(...(tab==="move" ? tierMoveView() : [levels()])); };
+    const seg = el("div",{class:"tm-seg",role:"group","aria-label":"Tiers View"});
+    wrap.append(seg, body); paint();
     sheet("Customer Tiers", wrap);
   }
   // Home D "Active Customers": companies with a job today or a monthly hire running, with today's and this month's job value
@@ -9579,7 +9757,7 @@ function followupTransition(status,action){
     }}, el("span",{text:perLabel}), cIc("chev",14)), menu);
     { const acts = document.querySelector("#v-customers .sechead .actions"); if (acts){ const old = acts.querySelector(".cmp-per"); if (old) old.remove(); acts.prepend(perBtn); } }
     const add = el("button",{type:"button",class:"cmp-add writer",disabled:!S.canWrite,onclick:()=>openCustomer(""),text:"+ Add"});
-    const all = cmpData(), nK = all.filter(c=>c.kyc).length, nZ = all.filter(c=>!c.jobs).length, nA = all.filter(c=>c.status.key==="nonactive").length;
+    const all = cmpData(), nK = all.filter(c=>c.kyc).length, nZ = all.filter(c=>!c.jobs).length, nW = all.length - nZ, nA = all.filter(c=>c.status.key==="nonactive").length;
     const chip = (v,l,n) => el("button",{type:"button",class:"cmp-chip","aria-pressed":cmp.filter===v?"true":"false",onclick:()=>{ cmp.filter=v; cmp.open=null; cmpRenderTop(); }}, l, " · "+n);
     const sortSel = el("select",{"aria-label":"Sort Companies",class:"cmp-sort",onchange:e=>{ cmp.sort=e.target.value; cmpRenderList(); }}, ...[["revenue","Highest revenue"],["jobs","Highest jobs"],["name","Name A–Z"]].map(([v,l])=>el("option",{value:v,text:l,selected:cmp.sort===v})));
     sortSel.setAttribute("data-native","");
@@ -9587,7 +9765,7 @@ function followupTransition(status,action){
     host.replaceChildren(...[
       ...(dayC ? [dayBanner((dayC===todayISO()?"Active Today":"Active")+" · "+dayLabel(dayC), "Companies With A Job "+dwd(dayC)+" Or Monthly Hire")] : []),
       el("div",{class:"cmp-bar"}, el("div",{class:"cmp-find"}, cmp.search), add),
-      dayC ? null : el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA), ...(TIERS.some(t=>t.key===cmp.filter) ? [(t=>chip(t.key, t.key==="nojob" ? t.name : t.name+" Tier", all.filter(c=>c.tier.key===t.key).length))(TIERS.find(t=>t.key===cmp.filter))] : [])),
+      dayC ? null : el("div",{class:"cmp-chips",role:"group","aria-label":"Filter Companies"}, chip("all","All",all.length), chip("kyc","KYC ✓",nK), chip("with","With Jobs",nW), chip("zero","Zero Jobs",nZ), chip("nonactive","Inactive",nA), ...(TIERS.some(t=>t.key===cmp.filter) ? [(t=>chip(t.key, t.key==="nojob" ? t.name : t.name+" Tier", all.filter(c=>c.tier.key===t.key).length))(TIERS.find(t=>t.key===cmp.filter))] : [])),
       el("div",{class:"cmp-meta"}, el("span",{style:"display:flex;align-items:center;gap:8px"}, el("span",{id:"cmpCount"}), el("button",{type:"button",class:"cmp-tinfo",onclick:tiersSheet}, "Tiers ", el("i",{text:"i"}))), sortSel)].filter(Boolean));
     { const ob = $("#offersBtn"), list = $("#custCards"); if (ob && list && ob.nextElementSibling !== null && ob.previousElementSibling !== list){ ob.classList.add("cmp-offers"); list.after(ob); } }
     cmpRenderList(all);
@@ -9599,7 +9777,7 @@ function followupTransition(status,action){
     const q = cmp.q.trim().toLowerCase(), qd = q.replace(/\D/g,"");
     const dayC = dayDrillOn("cust"), dmap = dayC ? activeTodayMap(dayC) : null;
     for (const c of all) c._dd = dmap ? dmap.get(c.id) : null;
-    let rows = dmap ? all.filter(c=>dmap.has(c.id)) : all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : TIERS.some(t=>t.key===cmp.filter) ? c.tier.key===cmp.filter : true);
+    let rows = dmap ? all.filter(c=>dmap.has(c.id)) : all.filter(c => cmp.filter==="kyc" ? c.kyc : cmp.filter==="zero" ? !c.jobs : cmp.filter==="with" ? !!c.jobs : cmp.filter==="nonactive" ? c.status.key==="nonactive" : TIERS.some(t=>t.key===cmp.filter) ? c.tier.key===cmp.filter : true);
     if (q) rows = rows.filter(c => {
       const people = [c.name, c.code, c.status.label, c.person, ...(c.rec.contacts||[]).map(x=>x.name), c.rec.contact].filter(Boolean).join(" ").toLowerCase();
       if (people.includes(q)) return true;
@@ -13009,6 +13187,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       db.collection("prospects").onSnapshot(s=>{ S.prospects=toList(s); render(); }, soft);
       db.collection("researchTasks").onSnapshot(s=>{ S.researchTasks=toList(s); render(); }, soft);
       db.collection("mktObs").onSnapshot(s=>{ S.mktObs=toList(s); render(); }, soft);
+      db.collection("fieldCodes").onSnapshot(s=>{ S.fieldCodes=toList(s); render(); }, soft);
+      db.collection("fieldEntries").onSnapshot(s=>{ S.fieldEntries=toList(s); render(); }, soft);
       db.collection("bizActions").onSnapshot(s=>{ S.bizActions=toList(s); render(); }, soft);
       db.collection("bizScenarios").onSnapshot(s=>{ S.bizScenarios=toList(s); render(); }, soft);
       db.collection("bizSnapshots").onSnapshot(s=>{ S.bizSnapshots=toList(s); render(); }, soft);
