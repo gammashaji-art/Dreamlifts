@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797680409">
-<meta name="dl-version" content="1.54.0">
-<script>window.DL_VERSION="1.54.0";window.DL_BUILT="19 Dec 2026, 15:40";</script>
+<meta name="dl-build" content="1797680895">
+<meta name="dl-version" content="1.54.1">
+<script>window.DL_VERSION="1.54.1";window.DL_BUILT="19 Dec 2026, 15:48";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1590,6 +1590,9 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
 .ta-tb{display:grid;grid-template-columns:minmax(0,1fr) 34px 58px 74px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12px;color:var(--fg);font-weight:600}.ta-tb span:nth-child(n+2),.ta-tb b{text-align:right}.ta-tb b{font-weight:700}.ta-tb .nm{overflow-wrap:anywhere}
 .ta-th{border-top:0;font-size:10px;color:var(--muted);font-weight:600;padding-bottom:3px}
 .ta-all{display:block;margin:6px auto 0;border:0;background:none;color:var(--fg);font:inherit;font-size:12px;font-weight:700;text-decoration:underline;padding:6px;cursor:pointer}
+.rcv-top{background:var(--accent-soft,rgba(128,128,128,.12));border-radius:16px;padding:12px 14px;margin-bottom:10px}.rcv-top small{display:block;font-size:11px;color:var(--muted);font-weight:600}.rcv-top b{display:block;font-size:24px;font-weight:700;color:var(--fg)}.rcv-top em{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500}
+.rcv-r{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:5px;width:100%;text-align:left;font:inherit;background:var(--surface);border:0;border-top:1px solid var(--line);padding:12px 2px;color:var(--fg);cursor:pointer}.rcv-r .n{font-size:14px;font-weight:600;overflow-wrap:anywhere}.rcv-r b{font-size:14px;font-weight:700;white-space:nowrap}
+.rcv-b{grid-column:1/-1;display:block;height:5px;border-radius:4px;background:var(--line);overflow:hidden}.rcv-b i{display:block;height:100%;background:var(--accent);border-radius:4px}.rcv-r small{grid-column:1/-1;font-size:11px;color:var(--muted);font-weight:500}.rcv-r small.warn{color:#c58a00}.rcv-r small.bad{color:#c0392b;font-weight:600}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
 </style>
@@ -6212,10 +6215,24 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
     const hero = rvCard(label, aed(rev), rt ? `Needed For ${aed(rt.t)} Profit` : heroSub, (rt||tgt>0) ? pct : null, gapM, rt && rev>=rt.R, pl);
     const su = cashSetup(); let resv = null; if (su.ok) resv = cashAt(cashEvents(), su, "9999-12-31").res/100;
     const tile = (ic, l, v, on, tone, sub, subCls) => el("button",Object.assign({type:"button",class:"oh-k"+(tone?" "+tone:"")+(on?"":" nc")}, on ? {onclick:on} : {tabindex:"-1","aria-disabled":"true"}), hIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v}), sub?el("em",{class:subCls||"",text:sub}):null));
+    // Receivables: customers with what each owes (no invoice rows); tap a customer to see only their unpaid jobs
+    const openRecvCust = () => {
+      const R = rules(), by = new Map();
+      for (const r of recv){ const k = (r.j.customer||"No Customer").trim(); const o = by.get(k) || {k, amt:0, n:0, age:0}; o.amt += r.amt; o.n++; o.age = Math.max(o.age, r.age); by.set(k,o); }
+      const rows = [...by.values()].sort((a,c)=>c.amt-a.amt), mx = rows.length ? rows[0].amt : 0;
+      let close = () => {};
+      const body = !rows.length ? el("p",{class:"oh-empty",text:"No unpaid invoices. Everything is collected."}) : el("div",{class:"rcv"},
+        el("div",{class:"rcv-top"}, el("small",{text:"Total Receivable · VAT Included"}), el("b",{text:aed(owed)}), el("em",{text:`${rows.length} Customer${rows.length===1?"":"s"} · ${recv.length} Unpaid Invoice${recv.length===1?"":"s"}`})),
+        ...rows.map(o=>el("button",{type:"button",class:"rcv-r",onclick:()=>{ close(); S.jobFilter = "unpaid"; S.jobTab = "unpaid"; S.jobOp = null; S.dayOnly = null; S.dayKind = null; S.jobQ = o.k; { const q = $("#jobQ"); if (q) q.value = o.k; } goView("jobs"); }},
+          el("span",{class:"n",text:o.k}), el("b",{text:aed(o.amt)}),
+          el("span",{class:"rcv-b"}, el("i",{style:`width:${mx>0 ? Math.max(3,Math.round(o.amt/mx*100)) : 0}%`})),
+          el("small",{class:o.age>R.overdue2?"bad":o.age>R.overdue1?"warn":"",text:`${o.n} Invoice${o.n===1?"":"s"} · Oldest ${o.age} Day${o.age===1?"":"s"}`}))));
+      close = sheet("Receivables By Customer", body);
+    };
     const kpis = el("div",{class:"oh-g"},
       tile("coin","Net Profit", aed(np), pl, np<0?"bad":null),
       tile("cash","Collections", aed(paidIn), toJobsList("paid")),
-      tile("doc","Receivables", aed(owed), unpaid, owed>0?null:"good", owed>0?null:"All Paid"),
+      tile("doc","Receivables", aed(owed), openRecvCust, owed>0?null:"good", owed>0?null:"All Paid"),
       tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else repAt("fin","cash","home"); }),
       tile("task","Completed Jobs", String(jobsIn.length), toJobsList("all")),
       tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), toCust("with")),
