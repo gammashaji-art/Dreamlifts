@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797641212">
-<meta name="dl-version" content="1.50.0">
-<script>window.DL_VERSION="1.50.0";window.DL_BUILT="19 Dec 2026, 04:46";</script>
+<meta name="dl-build" content="1797642576">
+<meta name="dl-version" content="1.50.3">
+<script>window.DL_VERSION="1.50.3";window.DL_BUILT="19 Dec 2026, 05:09";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1461,7 +1461,7 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 .cmp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.cmp-find{flex:1 1 150px;min-width:0}.cmp-find input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;padding:0 12px}
 .cmp-add{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;cursor:pointer}.cmp-add:disabled{opacity:.5}
 .cmp-per{position:relative;flex:none}.cmp-pbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:13px;cursor:pointer}.cmp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;display:grid;gap:4px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(7,59,63,.18)}.cmp-menu[hidden]{display:none}
-.cmp-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--fg);font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-align:left}.cmp-opt[aria-selected="true"]{background:var(--accent-soft);font-weight:800}
+.cmp-srt .cmp-pbtn{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;padding:0 4px;gap:4px}.cmp-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--fg);font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-align:left}.cmp-opt[aria-selected="true"]{background:var(--accent-soft);font-weight:800}
 .cmp-chips{display:flex;gap:8px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none}.cmp-chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:13px;cursor:pointer}.cmp-chip[aria-pressed="true"]{background:var(--hdr);border-color:var(--hdr);color:#fff}
 .cmp-meta{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;color:var(--muted);font-size:12.5px}.cmp-sort{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;text-align:right;min-height:44px;max-width:60%}
 .cmp-list{display:block}.cmp-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
@@ -7189,10 +7189,12 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
     function listSheet(inp){
       if (open) return;
       const dl = document.getElementById(inp.getAttribute("list")); if (!dl) return;
-      const isSite = /site/i.test(inp.getAttribute("list")||"");
-      const noun = isSite ? "Site" : "Customer";
+      const lid = inp.getAttribute("list")||"";
+      const isSite = /site/i.test(lid), isEmp = lid==="admEmps", isZone = lid==="mkZones", isComp = lid==="mkCo";
+      const noun = isSite ? "Site" : isEmp ? "Team Member" : isZone ? "Zone" : isComp ? "Competitor" : "Customer";
+      const noJobs = isZone || isComp;   // zone and competitor names have no job history
       const stat = new Map();
-      for (const j of (S.jobs||[])){ const k = (isSite ? j.site : j.customer); if (!k) continue; const x = stat.get(k) || {n:0,last:""}; x.n++; if ((j.date||"") > x.last) x.last = j.date||""; stat.set(k,x); }
+      for (const j of (noJobs ? [] : (S.jobs||[]))){ const k = (isSite ? j.site : isEmp ? j.operator : j.customer); if (!k) continue; const x = stat.get(k) || {n:0,last:""}; x.n++; if ((j.date||"") > x.last) x.last = j.date||""; stat.set(k,x); }
       const all = [...dl.options].map(o=>o.value).filter(Boolean);
       all.sort((a,b)=> ((stat.get(b)||{}).last||"").localeCompare((stat.get(a)||{}).last||"") || a.localeCompare(b));
       const {sheet, close} = shell();
@@ -7208,15 +7210,15 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
         body.replaceChildren(el("div",{class:"pk-sec",text:t ? "MATCHES" : `ALL ${noun.toUpperCase()}S`}));
         for (const n of hits){
           const s = stat.get(n), on = n === inp.value;
-          body.append(el("button",{type:"button",class:"pk-li"+(on?" sel":""),onclick:()=>pickIt(n)}, (isSite ? el("div",{class:"pk-av",text:initials(n)}) : bizTile(n, 36)),
-            el("div",{class:"t"}, hl(n,t), el("small",{text: s ? `${s.n} Job${s.n===1?"":"s"}${s.last ? " · Last Job "+fmtDate(s.last) : ""}` : "No Jobs Yet"})),
+          body.append(el("button",{type:"button",class:"pk-li"+(on?" sel":""),onclick:()=>pickIt(n)}, ((isSite || isEmp || isZone) ? el("div",{class:"pk-av",text:initials(n)}) : bizTile(n, 36)),
+            el("div",{class:"t"}, hl(n,t), noJobs ? null : el("small",{text: s ? `${s.n} Job${s.n===1?"":"s"}${s.last ? " · Last Job "+fmtDate(s.last) : ""}` : "No Jobs Yet"})),
             on ? el("div",{class:"pk-ck",text:"✓"}) : null));
         }
         if (!hits.length) body.append(el("div",{class:"pk-none",text:"No Match"}));
         if (raw && !all.some(n=>n.toLowerCase()===t)) body.append(el("button",{type:"button",class:"pk-add",onclick:()=>pickIt(raw)}, el("i",{text:"+"}), el("span",{text:`Add "${raw}" As New ${noun}`})));
       }
       all.slice(0,3).forEach(n=>rec.append(el("button",{type:"button",class:"pk-q",text:n,onclick:()=>pickIt(n)})));
-      sheet.append(el("div",{class:"pk-grab"}), el("div",{class:"pk-hd"}, el("h3",{text:"Select "+noun}), el("p",{text:`${all.length} ${noun}${all.length===1?"":"s"} · Newest Jobs First`})),
+      sheet.append(el("div",{class:"pk-grab"}), el("div",{class:"pk-hd"}, el("h3",{text:"Select "+noun}), el("p",{text:`${all.length} ${noun}${all.length===1?"":"s"}${noJobs ? "" : " · Newest Jobs First"}`})),
         el("div",{class:"pk-srch"}, el("span",{text:"⌕"}), q), rec, body,
         el("div",{class:"pk-act"}, el("button",{type:"button",class:"pk-lnk",text:"CLEAR",onclick:()=>pickIt("")}), el("span",{class:"sp"}), el("button",{type:"button",class:"pk-lnk",text:"CANCEL",onclick:close})));
       q.addEventListener("input", draw); draw();
@@ -9759,8 +9761,13 @@ function followupTransition(status,action){
     const add = el("button",{type:"button",class:"cmp-add writer",disabled:!S.canWrite,onclick:()=>openCustomer(""),text:"+ Add"});
     const all = cmpData(), nK = all.filter(c=>c.kyc).length, nZ = all.filter(c=>!c.jobs).length, nW = all.length - nZ, nA = all.filter(c=>c.status.key==="nonactive").length;
     const chip = (v,l,n) => el("button",{type:"button",class:"cmp-chip","aria-pressed":cmp.filter===v?"true":"false",onclick:()=>{ cmp.filter=v; cmp.open=null; cmpRenderTop(); }}, l, " · "+n);
-    const sortSel = el("select",{"aria-label":"Sort Companies",class:"cmp-sort",onchange:e=>{ cmp.sort=e.target.value; cmpRenderList(); }}, ...[["revenue","Highest revenue"],["jobs","Highest jobs"],["name","Name A–Z"]].map(([v,l])=>el("option",{value:v,text:l,selected:cmp.sort===v})));
-    sortSel.setAttribute("data-native","");
+    const SORTS = [["revenue","Highest Revenue"],["jobs","Highest Jobs"],["avg","Highest Avg Per Job"],["name","Name A–Z"]];
+    const sortLabel = (SORTS.find(x=>x[0]===cmp.sort)||SORTS[0])[1];
+    const sortMenu = el("div",{class:"cmp-menu",role:"listbox","aria-label":"Sort Companies",hidden:true}, ...SORTS.map(([v,l]) => el("button",{type:"button",role:"option",class:"cmp-opt","aria-selected":cmp.sort===v?"true":"false",onclick:()=>{ cmp.sort=v; cmp.open=null; cmpRenderTop(); }}, l, cmp.sort===v ? cIc("check",18) : null)));
+    const sortSel = el("div",{class:"cmp-per cmp-srt"}, el("button",{type:"button",class:"cmp-pbtn","aria-haspopup":"listbox","aria-expanded":"false","aria-label":`Sort: ${sortLabel}`,onclick:e=>{
+      const o = sortMenu.hidden; sortMenu.hidden = !o; e.currentTarget.setAttribute("aria-expanded", String(o));
+      if (o){ const away = ev => { if (!sortSel.contains(ev.target)){ sortMenu.hidden = true; document.removeEventListener("click", away, true); } }; setTimeout(()=>document.addEventListener("click", away, true), 0); }
+    }}, el("span",{text:sortLabel}), cIc("chev",14)), sortMenu);
     const dayC = dayDrillOn("cust");
     host.replaceChildren(...[
       ...(dayC ? [dayBanner((dayC===todayISO()?"Active Today":"Active")+" · "+dayLabel(dayC), "Companies With A Job "+dwd(dayC)+" Or Monthly Hire")] : []),
@@ -9785,7 +9792,7 @@ function followupTransition(status,action){
       return qd.length>=3 && phones.some(p=>p.includes(qd) || (qd.startsWith("0") && p.endsWith(qd.slice(1))));
     });
     const by = {revenue:dmap ? ((a,b)=>b._dd.today-a._dd.today || b._dd.month-a._dd.month || a.name.localeCompare(b.name)) : (a,b)=>(b.billed>0)-(a.billed>0) || b.billed-a.billed || a.name.localeCompare(b.name) || String(a.id).localeCompare(String(b.id)),
-      jobs:(a,b)=>b.jobs-a.jobs || b.billed-a.billed || a.name.localeCompare(b.name), name:(a,b)=>a.name.localeCompare(b.name)};
+      jobs:(a,b)=>b.jobs-a.jobs || b.billed-a.billed || a.name.localeCompare(b.name), avg:(a,b)=>(b.jobs>0)-(a.jobs>0) || (b.jobs?b.billed/b.jobs:0)-(a.jobs?a.billed/a.jobs:0) || b.billed-a.billed || a.name.localeCompare(b.name), name:(a,b)=>a.name.localeCompare(b.name)};
     rows.sort(by[cmp.sort]||by.revenue);
     const cnt = $("#cmpCount"); if (cnt) cnt.textContent = `${rows.length} ${rows.length===1?"company":"companies"}${dmap?" active today":""}`;
     $("#custCount").textContent = "";
@@ -9847,7 +9854,7 @@ function followupTransition(status,action){
       email: inp("c_email", rec.email, {type:"email", placeholder:"accounts@company.com"}),
       trn: inp("c_trn", rec.trn, {placeholder:"15 digits, optional", inputmode:"numeric"}),
       credit: inp("c_credit", rec.creditDays==null ? rules().credit : rec.creditDays, {type:"number", inputmode:"numeric", min:"0", max:"365", step:"1"}),
-      status: (() => { const s = el("select",{id:"c_status","aria-label":"Status"}, el("option",{value:"active",text:"Active"}), el("option",{value:"nonactive",text:"Inactive"})); s.value = rec.status==="nonactive" ? "nonactive" : "active"; s.setAttribute("data-native",""); return s; })(),
+      status: (() => { const s = el("select",{id:"c_status","aria-label":"Status"}, el("option",{value:"active",text:"Active"}), el("option",{value:"nonactive",text:"Inactive"})); s.value = rec.status==="nonactive" ? "nonactive" : "active"; return s; })(),
       icon: (() => { const sl = el("select",{id:"c_icon","aria-label":"Business Icon"}, el("option",{value:"",text:"Automatic (From The Name)"}), ...Object.entries(BZ_NAMES).map(([k,l])=>el("option",{value:k,text:l}))); sl.value = (rec.icon && BZ_SVG[rec.icon]) ? rec.icon : ""; return sl; })(),
       address: inp("c_addr", rec.address, {placeholder:"Office / Billing Address"}),
       notes: el("textarea",{id:"c_notes",placeholder:"Payment habits, gate pass, who signs the timesheet…"}),
