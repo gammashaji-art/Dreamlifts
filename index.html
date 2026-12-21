@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1797686585">
-<meta name="dl-version" content="1.57.0">
-<script>window.DL_VERSION="1.57.0";window.DL_BUILT="19 Dec 2026, 17:23";</script>
+<meta name="dl-build" content="1797863638">
+<meta name="dl-version" content="1.58.0">
+<script>window.DL_VERSION="1.58.0";window.DL_BUILT="21 Dec 2026, 18:33";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -8464,6 +8464,15 @@ html:has(#dlLock),body:has(#dlLock){overflow:hidden}
         el("div",{class:"jmid2"}, el("b",{text:"Incentive"}), el("span",{text:r.op}), el("span",{class:"l3",text:`Calculated From ${incBasisFor(r.op)==="paid"?"Paid Jobs":"Revenue"} · Counted Automatically`})),
         el("div",{class:"jrt2"}, el("b",{class:"num",text:aed(r.amt,{bare:1})}))));
     }
+    // Expenses Report card (PDF): sits under the calculated incentive lines
+    if (!dayX && typeof window.dlOpenReportView === "function"){
+      const mm = S.month, rb = el("button",{type:"button",class:"repcard exprep",onclick:()=>window.dlOpenReportView({title:"Expenses Report", month:monthName(mm), sub:monthName(mm)+" · "+(isSupR()?"Supervisor copy":"Owner copy")+" · By category, forklift and day", load:()=>window.dlExpPreview(mm),
+        confirm:()=>"Expenses for "+monthName(mm)+" by category, forklift and day. Create the PDF now?", create:()=>window.dlExpMake(mm)})},
+        el("span",{class:"repic"}), el("span",{class:"rept"}, el("b",{text:"Expenses Report"}), el("small",{text:monthName(mm)+" · View And PDF"})), el("span",{class:"repgo ar","aria-hidden":"true"}));
+      rb.querySelector(".repic").innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+      rb.querySelector(".repgo").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+      kids.push(el("div",{style:"margin:12px 0 4px"}, rb));
+    }
     for (const g of groups){
       kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Entr${g.l.length===1?"y":"ies"} · ${aed(g.l.reduce((t,e)=>t+num(e.amount),0))}`})));
       for (const e of g.l){
@@ -13464,6 +13473,78 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       }
       return urls;
     }
+    // ---- Expenses Report (PDF from the Expenses screen): what was logged, by category, forklift and day ----
+    function buildExpReport(m, logo){
+      const sup = isSupR(), pal = palColors(), st = settings();
+      C = Object.assign({}, C, {dark:pal.hdr||"#0d3b44", lime:pal.hl||"#c6f135", limeSoft:mix(pal.hl||"#c6f135",0.8), grey:mix(pal.hdr||"#0d3b44",0.94)});
+      const pm = shiftMonth(m,-1), name = monthName(m), pname = monthName(pm), cur = m===thisMonth(), dayN = cur ? Number(todayISO().slice(8)) : daysIn(m), partial = cur && dayN < daysIn(m);
+      const logged = mo => S.expenses.filter(e=>(e.date||"").startsWith(mo)).sort((a,b)=>(b.date||"").localeCompare(a.date||"") || String(a.category||"").localeCompare(String(b.category||"")));
+      const L = logged(m), LP = logged(pm), sum = a => a.reduce((t,e)=>t+num(e.amount),0);
+      const incOf = mo => { const by = new Map(); if (sup) return by; for (const e of monthStats(mo).exps){ if (!e.incAuto) continue; by.set(e.operator,(by.get(e.operator)||0)+num(e.amount)); } return by; };
+      const inc = incOf(m), incP = incOf(pm), incTot = [...inc.values()].reduce((a,b)=>a+b,0), incPT = [...incP.values()].reduce((a,b)=>a+b,0);
+      const totL = sum(L), totLP = sum(LP), grand = totL+incTot, grandP = totLP+incPT;
+      const byCat = (arr, incT) => { const o = {}; for (const e of arr){ const c = e.category||"Other"; o[c] = (o[c]||0)+num(e.amount); } if (incT>0) o["Incentive"] = (o["Incentive"]||0)+incT; return o; };
+      const cat = byCat(L, incTot), catP = byCat(LP, incPT), cats = [...new Set([...Object.keys(cat), ...Object.keys(catP)])].sort((a,b)=>(cat[b]||0)-(cat[a]||0) || (catP[b]||0)-(catP[a]||0));
+      const fuel = cat["Fuel"]||0;
+      const d = new Doc("Expenses Report - "+name, logo, st.name||"DreamLifts");
+      d.rect(MG,d.y,CW,92,{fill:C.dark}); d.rect(MG,d.y+92,CW,4,{fill:C.lime});
+      if (logo){ d.rect(MG+12,d.y+10,72,72,{fill:"#ffffff"}); d.img(MG+14,d.y+12,68,68); }
+      const tx = MG+(logo?100:18);
+      d.text(tx,d.y+24,(st.name||"DreamLifts").toUpperCase(),{size:10,bold:1,color:C.lime}); d.text(tx,d.y+50,"Expenses Report",{size:21,bold:1,color:"#ffffff"});
+      d.text(tx,d.y+70,name,{size:14,bold:1,color:C.lime}); d.text(tx,d.y+84,(sup?"Supervisor copy":"Owner copy")+(partial?"  |  Month in progress, day "+dayN+" of "+daysIn(m):""),{size:8.5,color:"#cfe0e3"}); d.y+=108;
+      d.text(MG,d.y+4,"Prepared on "+fmtDate(todayISO()),{size:8.5,color:C.muted}); d.y+=14;
+
+      if (partial) box(d,"Please Note",["This month is not finished yet (day "+dayN+" of "+daysIn(m)+"). Comparisons with "+pname+" will look lower until the month ends."]);
+      head(d,1,"Month Summary");
+      const T = [{l:"Logged Expenses",v:money(totL),s:chgTxt(totL,totLP,pname)}];
+      if (!sup) T.push({l:"Calculated Incentive",v:money(incTot),s:inc.size+" operator"+(inc.size===1?"":"s")+", counted automatically"}, {l:"Total With Incentive",v:money(grand),s:chgTxt(grand,grandP,pname)});
+      T.push({l:"Fuel",v:money(fuel),s:(sup?totL:grand) ? pctOf(fuel,sup?totL:grand)+"% of the total" : ""}, {l:"Entries Logged",v:String(L.length),s:LP.length+" in "+pname});
+      tiles(d,T);
+      { const top = cats.find(c=>(cat[c]||0)>0), g = []; if (!L.length && !incTot) g.push("No expenses were logged for "+name+"."); else {
+          g.push(name+": "+L.length+" expense"+(L.length===1?"":"s")+" were logged, AED "+f0(totL)+" in all"+(totLP?", "+chgTxt(totL,totLP,pname):"")+".");
+          if (top) g.push("The biggest cost is "+top+" at AED "+f0(cat[top])+" ("+pctOf(cat[top],sup?totL:grand)+"%).");
+          if (!sup && incTot) g.push("Incentive of AED "+f0(incTot)+" is calculated from the jobs billed and is already counted in the total."); }
+        box(d,"What This Shows",g); }
+
+      head(d,2,"By Category");
+      { const mx = Math.max(1,...cats.map(c=>cat[c]||0)), lw = 120, bx = MG+lw, bw = CW-lw-150;
+        d.need(cats.length*18+22); d.text(bx+bw+6,d.y+8,"This Month",{size:8,color:C.muted}); d.text(PW-MG,d.y+8,"Last Month",{size:8,color:C.muted,align:"r"}); d.y+=12;
+        cats.forEach(c=>{ d.need(18); d.text(MG,d.y+11,c,{size:9}); d.rect(bx,d.y+3,bw,9,{fill:C.grey}); d.rect(bx,d.y+3,Math.max((cat[c]||0)>0?1:0,bw*(cat[c]||0)/mx),9,{fill:C.dark});
+          d.text(bx+bw+6,d.y+11,f0(cat[c]||0),{size:9,bold:1}); d.text(PW-MG,d.y+11,f0(catP[c]||0),{size:9,color:C.muted,align:"r"}); d.y+=18; });
+        d.y+=4; d.line(MG,d.y,MG+CW,d.y,C.line,0.4); d.y+=4; d.text(MG,d.y+11,"Total",{size:9,bold:1}); d.text(bx+bw+6,d.y+11,f0(sup?totL:grand),{size:9,bold:1}); d.text(PW-MG,d.y+11,f0(sup?totLP:grandP),{size:9,bold:1,color:C.muted,align:"r"}); d.y+=24; }
+
+      head(d,3,"By Forklift");
+      { const ids = [...new Set(L.map(e=>e.machineId||"shared"))].sort((a,b)=>mName(a).localeCompare(mName(b))), rows = []; let tf = 0, to = 0;
+        ids.forEach(id=>{ const a = L.filter(e=>(e.machineId||"shared")===id), f = sum(a.filter(e=>e.category==="Fuel")), o = sum(a)-f; tf += f; to += o; rows.push([mName(id), f0(f), f0(o), {t:f0(f+o),b:1}]); });
+        if (rows.length){ rows.push([{t:"Total",b:1},{t:f0(tf),b:1},{t:f0(to),b:1},{t:f0(tf+to),b:1}]); table(d,[{h:"Forklift",w:0.46},{h:"Fuel",w:0.18,a:"r"},{h:"Other",w:0.18,a:"r"},{h:"Total",w:0.18,a:"r"}],rows); }
+        else d.para("No expenses were logged against a forklift this month.",MG,CW,{size:9.5,color:C.muted}); }
+
+      let n = 4;
+      if (!sup && inc.size){
+        head(d,n++,"Calculated Incentive");
+        const rows = [...inc].sort((a,b)=>b[1]-a[1]).map(([op,a])=>[op, incBasisFor(op)==="paid"?"Paid Jobs":"Revenue", {t:f0(a),b:1}]); rows.push([{t:"Total",b:1},"",{t:f0(incTot),b:1}]);
+        table(d,[{h:"Operator",w:0.5},{h:"Calculated From",w:0.3},{h:"Amount (AED)",w:0.2,a:"r"}],rows);
+      }
+      head(d,n,"Daily List");
+      if (L.length){
+        const rows = L.map(e=>[fmtDate(e.date), e.category||"Other", [mName(e.machineId||"shared"), e.operator].filter(Boolean).join(" - "), [e.note, spreadOf(e)>1?"Spread over "+spreadOf(e)+" months":""].filter(Boolean).join(" | "), f0(e.amount)]);
+        rows.push([{t:"Total",b:1},{t:L.length+" entries",b:1},"","",{t:f0(totL),b:1}]);
+        table(d,[{h:"Date",w:0.1},{h:"Category",w:0.18},{h:"Forklift / Operator",w:0.3},{h:"Note",w:0.28},{h:"Amount (AED)",w:0.14,a:"r"}],rows);
+      } else d.para("No expenses were logged for this month.",MG,CW,{size:9.5,color:C.muted});
+      { const car = S.expenses.filter(e=>!(e.date||"").startsWith(m) && expShare(e,m)>0); if (car.length){ const amt = car.reduce((t,e)=>t+expShare(e,m),0);
+          box(d,"Also Counted This Month",["AED "+f0(amt)+" from "+car.length+" cost"+(car.length===1?"":"s")+" paid earlier and spread over several months. These are not in the list above."]); } }
+      d.y += 4; d.text(MG,PH-34,"Generated by "+(st.name||"DreamLifts")+". Figures are taken from the expenses recorded in the app."+(sup?"":" Salaries and fixed forklift costs are in the Full Analysis Report."),{size:8,color:C.muted});
+      return d;
+    }
+    window.dlExpPreview = async function(m){
+      try { const logo = await loadLogo(); return await pagesToUrls(buildExpReport(m, logo)); }
+      catch(ex){ console.error(ex); return []; }
+    };
+    window.dlExpMake = async function(m){
+      try { const logo = await loadLogo(), blob = buildExpReport(m, logo).save(); await saveFile("DreamLifts-Expenses-"+monthName(m).replace(/\s+/g,"-")+".pdf", blob, "Report"); }
+      catch(ex){ console.error(ex); toast("Report could not be created."); }
+    };
+
     window.dlReportPreview = async function(m){
       try { const logo=await loadLogo(); const d=buildReport(m,logo,true); return await pagesToUrls(d); }
       catch(ex){ console.error(ex); return []; }
