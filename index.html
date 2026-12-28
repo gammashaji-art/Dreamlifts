@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798292400">
-<meta name="dl-version" content="1.64.0">
-<script>window.DL_VERSION="1.64.0";window.DL_BUILT="29 Dec 2026, 02:40";</script>
+<meta name="dl-build" content="1798295700">
+<meta name="dl-version" content="1.65.0">
+<script>window.DL_VERSION="1.65.0";window.DL_BUILT="29 Dec 2026, 02:35";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1683,6 +1683,7 @@ body.nl .mod-sec{margin:14px 4px 8px}
 .nl-pt{padding:2px 4px 6px}.nl-pt h1{font-size:24px;font-weight:700;margin:0;color:var(--fg)}.nl-pt p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 body.nl .sheet{border-radius:20px 20px 0 0}
 body.nl .cmp-add,body.nl .sl-cta{background:var(--hl);color:var(--hdr)}
+html body.nl .cmp-bz.nl-tier{background:color-mix(in srgb,var(--tc) 13%,#fff)!important;border:1px solid color-mix(in srgb,var(--tc) 32%,#fff);box-shadow:none!important}html body.nl .cmp-bz.nl-tier svg{width:32px;height:32px}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
@@ -10369,6 +10370,7 @@ function followupTransition(status,action){
   const TIER_DESC = {royal:"Your very top customers. Treat them like royalty.", sapphire:"Excellent customers, close to the very top.", copper:"Small billing this month, under the Bronze amount.", nojob:"No billing this month. Call or visit these customers.", diamond:"Your best customers. Bills the most each month. Keep them happy first.", gold:"Strong, regular business. One good month from Diamond.", silver:"Steady customers with room to grow.", bronze:"Small or new this month. Worth a call to bring them back."};
   function tierPips(t){ const rated = TIERS.filter(x=>!x.hide && x.key!=="copper" && x.key!=="nojob"), n = rated.length, ix = rated.indexOf(t), lvl = ix<0 ? 0 : n-ix; const w = el("span",{class:"tpips"}); for (let i=1;i<=n;i++) w.append(el("i",{class:i>lvl?"o":""})); return w; }
   function cmpAvatar(c, open){
+    if (nlOn()){ const a = el("span",{class:"cmp-bz nl-tier","aria-hidden":"true",style:`--tc:${TIER_COL[c.tier.key]}`}); a.innerHTML = tierBadge(c.tier.key); return a; }
     const k = bizKey(c), a = el("span",{class:"cmp-bz","aria-hidden":"true"});
     a.innerHTML = `<svg viewBox="0 0 32 32">${BZ_SVG[k]}</svg><span class="tbd">${tierBadge(c.tier.key)}</span>`;
     return a;
