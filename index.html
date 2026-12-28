@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798307400">
-<meta name="dl-version" content="1.69.0">
-<script>window.DL_VERSION="1.69.0";window.DL_BUILT="29 Dec 2026, 06:10";</script>
+<meta name="dl-build" content="1798311600">
+<meta name="dl-version" content="1.71.0">
+<script>window.DL_VERSION="1.71.0";window.DL_BUILT="29 Dec 2026, 07:20";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1803,6 +1803,20 @@ body.nl .nl-ttl b{font-size:14px}html body.nl .nl-mtxt{padding:7px 10px;font-siz
 html body.nl .jrow.j4 .jthr{display:none}html body.nl .jrow.j4 .jam::before{content:"AED ";font-weight:700}
 html body.nl .mwrap .rngtxt,html body.nl .mwrap .nl-mtxt{padding:7px 10px;font-size:12px}
 html body.nl header.top .bar{gap:6px}html body.nl header.top .brand .mark{width:32px;height:32px}
+/* Light background (owner): same old layout, white header and page like the preview */
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh{--bg:#f5f7f8;--surface:#fff;--sunk:#eef2f3;--line:#e5eaed;--muted:#64748b}}
+html[data-theme="light"] body.lh{--bg:#f5f7f8;--surface:#fff;--sunk:#eef2f3;--line:#e5eaed;--muted:#64748b}
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}html:not([data-theme="dark"]) body.lh:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top::before{display:none}}
+html[data-theme="light"] body.lh:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}
+html[data-theme="light"] body.lh:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top::before{display:none}
+body.lh{--nl-hero:var(--hdr)}
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh[data-view="dashboard"] header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] header.top::before{display:none}}
+html[data-theme="light"] body.lh[data-view="dashboard"] header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}
+html[data-theme="light"] body.lh[data-view="dashboard"] header.top::before{display:none}
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .greet{color:#5f7f00}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw{background:#e6ecea}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button{color:#64748b}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button.on,html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button[aria-pressed="true"]{background:#093b40;color:#fff}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .nbell{background:#fff;border:1px solid #d5dedc;color:#093b40}}
+body.lh[data-view="dashboard"] .oh-hcard .oh-rv{background:var(--nl-hero);border-radius:20px;color:#fff}
+body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-18px -18px 6px;padding:14px 18px 10px 8px}body.lh .sheet .shhd h2,body.lh .shhd .shback{color:var(--fg)}
+.nl-mtxt,.nlbs,.nl-ttl{display:none}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
@@ -1817,7 +1831,7 @@ html body.nl header.top .bar{gap:6px}html body.nl header.top .brand .mark{width:
       <div class="month">
         <span id="nlBellSlot" class="nlbs"></span>
         <button class="iconbtn" id="mPrev" aria-label="Previous Month">‹</button>
-        <span id="monthWrap" class="mwrap" role="button" tabindex="0" aria-label="Choose Month"><input type="month" id="monthSel" aria-label="Month" tabindex="-1"><span class="nl-mtxt" id="nlMtxt"></span></span>
+        <span id="monthWrap" class="mwrap" role="button" tabindex="0" aria-label="Choose Month"><input type="month" id="monthSel" aria-label="Month" tabindex="-1"><span class="nl-mtxt" id="nlMtxt" hidden></span></span>
         <button class="iconbtn" id="mNext" aria-label="Next Month">›</button>
         <button class="iconbtn" id="refBtn" aria-label="Refresh" style="position:relative"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M16.3 16.3l2.1 2.1"/><path d="M5.6 18.4l2.1-2.1"/><path d="M16.3 7.7l2.1-2.1"/></svg><span class="refdot" hidden></span></button>
         <select id="periodSel" aria-label="Period"><option value="today">Today</option><option value="week">This Week</option><option value="month" selected>This Month</option><option value="lastmonth">Last Month</option><option value="year">This Year</option></select>
@@ -2117,11 +2131,6 @@ html body.nl header.top .bar{gap:6px}html body.nl header.top .brand .mark{width:
         </div>
         <p class="note" data-sec="types" style="margin:-10px 0 0">Direct costs come off revenue to give gross profit; overheads then give net profit. Tap Direct / Overhead to switch a type. Anything spent on an operator always counts as direct. Your own expense types appear in every expense and recurring-cost dropdown. Removing a type only takes it off the dropdown; past entries keep it. Operators and customers have their own tabs.</p>
         <div id="looks" data-sec="look" style="display:grid;gap:22px">
-         <div data-acc="newlook">
-          <div class="sechead"><h2>New Look</h2><span class="note">Owner Only. Applies straight away.</span></div>
-          <div class="nl-sw" id="nlSw" role="group" aria-label="New Look Or Old Look"></div>
-          <p class="note">The New Look shows only when you are logged in as the owner, on this phone. Supervisors, operators and customers keep the current look.</p>
-         </div>
          <div data-acc="colours">
           <div class="sechead"><h2>Colours</h2><span class="note">Tap to try. Applies straight away.</span></div>
           <div id="dayPals" style="margin-bottom:12px"></div>
@@ -2640,7 +2649,7 @@ html body.nl header.top .bar{gap:6px}html body.nl header.top .brand .mark{width:
         {ic:"tgt", t:"Targets", sub:"Overall, Machines, Operators", go:fl("targets")},
         {ic:"rul", t:"Business Rules", sub:"Incentives, Salary, Cost Rules", go:fl("rules")},
         {ic:"typ", t:"Expense Types", sub:"Direct Or Overhead", go:fl("types")},
-        {ic:"look", t:"Colours And Font", sub:"New Look, Colours, Font", go:fl("look")},
+        {ic:"look", t:"Colours And Font", sub:"Colours, Font", go:fl("look")},
         {ic:"vcd", t:"Visiting Card", sub:"Team Cards", go:()=>{ S.adminSec = "vcard"; goView("operators"); }},
         {ic:"inv", t:"Offers And Posters", sub:"For Clients", go:()=>{ S.adminSec = null; openOffers(); }},
         {ic:"bak", t:"Backup", sub:"Download All Records", go:fl("backup")}]}
@@ -9345,8 +9354,8 @@ html body.nl header.top .bar{gap:6px}html body.nl header.top .brand .mark{width:
   function themeLocal(){ try { const t = JSON.parse(localStorage.getItem("dl_theme")||"{}"); return t.v===3 ? t : {v:3, owner:false}; } catch(_){ return {v:3, owner:false}; } }
   function themeSaveLocal(t){ try { t.v = 3; localStorage.setItem("dl_theme", JSON.stringify(t)); } catch(_){} }
   // New Look: shown on the owner login only (supervisors, operators and customers always keep the current look). The owner can switch back to the Old Look on this phone.
-  function nlOn(){ try { return ROLE()==="owner" && themeLocal().nl!=="off"; } catch(_){ return false; } }
-  function applyNL(){ try { document.body.classList.toggle("nl", nlOn()); nlHdr(); } catch(_){} }
+  function nlOn(){ return false; }   // the New Look is switched off for everyone; the old look is the only look
+  function applyNL(){ try { document.body.classList.toggle("nl", nlOn()); document.body.classList.toggle("lh", ROLE()==="owner"); nlHdr(); } catch(_){} }
   // New Look header: a title and a short line under it on every screen, like the Final UI preview
   function nlHdr(){
     const t = $("#nlTtl"); if (!t) return;
@@ -9395,7 +9404,6 @@ html body.nl header.top .bar{gap:6px}html body.nl header.top .brand .mark{width:
     const host = $("#pals"); if (!host) return;
     { const lk = $("#looks"); if (lk) lk.hidden = !isAdminLook(); }
     if (!isAdminLook()) return;
-    { const sw = $("#nlSw"); if (sw){ const on = nlOn(); sw.replaceChildren(el("button",{type:"button","aria-pressed":String(on),text:"New Look",onclick:()=>{ if (!on) setNL(true); }}), el("button",{type:"button","aria-pressed":String(!on),text:"Old Look",onclick:()=>{ if (on) setNL(false); }})); } }
     const src = lookSrc().o, k = currentPal(), daily = !!src.daily;
     { const dh = $("#dayPals");
       if (dh){
