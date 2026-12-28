@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798295700">
-<meta name="dl-version" content="1.65.0">
-<script>window.DL_VERSION="1.65.0";window.DL_BUILT="29 Dec 2026, 02:35";</script>
+<meta name="dl-build" content="1798299300">
+<meta name="dl-version" content="1.67.0">
+<script>window.DL_VERSION="1.67.0";window.DL_BUILT="29 Dec 2026, 03:35";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1684,6 +1684,42 @@ body.nl .mod-sec{margin:14px 4px 8px}
 body.nl .sheet{border-radius:20px 20px 0 0}
 body.nl .cmp-add,body.nl .sl-cta{background:var(--hl);color:var(--hdr)}
 html body.nl .cmp-bz.nl-tier{background:color-mix(in srgb,var(--tc) 13%,#fff)!important;border:1px solid color-mix(in srgb,var(--tc) 32%,#fff);box-shadow:none!important}html body.nl .cmp-bz.nl-tier svg{width:32px;height:32px}
+/* New Look: rows and cards as in the final design */
+body.nl #ownHome .oh-g .oh-k .oh-ic{display:none!important}
+body.nl #ownHome .oh-g .oh-k b,body.nl #ownHome .oh-g .oh-k strong{white-space:nowrap}
+body.nl .oh-g .oh-k{min-height:0!important;padding-block:12px!important}
+body.nl .dt-more,body.nl .cmp-add{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;color:var(--accent-strong)!important;box-shadow:none}
+body.nl .mod-ic{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-strong)}
+body.nl .cmp-card{overflow:hidden}
+body.nl .cmp-head{min-height:68px;padding:12px 14px}
+body.nl .cmp-head[aria-expanded="false"] .cmp-sts,body.nl .cmp-head[aria-expanded="false"] .tpg,body.nl .cmp-head[aria-expanded="false"] .cmp-avg{display:none}
+body.nl .tpips,body.nl .tpill svg{display:none}
+body.nl .cmp-mid{gap:3px}
+body.nl .cmp-amt{font-size:15px;white-space:nowrap}
+body.nl .jrow .cmp-bz{display:none}
+body.nl .jrow.j4{grid-template-columns:1fr auto;padding:12px 14px 12px 16px;border:1px solid var(--line);border-left:5px solid #1a7f5a;border-radius:16px;box-shadow:none;overflow:hidden}
+body.nl .jrow.j4:has(.jmp){border-left-color:#b42318}
+body.nl .j4 .jn{grid-column:1}body.nl .j4 .jam{grid-column:2}body.nl .j4 .jmemo,body.nl .j4 .jdet{grid-column:1/3}body.nl .j4 .jthr{grid-column:1}
+body.nl .j4 .jmp{grid-column:2;background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:5px 12px;border-radius:99px;min-height:30px;color:var(--accent-strong)}
+body.nl .oh-row .oh-ic,body.nl .oh-k .oh-ic{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;color:var(--accent-strong)!important;box-shadow:none!important}
+/* New Look: match the Final UI preview */
+body.nl{--nl-hero:var(--hdr)}
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.nl[data-view="dashboard"] header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}html:not([data-theme="dark"]) body.nl[data-view="dashboard"] header.top::before{display:none}}
+html[data-theme="light"] body.nl[data-view="dashboard"] header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}
+html[data-theme="light"] body.nl[data-view="dashboard"] header.top::before{display:none}
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .greet{color:#5f7f00}html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .oh-sw{background:#e6ecea}html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .oh-sw button{color:#64748b}html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .oh-sw button.on,html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .oh-sw button[aria-pressed="true"]{background:#093b40;color:#fff}html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .nbell{background:#fff;border:1px solid #d5dedc;color:#093b40}}
+body.nl[data-view="dashboard"] .oh-hcard .oh-rv{background:var(--nl-hero);border-radius:20px;color:#fff}
+body.nl .nl-ar:not(:first-of-type) .b{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-strong)}
+body.nl .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-18px -18px 6px;padding:14px 18px 10px 8px}body.nl .sheet .shhd h2,body.nl .shhd .shback{color:var(--fg)}
+body.nl .jsum{display:flex;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:14px 6px;gap:0;box-shadow:none}
+body.nl .jsum .jh-t,body.nl .jsum .jh-bar,body.nl .jsum .jh-v .cur{display:none}
+body.nl .jsum .jh-v,body.nl .jsum .jh-l span{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;color:var(--muted);border-left:1px solid var(--line)}
+body.nl .jsum .jh-v{border-left:0;font-size:17px;font-weight:700;color:var(--fg)}body.nl .jsum .jh-v small{order:-1;font-size:11.5px;font-weight:500;color:var(--muted)}
+body.nl .jsum .jh-l{display:contents}body.nl .jsum .jh-l span b{font-size:17px;color:#1a7f5a}body.nl .jsum .jh-l span.u b{color:#b42318}
+body.nl .modbadge{margin-left:auto;font-size:11px;font-weight:700;border-radius:12px;padding:3px 10px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-strong);white-space:nowrap}body.nl .modbadge.hot{background:#fdeee9;color:#b42318}
+body.nl .mod-tile.hasb{grid-template-columns:44px 1fr auto}body.nl .mod-tile.hasb .modbadge{grid-column:3;grid-row:1/3}
+body.nl .catrow .cmp-bz{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;box-shadow:none!important}body.nl .catrow .cmp-bz svg *{stroke:var(--accent-strong)!important}
+body.nl:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top .brand{display:flex}body.nl:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top .brand>*:not(.mark){display:none}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
@@ -2551,11 +2587,17 @@ html body.nl .cmp-bz.nl-tier{background:color-mix(in srgb,var(--tc) 13%,#fff)!im
     }
     if (nlOn()){
       const by = {}; depts.forEach(d=>{ by[d.k] = d; });
+      const modBadge = d => { try {
+        if (d.k==="fin"){ const o = receivables().reduce((a,r)=>a+r.amt,0); return o>0 ? [`${aed(Math.round(o))} Due`, 1] : null; }
+        if (d.k==="ops"){ const n = (S.tasks||[]).filter(t=>t.status!=="done").length; return n ? [`${n} Open`, 0] : null; }
+        if (d.k==="ppl"){ const n = S.operators.filter(o=>opActive(o, thisMonth())).length; return n ? [`${n} Staff`, 0] : null; }
+        if (d.k==="pers") return ["Locked", 0];
+      } catch(_){} return null; };
       const openD = d => d.k==="pers" ? (() => { S.dept = "pers"; S.persSub = null; S.rep = null; render(); window.scrollTo(0,0); }) : (() => { S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.biSub = null; S.rep = null; render(); window.scrollTo(0,0); });
       const G = [["Run The Business",["sales","ops","fin","ppl"]],["Grow",["mkt","bi"]],["Set Up",["adm","pers"]]], used = new Set(G.flatMap(g=>g[1]));
       const rest = depts.filter(d=>!used.has(d.k)); if (rest.length) G.push(["More", rest.map(d=>d.k)]);
       box.replaceChildren(el("div",{class:"nl-pt"}, el("h1",{text:"Modules"}), el("p",{text:"Everything In One Place"})),
-        ...G.flatMap(([t,ks])=>{ const ds = ks.map(k=>by[k]).filter(Boolean); return ds.length ? [el("div",{class:"mod-sec",text:t}), el("div",{class:"mod-grid"}, ...ds.map(d=>el("button",{type:"button",class:"mod-tile",onclick:openD(d)}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub}))))] : []; }));
+        ...G.flatMap(([t,ks])=>{ const ds = ks.map(k=>by[k]).filter(Boolean); return ds.length ? [el("div",{class:"mod-sec",text:t}), el("div",{class:"mod-grid"}, ...ds.map(d=>{ const bd = modBadge(d); return el("button",{type:"button",class:"mod-tile"+(bd?" hasb":""),onclick:openD(d)}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub}), bd ? el("span",{class:"modbadge"+(bd[1]?" hot":""),text:bd[0]}) : null); }))] : []; }));
       return;
     }
     box.replaceChildren(
