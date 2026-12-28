@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798290600">
-<meta name="dl-version" content="1.63.0">
-<script>window.DL_VERSION="1.63.0";window.DL_BUILT="29 Dec 2026, 02:10";</script>
+<meta name="dl-build" content="1798292400">
+<meta name="dl-version" content="1.64.0">
+<script>window.DL_VERSION="1.64.0";window.DL_BUILT="29 Dec 2026, 02:40";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1669,6 +1669,20 @@ html body.nl #v-dashboard.ownhome #ownHome>.nl-card{background:var(--surface);bo
 html body.nl #v-dashboard.ownhome #ownHome>.nl-mb{all:unset;cursor:pointer;display:flex!important;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%!important;padding:13px!important;border-radius:16px!important;border:1px dashed var(--line);font-weight:700;font-size:13px;color:var(--accent-strong);min-height:44px}
 .nl-mb i{display:inline-grid;transition:transform .2s}#ownHome.nl-open .nl-mb i{transform:rotate(180deg)}
 body.nl #ownHome:not(.nl-open)>.nl-m{display:none!important}
+/* New Look: whole app */
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.nl:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}html:not([data-theme="dark"]) body.nl:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top::before{display:none}}
+html[data-theme="light"] body.nl:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}
+html[data-theme="light"] body.nl:not([data-view="dashboard"]):not([data-view="portal"]):not([data-view="mine"]) header.top::before{display:none}
+body.nl{--r:14px;--shadow:0 1px 2px rgba(15,42,46,.04)}
+body.nl .panel,body.nl .acc,body.nl .tile,body.nl .mod-tile,body.nl .mod-row,body.nl .cmp-card,body.nl .jsum,body.nl .jgrp{border:1px solid var(--line);box-shadow:none;border-radius:16px}
+body.nl .mod-hero{border-radius:16px}
+body.nl .mod-grid{grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+body.nl .mod-tile{display:grid;grid-template-columns:44px 1fr;column-gap:12px;row-gap:0;align-items:center;padding:12px 14px;min-height:68px}
+body.nl .mod-tile .mod-ic{grid-row:1/3}body.nl .mod-tile b{margin-top:0;align-self:end}body.nl .mod-tile small{align-self:start}
+body.nl .mod-sec{margin:14px 4px 8px}
+.nl-pt{padding:2px 4px 6px}.nl-pt h1{font-size:24px;font-weight:700;margin:0;color:var(--fg)}.nl-pt p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+body.nl .sheet{border-radius:20px 20px 0 0}
+body.nl .cmp-add,body.nl .sl-cta{background:var(--hl);color:var(--hdr)}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
 
@@ -2532,6 +2546,15 @@ body.nl #ownHome:not(.nl-open)>.nl-m{display:none!important}
       box.replaceChildren(
         el("div",{class:"mod-hero"}, el("small",{text:"Department"}), el("b",{text:dept.t}), el("span",{text:dept.sub})),
         ...dept.items.map(it=>el("button",{type:"button",class:"mod-row"+(it.hot?" hot":""),onclick:via(it.go)}, modIc(it.ic,20), el("span",{class:"t"}, el("b",{text:it.t}), el("small",{text:it.sub})), (()=>{ const c=el("i"); c.innerHTML=modSvg("chev",18); return c; })())));
+      return;
+    }
+    if (nlOn()){
+      const by = {}; depts.forEach(d=>{ by[d.k] = d; });
+      const openD = d => d.k==="pers" ? (() => { S.dept = "pers"; S.persSub = null; S.rep = null; render(); window.scrollTo(0,0); }) : (() => { S.dept = d.k; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.biSub = null; S.rep = null; render(); window.scrollTo(0,0); });
+      const G = [["Run The Business",["sales","ops","fin","ppl"]],["Grow",["mkt","bi"]],["Set Up",["adm","pers"]]], used = new Set(G.flatMap(g=>g[1]));
+      const rest = depts.filter(d=>!used.has(d.k)); if (rest.length) G.push(["More", rest.map(d=>d.k)]);
+      box.replaceChildren(el("div",{class:"nl-pt"}, el("h1",{text:"Modules"}), el("p",{text:"Everything In One Place"})),
+        ...G.flatMap(([t,ks])=>{ const ds = ks.map(k=>by[k]).filter(Boolean); return ds.length ? [el("div",{class:"mod-sec",text:t}), el("div",{class:"mod-grid"}, ...ds.map(d=>el("button",{type:"button",class:"mod-tile",onclick:openD(d)}, modIc(d.ic,24), el("b",{text:d.t}), el("small",{text:d.sub}))))] : []; }));
       return;
     }
     box.replaceChildren(
