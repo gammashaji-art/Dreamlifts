@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798326600">
-<meta name="dl-version" content="1.72.2">
-<script>window.DL_VERSION="1.72.2";window.DL_BUILT="29 Dec 2026, 11:10";</script>
+<meta name="dl-build" content="1798328400">
+<meta name="dl-version" content="1.72.3">
+<script>window.DL_VERSION="1.72.3";window.DL_BUILT="29 Dec 2026, 11:40";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -9211,6 +9211,34 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   }
   {
     let kbT = 0;
+    // Amount fields: decimal point, comma as the decimal key, and thousands commas while typing. Code that reads .value still gets a plain number ("320000.5").
+    (function(){
+      const nd = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+      const clean = (raw, neg) => { let t = String(raw==null?"":raw).replace(/[^0-9.\-]/g,""); const m = neg && t[0]==="-"; t = t.replace(/-/g,""); const i = t.indexOf("."); if (i>=0) t = t.slice(0,i+1)+t.slice(i+1).replace(/\./g,""); return (m?"-":"")+t; };
+      const fmt = c => { const m = /^(-?)(\d*)(\.?)(\d*)$/.exec(c); if (!m) return c; return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,",")+m[3]+m[4]; };
+      function enhance(i){
+        if (i._dlN || i.type!=="number" || i.getAttribute("inputmode")==="numeric") return; i._dlN = 1;
+        const neg = !(parseFloat(i.getAttribute("min"))>=0), start = i.value;
+        i.type = "text"; i.setAttribute("inputmode","decimal"); i.setAttribute("autocomplete","off");
+        const plain = () => clean(nd.get.call(i), neg).replace(/\.$/,"").replace(/^-?$/,"");
+        Object.defineProperty(i,"value",{configurable:true,get:plain,set:v=>{ const f = fmt(clean(v,neg)); nd.set.call(i,f); i._f = f; }});
+        Object.defineProperty(i,"valueAsNumber",{configurable:true,get:()=>{ const n = parseFloat(plain()); return isFinite(n)?n:NaN; }});
+        i._f = ""; if (start!=="") i.value = start;
+        i.addEventListener("input", e => {
+          if (e.isComposing) return;
+          let raw = nd.get.call(i), c = i.selectionStart==null ? raw.length : i.selectionStart, prev = i._f||"";
+          if ((raw.match(/,/g)||[]).length > (prev.match(/,/g)||[]).length && raw[c-1]===","){ raw = raw.slice(0,c-1)+(raw.slice(0,c-1).includes(".")||raw.slice(c).includes(".")?"":".")+raw.slice(c); }
+          const sig = raw.slice(0,c).replace(/[^0-9.\-]/g,"").length;
+          const f = fmt(clean(raw,neg)); i._f = f; if (f!==nd.get.call(i)) nd.set.call(i,f);
+          let k = 0, pos = 0; while (pos<f.length && k<sig){ if (f[pos]!==",") k++; pos++; } while (pos<f.length && f[pos]===",") pos++;
+          try { i.setSelectionRange(pos,pos); } catch(_){}
+        });
+        i.addEventListener("blur", () => { const v = plain(); const f = fmt(v); if (nd.get.call(i)!==f){ nd.set.call(i,f); i._f = f; } });
+      }
+      const scan = n => { if (!n || n.nodeType!==1) return; if (n.tagName==="INPUT") enhance(n); else if (n.querySelectorAll) n.querySelectorAll('input[type="number"]').forEach(enhance); };
+      scan(document.documentElement);
+      new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+    })();
     (function(){ let t; const isT = x => x && /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName) && x.type!=="checkbox" && x.type!=="radio" && x.type!=="button" && x.type!=="submit" && x.type!=="range" && !x.readOnly;
       document.addEventListener("focusin", e => { if (isT(e.target)){ clearTimeout(t); document.body.classList.add("kbAny"); } });
       document.addEventListener("focusout", () => { clearTimeout(t); t = setTimeout(()=>{ if (!isT(document.activeElement)) document.body.classList.remove("kbAny"); }, 200); });
