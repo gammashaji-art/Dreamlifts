@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798341000">
-<meta name="dl-version" content="1.73.0">
-<script>window.DL_VERSION="1.73.0";window.DL_BUILT="29 Dec 2026, 15:10";</script>
+<meta name="dl-build" content="1798344000">
+<meta name="dl-version" content="1.73.1">
+<script>window.DL_VERSION="1.73.1";window.DL_BUILT="29 Dec 2026, 16:00";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1829,7 +1829,7 @@ body.inPers nav.tabs,body.inPers .fab{display:none!important}
 body.inPers main{padding-bottom:24px}
 .pn-cur{display:flex;width:100%;margin:0 0 12px}.pn-cur button{flex:1;text-align:center;padding:9px 0}
 @media (prefers-color-scheme:light){html:not([data-theme="dark"]) .pn-cur button.on{background:#093b40;color:#fff}}html[data-theme="light"] .pn-cur button.on{background:#093b40;color:#fff}
-.pn-inr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#fff1de;color:#8a4b00;font-size:10px;font-weight:800;font-style:normal;vertical-align:1px}
+.oh-row .t b>i.pn-fl,.pn-fl{display:inline!important;position:static!important;width:auto!important;height:auto!important;background:none!important;border:0!important;padding:0!important;font-style:normal;margin-left:6px;font-size:15px;line-height:1;font-weight:400;vertical-align:-1px}
 .pn-eq{display:block;font-size:11px;font-weight:600;color:var(--muted);font-style:normal;margin-top:2px}
 .pn-eqq{font-size:12px;font-weight:600;color:#1a7f5a;margin:-4px 2px 0}
 .nl-mtxt,.nlbs,.nl-ttl{display:none}
@@ -2943,6 +2943,7 @@ body.inPers main{padding-bottom:24px}
   const pInr = n => (S.persHide ? "₹ ••••" : "₹ "+(Math.round((Number(n)||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
   const pRateTxt = r => (Math.round(r*1e6)/1e6).toString();
   const pAcctsAll = () => pAll("acct");
+  const pFlag = x => pIsINR(x) ? "🇮🇳" : "🇦🇪";
   const pCurOk = (x, c) => !c || c==="all" || ((c==="INR") === pIsINR(x));
   const pTxOk = (t, c) => { if (!c || c==="all") return true; const A = pAll("acct"), f = A.find(a=>a.id===t.acct), to = t.type==="xfer" ? A.find(a=>a.id===t.to) : null; return pCurOk(f||{}, c) || (!!to && pCurOk(to, c)); };
   const pTxAmt = (t, c) => (t.type==="xfer" && pTcur(t)!==c) ? pNatTo(t) : pNat(t);
@@ -3071,7 +3072,7 @@ body.inPers main{padding-bottom:24px}
     const acct0 = accts.find(a=>a.id===t.acct) || accts.find(a=>!pIsCard(a)) || accts[0];
     const to0 = kind==="xfer" ? (accts.find(a=>a.id===t.to && a.id!==acct0.id) || accts.find(a=>a.id!==acct0.id) || null) : null;
     const cA = pIsINR(acct0) ? "INR" : "AED", cT = to0 ? (pIsINR(to0) ? "INR" : "AED") : cA, cross = !!to0 && cA!==cT;
-    const nm = a => a.name + (pIsINR(a) ? " (INR)" : "");
+    const nm = a => a.name + " " + pFlag(a);
     const reopen = o => { close(); pTxForm(Object.assign({}, t, o, {amt:null})); };
     const rateFor = () => (t.id && t.cur==="INR" && t.acct===acct0.id && num(t.rate)>0) ? num(t.rate) : pRate();
     const info = {k:"info", custom:(st,ga,get)=>{ const n = el("div",{class:"pn-eqq"}); n.refreshAll = () => {
@@ -3121,7 +3122,7 @@ body.inPers main{padding-bottom:24px}
       el("button",{type:"button","aria-label":S.persHide?"Show Amounts":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")),
       el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; S.persSub = null; render(); }}, pIc("lock",18,"lite"))));
     const tile = (ic,l,v,on,cls,eq) => el("button",{type:"button",class:"oh-k",onclick:on||null}, pIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v,class:cls||""}), eq?el("em",{class:"pn-eq",text:eq}):null));
-    const row = (ic,t,s,on,right,pill,ntag) => el(on?"button":"div",{type:on?"button":null,class:"oh-row",onclick:on||null}, pIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}, ntag?el("i",{class:"pn-inr",text:"INR"}):null), s?el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:s}):null), right!=null?el("b",{class:"num",style:"font-size:13px",text:right}):null, pill||null, on?hChev():null);
+    const row = (ic,t,s,on,right,pill,ntag) => el(on?"button":"div",{type:on?"button":null,class:"oh-row",onclick:on||null}, pIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}, ntag?el("i",{class:"pn-fl",text:" "+ntag}):null), s?el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:s}):null), right!=null?el("b",{class:"num",style:"font-size:13px",text:right}):null, pill||null, on?hChev():null);
     const go = k => () => { S.persSub = k; render(); window.scrollTo(0,0); };
     const bar = (v, tone) => el("span",{class:"oh-bar dark"+(tone?" "+tone:"")}, el("i",{style:`width:${Math.max(0,Math.min(100,v))}%`}));
     const cta = (t, on) => el("button",{type:"button",class:"sl-cta writer",onclick:on}, t);
@@ -3151,7 +3152,7 @@ body.inPers main{padding-bottom:24px}
     } else if (sub==="accts"){
       const A = pAll("acct").filter(a=>!pIsCard(a) && pCurOk(a,cur)), CD = cur==="INR" ? [] : N.cards;
       body = [head("Accounts", "Bank, Cash And Cards"), pCurSw(),
-        el("div",{class:"oh-card"}, ...(A.length ? A.map(a=>{ const b = pBal(a); if (pIsINR(a)){ return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), null, pTwo(pInr(b), rt>0 ? "≈ "+pm(b*rt) : "Set The INR Rate"), true); } return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), pm(b)); }) : [el("div",{class:"oh-empty",text: cur!=="all" ? `No ${cur} Accounts Yet` : (CD.length ? "No Bank Or Cash Accounts Yet" : "No Accounts Yet")})])),
+        el("div",{class:"oh-card"}, ...(A.length ? A.map(a=>{ const b = pBal(a); if (pIsINR(a)){ return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), null, pTwo(pInr(b), rt>0 ? "≈ "+pm(b*rt) : "Set The INR Rate"), pFlag(a)); } return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), pm(b), null, pFlag(a)); }) : [el("div",{class:"oh-empty",text: cur!=="all" ? `No ${cur} Accounts Yet` : (CD.length ? "No Bank Or Cash Accounts Yet" : "No Accounts Yet")})])),
         ...(CD.length ? [el("div",{class:"oh-sec",text:"Credit Cards"}), ...CD.map(c=>pCardNode(c))] : []),
         ...pRateStrip(cur!=="AED" && pAll("acct").some(pIsINR)),
         cta("+ Add Account", ()=>pAcctForm()), el("p",{class:"note",text:"An INR account works like any other account, in rupees. For a credit card choose Card and type what you owe as a normal positive number. Pay the card with Pay Card, so the payment is not counted as spending again."})];
@@ -3234,9 +3235,9 @@ body.inPers main{padding-bottom:24px}
     } else if (sub==="inv"){
       const I = pAll("asset").filter(x=>pCurOk(x,cur)), tv = I.reduce((s,x)=>s+pValAED(x),0), tc = I.reduce((s,x)=>s+pCostAED(x),0), tvN = I.reduce((s,x)=>s+pVal(x),0), tcN = I.reduce((s,x)=>s+num(x.cost),0);
       body = [head("Investments And Gold", "What You Hold"), pCurSw(), cur==="INR" ? el("div",{class:"oh-g"}, tile("gem","Value", pInr(tvN), null, "", rt>0 ? "≈ "+pm(tv) : null), tile("trend","Gain Or Loss", tcN>0?pInr(tvN-tcN):"–", null, tvN-tcN<0?"bad":"", tcN>0 && rt>0 ? "≈ "+pm(tv-tc) : null)) : el("div",{class:"oh-g"}, tile("gem","Value", pm(tv)), tile("trend","Gain Or Loss", tc>0?pm(tv-tc):"–", null, tv-tc<0?"bad":"")),
-        el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pValAED(x), cst = pCostAED(x), g = v - cst, gl = cst>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":pAed(Math.abs(g)))}) : null, sub = `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}${pIsINR(x)?" · INR":""}`;
-            if (pIsINR(x)){ const r = pRate(); return row("gem", x.name, sub, ()=>pAssetForm(x), null, pTwo(r>0 ? pm(v) : "Set The INR Rate", `${pInr(pVal(x))}${r>0 && cst>0 ? (S.persHide?"":` · ${g>=0?"+":"−"}${pAed(Math.abs(g))}`) : ""}`)); }
-            return row("gem", x.name, sub, ()=>pAssetForm(x), pm(v), gl); }) : [el("div",{class:"oh-empty",text:cur!=="all" ? `No ${cur} Holdings Yet` : "Nothing Added Yet"})])),
+        el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pValAED(x), cst = pCostAED(x), g = v - cst, gl = cst>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":pAed(Math.abs(g)))}) : null, sub = `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}`;
+            if (pIsINR(x)){ const r = pRate(); return row("gem", x.name, sub, ()=>pAssetForm(x), null, pTwo(r>0 ? pm(v) : "Set The INR Rate", `${pInr(pVal(x))}${r>0 && cst>0 ? (S.persHide?"":` · ${g>=0?"+":"−"}${pAed(Math.abs(g))}`) : ""}`), pFlag(x)); }
+            return row("gem", x.name, sub, ()=>pAssetForm(x), pm(v), gl, pFlag(x)); }) : [el("div",{class:"oh-empty",text:cur!=="all" ? `No ${cur} Holdings Yet` : "Nothing Added Yet"})])),
         ...pRateStrip(cur!=="AED" && pAll("asset").some(pIsINR)),
         cta("+ Add Holding", ()=>pAssetForm()), el("p",{class:"note",text:"Values are entered by you. Update the price per gram or per unit when you want a fresh figure."})];
     } else if (sub==="remit"){
@@ -3302,7 +3303,7 @@ body.inPers main{padding-bottom:24px}
     const close = pForm(a.id?"Edit Account":"Add Account", [
       {k:"name",l:"Name",v:a.name||"",ph:card?"e.g. Emirates NBD Card":"e.g. Emirates NBD"},
       {k:"type",l:"Type",chips:P_ACCT,v:type,on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {type:v, name:o.name, opening:o.opening, limit:o.limit, dueDay:o.dueDay, minPay:o.minPay})); }},
-      ...(card ? [] : [{k:"cur",l:"Currency",chips:[["AED","AED"],["INR","INR ₹"]],v:pIsINR(a)?"INR":"AED",on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {cur:v==="INR"?"INR":"AED", type:o.type, name:o.name, opening:o.opening})); }}]),
+      ...(card ? [] : [{k:"cur",l:"Currency",chips:[["AED","🇦🇪 AED"],["INR","🇮🇳 INR ₹"]],v:pIsINR(a)?"INR":"AED",on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {cur:v==="INR"?"INR":"AED", type:o.type, name:o.name, opening:o.opening})); }}]),
       {k:"opening",l:card?(a.id?"Opening Amount Owed (AED)":"Amount Owed Now (AED)"):(pIsINR(a)?"Opening Balance (INR)":"Opening Balance (AED)"),t:"number",v:ov,ph:"0"},
       ...(card ? [{k:"limit",l:"Credit Limit (AED)",t:"number",v:a.limit==null||a.limit===0?"":a.limit,ph:"0"},{k:"dueDay",l:"Payment Due Day (1-31, Optional)",t:"number",v:a.dueDay||"",ph:"e.g. 5"},{k:"minPay",l:"Minimum Payment (AED, Optional)",t:"number",v:a.minPay||"",ph:"0"}] : [])],
       async v=>{ if (!v.name) return "Enter the account name."; if (!card && v.cur==="INR" && !(pRate()>0)) return "Set the INR rate first (Personal, Exchange Rate)."; if (card && v.dueDay!=="" && !(num(v.dueDay)>=1 && num(v.dueDay)<=31)) return "Due day must be 1 to 31.";
@@ -3319,7 +3320,7 @@ body.inPers main{padding-bottom:24px}
     async v=>{ if (!v.name) return "Enter the goal."; if (!(num(v.target)>0)) return "Enter the target."; await pPut("goal", g.id, {name:v.name,target:num(v.target),saved:num(v.saved)||0,date:v.date||""}); }, g.id ? ()=>remove("personal", g.id) : null); }
   function pAssetForm(x){ x = x || {}; const inr = pIsINR(x);
     const close = pForm(x.id?"Edit Holding":"Add Holding", [{k:"name",l:"Name",v:x.name||"",ph:"e.g. Gold 22K, India Fixed Deposit"},{k:"cls",l:"Type",chips:P_ASSET,v:x.cls||"gold"},
-      {k:"cur",l:"Currency",chips:[["AED","AED"],["INR","INR ₹"]],v:inr?"INR":"AED",on:(v,o)=>{ close(); pAssetForm(Object.assign({}, x, {cur:v==="INR"?"INR":"AED", name:o.name, cls:o.cls, qty:o.qty, price:o.price, cost:o.cost, costAed:o.costAed})); }},
+      {k:"cur",l:"Currency",chips:[["AED","🇦🇪 AED"],["INR","🇮🇳 INR ₹"]],v:inr?"INR":"AED",on:(v,o)=>{ close(); pAssetForm(Object.assign({}, x, {cur:v==="INR"?"INR":"AED", name:o.name, cls:o.cls, qty:o.qty, price:o.price, cost:o.cost, costAed:o.costAed})); }},
       {k:"qty",l:"Quantity (Grams Or Units)",t:"number",v:x.qty==null?1:x.qty},{k:"price",l:`Current Price Per Gram Or Unit (${inr?"INR":"AED"})`,t:"number",v:x.price==null?"":x.price},{k:"cost",l:`Total Paid (${inr?"INR":"AED"}, Optional)`,t:"number",v:x.cost==null?"":x.cost},
       ...(inr ? [{k:"costAed",l:"Total Paid In AED (Optional, Gives The Exact Gain)",t:"number",v:x.costAed==null?"":x.costAed}] : []),
       ...(inr ? [{custom:(st,_,get)=>{ const n = el("div",{class:"pn-conv"}); n.refreshAll = () => { const r = pRate(); if (!(r>0)){ n.replaceChildren(el("small",{text:"No INR rate set yet"}), el("b",{text:"Set it in Exchange Rate first"})); return; }
