@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798328400">
-<meta name="dl-version" content="1.72.3">
-<script>window.DL_VERSION="1.72.3";window.DL_BUILT="29 Dec 2026, 11:40";</script>
+<meta name="dl-build" content="1798330800">
+<meta name="dl-version" content="1.72.4">
+<script>window.DL_VERSION="1.72.4";window.DL_BUILT="29 Dec 2026, 12:20";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1823,6 +1823,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
 .pn-two{display:grid;justify-items:end;text-align:right;line-height:1.25}.pn-two b{font-size:13px}.pn-two small{font-size:11.5px;color:var(--muted);font-weight:600}
 .pn-rate{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;font-size:12.5px;cursor:pointer;color:var(--fg)}.pn-rate small{color:var(--muted)}.pn-rate u{text-decoration:none;font-weight:700;color:var(--accent-strong)}
 .pn-conv{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--hdr);color:#fff;border-radius:16px;padding:13px 16px}.pn-conv small{display:block;color:var(--hdr-muted);font-size:11.5px}.pn-conv b{font-size:18px}
+.salesbox.pers .oh-kt b,.salesbox.pers .pn-two b{white-space:nowrap}.salesbox.pers .oh-kt b{font-size:15px}.salesbox.pers .oh-row .num{white-space:nowrap;font-size:12.5px}.salesbox.pers .oh-row .t{min-width:0;flex:1 1 0}
 .nl-mtxt,.nlbs,.nl-ttl{display:none}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
@@ -2907,7 +2908,8 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   const pIc = (k, px, cls) => { const i = el("span",{class:"oh-ic"+(cls?" "+cls:"")}); i.innerHTML = `<svg viewBox="0 0 24 24" width="${px||22}" height="${px||22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIC[k]||PIC.coin}</svg>`; return i; };
   const P_OUT = ["Home","Food","Fuel","School","Family","Remittance","Phone","Health","Shopping","Travel","Bills","Other"], P_IN = ["Owner Draw / Salary","Rent Income","Other Income"];
   const P_ACCT = ["Bank","Cash","Card"], P_ASSET = [["gold","Gold"],["invest","Investment"],["property","Property"],["vehicle","Vehicle"],["other","Other"]];
-  const pm = n => S.persHide ? "AED ••••" : aed(n);
+  const pAed = (n, o) => { const v = Math.round((Number(n)||0)*100)/100, t = Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); return (v<0?"−":"")+(o&&o.bare?"":"AED ")+t; };   // Personal shows exact amounts, two decimals
+  const pm = n => S.persHide ? "AED ••••" : pAed(n);
   const pAll = k => (S.pers||[]).filter(x=>x.kind===k);
   const pPut = (kind, id, data) => put("personal", id || null, Object.assign({}, data, {kind, updatedAt:new Date().toISOString()}));
   const pMonth = () => S.persMonth || thisMonth();
@@ -2927,8 +2929,8 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   const pBalAED = a => pBal(a) * pFx(a), pValAED = a => pVal(a) * pFx(a);
   const pCostAED = a => pIsINR(a) ? (num(a.costAed)>0 ? num(a.costAed) : num(a.cost)*pRate()) : num(a.cost);
   const pAcctsTx = () => pAll("acct").filter(a=>!pIsINR(a));   // INR accounts hold a balance only, no transactions
-  const pInr = n => (S.persHide ? "₹ ••••" : "₹ "+Math.round(n).toLocaleString("en-US"));
-  const pRateTxt = r => (Math.round(r*10000)/10000).toString();
+  const pInr = n => (S.persHide ? "₹ ••••" : "₹ "+(Math.round((Number(n)||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
+  const pRateTxt = r => (Math.round(r*1e6)/1e6).toString();
   const pLoanLeft = l => Math.max(0, num(l.total) - pSum(pAll("txn"), t=>t.loan===l.id));
   const pDue = b => { const m = thisMonth(), d = Math.min(num(b.dueDay)||1, daysIn(m)), iso = `${m}-${String(d).padStart(2,"0")}`, paid = b.lastPaid===m, n = Math.round((new Date(iso+"T12:00:00") - new Date(todayISO()+"T12:00:00"))/864e5); return {iso, paid, n, st: paid ? "paid" : n<0 ? "late" : n<=5 ? "soon" : "later"}; };
   const pTwo = (main, sub) => el("span",{class:"pn-two"}, el("b",{text:main}), el("small",{text:sub}));
@@ -2988,7 +2990,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   function pSplitNode(st, getAmt, pre){
     const fr = pAll("friend").map(f=>({id:f.id, name:f.name}));
     const S0 = st.split = pre || {on:false, mode:"equal", me:true, sel:{}, amt:{}, adding:false};
-    const wrap = el("div",{class:"pn-split"}), money = n => S.persHide ? "••••" : aed(n);
+    const wrap = el("div",{class:"pn-split"}), money = n => S.persHide ? "••••" : pAed(n);
     const calc = () => {
       const T = getAmt(), ids = fr.filter(f=>S0.sel[f.id]).map(f=>f.id), res = {};
       if (S0.mode==="equal"){ const n = ids.length + (S0.me?1:0) || 1, each = Math.floor(T/n*100)/100; ids.forEach(i=>{ res[i] = each; }); }
@@ -3034,7 +3036,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   const pShareText = (f) => {
     const T = pAll("txn"), items = T.filter(t=>t.type==="out" && (t.splits||[]).some(x=>x.fid===f.id)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     const paid = T.filter(t=>t.type==="settle" && t.fid===f.id).reduce((a,t)=>a+num(t.amount),0), tot = items.reduce((a,t)=>a+num(t.splits.find(x=>x.fid===f.id).amt),0);
-    return [`Hi ${f.name}, here is what you owe me for the shared bills:`, ...items.map(t=>`${fmtDate(t.date)} · ${t.cat}${t.note?" ("+t.note+")":""}: AED ${Math.round(num(t.splits.find(x=>x.fid===f.id).amt)*100)/100}`), paid>0?`Already received: AED ${Math.round(paid*100)/100}`:null, `Balance to pay: AED ${Math.round((tot-paid)*100)/100}`, "Thank you!"].filter(Boolean).join("\n");
+    return [`Hi ${f.name}, here is what you owe me for the shared bills:`, ...items.map(t=>`${fmtDate(t.date)} · ${t.cat}${t.note?" ("+t.note+")":""}: AED ${pAed(num(t.splits.find(x=>x.fid===f.id).amt),{bare:true})}`), paid>0?`Already received: AED ${pAed(paid,{bare:true})}`:null, `Balance to pay: AED ${Math.round((tot-paid)*100)/100}`, "Thank you!"].filter(Boolean).join("\n");
   };
   function pFriendForm(f){ f = f || {}; pForm(f.id?"Edit Friend":"Add Friend", [{k:"name",l:"Name",v:f.name||"",ph:"e.g. Sam"}],
     async v=>{ if (!v.name) return "Enter the name."; await pPut("friend", f.id, {name:v.name}); },
@@ -3043,7 +3045,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     const owed = Math.max(0, pFOwed(f.id)), accts = pAcctsTx().filter(a=>!pIsCard(a));
     if (!accts.length){ toast("Add A Bank Or Cash Account First"); return; }
     pForm(`Payment From ${f.name}`, [{k:"acct",l:"Received In",sel:accts.map(a=>[a.id,a.name]),v:accts[0].id},{k:"amount",l:"Amount (AED)",t:"number",v:owed},{k:"date",l:"Date",t:"date",v:todayISO()}],
-      async v=>{ if (!(num(v.amount)>0)) return "Enter the amount."; if (num(v.amount) > owed+0.005) return `${f.name} owes ${aed(owed)}. Enter that amount or less.`;
+      async v=>{ if (!(num(v.amount)>0)) return "Enter the amount."; if (num(v.amount) > owed+0.005) return `${f.name} owes ${pAed(owed)}. Enter that amount or less.`;
         await pPut("txn", null, {type:"settle", amount:num(v.amount), cat:"Friend Payment", acct:v.acct, to:"", fid:f.id, date:v.date, note:f.name, loan:"", bill:""}); toast("Payment Recorded"); });
   }
   function pTxForm(t){
@@ -3066,7 +3068,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   function renderPersonalPage(box){
     const now = Date.now(); if (S.persOK && now - (S.persAt||0) > 300000) S.persOK = false; S.persAt = now;
     const pin = pAll("pin")[0] || (S.pers||[]).find(x=>x.id==="pin");
-    const wrap = (...k) => el("div",{class:"salesbox"}, ...k.filter(Boolean));
+    const wrap = (...k) => el("div",{class:"salesbox pers"}, ...k.filter(Boolean));
     if (S.pers===undefined){ box.replaceChildren(wrap(el("div",{class:"mod-hero"}, el("small",{text:"Personal"}), el("b",{text:"Private Money"}), el("span",{text:"Loading…"})))); return; }
     if (!S.persOK){
       if (!pin){ let first = ""; box.replaceChildren(wrap(el("div",{class:"oh-card",style:"padding:18px 12px"}, pPad("Set Your PIN","Choose a 4-digit PIN for this section", async p=>{ if (!first){ first = p; return "Enter it again to confirm"; } if (first!==p){ first = ""; return "PINs did not match. Start again."; } await pPut("pin","pin",{hash:await pHash(p)}); S.persOK = true; render(); return null; }))));  return; }
@@ -3089,7 +3091,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     let body;
     if (!sub){
       const A = pAll("acct"), bills = pAll("bill").concat(pAll("loan")), soon = bills.filter(b=>{ const d = pDue(b); return !d.paid && d.n<=5; }).length, bud = pAll("budget"), budTot = bud.reduce((s,b)=>s+num(b.limit),0), budSp = bud.reduce((s,b)=>s+pSp(T,t=>t.type==="out"&&t.cat===b.cat),0);
-      body = [el("div",{class:"mod-hero pn-hero big"}, el("small",{text:"Net Worth"}), el("b",{class:"num",text:pm(N.nw)}), el("span",{text:S.persHide ? "Assets and liabilities hidden" : `Assets ${aed(N.assets)} · Liabilities ${aed(N.liab)}${N.owedCards>0?` · Cards ${aed(N.owedCards)}`:""}`}), el("span",{class:"pn-tools"},
+      body = [el("div",{class:"mod-hero pn-hero big"}, el("small",{text:"Net Worth"}), el("b",{class:"num",text:pm(N.nw)}), el("span",{text:S.persHide ? "Assets and liabilities hidden" : `Assets ${pAed(N.assets)} · Liabilities ${pAed(N.liab)}${N.owedCards>0?` · Cards ${pAed(N.owedCards)}`:""}`}), el("span",{class:"pn-tools"},
           el("button",{type:"button","aria-label":S.persHide?"Show Amounts":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; render(); }}, pIc("lock",18,"lite")))),
         el("div",{class:"oh-g"}, tile("coin","Income", pm(inc), go("tx")), tile("cash","Spent", pm(out), go("tx")), tile("bank","Saved", pm(inc-out), go("sum"), inc-out<0?"bad":""), tile("pie","Savings Rate", inc>0?`${Math.round((inc-out)/inc*100)}%`:"–", go("sum"))),
         el("div",{class:"oh-sec",text:"My Money"}),
@@ -3130,8 +3132,8 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
           el("button",{type:"button","aria-label":S.persHide?"Show Amounts":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; S.persSub = null; render(); }}, pIc("lock",18,"lite")))),
         el("div",{class:"oh-sec",text:"Items"}),
         el("div",{class:"oh-card"}, ...(items.length ? items.map(t=> t.type==="settle"
-          ? row("coin","Payment Received", `${fmtDate(t.date)} · ${acctName(t.acct)}`, ()=>{ if (confirm("Delete this payment?")) remove("personal", t.id); }, "−"+(S.persHide?"••••":aed(t.amount)))
-          : row("cash", t.cat, [fmtDate(t.date), `Bill ${S.persHide?"••••":aed(t.amount)}`, acctName(t.acct)].filter(Boolean).join(" · "), ()=>pTxForm(t), pm(num(t.splits.find(x=>x.fid===f.id).amt)))) : [el("div",{class:"oh-empty",text:"No Items Yet"})])),
+          ? row("coin","Payment Received", `${fmtDate(t.date)} · ${acctName(t.acct)}`, ()=>{ if (confirm("Delete this payment?")) remove("personal", t.id); }, "−"+(S.persHide?"••••":pAed(t.amount)))
+          : row("cash", t.cat, [fmtDate(t.date), `Bill ${S.persHide?"••••":pAed(t.amount)}`, acctName(t.acct)].filter(Boolean).join(" · "), ()=>pTxForm(t), pm(num(t.splits.find(x=>x.fid===f.id).amt)))) : [el("div",{class:"oh-empty",text:"No Items Yet"})])),
         owed>0.005 ? cta("Receive Payment", ()=>pReceive(f)) : null,
         items.length ? el("button",{type:"button",class:"btn pn-fr",style:"width:100%;margin-top:8px",onclick:()=>{ const msg = pShareText(f); if (navigator.share) navigator.share({text:msg}).catch(()=>{}); else window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }}, "Send Reminder") : null,
         el("div",{class:"actions"}, el("button",{type:"button",class:"btn",onclick:()=>pFriendForm(f)},"Edit Friend")),
@@ -3139,7 +3141,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     } else if (sub==="tx"){
       const days = [...new Set(T.map(t=>t.date))].sort().reverse();
       body = [head("Income And Expenses", monthName(m)), mbar(), el("div",{class:"oh-g"}, tile("coin","Income", pm(inc)), tile("cash","Spent", pm(out))),
-        ...(days.length ? days.map(d=>[el("div",{class:"oh-sec",text:fmtDate(d)}), el("div",{class:"oh-card"}, ...T.filter(t=>t.date===d).map(t=>row(t.type==="in"||t.type==="settle"?"coin":t.type==="xfer"?"send":"cash", t.cat, [t.note, (t.splits&&t.splits.length)?`My Share ${S.persHide?"••••":aed(t.share)}`:"", [(pAll("acct").find(a=>a.id===t.acct)||{}).name, t.type==="xfer" ? (pAll("acct").find(a=>a.id===t.to)||{}).name : ""].filter(Boolean).join(t.type==="xfer"?" → ":"")].filter(Boolean).join(" · "), ()=>{ if (t.type==="settle" && t.fid){ S.persFriend = t.fid; S.persSub = "friend"; render(); window.scrollTo(0,0); } else pTxForm(t); }, (t.type==="in"||t.type==="settle"?"+":t.type==="out"?"−":"")+(S.persHide?"••••":aed(t.amount)))))]).flat() : [el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text:"No Transactions This Month"}))]),
+        ...(days.length ? days.map(d=>[el("div",{class:"oh-sec",text:fmtDate(d)}), el("div",{class:"oh-card"}, ...T.filter(t=>t.date===d).map(t=>row(t.type==="in"||t.type==="settle"?"coin":t.type==="xfer"?"send":"cash", t.cat, [t.note, (t.splits&&t.splits.length)?`My Share ${S.persHide?"••••":pAed(t.share)}`:"", [(pAll("acct").find(a=>a.id===t.acct)||{}).name, t.type==="xfer" ? (pAll("acct").find(a=>a.id===t.to)||{}).name : ""].filter(Boolean).join(t.type==="xfer"?" → ":"")].filter(Boolean).join(" · "), ()=>{ if (t.type==="settle" && t.fid){ S.persFriend = t.fid; S.persSub = "friend"; render(); window.scrollTo(0,0); } else pTxForm(t); }, (t.type==="in"||t.type==="settle"?"+":t.type==="out"?"−":"")+(S.persHide?"••••":pAed(t.amount)))))]).flat() : [el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text:"No Transactions This Month"}))]),
         cta("+ Add Transaction", ()=>pTxForm())];
     } else if (sub==="budget"){
       const B = pAll("budget"), lim = c => (B.find(b=>b.cat===c)||{}), budTot = B.reduce((s,b)=>s+num(b.limit),0), spent = P_OUT.reduce((s,c)=>s+pSp(T,t=>t.type==="out"&&t.cat===c),0);
@@ -3153,7 +3155,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
       body = [head("Bills And Loans", "Due Dates And Balances"), el("div",{class:"oh-sec",text:"Bills"}),
         el("div",{class:"oh-card"}, ...(bl.length ? bl.sort((a,b)=>pDue(a).n-pDue(b).n).map(b=>{ const d = pDue(b); return row("bell", b.name, fmtDate(d.iso), ()=>pBillOpen(b,"bill"), pm(num(b.amount)), st(d)); }) : [el("div",{class:"oh-empty",text:"No Bills Yet"})])),
         el("div",{class:"oh-sec",text:"Loans"}),
-        el("div",{class:"oh-card"}, ...(ln.length ? ln.map(l=>{ const d = pDue(l), left = pLoanLeft(l), done = num(l.total)>0 ? (1-left/num(l.total))*100 : 0; return el("button",{type:"button",class:"oh-row pn-ln",onclick:()=>pBillOpen(l,"loan")}, pIc("card",18,"sm"), el("span",{class:"t"}, el("b",{text:l.name}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`EMI ${aed(l.emi)} · ${S.persHide?"••••":aed(left)} Left`}), bar(done)), st(d), hChev()); }) : [el("div",{class:"oh-empty",text:"No Loans Yet"})])),
+        el("div",{class:"oh-card"}, ...(ln.length ? ln.map(l=>{ const d = pDue(l), left = pLoanLeft(l), done = num(l.total)>0 ? (1-left/num(l.total))*100 : 0; return el("button",{type:"button",class:"oh-row pn-ln",onclick:()=>pBillOpen(l,"loan")}, pIc("card",18,"sm"), el("span",{class:"t"}, el("b",{text:l.name}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:`EMI ${pAed(l.emi)} · ${S.persHide?"••••":pAed(left)} Left`}), bar(done)), st(d), hChev()); }) : [el("div",{class:"oh-empty",text:"No Loans Yet"})])),
         el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",onclick:()=>pBillForm(null,"bill")},"+ Bill"), el("button",{type:"button",class:"btn",onclick:()=>pBillForm(null,"loan")},"+ Loan"))];
     } else if (sub==="goals"){
       const G = pAll("goal"), spend3 = [0,1,2].map(i=>pSp(pTx(pShift(thisMonth(),-i-1)),t=>t.type==="out")), avg = spend3.some(x=>x>0) ? spend3.reduce((a,b)=>a+b,0)/spend3.filter(x=>x>0).length : 0;
@@ -3166,7 +3168,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     } else if (sub==="nw"){
       const snaps = pAll("nw").sort((a,b)=>String(a.month).localeCompare(String(b.month))).slice(-6), mx = Math.max(1, ...snaps.map(s=>Math.abs(num(s.nw))), Math.abs(N.nw));
       const cls = Object.fromEntries(P_ASSET);
-      body = [el("div",{class:"mod-hero pn-hero big"}, el("small",{text:"Net Worth Today"}), el("b",{class:"num",text:pm(N.nw)}), el("span",{text:S.persHide?"Hidden":`${aed(N.assets)} Owned · ${aed(N.liab)} ${N.owedAcct>0?"Owed":"Loans"}`}), el("span",{class:"pn-tools"}, el("button",{type:"button","aria-label":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; render(); }}, pIc("lock",18,"lite")))),
+      body = [el("div",{class:"mod-hero pn-hero big"}, el("small",{text:"Net Worth Today"}), el("b",{class:"num",text:pm(N.nw)}), el("span",{text:S.persHide?"Hidden":`${pAed(N.assets)} Owned · ${pAed(N.liab)} ${N.owedAcct>0?"Owed":"Loans"}`}), el("span",{class:"pn-tools"}, el("button",{type:"button","aria-label":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; render(); }}, pIc("lock",18,"lite")))),
         el("div",{class:"oh-sec",text:"Owned"}), el("div",{class:"oh-card"}, row("bank","Cash And Bank", "All Accounts With A Balance", go("accts"), pm(N.cash)), N.toReceive>0 ? row("people","To Receive From Friends","", go("friends"), pm(N.toReceive)) : null, ...Object.entries(N.byCls).map(([k,v])=>row("gem", cls[k]||k, "", go("inv"), pm(v)))),
         el("div",{class:"oh-sec",text:"Owed"}), el("div",{class:"oh-card"}, N.owedAcct>0 ? row("bank","Overdrafts","", go("accts"), pm(N.owedAcct)) : null, row("bell","Loans Remaining","", go("bills"), pm(N.loanLeft))),
         pCardsNode(N, go("accts")), N.cards.length ? el("div",{class:"pn-aft",style:"color:var(--fg)"}, el("span",{text:"Net Worth After Cards"}), el("b",{text:pm(N.nwAfter)})) : null,
@@ -3174,8 +3176,8 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     } else if (sub==="inv"){
       const I = pAll("asset"), tv = I.reduce((s,x)=>s+pValAED(x),0), tc = I.reduce((s,x)=>s+pCostAED(x),0);
       body = [head("Investments And Gold", "What You Hold"), el("div",{class:"oh-g"}, tile("gem","Value", pm(tv)), tile("trend","Gain Or Loss", tc>0?pm(tv-tc):"–", null, tv-tc<0?"bad":"")),
-        el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pValAED(x), cst = pCostAED(x), g = v - cst, gl = cst>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":aed(Math.abs(g)))}) : null, sub = `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}${pIsINR(x)?" · INR":""}`;
-            if (pIsINR(x)){ const r = pRate(); return row("gem", x.name, sub, ()=>pAssetForm(x), null, pTwo(r>0 ? pm(v) : "Set The INR Rate", `${pInr(pVal(x))}${r>0 && cst>0 ? (S.persHide?"":` · ${g>=0?"+":"−"}${aed(Math.abs(g))}`) : ""}`)); }
+        el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pValAED(x), cst = pCostAED(x), g = v - cst, gl = cst>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":pAed(Math.abs(g)))}) : null, sub = `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}${pIsINR(x)?" · INR":""}`;
+            if (pIsINR(x)){ const r = pRate(); return row("gem", x.name, sub, ()=>pAssetForm(x), null, pTwo(r>0 ? pm(v) : "Set The INR Rate", `${pInr(pVal(x))}${r>0 && cst>0 ? (S.persHide?"":` · ${g>=0?"+":"−"}${pAed(Math.abs(g))}`) : ""}`)); }
             return row("gem", x.name, sub, ()=>pAssetForm(x), pm(v), gl); }) : [el("div",{class:"oh-empty",text:"Nothing Added Yet"})])),
         ...pRateStrip(pAll("asset").some(pIsINR)),
         cta("+ Add Holding", ()=>pAssetForm()), el("p",{class:"note",text:"Values are entered by you. Update the price per gram or per unit when you want a fresh figure."})];
@@ -3188,7 +3190,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     } else if (sub==="sum"){
       const pt = pTx(pShift(m,-1)), pi = pSum(pt,t=>t.type==="in"), po = pSp(pt,t=>t.type==="out"), cats = P_OUT.map(c=>[c,pSp(T,t=>t.type==="out"&&t.cat===c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]), mxc = Math.max(1,...cats.map(x=>x[1]));
       const accAll = pAll("acct"), cardOf = id => { const a = accAll.find(x=>x.id===id); return a && pIsCard(a) ? a : null; };
-      const byName = (L, key, fn) => { const mm = {}; for (const t of L){ const a = cardOf(t[key]); if (a) mm[a.name] = (mm[a.name]||0) + (fn ? fn(t) : num(t.amount)); } return Object.entries(mm).map(([n,v])=>`${n} ${S.persHide?"••••":Math.round(v).toLocaleString("en-US")}`).join(" · "); };
+      const byName = (L, key, fn) => { const mm = {}; for (const t of L){ const a = cardOf(t[key]); if (a) mm[a.name] = (mm[a.name]||0) + (fn ? fn(t) : num(t.amount)); } return Object.entries(mm).map(([n,v])=>`${n} ${S.persHide?"••••":pAed(v,{bare:true})}`).join(" · "); };
       const cardPays = T.filter(t=>t.type==="xfer" && cardOf(t.to)), cardPayTot = cardPays.reduce((x,t)=>x+num(t.amount),0);
       const frAll = pAll("friend"), fName = id => (frAll.find(q=>q.id===id)||{}).name || "Friend", fMap = {}, rMap = {};
       for (const t of T){ if (t.type==="out") for (const x of (t.splits||[])) fMap[fName(x.fid)] = (fMap[fName(x.fid)]||0) + num(x.amt); if (t.type==="settle") rMap[fName(t.fid)] = (rMap[fName(t.fid)]||0) + num(t.amount); }
@@ -3227,14 +3229,14 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     pre = pre || {};
     const c = pNet().cards.find(x=>x.a.id===a.id), owed = c ? c.owed : 0, from = pAcctsTx().filter(x=>!pIsCard(x));
     if (!from.length){ toast("Add A Bank Or Cash Account First"); return; }
-    const mn = Math.min(owed, num(a.minPay)||0), fmt = n => aed(n,{bare:true});
+    const mn = Math.min(owed, num(a.minPay)||0), fmt = n => pAed(n,{bare:true});
     const chips = [["full",`Full ${fmt(owed)}`], ...(mn>0 && mn<owed ? [["min",`Minimum ${fmt(mn)}`]] : []), ["other","Other"]];
     const close = pForm("Pay "+a.name, [
       {k:"acct", l:"Paid From", sel:from.map(x=>[x.id,x.name]), v:pre.acct||from[0].id},
       {k:"amount", l:"Amount (AED)", t:"number", v:pre.amount==null ? owed : pre.amount},
       {k:"mode", l:"Quick Amount", chips, v:pre.mode||"full", on:(v,o)=>{ close(); pPayCard(a, {acct:o.acct, date:o.date, mode:v, amount: v==="full" ? owed : v==="min" ? mn : o.amount}); }},
       {k:"date", l:"Date", t:"date", v:pre.date||todayISO()}],
-      async v => { if (!(num(v.amount)>0)) return "Enter the amount."; if (num(v.amount) > owed+0.5) return `This card owes ${aed(owed)}. Enter that amount or less.`;
+      async v => { if (!(num(v.amount)>0)) return "Enter the amount."; if (num(v.amount) > owed+0.5) return `This card owes ${pAed(owed)}. Enter that amount or less.`;
         await pPut("txn", null, {type:"xfer", amount:num(v.amount), cat:"Transfer", acct:v.acct, to:a.id, date:v.date, note:"Card Payment", loan:"", bill:""}); toast("Card Payment Saved"); });
   }
   function pAcctForm(a){ a = a || {}; const type = a.type || "Bank", card = type==="Card";
@@ -3264,7 +3266,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
       ...(inr ? [{k:"costAed",l:"Total Paid In AED (Optional, Gives The Exact Gain)",t:"number",v:x.costAed==null?"":x.costAed}] : []),
       ...(inr ? [{custom:(st,_,get)=>{ const n = el("div",{class:"pn-conv"}); n.refreshAll = () => { const r = pRate(); if (!(r>0)){ n.replaceChildren(el("small",{text:"No INR rate set yet"}), el("b",{text:"Set it in Exchange Rate first"})); return; }
         const v = (num(get("qty"))||1)*num(get("price")), ca = num(get("costAed"))>0 ? num(get("costAed")) : num(get("cost"))*r, g = v*r - ca;
-        n.replaceChildren(el("div",{}, el("small",{text:`At 1 INR = AED ${pRateTxt(r)}`}), el("b",{text:`AED ${Math.round(v*r).toLocaleString("en-US")}`})), ca>0 ? el("div",{style:"text-align:right"}, el("small",{text:"Gain"}), el("b",{text:(g>=0?"+":"−")+"AED "+Math.round(Math.abs(g)).toLocaleString("en-US")})) : null); }; return n; }}] : [])],
+        n.replaceChildren(el("div",{}, el("small",{text:`At 1 INR = AED ${pRateTxt(r)}`}), el("b",{text:pAed(v*r)})), ca>0 ? el("div",{style:"text-align:right"}, el("small",{text:"Gain"}), el("b",{text:(g>=0?"+":"−")+"AED "+Math.round(Math.abs(g)).toLocaleString("en-US")})) : null); }; return n; }}] : [])],
       async v=>{ if (!v.name) return "Enter the name."; if (!(num(v.price)>0)) return "Enter the current price."; if (v.cur==="INR" && !(pRate()>0)) return "Set the INR rate first (Personal, Exchange Rate).";
         await pPut("asset", x.id, {name:v.name,cls:v.cls,cur:v.cur==="INR"?"INR":"AED",qty:num(v.qty)||1,price:num(v.price),cost:num(v.cost)||0,costAed:v.cur==="INR"?(num(v.costAed)||0):0}); }, x.id ? ()=>remove("personal", x.id) : null); }
   function pRemitForm(r){ r = r || {}; pForm(r.id?"Edit Remittance":"Add Remittance", [{k:"to",l:"Sent To",v:r.to||"",ph:"e.g. Family, Mother"},{k:"cur",l:"Currency Received",chips:["INR","PKR","PHP","BDT","NPR","Other"],v:r.cur||"INR"},{k:"aed",l:"Amount Sent (AED)",t:"number",v:r.aed==null?"":r.aed},{k:"fee",l:"Fee (AED)",t:"number",v:r.fee==null?0:r.fee},{k:"rate",l:"Exchange Rate",t:"number",v:r.rate==null?"":r.rate},{k:"date",l:"Date",t:"date",v:r.date||todayISO()},...(r.id?[]:[{k:"acct",l:"Paid From (Also Records An Expense)",sel:[["","Do Not Record"],...pAcctsTx().map(a=>[a.id,a.name])],v:""}])],
