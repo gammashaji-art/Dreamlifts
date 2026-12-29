@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798330800">
-<meta name="dl-version" content="1.72.4">
-<script>window.DL_VERSION="1.72.4";window.DL_BUILT="29 Dec 2026, 12:20";</script>
+<meta name="dl-build" content="1798333200">
+<meta name="dl-version" content="1.72.5">
+<script>window.DL_VERSION="1.72.5";window.DL_BUILT="29 Dec 2026, 13:00";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1824,6 +1824,9 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
 .pn-rate{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;font-size:12.5px;cursor:pointer;color:var(--fg)}.pn-rate small{color:var(--muted)}.pn-rate u{text-decoration:none;font-weight:700;color:var(--accent-strong)}
 .pn-conv{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--hdr);color:#fff;border-radius:16px;padding:13px 16px}.pn-conv small{display:block;color:var(--hdr-muted);font-size:11.5px}.pn-conv b{font-size:18px}
 .salesbox.pers .oh-kt b,.salesbox.pers .pn-two b{white-space:nowrap}.salesbox.pers .oh-kt b{font-size:15px}.salesbox.pers .oh-row .num{white-space:nowrap;font-size:12.5px}.salesbox.pers .oh-row .t{min-width:0;flex:1 1 0}
+/* Inside Personal the bottom bar and the + button are not needed: the back arrow at the top leaves the module */
+body.inPers nav.tabs,body.inPers .fab{display:none!important}
+body.inPers main{padding-bottom:24px}
 .nl-mtxt,.nlbs,.nl-ttl{display:none}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
@@ -2488,7 +2491,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   function render(){
     if (S.view!=="modules") releaseRep();
     document.body.dataset.view = S.view;
-    document.body.dataset.role = window.DL_ROLE || "owner"; applyNL();
+    document.body.dataset.role = window.DL_ROLE || "owner"; applyNL(); document.body.classList.toggle("inPers", S.view==="modules" && S.dept==="pers");
     { const hb = $("#hdrBack"); if (hb) hb.hidden = S.view === views()[0]; }
     placePlus();
     if (S._lastView !== S.view){
