@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798311600">
-<meta name="dl-version" content="1.71.0">
-<script>window.DL_VERSION="1.71.0";window.DL_BUILT="29 Dec 2026, 07:20";</script>
+<meta name="dl-build" content="1798315200">
+<meta name="dl-version" content="1.72.0">
+<script>window.DL_VERSION="1.72.0";window.DL_BUILT="29 Dec 2026, 08:30";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1816,6 +1816,9 @@ html[data-theme="light"] body.lh[data-view="dashboard"] header.top::before{displ
 @media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .greet{color:#5f7f00}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw{background:#e6ecea}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button{color:#64748b}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button.on,html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button[aria-pressed="true"]{background:#093b40;color:#fff}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .nbell{background:#fff;border:1px solid #d5dedc;color:#093b40}}
 body.lh[data-view="dashboard"] .oh-hcard .oh-rv{background:var(--nl-hero);border-radius:20px;color:#fff}
 body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-18px -18px 6px;padding:14px 18px 10px 8px}body.lh .sheet .shhd h2,body.lh .shhd .shback{color:var(--fg)}
+.pn-two{display:grid;justify-items:end;text-align:right;line-height:1.25}.pn-two b{font-size:13px}.pn-two small{font-size:11.5px;color:var(--muted);font-weight:600}
+.pn-rate{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;font-size:12.5px;cursor:pointer;color:var(--fg)}.pn-rate small{color:var(--muted)}.pn-rate u{text-decoration:none;font-weight:700;color:var(--accent-strong)}
+.pn-conv{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--hdr);color:#fff;border-radius:16px;padding:13px 16px}.pn-conv small{display:block;color:var(--hdr-muted);font-size:11.5px}.pn-conv b{font-size:18px}
 .nl-mtxt,.nlbs,.nl-ttl{display:none}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
@@ -2912,15 +2915,39 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   const pFOwed = fid => { const T = pAll("txn"); let o = 0; for (const t of T){ if (t.type==="out" && t.splits) for (const x of t.splits) if (x.fid===fid) o += num(x.amt); if (t.type==="settle" && t.fid===fid) o -= num(t.amount); } return Math.round(o*100)/100; };
   const pFriends = () => pAll("friend").map(f=>({f, owed:pFOwed(f.id)}));
   const pBal = a => { const T = pAll("txn"); return pOpen(a) + pSum(T,t=>t.acct===a.id&&(t.type==="in"||t.type==="settle")) - pSum(T,t=>t.acct===a.id&&t.type==="out") - pSum(T,t=>t.acct===a.id&&t.type==="xfer") + pSum(T,t=>t.to===a.id&&t.type==="xfer"); };
-  const pVal = a => num(a.qty||1) * num(a.price) ;
+  const pVal = a => num(a.qty||1) * num(a.price) ;   // in the holding's own currency
+  // INR: one rate that the owner sets; every INR account or holding counts in AED at that rate
+  const pRates = () => pAll("rate").filter(r=>r.cur==="INR").sort((a,b)=>String(b.asOf||"").localeCompare(String(a.asOf||"")) || String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  const pRate = () => num((pRates()[0]||{}).rate);
+  const pIsINR = x => !!x && x.cur==="INR", pFx = x => pIsINR(x) ? pRate() : 1;
+  const pBalAED = a => pBal(a) * pFx(a), pValAED = a => pVal(a) * pFx(a);
+  const pCostAED = a => pIsINR(a) ? (num(a.costAed)>0 ? num(a.costAed) : num(a.cost)*pRate()) : num(a.cost);
+  const pAcctsTx = () => pAll("acct").filter(a=>!pIsINR(a));   // INR accounts hold a balance only, no transactions
+  const pInr = n => (S.persHide ? "₹ ••••" : "₹ "+Math.round(n).toLocaleString("en-US"));
+  const pRateTxt = r => (Math.round(r*10000)/10000).toString();
   const pLoanLeft = l => Math.max(0, num(l.total) - pSum(pAll("txn"), t=>t.loan===l.id));
   const pDue = b => { const m = thisMonth(), d = Math.min(num(b.dueDay)||1, daysIn(m)), iso = `${m}-${String(d).padStart(2,"0")}`, paid = b.lastPaid===m, n = Math.round((new Date(iso+"T12:00:00") - new Date(todayISO()+"T12:00:00"))/864e5); return {iso, paid, n, st: paid ? "paid" : n<0 ? "late" : n<=5 ? "soon" : "later"}; };
+  const pTwo = (main, sub) => el("span",{class:"pn-two"}, el("b",{text:main}), el("small",{text:sub}));
+  function pRateStrip(show){
+    const r = pRates()[0]; if (!show && !r) return [];
+    const old = r && r.asOf && Math.round((new Date(todayISO()+"T12:00:00") - new Date(r.asOf+"T12:00:00"))/864e5) > 30;
+    return [el("button",{type:"button",class:"pn-rate",onclick:()=>pRateForm()}, el("span",{}, r ? ["INR Rate ", el("b",{text:`1 INR = AED ${pRateTxt(num(r.rate))}`}), el("small",{text:` · ${fmtDate(r.asOf)}${old?" · Rate Is Old":""}`})] : ["INR Rate ", el("b",{text:"Not Set"})]), el("u",{text:r?"Update":"Set Rate"}))];
+  }
+  function pRateForm(){
+    const R = pRates(), cur = R[0];
+    const hist = el("div",{class:"oh-card"}, ...(R.length>1 ? R.slice(1,6).map(x=>el("div",{class:"oh-row"}, el("span",{class:"t"}, el("b",{text:pRateTxt(num(x.rate))}), el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:fmtDate(x.asOf)})))) : [el("div",{class:"oh-empty",text:"No Earlier Rates"})]));
+    pForm("Exchange Rate", [{k:"rate",l:"1 INR Equals (AED)",t:"number",v:cur?cur.rate:"",ph:"e.g. 0.043"},{k:"asOf",l:"As Of",t:"date",v:todayISO()},
+      {custom:(st,_,get)=>{ const n = el("div",{class:"pn-conv"}); n.refreshAll = () => { const r = num(get("rate")); n.replaceChildren(el("small",{text:"Quick Check"}), el("b",{text:r>0?`₹ 100,000 = AED ${Math.round(100000*r).toLocaleString("en-US")}`:"Enter the rate"})); }; return n; }},
+      {custom:()=>el("div",{}, el("span",{class:"label",text:"Earlier Rates"}), hist)},
+      {custom:()=>el("p",{class:"note",text:"Remittances you record keep their own rate. This rate is only for accounts and holdings kept in INR."})}],
+      async v=>{ if (!(num(v.rate)>0)) return "Enter the rate."; if (num(v.rate)>1) return "Enter AED for 1 INR, for example 0.043."; await pPut("rate", null, {cur:"INR", rate:num(v.rate), asOf:v.asOf||todayISO()}); toast("Rate Saved"); }, null);
+  }
   function pNet(){
-    const A = pAll("acct").map(a=>({a, b:pBal(a)})), assetsList = pAll("asset"), loans = pAll("loan");
+    const A = pAll("acct").map(a=>({a, b:pBalAED(a)})), assetsList = pAll("asset"), loans = pAll("loan");
     const AC = A.filter(x=>pIsCard(x.a)), AO = A.filter(x=>!pIsCard(x.a));
     const cash = AO.filter(x=>x.b>0).reduce((s,x)=>s+x.b,0) + AC.filter(x=>x.b>0).reduce((s,x)=>s+x.b,0), owedAcct = AO.filter(x=>x.b<0).reduce((s,x)=>s-x.b,0);
     const cards = AC.map(x=>({a:x.a, owed:Math.max(0,-x.b), limit:num(x.a.limit)})), owedCards = cards.reduce((s,c)=>s+c.owed,0), limitCards = cards.reduce((s,c)=>s+c.limit,0);
-    const byCls = {}; for (const x of assetsList) byCls[x.cls] = (byCls[x.cls]||0) + pVal(x);
+    const byCls = {}; for (const x of assetsList) byCls[x.cls] = (byCls[x.cls]||0) + pValAED(x);
     const toReceive = pFriends().reduce((x,y)=>x+Math.max(0,y.owed),0);
     const loanLeft = loans.reduce((s,l)=>s+pLoanLeft(l),0), assets = cash + toReceive + Object.values(byCls).reduce((s,v)=>s+v,0), liab = owedAcct + loanLeft;
     return {assets, liab, nw:assets-liab, cash, owedAcct, byCls, loanLeft, toReceive, cards, owedCards, limitCards, nwAfter:assets-liab-owedCards};
@@ -2938,12 +2965,12 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   function pForm(title, defs, onSave, delFn){
     const st = {}, ctl = {}, customs = [], err = el("div",{class:"err",role:"alert"});
     const nodes = defs.map(d=>{
-      if (d.custom){ const n = d.custom(st, ()=>num(ctl.amount ? ctl.amount.value : 0)); customs.push(n); return n; }
-      if (d.chips){ st[d.k] = d.v; return el("div",{class:"field-like"}, el("span",{class:"label",text:d.l}), w1Chips(d.chips, d.v, v=>{ st[d.k] = v; if (d.on){ const o = Object.assign({}, st); for (const q of defs) if (ctl[q.k]) o[q.k] = ctl[q.k].value; d.on(v, o); } })); }
+      if (d.custom){ const n = d.custom(st, ()=>num(ctl.amount ? ctl.amount.value : 0), k=>ctl[k] ? ctl[k].value : st[k]); customs.push(n); return n; }
+      if (d.chips){ st[d.k] = d.v; return el("div",{class:"field-like"}, el("span",{class:"label",text:d.l}), w1Chips(d.chips, d.v, v=>{ st[d.k] = v; customs.forEach(n=>n.refreshAll && n.refreshAll()); if (d.on){ const o = Object.assign({}, st); for (const q of defs) if (ctl[q.k]) o[q.k] = ctl[q.k].value; d.on(v, o); } })); }
       if (d.sel){ const s = el("select",{}, ...d.sel.map(o=>{ const a = Array.isArray(o)?o:[o,o]; return el("option",{value:a[0],text:a[1]}); })); s.value = d.v==null?"":String(d.v); ctl[d.k] = s; return field(d.l, s); }
       const i = el("input",{type:d.t||"text",value:d.v==null?"":String(d.v),placeholder:d.ph||"",inputmode:d.t==="number"?"decimal":null,step:d.t==="number"?"any":null}); ctl[d.k] = i; d.num = d.t==="number"; return field(d.l, i);
     });
-    customs.forEach(n=>{ if (n.refresh){ if (ctl.amount) ctl.amount.addEventListener("input", n.refresh); n.refresh(); } });
+    customs.forEach(n=>{ if (n.refresh){ if (ctl.amount) ctl.amount.addEventListener("input", n.refresh); n.refresh(); } if (n.refreshAll){ for (const k in ctl) ctl[k].addEventListener("input", n.refreshAll); n.refreshAll(); } });
     const save = el("button",{class:"btn primary",type:"submit",text:"Save"}), acts = el("div",{class:"actions"}, save);
     if (delFn){ const del = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await delFn(); close(); toast("Deleted"); }); acts.append(del); }
     const form = el("form",{style:"display:grid;gap:12px"}, ...nodes, err, acts);
@@ -2953,7 +2980,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     });
     const close = sheet(title, form); return close;
   }
-  function pAcctSel(label, v, skip){ const A = pAll("acct").filter(a=>a.id!==skip); return {k:"acct", l:label, sel:A.map(a=>[a.id,a.name]), v:v||(A[0]||{}).id}; }
+  function pAcctSel(label, v, skip){ const A = pAcctsTx().filter(a=>a.id!==skip); return {k:"acct", l:label, sel:A.map(a=>[a.id,a.name]), v:v||(A[0]||{}).id}; }
   function pSplitNode(st, getAmt, pre){
     const fr = pAll("friend").map(f=>({id:f.id, name:f.name}));
     const S0 = st.split = pre || {on:false, mode:"equal", me:true, sel:{}, amt:{}, adding:false};
@@ -3009,15 +3036,15 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     async v=>{ if (!v.name) return "Enter the name."; await pPut("friend", f.id, {name:v.name}); },
     f.id ? async()=>{ if (pAll("txn").some(t=>t.fid===f.id || (t.splits||[]).some(x=>x.fid===f.id))) throw Error("This friend has items. Delete or edit those first."); await remove("personal", f.id); S.persSub = "friends"; } : null); }
   function pReceive(f){
-    const owed = Math.max(0, pFOwed(f.id)), accts = pAll("acct").filter(a=>!pIsCard(a));
+    const owed = Math.max(0, pFOwed(f.id)), accts = pAcctsTx().filter(a=>!pIsCard(a));
     if (!accts.length){ toast("Add A Bank Or Cash Account First"); return; }
     pForm(`Payment From ${f.name}`, [{k:"acct",l:"Received In",sel:accts.map(a=>[a.id,a.name]),v:accts[0].id},{k:"amount",l:"Amount (AED)",t:"number",v:owed},{k:"date",l:"Date",t:"date",v:todayISO()}],
       async v=>{ if (!(num(v.amount)>0)) return "Enter the amount."; if (num(v.amount) > owed+0.005) return `${f.name} owes ${aed(owed)}. Enter that amount or less.`;
         await pPut("txn", null, {type:"settle", amount:num(v.amount), cat:"Friend Payment", acct:v.acct, to:"", fid:f.id, date:v.date, note:f.name, loan:"", bill:""}); toast("Payment Recorded"); });
   }
   function pTxForm(t){
-    t = t || {}; if (!pAll("acct").length){ toast("Add An Account First"); S.persSub = "accts"; render(); return; }
-    const isNew = !t.id, kind = t.type || "out", cats = kind==="in" ? P_IN : P_OUT, accts = pAll("acct");
+    t = t || {}; if (!pAcctsTx().length){ toast("Add An Account First"); S.persSub = "accts"; render(); return; }
+    const isNew = !t.id, kind = t.type || "out", cats = kind==="in" ? P_IN : P_OUT, accts = pAcctsTx();
     const close = pForm(isNew ? "Add Transaction" : "Edit Transaction", [
       {k:"type", l:"Type", chips:[["out","Expense"],["in","Income"],["xfer","Transfer"]], v:kind, on:(v,o)=>{ close(); pTxForm(Object.assign({}, t, {type:v, cat:"", amount:o.amount, date:o.date, note:o.note, acct:o.acct})); }},
       {k:"amount", l:"Amount (AED)", t:"number", v:t.amount, ph:"0"},
@@ -3073,14 +3100,16 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
           row("trend","Net Worth", "Assets, Liabilities, Trend", go("nw")),
           row("gem","Investments And Gold", `${pAll("asset").length} Holding${pAll("asset").length===1?"":"s"}`, go("inv")),
           row("send","Remittances", "Money Sent Home", go("remit")),
+          row("coin","Exchange Rate", pRate()>0 ? `1 INR = AED ${pRateTxt(pRate())}` : "Needed For INR Savings", ()=>pRateForm()),
           row("bars","Monthly Summary", "Income, Spending, Savings", go("sum"))),
         cta("+ Add Transaction", ()=>pTxForm())];
     } else if (sub==="accts"){
       const A = pAll("acct").filter(a=>!pIsCard(a)), CD = N.cards;
       body = [head("Accounts", "Bank, Cash And Cards"),
-        el("div",{class:"oh-card"}, ...(A.length ? A.map(a=>{ const b = pBal(a); return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), pm(b)); }) : [el("div",{class:"oh-empty",text: CD.length ? "No Bank Or Cash Accounts Yet" : "No Accounts Yet"})])),
+        el("div",{class:"oh-card"}, ...(A.length ? A.map(a=>{ const b = pBal(a); if (pIsINR(a)){ const r = pRate(); return row(a.type==="Cash"?"cash":"bank", a.name, `${a.type} · INR`, ()=>pAcctForm(a), null, pTwo(pInr(b), r>0 ? "≈ "+pm(b*r) : "Set The INR Rate")); } return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), pm(b)); }) : [el("div",{class:"oh-empty",text: CD.length ? "No Bank Or Cash Accounts Yet" : "No Accounts Yet"})])),
         ...(CD.length ? [el("div",{class:"oh-sec",text:"Credit Cards"}), ...CD.map(c=>pCardNode(c))] : []),
-        cta("+ Add Account", ()=>pAcctForm()), el("p",{class:"note",text:"For a credit card choose Card and type what you owe as a normal positive number. Pay the card with Pay Card, so the payment is not counted as spending again."})];
+        ...pRateStrip(pAll("acct").some(pIsINR)),
+        cta("+ Add Account", ()=>pAcctForm()), el("p",{class:"note",text:"An INR account keeps a balance only: update it from Edit Account when it changes. For a credit card choose Card and type what you owe as a normal positive number. Pay the card with Pay Card, so the payment is not counted as spending again."})];
     } else if (sub==="friends"){
       const FL = pFriends().sort((a,b)=>b.owed-a.owed), tot = FL.reduce((x,y)=>x+Math.max(0,y.owed),0), cnt = FL.filter(x=>x.owed>0).length;
       const cntItems = id => pAll("txn").filter(t=>t.type==="out" && (t.splits||[]).some(x=>x.fid===id)).length;
@@ -3139,9 +3168,12 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
         pCardsNode(N, go("accts")), N.cards.length ? el("div",{class:"pn-aft",style:"color:var(--fg)"}, el("span",{text:"Net Worth After Cards"}), el("b",{text:pm(N.nwAfter)})) : null,
         el("div",{class:"oh-sec",text:"Trend"}), el("div",{class:"oh-card pn-tr"}, ...(snaps.length ? [...snaps.filter(s=>s.month!==thisMonth()), {month:thisMonth(), nw:N.nw, live:true}].slice(-6).map(s=>el("div",{class:"pn-tc"}, el("i",{class:num(s.nw)<0?"neg":"",style:`height:${Math.max(6,Math.abs(num(s.nw))/mx*90)}px`}), el("small",{text:monthName(s.month,true)}))) : [el("div",{class:"oh-empty",text:"The trend builds up month by month"})]))];
     } else if (sub==="inv"){
-      const I = pAll("asset"), tv = I.reduce((s,x)=>s+pVal(x),0), tc = I.reduce((s,x)=>s+num(x.cost),0);
+      const I = pAll("asset"), tv = I.reduce((s,x)=>s+pValAED(x),0), tc = I.reduce((s,x)=>s+pCostAED(x),0);
       body = [head("Investments And Gold", "What You Hold"), el("div",{class:"oh-g"}, tile("gem","Value", pm(tv)), tile("trend","Gain Or Loss", tc>0?pm(tv-tc):"–", null, tv-tc<0?"bad":"")),
-        el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pVal(x), g = v - num(x.cost); return row("gem", x.name, `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}`, ()=>pAssetForm(x), pm(v), num(x.cost)>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":aed(Math.abs(g)))}) : null); }) : [el("div",{class:"oh-empty",text:"Nothing Added Yet"})])),
+        el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pValAED(x), cst = pCostAED(x), g = v - cst, gl = cst>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":aed(Math.abs(g)))}) : null, sub = `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}${pIsINR(x)?" · INR":""}`;
+            if (pIsINR(x)){ const r = pRate(); return row("gem", x.name, sub, ()=>pAssetForm(x), null, pTwo(r>0 ? pm(v) : "Set The INR Rate", `${pInr(pVal(x))}${r>0 && cst>0 ? (S.persHide?"":` · ${g>=0?"+":"−"}${aed(Math.abs(g))}`) : ""}`)); }
+            return row("gem", x.name, sub, ()=>pAssetForm(x), pm(v), gl); }) : [el("div",{class:"oh-empty",text:"Nothing Added Yet"})])),
+        ...pRateStrip(pAll("asset").some(pIsINR)),
         cta("+ Add Holding", ()=>pAssetForm()), el("p",{class:"note",text:"Values are entered by you. Update the price per gram or per unit when you want a fresh figure."})];
     } else if (sub==="remit"){
       const R = pAll("remit").sort((a,b)=>String(b.date).localeCompare(String(a.date))), yr = m.slice(0,4), rm = R.filter(r=>(r.date||"").startsWith(m)), ry = R.filter(r=>(r.date||"").startsWith(yr));
@@ -3189,7 +3221,7 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   }
   function pPayCard(a, pre){
     pre = pre || {};
-    const c = pNet().cards.find(x=>x.a.id===a.id), owed = c ? c.owed : 0, from = pAll("acct").filter(x=>!pIsCard(x));
+    const c = pNet().cards.find(x=>x.a.id===a.id), owed = c ? c.owed : 0, from = pAcctsTx().filter(x=>!pIsCard(x));
     if (!from.length){ toast("Add A Bank Or Cash Account First"); return; }
     const mn = Math.min(owed, num(a.minPay)||0), fmt = n => aed(n,{bare:true});
     const chips = [["full",`Full ${fmt(owed)}`], ...(mn>0 && mn<owed ? [["min",`Minimum ${fmt(mn)}`]] : []), ["other","Other"]];
@@ -3206,10 +3238,11 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     const close = pForm(a.id?"Edit Account":"Add Account", [
       {k:"name",l:"Name",v:a.name||"",ph:card?"e.g. Emirates NBD Card":"e.g. Emirates NBD"},
       {k:"type",l:"Type",chips:P_ACCT,v:type,on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {type:v, name:o.name, opening:o.opening, limit:o.limit, dueDay:o.dueDay, minPay:o.minPay})); }},
-      {k:"opening",l:card?(a.id?"Opening Amount Owed (AED)":"Amount Owed Now (AED)"):"Opening Balance (AED)",t:"number",v:ov,ph:"0"},
+      ...(card ? [] : [{k:"cur",l:"Currency",chips:[["AED","AED"],["INR","INR ₹"]],v:pIsINR(a)?"INR":"AED",on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {cur:v==="INR"?"INR":"AED", type:o.type, name:o.name, opening:o.opening})); }}]),
+      {k:"opening",l:card?(a.id?"Opening Amount Owed (AED)":"Amount Owed Now (AED)"):(pIsINR(a)?"Balance Now (INR)":"Opening Balance (AED)"),t:"number",v:ov,ph:"0"},
       ...(card ? [{k:"limit",l:"Credit Limit (AED)",t:"number",v:a.limit==null||a.limit===0?"":a.limit,ph:"0"},{k:"dueDay",l:"Payment Due Day (1-31, Optional)",t:"number",v:a.dueDay||"",ph:"e.g. 5"},{k:"minPay",l:"Minimum Payment (AED, Optional)",t:"number",v:a.minPay||"",ph:"0"}] : [])],
-      async v=>{ if (!v.name) return "Enter the account name."; if (card && v.dueDay!=="" && !(num(v.dueDay)>=1 && num(v.dueDay)<=31)) return "Due day must be 1 to 31.";
-        await pPut("acct", a.id, card ? {name:v.name, type:"Card", opening:-Math.abs(num(v.opening)||0), limit:num(v.limit)||0, dueDay:num(v.dueDay)||0, minPay:num(v.minPay)||0} : {name:v.name, type:v.type, opening:num(v.opening)||0, limit:0, dueDay:0, minPay:0}); },
+      async v=>{ if (!v.name) return "Enter the account name."; if (!card && v.cur==="INR" && !(pRate()>0)) return "Set the INR rate first (Personal, Exchange Rate)."; if (card && v.dueDay!=="" && !(num(v.dueDay)>=1 && num(v.dueDay)<=31)) return "Due day must be 1 to 31.";
+        await pPut("acct", a.id, card ? {name:v.name, type:"Card", opening:-Math.abs(num(v.opening)||0), limit:num(v.limit)||0, dueDay:num(v.dueDay)||0, minPay:num(v.minPay)||0} : {name:v.name, type:v.type, cur:v.cur==="INR"?"INR":"AED", opening:num(v.opening)||0, limit:0, dueDay:0, minPay:0}); },
       a.id ? async()=>{ if (pAll("txn").some(t=>t.acct===a.id||t.to===a.id)) throw Error("This account has transactions. Delete or move them first."); await remove("personal", a.id); } : null); }
   function pBillForm(b, kind){ b = b || {}; const loan = kind==="loan";
     pForm(b.id?`Edit ${loan?"Loan":"Bill"}`:`Add ${loan?"Loan":"Bill"}`, [{k:"name",l:"Name",v:b.name||"",ph:loan?"e.g. Car Loan":"e.g. Rent"}, ...(loan?[{k:"total",l:"Total Still To Pay (AED)",t:"number",v:b.total==null?"":b.total},{k:"emi",l:"Monthly Payment (AED)",t:"number",v:b.emi==null?"":b.emi}]:[{k:"amount",l:"Amount (AED)",t:"number",v:b.amount==null?"":b.amount}]), {k:"dueDay",l:"Due Day Of Month (1-31)",t:"number",v:b.dueDay||1}],
@@ -3220,9 +3253,17 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
     const close = sheet(b.name, body); }
   function pGoalForm(g){ g = g || {}; pForm(g.id?"Edit Goal":"New Goal", [{k:"name",l:"Goal",v:g.name||"",ph:"e.g. Emergency Fund"},{k:"target",l:"Target (AED)",t:"number",v:g.target==null?"":g.target},{k:"saved",l:"Saved So Far (AED)",t:"number",v:g.saved==null?0:g.saved},{k:"date",l:"Target Date (Optional)",t:"date",v:g.date||""}],
     async v=>{ if (!v.name) return "Enter the goal."; if (!(num(v.target)>0)) return "Enter the target."; await pPut("goal", g.id, {name:v.name,target:num(v.target),saved:num(v.saved)||0,date:v.date||""}); }, g.id ? ()=>remove("personal", g.id) : null); }
-  function pAssetForm(x){ x = x || {}; pForm(x.id?"Edit Holding":"Add Holding", [{k:"name",l:"Name",v:x.name||"",ph:"e.g. Gold 22K, Index Fund"},{k:"cls",l:"Type",chips:P_ASSET,v:x.cls||"gold"},{k:"qty",l:"Quantity (Grams Or Units)",t:"number",v:x.qty==null?1:x.qty},{k:"price",l:"Current Price Per Gram Or Unit (AED)",t:"number",v:x.price==null?"":x.price},{k:"cost",l:"Total Paid (AED, Optional)",t:"number",v:x.cost==null?"":x.cost}],
-    async v=>{ if (!v.name) return "Enter the name."; if (!(num(v.price)>0)) return "Enter the current price."; await pPut("asset", x.id, {name:v.name,cls:v.cls,qty:num(v.qty)||1,price:num(v.price),cost:num(v.cost)||0}); }, x.id ? ()=>remove("personal", x.id) : null); }
-  function pRemitForm(r){ r = r || {}; pForm(r.id?"Edit Remittance":"Add Remittance", [{k:"to",l:"Sent To",v:r.to||"",ph:"e.g. Family, Mother"},{k:"cur",l:"Currency Received",chips:["INR","PKR","PHP","BDT","NPR","Other"],v:r.cur||"INR"},{k:"aed",l:"Amount Sent (AED)",t:"number",v:r.aed==null?"":r.aed},{k:"fee",l:"Fee (AED)",t:"number",v:r.fee==null?0:r.fee},{k:"rate",l:"Exchange Rate",t:"number",v:r.rate==null?"":r.rate},{k:"date",l:"Date",t:"date",v:r.date||todayISO()},...(r.id?[]:[{k:"acct",l:"Paid From (Also Records An Expense)",sel:[["","Do Not Record"],...pAll("acct").map(a=>[a.id,a.name])],v:""}])],
+  function pAssetForm(x){ x = x || {}; const inr = pIsINR(x);
+    const close = pForm(x.id?"Edit Holding":"Add Holding", [{k:"name",l:"Name",v:x.name||"",ph:"e.g. Gold 22K, India Fixed Deposit"},{k:"cls",l:"Type",chips:P_ASSET,v:x.cls||"gold"},
+      {k:"cur",l:"Currency",chips:[["AED","AED"],["INR","INR ₹"]],v:inr?"INR":"AED",on:(v,o)=>{ close(); pAssetForm(Object.assign({}, x, {cur:v==="INR"?"INR":"AED", name:o.name, cls:o.cls, qty:o.qty, price:o.price, cost:o.cost, costAed:o.costAed})); }},
+      {k:"qty",l:"Quantity (Grams Or Units)",t:"number",v:x.qty==null?1:x.qty},{k:"price",l:`Current Price Per Gram Or Unit (${inr?"INR":"AED"})`,t:"number",v:x.price==null?"":x.price},{k:"cost",l:`Total Paid (${inr?"INR":"AED"}, Optional)`,t:"number",v:x.cost==null?"":x.cost},
+      ...(inr ? [{k:"costAed",l:"Total Paid In AED (Optional, Gives The Exact Gain)",t:"number",v:x.costAed==null?"":x.costAed}] : []),
+      ...(inr ? [{custom:(st,_,get)=>{ const n = el("div",{class:"pn-conv"}); n.refreshAll = () => { const r = pRate(); if (!(r>0)){ n.replaceChildren(el("small",{text:"No INR rate set yet"}), el("b",{text:"Set it in Exchange Rate first"})); return; }
+        const v = (num(get("qty"))||1)*num(get("price")), ca = num(get("costAed"))>0 ? num(get("costAed")) : num(get("cost"))*r, g = v*r - ca;
+        n.replaceChildren(el("div",{}, el("small",{text:`At 1 INR = AED ${pRateTxt(r)}`}), el("b",{text:`AED ${Math.round(v*r).toLocaleString("en-US")}`})), ca>0 ? el("div",{style:"text-align:right"}, el("small",{text:"Gain"}), el("b",{text:(g>=0?"+":"−")+"AED "+Math.round(Math.abs(g)).toLocaleString("en-US")})) : null); }; return n; }}] : [])],
+      async v=>{ if (!v.name) return "Enter the name."; if (!(num(v.price)>0)) return "Enter the current price."; if (v.cur==="INR" && !(pRate()>0)) return "Set the INR rate first (Personal, Exchange Rate).";
+        await pPut("asset", x.id, {name:v.name,cls:v.cls,cur:v.cur==="INR"?"INR":"AED",qty:num(v.qty)||1,price:num(v.price),cost:num(v.cost)||0,costAed:v.cur==="INR"?(num(v.costAed)||0):0}); }, x.id ? ()=>remove("personal", x.id) : null); }
+  function pRemitForm(r){ r = r || {}; pForm(r.id?"Edit Remittance":"Add Remittance", [{k:"to",l:"Sent To",v:r.to||"",ph:"e.g. Family, Mother"},{k:"cur",l:"Currency Received",chips:["INR","PKR","PHP","BDT","NPR","Other"],v:r.cur||"INR"},{k:"aed",l:"Amount Sent (AED)",t:"number",v:r.aed==null?"":r.aed},{k:"fee",l:"Fee (AED)",t:"number",v:r.fee==null?0:r.fee},{k:"rate",l:"Exchange Rate",t:"number",v:r.rate==null?"":r.rate},{k:"date",l:"Date",t:"date",v:r.date||todayISO()},...(r.id?[]:[{k:"acct",l:"Paid From (Also Records An Expense)",sel:[["","Do Not Record"],...pAcctsTx().map(a=>[a.id,a.name])],v:""}])],
     async v=>{ if (!(num(v.aed)>0)) return "Enter the amount sent."; const recv = Math.max(0,(num(v.aed)-num(v.fee)))*num(v.rate); await pPut("remit", r.id, {to:v.to,cur:v.cur,aed:num(v.aed),fee:num(v.fee)||0,rate:num(v.rate)||0,recv,date:v.date}); if (!r.id && v.acct) await pPut("txn", null, {type:"out", amount:num(v.aed), cat:"Remittance", acct:v.acct, to:"", date:v.date, note:v.to||"Family", loan:"", bill:""}); }, r.id ? ()=>remove("personal", r.id) : null); }
   function renderSalesPage(box){
     const N = salesNums(), via = fn => () => { S.modFrom = "sales"; fn(); };
