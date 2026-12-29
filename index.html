@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798344000">
-<meta name="dl-version" content="1.73.1">
-<script>window.DL_VERSION="1.73.1";window.DL_BUILT="29 Dec 2026, 16:00";</script>
+<meta name="dl-build" content="1798351200">
+<meta name="dl-version" content="1.74.0">
+<script>window.DL_VERSION="1.74.0";window.DL_BUILT="29 Dec 2026, 18:00";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -44,6 +44,27 @@
 @keyframes dlsUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes dlsPress{0%{transform:translateY(-52%) scale(1)}35%{transform:translateY(-52%) scale(1.07)}62%{transform:translateY(-52%) scale(.97)}82%{transform:translateY(-52%) scale(1.012)}100%{transform:translateY(-52%) scale(1)}}
 @media(prefers-reduced-motion:reduce){#dlSplash.dls-play *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* ---- Profile page (v1.74.0) ---- */
+.hdrme{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--hl,#c6f135);background:var(--hdr,#093b40);color:var(--hl,#c6f135);font-weight:700;font-size:12px;line-height:1;font-family:inherit;display:grid;place-items:center;cursor:pointer;padding:0;letter-spacing:.02em}
+body.nl .hdrme{background:var(--surface);color:var(--fg);border-color:var(--line)}
+@media (max-width:899px){.hdrme{width:30px;height:30px;font-size:11px}.bar{gap:6px}}
+.pf-card{background:linear-gradient(160deg,#0d4a50,#093b40);color:#fff;border-radius:22px;padding:18px 16px 16px;margin-bottom:14px}
+.pf-top{display:flex;gap:14px;align-items:center}
+.pf-av{flex:none;width:64px;height:64px;border-radius:50%;background:#c6f135;color:#093b40;font-weight:700;font-size:22px;display:grid;place-items:center}
+.pf-nm{font-size:19px;font-weight:700;line-height:1.2;display:block;overflow-wrap:anywhere}
+.pf-sub{display:block;color:#a9c7c9;font-size:12.5px;margin-top:2px}
+.pf-role{display:inline-block;margin-top:7px;background:rgba(198,241,53,.16);color:#c6f135;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:16px;margin-top:14px;padding:12px 4px}
+.pf-stats>div{text-align:center;color:#093b40;min-width:0;padding:0 2px}
+.pf-stats b{display:block;font-size:15px;white-space:nowrap}
+.pf-stats small{display:block;font-size:10.5px;color:#64748b;margin-top:2px}
+.pf-out .oh-ic{background:#fde9e7!important;color:#b42318!important;box-shadow:none!important}
+.pf-out .t b{color:#d92d20}
+.pf-ver{text-align:center;color:var(--muted);font-size:11.5px;margin-top:10px}
+@media (max-width:430px){body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand>div:not(.mark){display:none}}
+body[data-view="profile"] #mPrev,body[data-view="profile"] #mNext,body[data-view="profile"] #monthWrap,body[data-view="profile"] #periodSel,body[data-view="profile"] .nlbs{display:none!important}
+body[data-view="profile"] .month{margin-left:auto}
 </style>
 <div id="dlSplash" class="dls-gn" role="img" aria-label="DreamLifts. Lifting Your Business Forward.">
  <div class="dls-bg"></div>
@@ -1852,6 +1873,7 @@ body.inPers main{padding-bottom:24px}
         <button class="iconbtn" id="refBtn" aria-label="Refresh" style="position:relative"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M16.3 16.3l2.1 2.1"/><path d="M5.6 18.4l2.1-2.1"/><path d="M16.3 7.7l2.1-2.1"/></svg><span class="refdot" hidden></span></button>
         <select id="periodSel" aria-label="Period"><option value="today">Today</option><option value="week">This Week</option><option value="month" selected>This Month</option><option value="lastmonth">Last Month</option><option value="year">This Year</option></select>
       </div>
+      <button type="button" class="hdrme" id="hdrMe" aria-label="Profile" hidden></button>
     </div>
     <div class="hero" id="hero" hidden></div>
     <nav class="tabs" aria-label="Sections">
@@ -2039,6 +2061,9 @@ body.inPers main{padding-bottom:24px}
     </section>
 
     <!-- MACHINES (customer equipment) -->
+    <section id="v-profile" data-view="profile" hidden>
+      <div id="profileBox"></div>
+    </section>
     <section id="v-machines" data-view="machines" hidden>
       <div class="sechead">
         <h2>Machines <span class="note" id="eqCount"></span></h2>
@@ -2545,6 +2570,8 @@ body.inPers main{padding-bottom:24px}
     if (S.view==="invoices") renderInvoices();
     if (S.view==="portal") renderPortal();
     if (S.view==="mine") renderMine();
+    paintMe();
+    if (S.view==="profile") renderProfile();
     if (JOB_ORDERS) renderJO();
     if (S.view==="leads") renderLeads();
     renderTasks();
@@ -5472,6 +5499,55 @@ body.inPers main{padding-bottom:24px}
     lockSave({on:true, h:""});
     try { const r = window.DL_AUTH.signOut(); if (r && r.then) r.then(()=>location.reload()); else location.reload(); } catch(_){ location.reload(); }
   }
+
+  // ---------- Profile: who is signed in, this month at a glance, settings, Sign Out ----------
+  function initialsOf(n){ const w = String(n||"").replace(/[^A-Za-z\u0600-\u06FF0-9 ]/g," ").trim().split(/\s+/).filter(Boolean); if (!w.length) return "?"; return ((w[0][0]||"") + (w.length>1 ? (w[w.length-1][0]||"") : (w[0][1]||""))).toUpperCase(); }
+  function paintMe(){
+    const b = $("#hdrMe"); if (!b) return;
+    const ok = !!(window.DL_AUTH && window.DL_AUTH.email) || !!window.DL_ROLE;
+    b.hidden = !ok || S.view==="profile";
+    if (!b.hidden){ const t = initialsOf(myName()); if (b.textContent !== t) b.textContent = t; }
+  }
+  function renderProfile(){
+    const host = $("#profileBox"); if (!host) return;
+    if (!HIC.out) HIC.out = '<path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/>';
+    const role = ROLE(), nm = myName(), biz = settings().name || "DreamLifts";
+    const mj = (S.jobs||[]).filter(j=>(j.date||"").startsWith(S.month)), mon = monthName(S.month, true);
+    const val = js => aed(js.reduce((a,j)=>a+jobAmount(j),0),{bare:true});
+    const mine = (S.jobs||[]).filter(j=>opName() && j.operator===opName() && (j.date||"").startsWith(S.month));
+    const td = todayISO();
+    let stats;
+    if (role==="owner") stats = [[val(mj),"Revenue (AED)"],[String(mj.length),`Jobs ${mon}`],[String((S.customers||[]).length),"Customers"]];
+    else if (role==="supervisor") stats = [[String(mj.length),`Jobs ${mon}`],[String((S.jobs||[]).filter(j=>j.date===td).length),"Jobs Today"],[String((S.customers||[]).length),"Customers"]];
+    else if (role==="operator") stats = [[String(mine.length),`My Jobs ${mon}`],[val(mine),"Job Value (AED)"],[String(new Set(mine.map(j=>j.date)).size),"Days Worked"]];
+    else stats = null;
+    const roleTxt = {owner:"Owner",supervisor:"Supervisor",operator:"Operator",technician:"Technician",customer:"Customer"}[role] || role;
+    const sub = role==="customer" ? (myCompany() || biz) : `${biz} · Sharjah`;
+    const card = el("div",{class:"pf-card"},
+      el("div",{class:"pf-top"}, el("div",{class:"pf-av",text:initialsOf(nm)}),
+        el("div",{style:"min-width:0"}, el("b",{class:"pf-nm",text:nm}), el("small",{class:"pf-sub",text:sub}), el("span",{class:"pf-role",text:roleTxt}))),
+      stats ? el("div",{class:"pf-stats"}, ...stats.map(([v,l])=>el("div",{}, el("b",{text:v}), el("small",{text:l})))) : null);
+    const sub2 = t => el("small",{text:t,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"});
+    const row = (ic,t,s,on,cls) => el("button",{type:"button",class:"oh-row"+(cls?" "+cls:""),onclick:on}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), sub2(s)), hChev());
+    const lk = lockActive() ? lockRead() : null, lkOn = !!(lk && lk.on && lk.h);
+    const items = [];
+    if (role==="owner"){
+      { const r = row("look","Colours And Font","Look Of The App",()=>{ S.adminSec = "look"; goView("fleet"); }); { const m = modIc("look",18); m.style.cssText = "width:36px;height:36px;flex:none"; r.firstChild.replaceWith(m); } items.push(r); }
+      items.push(row("shield","App Lock", lkOn ? "PIN On This Phone" : "PIN Off · Tap To Set", ()=>{ S.adminSec = null; S.modFrom = null; S.rep = null; S.admSub = null; S.dept = "adm"; goView("modules"); }));
+    }
+    items.push(row("pulse","Check For Updates",`${(($("#updAt")||{}).textContent||"").trim() || "Version"} · v${window.DL_VERSION||""}`,()=>{ const r = $("#refBtn"); if (r) r.click(); }));
+    const ph = bizPhone();
+    if (role!=="owner" && ph) items.push(row("user","Contact Owner","WhatsApp",()=>{ window.open(`https://wa.me/${ph}`,"_blank","noopener"); }));
+    host.replaceChildren(card,
+      el("div",{class:"oh-card"}, ...items),
+      el("div",{class:"oh-card pf-out",style:"margin-top:12px"}, row("out","Sign Out","Leave This Phone",()=>{
+        if (!confirm("Sign out of DreamLifts on this phone?\n\nYou will sign in again with your email and password. Your records are not touched.")) return;
+        try { const r = window.DL_AUTH.signOut(); if (r && r.then) r.then(()=>location.reload()); else location.reload(); } catch(_){ location.reload(); } })),
+      el("div",{class:"pf-ver",text:`${biz} · v${window.DL_VERSION||""}`}));
+  }
+  const hdrMeEl = document.getElementById("hdrMe");
+  if (hdrMeEl) hdrMeEl.addEventListener("click", ()=>{ S.modFrom = null; goView("profile"); });
+
   // At every open (and when the app comes back after being away), cover the app until the PIN is entered
   function lockGate(){
     if (!lockActive()) return;
@@ -13742,14 +13818,14 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   // Views this login may open (the standalone app sets DL_ROLE; operators see jobs and customers only)
   function views(){
     const r = window.DL_ROLE;
-    if (r==="operator") return ["mine","jobs","leads"];
-    if (r==="supervisor") return ["dashboard","jobs","expenses","customers","leads"];
-    if (r==="technician") return ["service","machines"];
-    if (r==="customer") return ["portal","service","machines","invoices"];
-    return ["dashboard","jobs","expenses","service","operators","customers","fleet","modules"];
+    if (r==="operator") return ["mine","jobs","leads","profile"];
+    if (r==="supervisor") return ["dashboard","jobs","expenses","customers","leads","profile"];
+    if (r==="technician") return ["service","machines","profile"];
+    if (r==="customer") return ["portal","service","machines","invoices","profile"];
+    return ["dashboard","jobs","expenses","service","operators","customers","fleet","modules","profile"];
   }
   // The owner's bottom bar: Home, Jobs, +, Clients, Modules. Costs, Service, Team and Fleet are opened from Modules.
-  function dockViews(){ return window.DL_ROLE==="owner" || !window.DL_ROLE ? ["dashboard","jobs","customers","modules"] : views(); }
+  function dockViews(){ return window.DL_ROLE==="owner" || !window.DL_ROLE ? ["dashboard","jobs","customers","modules"] : views().filter(v=>v!=="profile"); }
   function route(){ const h=(location.hash||"").slice(1), v=views(); S.view = v.includes(h)?h:v[0]; render(); }
   // History is kept flat: Home, then at most one screen on top (plus a step for an open popup).
   // So the phone's back button goes popup -> screen -> Home -> leaves the app.
