@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798333200">
-<meta name="dl-version" content="1.72.5">
-<script>window.DL_VERSION="1.72.5";window.DL_BUILT="29 Dec 2026, 13:00";</script>
+<meta name="dl-build" content="1798341000">
+<meta name="dl-version" content="1.73.0">
+<script>window.DL_VERSION="1.73.0";window.DL_BUILT="29 Dec 2026, 15:10";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1827,6 +1827,11 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
 /* Inside Personal the bottom bar and the + button are not needed: the back arrow at the top leaves the module */
 body.inPers nav.tabs,body.inPers .fab{display:none!important}
 body.inPers main{padding-bottom:24px}
+.pn-cur{display:flex;width:100%;margin:0 0 12px}.pn-cur button{flex:1;text-align:center;padding:9px 0}
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) .pn-cur button.on{background:#093b40;color:#fff}}html[data-theme="light"] .pn-cur button.on{background:#093b40;color:#fff}
+.pn-inr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#fff1de;color:#8a4b00;font-size:10px;font-weight:800;font-style:normal;vertical-align:1px}
+.pn-eq{display:block;font-size:11px;font-weight:600;color:var(--muted);font-style:normal;margin-top:2px}
+.pn-eqq{font-size:12px;font-weight:600;color:#1a7f5a;margin:-4px 2px 0}
 .nl-mtxt,.nlbs,.nl-ttl{display:none}
 .nl-sw{display:flex;gap:8px;margin:0}.nl-sw button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}.nl-sw button[aria-pressed="true"]{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}
 .ta-note{font-size:10.5px;color:var(--muted);margin-top:10px}
@@ -2675,7 +2680,7 @@ body.inPers main{padding-bottom:24px}
     if (!dept) S.rep = null;
     const hb = $("#hdrBack"); if (hb) hb.hidden = false;
     if (dept && S.rep){ renderRepPage(box, dept); return; }
-    if (S.dept!=="pers") S.persOK = false;
+    if (S.dept!=="pers"){ S.persOK = false; S.persCur = "all"; }
     if (dept && dept.k==="pers"){ renderPersonalPage(box); return; }
     if (dept && dept.k==="sales"){ renderSalesPage(box); return; }
     if (dept && dept.k==="fin"){ renderFinPage(box); return; }
@@ -2923,7 +2928,10 @@ body.inPers main{padding-bottom:24px}
   const pMine = t => (t.splits && t.splits.length) ? num(t.share) : num(t.amount), pSp = (L, f) => L.filter(f).reduce((a,t)=>a+pMine(t),0);
   const pFOwed = fid => { const T = pAll("txn"); let o = 0; for (const t of T){ if (t.type==="out" && t.splits) for (const x of t.splits) if (x.fid===fid) o += num(x.amt); if (t.type==="settle" && t.fid===fid) o -= num(t.amount); } return Math.round(o*100)/100; };
   const pFriends = () => pAll("friend").map(f=>({f, owed:pFOwed(f.id)}));
-  const pBal = a => { const T = pAll("txn"); return pOpen(a) + pSum(T,t=>t.acct===a.id&&(t.type==="in"||t.type==="settle")) - pSum(T,t=>t.acct===a.id&&t.type==="out") - pSum(T,t=>t.acct===a.id&&t.type==="xfer") + pSum(T,t=>t.to===a.id&&t.type==="xfer"); };
+  const pNat = t => (t.amt!=null && t.amt!=="") ? num(t.amt) : num(t.amount);          // amount in the account's own currency
+  const pNatTo = t => (t.toAmt!=null && t.toAmt!=="") ? num(t.toAmt) : num(t.amount);   // what a transfer put into the other account
+  const pTcur = t => t.cur==="INR" ? "INR" : "AED";
+  const pBal = a => { let b = pOpen(a); for (const t of pAll("txn")){ if (t.acct===a.id){ if (t.type==="in"||t.type==="settle") b += pNat(t); else if (t.type==="out"||t.type==="xfer") b -= pNat(t); } if (t.type==="xfer" && t.to===a.id) b += pNatTo(t); } return b; };
   const pVal = a => num(a.qty||1) * num(a.price) ;   // in the holding's own currency
   // INR: one rate that the owner sets; every INR account or holding counts in AED at that rate
   const pRates = () => pAll("rate").filter(r=>r.cur==="INR").sort((a,b)=>String(b.asOf||"").localeCompare(String(a.asOf||"")) || String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
@@ -2934,6 +2942,11 @@ body.inPers main{padding-bottom:24px}
   const pAcctsTx = () => pAll("acct").filter(a=>!pIsINR(a));   // INR accounts hold a balance only, no transactions
   const pInr = n => (S.persHide ? "₹ ••••" : "₹ "+(Math.round((Number(n)||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
   const pRateTxt = r => (Math.round(r*1e6)/1e6).toString();
+  const pAcctsAll = () => pAll("acct");
+  const pCurOk = (x, c) => !c || c==="all" || ((c==="INR") === pIsINR(x));
+  const pTxOk = (t, c) => { if (!c || c==="all") return true; const A = pAll("acct"), f = A.find(a=>a.id===t.acct), to = t.type==="xfer" ? A.find(a=>a.id===t.to) : null; return pCurOk(f||{}, c) || (!!to && pCurOk(to, c)); };
+  const pTxAmt = (t, c) => (t.type==="xfer" && pTcur(t)!==c) ? pNatTo(t) : pNat(t);
+  const pCurSw = () => { const cur = S.persCur||"all"; return el("span",{class:"oh-sw pn-cur",role:"group","aria-label":"Currency"}, ...[["all","All"],["AED","AED"],["INR","INR"]].map(([k,l])=>el("button",{type:"button",class:cur===k?"on":"","aria-pressed":cur===k?"true":"false",onclick:()=>{ S.persCur = k; render(); }}, l))); };
   const pLoanLeft = l => Math.max(0, num(l.total) - pSum(pAll("txn"), t=>t.loan===l.id));
   const pDue = b => { const m = thisMonth(), d = Math.min(num(b.dueDay)||1, daysIn(m)), iso = `${m}-${String(d).padStart(2,"0")}`, paid = b.lastPaid===m, n = Math.round((new Date(iso+"T12:00:00") - new Date(todayISO()+"T12:00:00"))/864e5); return {iso, paid, n, st: paid ? "paid" : n<0 ? "late" : n<=5 ? "soon" : "later"}; };
   const pTwo = (main, sub) => el("span",{class:"pn-two"}, el("b",{text:main}), el("small",{text:sub}));
@@ -2951,13 +2964,14 @@ body.inPers main{padding-bottom:24px}
       {custom:()=>el("p",{class:"note",text:"Remittances you record keep their own rate. This rate is only for accounts and holdings kept in INR."})}],
       async v=>{ if (!(num(v.rate)>0)) return "Enter the rate."; if (num(v.rate)>1) return "Enter AED for 1 INR, for example 0.043."; await pPut("rate", null, {cur:"INR", rate:num(v.rate), asOf:v.asOf||todayISO()}); toast("Rate Saved"); }, null);
   }
-  function pNet(){
-    const A = pAll("acct").map(a=>({a, b:pBalAED(a)})), assetsList = pAll("asset"), loans = pAll("loan");
+  function pNet(cur){
+    cur = cur || "all"; const inrOnly = cur==="INR";
+    const A = pAll("acct").filter(a=>pCurOk(a,cur)).map(a=>({a, b:pBalAED(a)})), assetsList = pAll("asset").filter(x=>pCurOk(x,cur)), loans = inrOnly ? [] : pAll("loan");
     const AC = A.filter(x=>pIsCard(x.a)), AO = A.filter(x=>!pIsCard(x.a));
     const cash = AO.filter(x=>x.b>0).reduce((s,x)=>s+x.b,0) + AC.filter(x=>x.b>0).reduce((s,x)=>s+x.b,0), owedAcct = AO.filter(x=>x.b<0).reduce((s,x)=>s-x.b,0);
     const cards = AC.map(x=>({a:x.a, owed:Math.max(0,-x.b), limit:num(x.a.limit)})), owedCards = cards.reduce((s,c)=>s+c.owed,0), limitCards = cards.reduce((s,c)=>s+c.limit,0);
     const byCls = {}; for (const x of assetsList) byCls[x.cls] = (byCls[x.cls]||0) + pValAED(x);
-    const toReceive = pFriends().reduce((x,y)=>x+Math.max(0,y.owed),0);
+    const toReceive = inrOnly ? 0 : pFriends().reduce((x,y)=>x+Math.max(0,y.owed),0);
     const loanLeft = loans.reduce((s,l)=>s+pLoanLeft(l),0), assets = cash + toReceive + Object.values(byCls).reduce((s,v)=>s+v,0), liab = owedAcct + loanLeft;
     return {assets, liab, nw:assets-liab, cash, owedAcct, byCls, loanLeft, toReceive, cards, owedCards, limitCards, nwAfter:assets-liab-owedCards};
   }
@@ -2976,7 +2990,7 @@ body.inPers main{padding-bottom:24px}
     const nodes = defs.map(d=>{
       if (d.custom){ const n = d.custom(st, ()=>num(ctl.amount ? ctl.amount.value : 0), k=>ctl[k] ? ctl[k].value : st[k]); customs.push(n); return n; }
       if (d.chips){ st[d.k] = d.v; return el("div",{class:"field-like"}, el("span",{class:"label",text:d.l}), w1Chips(d.chips, d.v, v=>{ st[d.k] = v; customs.forEach(n=>n.refreshAll && n.refreshAll()); if (d.on){ const o = Object.assign({}, st); for (const q of defs) if (ctl[q.k]) o[q.k] = ctl[q.k].value; d.on(v, o); } })); }
-      if (d.sel){ const s = el("select",{}, ...d.sel.map(o=>{ const a = Array.isArray(o)?o:[o,o]; return el("option",{value:a[0],text:a[1]}); })); s.value = d.v==null?"":String(d.v); ctl[d.k] = s; return field(d.l, s); }
+      if (d.sel){ const s = el("select",{}, ...d.sel.map(o=>{ const a = Array.isArray(o)?o:[o,o]; return el("option",{value:a[0],text:a[1]}); })); s.value = d.v==null?"":String(d.v); ctl[d.k] = s; if (d.onSel) s.addEventListener("change", ()=>{ const o = Object.assign({}, st); for (const q of defs) if (ctl[q.k]) o[q.k] = ctl[q.k].value; d.onSel(s.value, o); }); return field(d.l, s); }
       const i = el("input",{type:d.t||"text",value:d.v==null?"":String(d.v),placeholder:d.ph||"",inputmode:d.t==="number"?"decimal":null,step:d.t==="number"?"any":null}); ctl[d.k] = i; d.num = d.t==="number"; return field(d.l, i);
     });
     customs.forEach(n=>{ if (n.refresh){ if (ctl.amount) ctl.amount.addEventListener("input", n.refresh); n.refresh(); } if (n.refreshAll){ for (const k in ctl) ctl[k].addEventListener("input", n.refreshAll); n.refreshAll(); } });
@@ -3052,20 +3066,42 @@ body.inPers main{padding-bottom:24px}
         await pPut("txn", null, {type:"settle", amount:num(v.amount), cat:"Friend Payment", acct:v.acct, to:"", fid:f.id, date:v.date, note:f.name, loan:"", bill:""}); toast("Payment Recorded"); });
   }
   function pTxForm(t){
-    t = t || {}; if (!pAcctsTx().length){ toast("Add An Account First"); S.persSub = "accts"; render(); return; }
-    const isNew = !t.id, kind = t.type || "out", cats = kind==="in" ? P_IN : P_OUT, accts = pAcctsTx();
+    t = t || {}; const accts = pAcctsAll(); if (!accts.length){ toast("Add An Account First"); S.persSub = "accts"; render(); return; }
+    const isNew = !t.id, kind = t.type || "out", cats = kind==="in" ? P_IN : P_OUT, RATE_MSG = "Set the INR rate first (Personal, Exchange Rate).";
+    const acct0 = accts.find(a=>a.id===t.acct) || accts.find(a=>!pIsCard(a)) || accts[0];
+    const to0 = kind==="xfer" ? (accts.find(a=>a.id===t.to && a.id!==acct0.id) || accts.find(a=>a.id!==acct0.id) || null) : null;
+    const cA = pIsINR(acct0) ? "INR" : "AED", cT = to0 ? (pIsINR(to0) ? "INR" : "AED") : cA, cross = !!to0 && cA!==cT;
+    const nm = a => a.name + (pIsINR(a) ? " (INR)" : "");
+    const reopen = o => { close(); pTxForm(Object.assign({}, t, o, {amt:null})); };
+    const rateFor = () => (t.id && t.cur==="INR" && t.acct===acct0.id && num(t.rate)>0) ? num(t.rate) : pRate();
+    const info = {k:"info", custom:(st,ga,get)=>{ const n = el("div",{class:"pn-eqq"}); n.refreshAll = () => {
+        const a = num(get("amount")), b = num(get("toAmt")), r = rateFor(); let tx = "";
+        if (cross){ if (a>0 && b>0){ const aed = cA==="AED" ? a : b, inr = cA==="AED" ? b : a; tx = `Rate used 1 INR = AED ${pRateTxt(aed/inr)}`; if (isNew && !S.persHide){ const dest = pBal(to0) + b; tx += ` · ${to0.name} becomes ${cT==="INR" ? pInr(dest) : pAed(dest)}`; } } }
+        else if (cA==="INR" && a>0){ tx = r>0 ? `≈ ${pAed(a*r)} at 1 INR = AED ${pRateTxt(r)}` : RATE_MSG; }
+        n.textContent = tx; n.hidden = !tx; }; return n; }};
     const close = pForm(isNew ? "Add Transaction" : "Edit Transaction", [
-      {k:"type", l:"Type", chips:[["out","Expense"],["in","Income"],["xfer","Transfer"]], v:kind, on:(v,o)=>{ close(); pTxForm(Object.assign({}, t, {type:v, cat:"", amount:o.amount, date:o.date, note:o.note, acct:o.acct})); }},
-      {k:"amount", l:"Amount (AED)", t:"number", v:t.amount, ph:"0"},
+      {k:"type", l:"Type", chips:[["out","Expense"],["in","Income"],["xfer","Transfer"]], v:kind, on:(v,o)=>{ reopen({type:v, cat:"", amount:o.amount, toAmt:o.toAmt, date:o.date, note:o.note, acct:o.acct, to:o.to}); }},
+      {k:"acct", l:kind==="xfer" ? "From Account" : "Account", sel:accts.map(a=>[a.id,nm(a)]), v:acct0.id, onSel:(v,o)=>reopen({acct:v, amount:o.amount, toAmt:o.toAmt, date:o.date, note:o.note, to:o.to, cat:o.cat||t.cat})},
+      {k:"amount", l:kind==="xfer" ? `You Send (${cA})` : `Amount (${cA})`, t:"number", v:(t.amt!=null && t.amt!=="") ? t.amt : t.amount, ph:"0"},
+      ...(kind==="xfer" ? [{k:"to", l:"To Account", sel:accts.filter(a=>a.id!==acct0.id).map(a=>[a.id,nm(a)]), v:to0?to0.id:"", onSel:(v,o)=>reopen({acct:o.acct, to:v, amount:o.amount, toAmt:o.toAmt, date:o.date, note:o.note})}] : []),
+      ...(cross ? [{k:"toAmt", l:`They Receive (${cT})`, t:"number", v:t.toAmt, ph:"0"}] : []),
+      info,
       ...(kind==="xfer" ? [] : [{k:"cat", l:"Category", chips:cats, v:cats.includes(t.cat)?t.cat:cats[0]}]),
-      pAcctSel(kind==="xfer" ? "From Account" : "Account", t.acct),
-      ...(kind==="out" ? [{k:"split", custom:(st,ga)=>pSplitNode(st, ga, (t.splits&&t.splits.length) ? {on:true, mode:"custom", me:num(t.share)>0, sel:Object.fromEntries(t.splits.map(x=>[x.fid,true])), amt:Object.fromEntries(t.splits.map(x=>[x.fid,x.amt])), adding:false} : null)}] : []),
-      ...(kind==="xfer" ? [{k:"to", l:"To Account", sel:accts.map(a=>[a.id,a.name]), v:t.to||(accts.find(a=>a.id!==t.acct)||accts[0]).id}] : []),
+      ...(kind==="out" ? [{k:"split", custom:(st,ga)=>pSplitNode(st, ()=>ga()*(cA==="INR" ? (rateFor()||0) : 1), (t.splits&&t.splits.length) ? {on:true, mode:"custom", me:num(t.share)>0, sel:Object.fromEntries(t.splits.map(x=>[x.fid,true])), amt:Object.fromEntries(t.splits.map(x=>[x.fid,x.amt])), adding:false} : null)}] : []),
       {k:"date", l:"Date", t:"date", v:t.date||todayISO()}, {k:"note", l:"Note", v:t.note||"", ph:"Optional"}],
-      async v => { if (!(num(v.amount)>0)) return "Enter the amount."; if (kind==="xfer" && (!v.to || v.to===v.acct)) return "Choose a different account to transfer to.";
+      async v => { const amt = num(v.amount); if (!(amt>0)) return "Enter the amount.";
+        const A1 = accts.find(a=>a.id===v.acct), A2 = kind==="xfer" ? accts.find(a=>a.id===v.to) : null;
+        if (kind==="xfer" && (!A2 || A2.id===A1.id)) return "Choose a different account to transfer to.";
+        const c1 = pIsINR(A1) ? "INR" : "AED", c2 = A2 ? (pIsINR(A2) ? "INR" : "AED") : c1, r = rateFor();
+        let toAmt = null, aedAmt = amt, rate = null;
+        if (kind==="xfer"){
+          if (c1!==c2){ toAmt = num(v.toAmt); if (!(toAmt>0)) return "Enter the amount they receive."; const aed = c1==="AED" ? amt : toAmt, inr = c1==="AED" ? toAmt : amt; rate = aed/inr; aedAmt = aed; }
+          else { toAmt = amt; if (c1==="INR"){ if (!(r>0)) return RATE_MSG; rate = r; aedAmt = amt*r; } }
+        } else if (c1==="INR"){ if (!(r>0)) return RATE_MSG; rate = r; aedAmt = amt*r; }
+        aedAmt = Math.round(aedAmt*100)/100;
         let sp = {share:0, splits:[]};
         if (kind==="out" && v.split && v.split.on && v.splitCalc){ const c = v.splitCalc(); if (!c.ids.length) return "Choose at least one friend to split with."; if (c.mine < 0) return "The friends' amounts are more than the bill."; if (c.ids.some(i=>!(c.res[i]>0))) return "Each friend needs an amount."; sp = {share:c.mine, splits:c.ids.map(i=>({fid:i, amt:c.res[i]}))}; }
-        await pPut("txn", t.id, {type:kind, amount:num(v.amount), cat:kind==="xfer"?"Transfer":v.cat, acct:v.acct, to:kind==="xfer"?v.to:"", date:v.date, note:v.note, loan:t.loan||"", bill:t.bill||"", share:sp.share, splits:sp.splits}); toast(isNew?"Saved":"Updated"); },
+        await pPut("txn", t.id, {type:kind, amount:aedAmt, amt, toAmt, cur:c1, rate, cat:kind==="xfer"?"Transfer":v.cat, acct:v.acct, to:kind==="xfer"?v.to:"", date:v.date, note:v.note, loan:t.loan||"", bill:t.bill||"", share:sp.share, splits:sp.splits}); toast(isNew?"Saved":"Updated"); },
       isNew ? null : ()=>remove("personal", t.id));
   }
   function renderPersonalPage(box){
@@ -3076,7 +3112,7 @@ body.inPers main{padding-bottom:24px}
     if (!S.persOK){
       if (!pin){ let first = ""; box.replaceChildren(wrap(el("div",{class:"oh-card",style:"padding:18px 12px"}, pPad("Set Your PIN","Choose a 4-digit PIN for this section", async p=>{ if (!first){ first = p; return "Enter it again to confirm"; } if (first!==p){ first = ""; return "PINs did not match. Start again."; } await pPut("pin","pin",{hash:await pHash(p)}); S.persOK = true; render(); return null; }))));  return; }
       let tries = 0;
-      box.replaceChildren(wrap(el("div",{class:"oh-card",style:"padding:18px 12px"}, pPad("Personal Is Locked","Enter your PIN", async p=>{ if (Date.now() < (S.persWait||0)) return "Too many tries. Wait a moment."; if (await pHash(p)===pin.hash){ S.persOK = true; S.persSub = null; render(); return null; } if (++tries>=5){ S.persWait = Date.now()+30000; tries = 0; } return "Wrong PIN"; },
+      box.replaceChildren(wrap(el("div",{class:"oh-card",style:"padding:18px 12px"}, pPad("Personal Is Locked","Enter your PIN", async p=>{ if (Date.now() < (S.persWait||0)) return "Too many tries. Wait a moment."; if (await pHash(p)===pin.hash){ S.persOK = true; S.persSub = null; S.persCur = "all"; render(); return null; } if (++tries>=5){ S.persWait = Date.now()+30000; tries = 0; } return "Wrong PIN"; },
         el("button",{type:"button",class:"pn-forgot",onclick:()=>{ if (confirm("Reset the PIN? Your records stay. You will choose a new PIN.")) remove("personal","pin").then(()=>render()); }}, "Forgot PIN?")))));
       return;
     }
@@ -3084,13 +3120,13 @@ body.inPers main{padding-bottom:24px}
     const head = (t, s) => el("div",{class:"mod-hero pn-hero"}, el("small",{text:"Personal"}), el("b",{text:t}), el("span",{text:s||""}), el("span",{class:"pn-tools"},
       el("button",{type:"button","aria-label":S.persHide?"Show Amounts":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")),
       el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; S.persSub = null; render(); }}, pIc("lock",18,"lite"))));
-    const tile = (ic,l,v,on,cls) => el("button",{type:"button",class:"oh-k",onclick:on||null}, pIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v,class:cls||""})));
-    const row = (ic,t,s,on,right,pill) => el(on?"button":"div",{type:on?"button":null,class:"oh-row",onclick:on||null}, pIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), s?el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:s}):null), right!=null?el("b",{class:"num",style:"font-size:13px",text:right}):null, pill||null, on?hChev():null);
+    const tile = (ic,l,v,on,cls,eq) => el("button",{type:"button",class:"oh-k",onclick:on||null}, pIc(ic,22), el("span",{class:"oh-kt"}, el("small",{text:l}), el("b",{text:v,class:cls||""}), eq?el("em",{class:"pn-eq",text:eq}):null));
+    const row = (ic,t,s,on,right,pill,ntag) => el(on?"button":"div",{type:on?"button":null,class:"oh-row",onclick:on||null}, pIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}, ntag?el("i",{class:"pn-inr",text:"INR"}):null), s?el("small",{style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px",text:s}):null), right!=null?el("b",{class:"num",style:"font-size:13px",text:right}):null, pill||null, on?hChev():null);
     const go = k => () => { S.persSub = k; render(); window.scrollTo(0,0); };
     const bar = (v, tone) => el("span",{class:"oh-bar dark"+(tone?" "+tone:"")}, el("i",{style:`width:${Math.max(0,Math.min(100,v))}%`}));
     const cta = (t, on) => el("button",{type:"button",class:"sl-cta writer",onclick:on}, t);
     const mbar = () => el("div",{class:"pn-mb"}, el("button",{type:"button","aria-label":"Previous Month",onclick:()=>{ S.persMonth = pShift(m,-1); render(); }}, pIc("back",20,"lite")), el("b",{text:monthName(m)}), el("button",{type:"button","aria-label":"Next Month",disabled:m>=thisMonth(),onclick:()=>{ S.persMonth = pShift(m,1); render(); }}, pIc("chev",20,"lite")));
-    const N = pNet();
+    const N = pNet(), cur = S.persCur || "all", NC = pNet(cur), rt = pRate();
     let body;
     if (!sub){
       const A = pAll("acct"), bills = pAll("bill").concat(pAll("loan")), soon = bills.filter(b=>{ const d = pDue(b); return !d.paid && d.n<=5; }).length, bud = pAll("budget"), budTot = bud.reduce((s,b)=>s+num(b.limit),0), budSp = bud.reduce((s,b)=>s+pSp(T,t=>t.type==="out"&&t.cat===b.cat),0);
@@ -3113,12 +3149,12 @@ body.inPers main{padding-bottom:24px}
           row("bars","Monthly Summary", "Income, Spending, Savings", go("sum"))),
         cta("+ Add Transaction", ()=>pTxForm())];
     } else if (sub==="accts"){
-      const A = pAll("acct").filter(a=>!pIsCard(a)), CD = N.cards;
-      body = [head("Accounts", "Bank, Cash And Cards"),
-        el("div",{class:"oh-card"}, ...(A.length ? A.map(a=>{ const b = pBal(a); if (pIsINR(a)){ const r = pRate(); return row(a.type==="Cash"?"cash":"bank", a.name, `${a.type} · INR`, ()=>pAcctForm(a), null, pTwo(pInr(b), r>0 ? "≈ "+pm(b*r) : "Set The INR Rate")); } return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), pm(b)); }) : [el("div",{class:"oh-empty",text: CD.length ? "No Bank Or Cash Accounts Yet" : "No Accounts Yet"})])),
+      const A = pAll("acct").filter(a=>!pIsCard(a) && pCurOk(a,cur)), CD = cur==="INR" ? [] : N.cards;
+      body = [head("Accounts", "Bank, Cash And Cards"), pCurSw(),
+        el("div",{class:"oh-card"}, ...(A.length ? A.map(a=>{ const b = pBal(a); if (pIsINR(a)){ return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), null, pTwo(pInr(b), rt>0 ? "≈ "+pm(b*rt) : "Set The INR Rate"), true); } return row(a.type==="Cash"?"cash":"bank", a.name, a.type, ()=>pAcctForm(a), pm(b)); }) : [el("div",{class:"oh-empty",text: cur!=="all" ? `No ${cur} Accounts Yet` : (CD.length ? "No Bank Or Cash Accounts Yet" : "No Accounts Yet")})])),
         ...(CD.length ? [el("div",{class:"oh-sec",text:"Credit Cards"}), ...CD.map(c=>pCardNode(c))] : []),
-        ...pRateStrip(pAll("acct").some(pIsINR)),
-        cta("+ Add Account", ()=>pAcctForm()), el("p",{class:"note",text:"An INR account keeps a balance only: update it from Edit Account when it changes. For a credit card choose Card and type what you owe as a normal positive number. Pay the card with Pay Card, so the payment is not counted as spending again."})];
+        ...pRateStrip(cur!=="AED" && pAll("acct").some(pIsINR)),
+        cta("+ Add Account", ()=>pAcctForm()), el("p",{class:"note",text:"An INR account works like any other account, in rupees. For a credit card choose Card and type what you owe as a normal positive number. Pay the card with Pay Card, so the payment is not counted as spending again."})];
     } else if (sub==="friends"){
       const FL = pFriends().sort((a,b)=>b.owed-a.owed), tot = FL.reduce((x,y)=>x+Math.max(0,y.owed),0), cnt = FL.filter(x=>x.owed>0).length;
       const cntItems = id => pAll("txn").filter(t=>t.type==="out" && (t.splits||[]).some(x=>x.fid===id)).length;
@@ -3142,9 +3178,28 @@ body.inPers main{padding-bottom:24px}
         el("div",{class:"actions"}, el("button",{type:"button",class:"btn",onclick:()=>pFriendForm(f)},"Edit Friend")),
         el("p",{class:"note",text:"Send Reminder shares a short message with the items and the total. Receive Payment asks which account got the money. Part payments are fine."})];
     } else if (sub==="tx"){
-      const days = [...new Set(T.map(t=>t.date))].sort().reverse();
-      body = [head("Income And Expenses", monthName(m)), mbar(), el("div",{class:"oh-g"}, tile("coin","Income", pm(inc)), tile("cash","Spent", pm(out))),
-        ...(days.length ? days.map(d=>[el("div",{class:"oh-sec",text:fmtDate(d)}), el("div",{class:"oh-card"}, ...T.filter(t=>t.date===d).map(t=>row(t.type==="in"||t.type==="settle"?"coin":t.type==="xfer"?"send":"cash", t.cat, [t.note, (t.splits&&t.splits.length)?`My Share ${S.persHide?"••••":pAed(t.share)}`:"", [(pAll("acct").find(a=>a.id===t.acct)||{}).name, t.type==="xfer" ? (pAll("acct").find(a=>a.id===t.to)||{}).name : ""].filter(Boolean).join(t.type==="xfer"?" → ":"")].filter(Boolean).join(" · "), ()=>{ if (t.type==="settle" && t.fid){ S.persFriend = t.fid; S.persSub = "friend"; render(); window.scrollTo(0,0); } else pTxForm(t); }, (t.type==="in"||t.type==="settle"?"+":t.type==="out"?"−":"")+(S.persHide?"••••":pAed(t.amount)))))]).flat() : [el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text:"No Transactions This Month"}))]),
+      const Tc = cur==="all" ? T : T.filter(t=>pTxOk(t,cur)), days = [...new Set(Tc.map(t=>t.date))].sort().reverse();
+      let tiles;
+      if (cur==="all") tiles = [tile("coin","Income", pm(inc)), tile("cash","Spent", pm(out))];
+      else {
+        const rr = t => num(t.rate) || rt || 1, sp = t => (t.splits&&t.splits.length) ? (pTcur(t)==="INR" ? num(t.share)/rr(t) : num(t.share)) : pNat(t);
+        const iN = Tc.filter(t=>t.type==="in" && pTcur(t)===cur).reduce((x,t)=>x+pNat(t),0), oN = Tc.filter(t=>t.type==="out" && pTcur(t)===cur).reduce((x,t)=>x+sp(t),0);
+        const iA = pSum(Tc,t=>t.type==="in" && pTcur(t)===cur), oA = pSp(Tc,t=>t.type==="out" && pTcur(t)===cur), f = n => cur==="INR" ? pInr(n) : pm(n);
+        tiles = [tile("coin","Income", f(iN), null, "", cur==="INR" ? "≈ "+pm(iA) : null), tile("cash","Spent", f(oN), null, "", cur==="INR" ? "≈ "+pm(oA) : null)];
+      }
+      const acctName = id => (pAll("acct").find(a=>a.id===id)||{}).name;
+      const txRow = t => {
+        const xf = t.type==="xfer", sg = (t.type==="in"||t.type==="settle") ? "+" : t.type==="out" ? "−" : "", inrT = pTcur(t)==="INR", crossT = xf && (pAll("acct").some(a=>a.id===t.to && pIsINR(a)) !== inrT);
+        const subTxt = [t.note, (t.splits&&t.splits.length)?`My Share ${S.persHide?"••••":pAed(t.share)}`:"", [acctName(t.acct), xf ? acctName(t.to) : ""].filter(Boolean).join(xf?" → ":"")].filter(Boolean).join(" · ");
+        const on = ()=>{ if (t.type==="settle" && t.fid){ S.persFriend = t.fid; S.persSub = "friend"; render(); window.scrollTo(0,0); } else pTxForm(t); };
+        const ic = t.type==="in"||t.type==="settle" ? "coin" : xf ? "send" : "cash";
+        if (cur==="INR"){ const v = pTxAmt(t,"INR"); return row(ic, t.cat, subTxt, on, null, pTwo(sg+pInr(v), "≈ "+pm(t.amount))); }
+        if (cur==="AED") return row(ic, t.cat, subTxt, on, sg+pm(pTxAmt(t,"AED")));
+        if (inrT || crossT) return row(ic, t.cat, subTxt, on, null, pTwo(sg+pm(t.amount), inrT ? pInr(pNat(t)) : "→ "+pInr(pNatTo(t))));
+        return row(ic, t.cat, subTxt, on, sg+pm(t.amount));
+      };
+      body = [head("Income And Expenses", monthName(m)), pCurSw(), mbar(), el("div",{class:"oh-g"}, ...tiles),
+        ...(days.length ? days.map(d=>[el("div",{class:"oh-sec",text:fmtDate(d)}), el("div",{class:"oh-card"}, ...Tc.filter(t=>t.date===d).map(txRow))]).flat() : [el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text:cur==="all" ? "No Transactions This Month" : `No ${cur} Transactions This Month`}))]),
         cta("+ Add Transaction", ()=>pTxForm())];
     } else if (sub==="budget"){
       const B = pAll("budget"), lim = c => (B.find(b=>b.cat===c)||{}), budTot = B.reduce((s,b)=>s+num(b.limit),0), spent = P_OUT.reduce((s,c)=>s+pSp(T,t=>t.type==="out"&&t.cat===c),0);
@@ -3171,18 +3226,18 @@ body.inPers main{padding-bottom:24px}
     } else if (sub==="nw"){
       const snaps = pAll("nw").sort((a,b)=>String(a.month).localeCompare(String(b.month))).slice(-6), mx = Math.max(1, ...snaps.map(s=>Math.abs(num(s.nw))), Math.abs(N.nw));
       const cls = Object.fromEntries(P_ASSET);
-      body = [el("div",{class:"mod-hero pn-hero big"}, el("small",{text:"Net Worth Today"}), el("b",{class:"num",text:pm(N.nw)}), el("span",{text:S.persHide?"Hidden":`${pAed(N.assets)} Owned · ${pAed(N.liab)} ${N.owedAcct>0?"Owed":"Loans"}`}), el("span",{class:"pn-tools"}, el("button",{type:"button","aria-label":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; render(); }}, pIc("lock",18,"lite")))),
-        el("div",{class:"oh-sec",text:"Owned"}), el("div",{class:"oh-card"}, row("bank","Cash And Bank", "All Accounts With A Balance", go("accts"), pm(N.cash)), N.toReceive>0 ? row("people","To Receive From Friends","", go("friends"), pm(N.toReceive)) : null, ...Object.entries(N.byCls).map(([k,v])=>row("gem", cls[k]||k, "", go("inv"), pm(v)))),
-        el("div",{class:"oh-sec",text:"Owed"}), el("div",{class:"oh-card"}, N.owedAcct>0 ? row("bank","Overdrafts","", go("accts"), pm(N.owedAcct)) : null, row("bell","Loans Remaining","", go("bills"), pm(N.loanLeft))),
-        pCardsNode(N, go("accts")), N.cards.length ? el("div",{class:"pn-aft",style:"color:var(--fg)"}, el("span",{text:"Net Worth After Cards"}), el("b",{text:pm(N.nwAfter)})) : null,
-        el("div",{class:"oh-sec",text:"Trend"}), el("div",{class:"oh-card pn-tr"}, ...(snaps.length ? [...snaps.filter(s=>s.month!==thisMonth()), {month:thisMonth(), nw:N.nw, live:true}].slice(-6).map(s=>el("div",{class:"pn-tc"}, el("i",{class:num(s.nw)<0?"neg":"",style:`height:${Math.max(6,Math.abs(num(s.nw))/mx*90)}px`}), el("small",{text:monthName(s.month,true)}))) : [el("div",{class:"oh-empty",text:"The trend builds up month by month"})]))];
+      body = [el("div",{class:"mod-hero pn-hero big"}, el("small",{text:cur==="all"?"Net Worth Today":`Net Worth · ${cur} Only`}), el("b",{class:"num",text:cur==="INR" ? (rt>0 ? pInr(NC.nw/rt) : "Set The INR Rate") : pm(NC.nw)}), el("span",{text:S.persHide?"Hidden":(cur==="INR" ? (rt>0 ? `≈ ${pAed(NC.nw)} at 1 INR = AED ${pRateTxt(rt)}` : "") : `${pAed(NC.assets)} Owned · ${pAed(NC.liab)} ${NC.owedAcct>0?"Owed":"Loans"}`)}), el("span",{class:"pn-tools"}, el("button",{type:"button","aria-label":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; render(); }}, pIc("lock",18,"lite")))),
+        pCurSw(), el("div",{class:"oh-sec",text:"Owned"}), el("div",{class:"oh-card"}, cur==="INR" ? row("bank","Cash And Bank", "INR Accounts", go("accts"), null, pTwo(pInr(rt>0?NC.cash/rt:0), "≈ "+pm(NC.cash))) : row("bank","Cash And Bank", "All Accounts With A Balance", go("accts"), pm(NC.cash)), NC.toReceive>0 ? row("people","To Receive From Friends","", go("friends"), pm(NC.toReceive)) : null, ...Object.entries(NC.byCls).map(([k,v])=> cur==="INR" ? row("gem", cls[k]||k, "INR Holdings", go("inv"), null, pTwo(pInr(rt>0?v/rt:0), "≈ "+pm(v))) : row("gem", cls[k]||k, "", go("inv"), pm(v)))),
+        ...(cur==="INR" ? [el("p",{class:"note",text:"Loans, budget and spending are kept in AED, so they are not shown here."})] : [el("div",{class:"oh-sec",text:"Owed"}), el("div",{class:"oh-card"}, NC.owedAcct>0 ? row("bank","Overdrafts","", go("accts"), pm(NC.owedAcct)) : null, row("bell","Loans Remaining","", go("bills"), pm(NC.loanLeft)))]),
+        ...(cur==="INR" ? [] : [pCardsNode(NC, go("accts")), NC.cards.length ? el("div",{class:"pn-aft",style:"color:var(--fg)"}, el("span",{text:"Net Worth After Cards"}), el("b",{text:pm(NC.nwAfter)})) : null]),
+        ...(cur!=="all" ? [] : [el("div",{class:"oh-sec",text:"Trend"}), el("div",{class:"oh-card pn-tr"}, ...(snaps.length ? [...snaps.filter(s=>s.month!==thisMonth()), {month:thisMonth(), nw:N.nw, live:true}].slice(-6).map(s=>el("div",{class:"pn-tc"}, el("i",{class:num(s.nw)<0?"neg":"",style:`height:${Math.max(6,Math.abs(num(s.nw))/mx*90)}px`}), el("small",{text:monthName(s.month,true)}))) : [el("div",{class:"oh-empty",text:"The trend builds up month by month"})]))])];
     } else if (sub==="inv"){
-      const I = pAll("asset"), tv = I.reduce((s,x)=>s+pValAED(x),0), tc = I.reduce((s,x)=>s+pCostAED(x),0);
-      body = [head("Investments And Gold", "What You Hold"), el("div",{class:"oh-g"}, tile("gem","Value", pm(tv)), tile("trend","Gain Or Loss", tc>0?pm(tv-tc):"–", null, tv-tc<0?"bad":"")),
+      const I = pAll("asset").filter(x=>pCurOk(x,cur)), tv = I.reduce((s,x)=>s+pValAED(x),0), tc = I.reduce((s,x)=>s+pCostAED(x),0), tvN = I.reduce((s,x)=>s+pVal(x),0), tcN = I.reduce((s,x)=>s+num(x.cost),0);
+      body = [head("Investments And Gold", "What You Hold"), pCurSw(), cur==="INR" ? el("div",{class:"oh-g"}, tile("gem","Value", pInr(tvN), null, "", rt>0 ? "≈ "+pm(tv) : null), tile("trend","Gain Or Loss", tcN>0?pInr(tvN-tcN):"–", null, tvN-tcN<0?"bad":"", tcN>0 && rt>0 ? "≈ "+pm(tv-tc) : null)) : el("div",{class:"oh-g"}, tile("gem","Value", pm(tv)), tile("trend","Gain Or Loss", tc>0?pm(tv-tc):"–", null, tv-tc<0?"bad":"")),
         el("div",{class:"oh-card"}, ...(I.length ? I.map(x=>{ const v = pValAED(x), cst = pCostAED(x), g = v - cst, gl = cst>0 ? el("small",{class:g<0?"bad":"good",style:"font-weight:700",text:(g>=0?"+":"−")+(S.persHide?"":pAed(Math.abs(g)))}) : null, sub = `${(P_ASSET.find(a=>a[0]===x.cls)||[])[1]||""}${num(x.qty)>1?` · ${x.qty} ${x.cls==="gold"?"g":"units"}`:""}${pIsINR(x)?" · INR":""}`;
             if (pIsINR(x)){ const r = pRate(); return row("gem", x.name, sub, ()=>pAssetForm(x), null, pTwo(r>0 ? pm(v) : "Set The INR Rate", `${pInr(pVal(x))}${r>0 && cst>0 ? (S.persHide?"":` · ${g>=0?"+":"−"}${pAed(Math.abs(g))}`) : ""}`)); }
-            return row("gem", x.name, sub, ()=>pAssetForm(x), pm(v), gl); }) : [el("div",{class:"oh-empty",text:"Nothing Added Yet"})])),
-        ...pRateStrip(pAll("asset").some(pIsINR)),
+            return row("gem", x.name, sub, ()=>pAssetForm(x), pm(v), gl); }) : [el("div",{class:"oh-empty",text:cur!=="all" ? `No ${cur} Holdings Yet` : "Nothing Added Yet"})])),
+        ...pRateStrip(cur!=="AED" && pAll("asset").some(pIsINR)),
         cta("+ Add Holding", ()=>pAssetForm()), el("p",{class:"note",text:"Values are entered by you. Update the price per gram or per unit when you want a fresh figure."})];
     } else if (sub==="remit"){
       const R = pAll("remit").sort((a,b)=>String(b.date).localeCompare(String(a.date))), yr = m.slice(0,4), rm = R.filter(r=>(r.date||"").startsWith(m)), ry = R.filter(r=>(r.date||"").startsWith(yr));
@@ -3248,7 +3303,7 @@ body.inPers main{padding-bottom:24px}
       {k:"name",l:"Name",v:a.name||"",ph:card?"e.g. Emirates NBD Card":"e.g. Emirates NBD"},
       {k:"type",l:"Type",chips:P_ACCT,v:type,on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {type:v, name:o.name, opening:o.opening, limit:o.limit, dueDay:o.dueDay, minPay:o.minPay})); }},
       ...(card ? [] : [{k:"cur",l:"Currency",chips:[["AED","AED"],["INR","INR ₹"]],v:pIsINR(a)?"INR":"AED",on:(v,o)=>{ close(); pAcctForm(Object.assign({}, a, {cur:v==="INR"?"INR":"AED", type:o.type, name:o.name, opening:o.opening})); }}]),
-      {k:"opening",l:card?(a.id?"Opening Amount Owed (AED)":"Amount Owed Now (AED)"):(pIsINR(a)?"Balance Now (INR)":"Opening Balance (AED)"),t:"number",v:ov,ph:"0"},
+      {k:"opening",l:card?(a.id?"Opening Amount Owed (AED)":"Amount Owed Now (AED)"):(pIsINR(a)?"Opening Balance (INR)":"Opening Balance (AED)"),t:"number",v:ov,ph:"0"},
       ...(card ? [{k:"limit",l:"Credit Limit (AED)",t:"number",v:a.limit==null||a.limit===0?"":a.limit,ph:"0"},{k:"dueDay",l:"Payment Due Day (1-31, Optional)",t:"number",v:a.dueDay||"",ph:"e.g. 5"},{k:"minPay",l:"Minimum Payment (AED, Optional)",t:"number",v:a.minPay||"",ph:"0"}] : [])],
       async v=>{ if (!v.name) return "Enter the account name."; if (!card && v.cur==="INR" && !(pRate()>0)) return "Set the INR rate first (Personal, Exchange Rate)."; if (card && v.dueDay!=="" && !(num(v.dueDay)>=1 && num(v.dueDay)<=31)) return "Due day must be 1 to 31.";
         await pPut("acct", a.id, card ? {name:v.name, type:"Card", opening:-Math.abs(num(v.opening)||0), limit:num(v.limit)||0, dueDay:num(v.dueDay)||0, minPay:num(v.minPay)||0} : {name:v.name, type:v.type, cur:v.cur==="INR"?"INR":"AED", opening:num(v.opening)||0, limit:0, dueDay:0, minPay:0}); },
