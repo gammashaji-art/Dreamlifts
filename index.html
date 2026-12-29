@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798315200">
-<meta name="dl-version" content="1.72.0">
-<script>window.DL_VERSION="1.72.0";window.DL_BUILT="29 Dec 2026, 08:30";</script>
+<meta name="dl-build" content="1798326600">
+<meta name="dl-version" content="1.72.2">
+<script>window.DL_VERSION="1.72.2";window.DL_BUILT="29 Dec 2026, 11:10";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -716,6 +716,10 @@ tbody tr.click:hover{background:var(--sunk)}
 html:has(#sheetHost .scrim),body:has(#sheetHost .scrim){overflow:hidden}
 /* While typing, leave room under the form so Save can be scrolled above the phone keyboard and its floating tool bar */
 body.kbOpen .sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* Typing anywhere (a page, not only a sheet): the tab bar, the + button and pinned Save bars step aside so nothing sits over the fields */
+@media (max-width:699px){body.kbAny nav.tabs,body.kbAny .fab{display:none!important}body.kbAny .rvbar{position:static}body.kbAny .sheet form>.actions:has(>.btn.primary:only-child){position:static;background:none;margin-bottom:0;padding-top:8px}}
+/* With the keyboard open the Save bar stops floating over the fields: it follows the form and scrolls into view at the end */
+body.kbOpen .sheet form>.actions:has(>.btn.primary:only-child){position:static;background:none;margin-bottom:0;padding-top:8px}
 
 .sheet h2{font-size:24px}
 .shhd{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:6px;margin:-18px -18px 0;padding:12px 18px 8px 8px;background:var(--surface)}
@@ -9207,6 +9211,10 @@ body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-
   }
   {
     let kbT = 0;
+    (function(){ let t; const isT = x => x && /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName) && x.type!=="checkbox" && x.type!=="radio" && x.type!=="button" && x.type!=="submit" && x.type!=="range" && !x.readOnly;
+      document.addEventListener("focusin", e => { if (isT(e.target)){ clearTimeout(t); document.body.classList.add("kbAny"); } });
+      document.addEventListener("focusout", () => { clearTimeout(t); t = setTimeout(()=>{ if (!isT(document.activeElement)) document.body.classList.remove("kbAny"); }, 200); });
+    })();
     document.addEventListener("focusin", e => { const t = e.target; if (t && t.closest && t.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type!=="checkbox" && t.type!=="radio" && !t.readOnly){ clearTimeout(kbT); document.body.classList.add("kbOpen"); setTimeout(()=>{ try { (t.closest("label.field")||t).scrollIntoView({block:"start",behavior:"smooth"}); } catch(_){} }, 250); } });
     document.addEventListener("focusout", () => { clearTimeout(kbT); kbT = setTimeout(()=>{ const a = document.activeElement; if (!(a && a.closest && a.closest("#sheetHost .sheet") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) document.body.classList.remove("kbOpen"); }, 200); });
   }
