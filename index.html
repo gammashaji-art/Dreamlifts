@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798664000">
-<meta name="dl-version" content="1.74.19">
-<script>window.DL_VERSION="1.74.19";window.DL_BUILT="31 Dec 2026, 00:25";</script>
+<meta name="dl-build" content="1798667000">
+<meta name="dl-version" content="1.74.22">
+<script>window.DL_VERSION="1.74.22";window.DL_BUILT="31 Dec 2026, 02:30";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1035,6 +1035,35 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .oi svg{width:21px;height:21px}
 .oi.hire{background:var(--accent-soft);color:var(--accent-strong)}
 .oi.eq{background:var(--sunk);color:var(--fg)}
+.oi.xp,.oi.cl,.oi.tk{background:color-mix(in srgb,currentColor 16%,var(--surface))}.oi.xp{color:#c97a00}.oi.cl{color:#1f7ccf}.oi.tk{color:#23923f}
+/* ---- Circle menu opened by the + button ---- */
+.scrim.pr{background:rgba(4,24,28,.58);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);align-items:stretch}
+.scrim.pr .sheet{background:transparent;box-shadow:none;max-width:none;width:100%;max-height:none;height:100%;padding:0;overflow:visible;border-radius:0}
+.scrim.pr .shhd{display:none}
+.plwrap{position:absolute;inset:0;--d:min(86vw,334px)}
+.pld{position:absolute;left:50%;top:62%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:rgba(14,52,60,.88);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 50px rgba(0,0,0,.45);transform:scale(.15);opacity:0;transition:transform .45s cubic-bezier(.34,1.45,.55,1),opacity .2s ease-out}
+.plwrap.on .pld{transform:none;opacity:1}
+.plt{position:absolute;inset:0;width:100%;height:100%}
+.plx{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:calc(var(--d)*.2);height:calc(var(--d)*.2);margin:calc(var(--d)*-.1) 0 0 calc(var(--d)*-.1);border-radius:50%;background:#c6f135;color:#0d3b44;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 6px rgba(198,241,53,.16)}
+.plx svg{width:46%;height:46%}
+.plb{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:calc(var(--d)*.293);height:calc(var(--d)*.293);margin:calc(var(--d)*-.1465) 0 0 calc(var(--d)*-.1465);cursor:pointer;transform:translate(0,0) scale(.2);opacity:0;-webkit-tap-highlight-color:transparent}
+.plwrap.on .plb{transform:translate(var(--x),var(--y)) scale(1);opacity:1;transition:transform .55s cubic-bezier(.34,1.7,.5,1) calc(var(--i)*70ms + 140ms),opacity .2s ease-out calc(var(--i)*70ms + 140ms)}
+.plf{position:absolute;inset:0;border-radius:50%;background:rgba(22,70,78,.94);border:2px solid rgba(255,255,255,.2);box-shadow:0 0 0 7px rgba(198,241,53,.1),0 10px 24px rgba(0,0,0,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;animation:plFloat 3.4s ease-in-out infinite;transition:background .2s,color .2s,transform .25s}
+.plf svg{width:46%;height:46%}
+.plf b{font-size:10.5px;line-height:1.1;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.plwrap.go .plb:not(.sel){opacity:.35;transition:opacity .2s}
+.plb.sel .plf{background:#c6f135;color:#0d3b44;transform:scale(1.16);border-color:transparent}
+@keyframes plFloat{0%,100%{translate:0 0}25%{translate:4px -7px}50%{translate:-3px -2px}75%{translate:-4px 6px}}
+@media (prefers-reduced-motion:reduce){.plf{animation:none}.pld,.plwrap.on .plb{transition-duration:.01s;transition-delay:0s}}
+/* ---- In-app confirm box ---- */
+.dlask{position:fixed;inset:0;z-index:2000;background:rgba(4,24,28,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:grid;place-items:center;padding:24px;animation:dlaskIn .16s ease-out}
+.dlask-box{background:var(--surface,#fff);color:var(--fg,#093b40);width:min(100%,340px);border-radius:24px;padding:22px 20px 16px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.dlask-box h3{margin:0 0 8px;font-size:17px;line-height:1.3}
+.dlask-box p{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--muted,#64748b)}
+.dlask-act{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.dlask-act .btn{min-width:96px;justify-content:center}
+@keyframes dlaskIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.ocard.first{border-color:#c6f135;box-shadow:0 0 0 2px #c6f135 inset}
 .oi.inv{background:var(--accent-soft);color:var(--accent-strong)}
 .bi{display:inline-grid;vertical-align:-3px;margin-right:6px}.bi svg{width:16px;height:16px}
 .choose{display:grid;gap:10px}
@@ -2563,7 +2592,7 @@ body.inPers main{padding-bottom:24px}
         const lbl = isCustR() ? "Requests" : isTechR() ? "My Jobs" : "Service"; sl.querySelector(".lf").textContent = lbl; sl.querySelector(".ls").textContent = lbl; }
       { const hl = document.querySelector(`nav.tabs a[data-v="${views()[0]}"]`), tb = taskBadge() + (views()[0]==="service" ? svcBadge() : 0);
         if (hl){ if (tb) hl.dataset.badge = tb>99?"99+":String(tb); else delete hl.dataset.badge; } }
-      const np = $("#navPlus"); if (np) np.setAttribute("aria-label", S.view==="expenses" ? "Log An Expense" : "Log A Job"); }
+      const np = $("#navPlus"); if (np) np.setAttribute("aria-label", (isStaffR() && PLUS_RING_ROLES.includes(ROLE())) ? "Add" : (S.view==="expenses" ? "Log An Expense" : "Log A Job")); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !dockViews().includes(a.dataset.v); if (a.dataset.v===S.view || (a.dataset.v==="modules" && !dockViews().includes(S.view) && dockViews()!==views())) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
@@ -3162,7 +3191,7 @@ body.inPers main{padding-bottom:24px}
       if (!pin){ let first = ""; box.replaceChildren(wrap(el("div",{class:"oh-card",style:"padding:18px 12px"}, pPad("Set Your PIN","Choose a 4-digit PIN for this section", async p=>{ if (!first){ first = p; return "Enter it again to confirm"; } if (first!==p){ first = ""; return "PINs did not match. Start again."; } await pPut("pin","pin",{hash:await pHash(p)}); S.persOK = true; render(); return null; }))));  return; }
       let tries = 0;
       box.replaceChildren(wrap(el("div",{class:"oh-card",style:"padding:18px 12px"}, pPad("Personal Is Locked","Enter your PIN", async p=>{ if (Date.now() < (S.persWait||0)) return "Too many tries. Wait a moment."; if (await pHash(p)===pin.hash){ S.persOK = true; S.persSub = null; S.persCur = "all"; render(); return null; } if (++tries>=5){ S.persWait = Date.now()+30000; tries = 0; } return "Wrong PIN"; },
-        el("button",{type:"button",class:"pn-forgot",onclick:()=>{ if (confirm("Reset the PIN? Your records stay. You will choose a new PIN.")) remove("personal","pin").then(()=>render()); }}, "Forgot PIN?")))));
+        el("button",{type:"button",class:"pn-forgot",onclick:async()=>{ if (await dlAsk("Reset the PIN?\n\nYour records stay. You will choose a new PIN.",{ok:"Reset PIN"})) remove("personal","pin").then(()=>render()); }}, "Forgot PIN?")))));
       return;
     }
     const m = pMonth(), T = pTx(m), inc = pSum(T,t=>t.type==="in"), out = pSp(T,t=>t.type==="out"), sub = S.persSub;
@@ -3220,7 +3249,7 @@ body.inPers main{padding-bottom:24px}
           el("button",{type:"button","aria-label":S.persHide?"Show Amounts":"Hide Amounts",onclick:()=>{ S.persHide = !S.persHide; render(); }}, pIc(S.persHide?"eyeoff":"eye",18,"lite")), el("button",{type:"button","aria-label":"Lock",onclick:()=>{ S.persOK = false; S.persSub = null; render(); }}, pIc("lock",18,"lite")))),
         el("div",{class:"oh-sec",text:"Items"}),
         el("div",{class:"oh-card"}, ...(items.length ? items.map(t=> t.type==="settle"
-          ? row("coin","Payment Received", `${fmtDate(t.date)} · ${acctName(t.acct)}`, ()=>{ if (confirm("Delete this payment?")) remove("personal", t.id); }, "−"+(S.persHide?"••••":pAed(t.amount)))
+          ? row("coin","Payment Received", `${fmtDate(t.date)} · ${acctName(t.acct)}`, async()=>{ if (await dlAsk("Delete this payment?",{ok:"Delete",danger:1})) remove("personal", t.id); }, "−"+(S.persHide?"••••":pAed(t.amount)))
           : row("cash", t.cat, [fmtDate(t.date), `Bill ${S.persHide?"••••":pAed(t.amount)}`, acctName(t.acct)].filter(Boolean).join(" · "), ()=>pTxForm(t), pm(num(t.splits.find(x=>x.fid===f.id).amt)))) : [el("div",{class:"oh-empty",text:"No Items Yet"})])),
         owed>0.005 ? cta("Receive Payment", ()=>pReceive(f)) : null,
         items.length ? el("button",{type:"button",class:"btn pn-fr",style:"width:100%;margin-top:8px",onclick:()=>{ const msg = pShareText(f); if (navigator.share) navigator.share({text:msg}).catch(()=>{}); else window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }}, "Send Reminder") : null,
@@ -5515,8 +5544,8 @@ body.inPers main{padding-bottom:24px}
     }});
     step1();
   }
-  function lockForgot(){
-    if (!confirm("Forgot your PIN?\n\nYou will sign in again with your email and password, then choose a new PIN. Your records are not touched.")) return;
+  async function lockForgot(){
+    if (!(await dlAsk("Forgot your PIN?\n\nYou will sign in again with your email and password, then choose a new PIN. Your records are not touched.",{ok:"Continue"}))) return;
     lockSave({on:true, h:""});
     try { const r = window.DL_AUTH.signOut(); if (r && r.then) r.then(()=>location.reload()); else location.reload(); } catch(_){ location.reload(); }
   }
@@ -5546,7 +5575,7 @@ body.inPers main{padding-bottom:24px}
     const sub = role==="customer" ? (myCompany() || biz) : `${biz} · Sharjah`;
     const card = el("div",{class:"pf-card"},
       el("div",{class:"pf-top"}, el("div",{class:"pf-av",text:initialsOf(nm)}),
-        el("div",{style:"min-width:0"}, el("b",{class:"pf-nm",text:nm}), el("small",{class:"pf-sub",text:sub}), el("span",{class:"pf-role",text:roleTxt}))),
+        el("div",{style:"min-width:0"}, el("b",{class:"pf-nm",text:(/^[a-z]+\d+$/i.test(nm) ? nm.replace(/\d+$/,"").replace(/^./,c=>c.toUpperCase()) : nm)}), el("small",{class:"pf-sub",text:sub}), el("span",{class:"pf-role",text:roleTxt}))),
       stats ? el("div",{class:"pf-stats"}, ...stats.map(([v,l])=>el("div",{}, el("b",{text:v}), el("small",{text:l})))) : null);
     const sub2 = t => el("small",{text:t,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"});
     const row = (ic,t,s,on,cls) => el("button",{type:"button",class:"oh-row"+(cls?" "+cls:""),onclick:on}, hIc(ic,18,"sm"), el("span",{class:"t"}, el("b",{text:t}), sub2(s)), hChev());
@@ -5558,14 +5587,14 @@ body.inPers main{padding-bottom:24px}
     }
     if (role==="owner" && window.DL_AUTH && typeof window.DL_AUTH.open==="function" && typeof window.DL_AUTH.changePassword==="function") items.push(row("user","Team Logins And Backup","Add People, Roles, Data Backup",()=>{ window.DL_AUTH.open(); }));
     try { if (window.dlMyCard && window.dlMyCard.available()) items.push(row("user","My Visiting Card","Share Or Save Your Card",()=>{ window.dlMyCard.open(); })); } catch(_){}
-    if (window.DL_AUTH && typeof window.DL_AUTH.changePassword==="function") items.push(row("shield","Change Password","Link Sent To Your Email",()=>{ if (!confirm("Send a password link to your email?")) return; window.DL_AUTH.changePassword(); }));
+    if (window.DL_AUTH && typeof window.DL_AUTH.changePassword==="function") items.push(row("shield","Change Password","Link Sent To Your Email",async()=>{ if (!(await dlAsk("Send a password link to your email?",{ok:"Send Link"}))) return; window.DL_AUTH.changePassword(); }));
     items.push(row("pulse","Check For Updates",`${(($("#updAt")||{}).textContent||"").trim() || "Version"} · v${window.DL_VERSION||""}`,()=>{ const r = $("#refBtn"); if (r) r.click(); }));
     const ph = bizPhone();
     if (role!=="owner" && ph) items.push(row("user","Contact Owner","WhatsApp",()=>{ window.open(`https://wa.me/${ph}`,"_blank","noopener"); }));
     host.replaceChildren(card,
       el("div",{class:"oh-card"}, ...items),
-      el("div",{class:"oh-card pf-out",style:"margin-top:12px"}, row("out","Sign Out","Leave This Phone",()=>{
-        if (!confirm("Sign out of DreamLifts on this phone?\n\nYou will sign in again with your email and password. Your records are not touched.")) return;
+      el("div",{class:"oh-card pf-out",style:"margin-top:12px"}, row("out","Sign Out","Leave This Phone",async()=>{
+        if (!(await dlAsk("Sign out of DreamLifts on this phone?\n\nYou will sign in again with your email and password. Your records are not touched.",{ok:"Sign Out",danger:1}))) return;
         try { const r = window.DL_AUTH.signOut(); if (r && r.then) r.then(()=>location.reload()); else location.reload(); } catch(_){ location.reload(); } })),
       el("div",{class:"pf-ver",text:`${biz} · v${window.DL_VERSION||""}`}));
   }
@@ -5687,7 +5716,7 @@ body.inPers main{padding-bottom:24px}
     form.addEventListener("submit", async ev => { ev.preventDefault(); const em = f.email.value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ err.textContent = "Type a valid login email."; return; } if (!f.name.value.trim()){ err.textContent = "Type the name."; return; } if (!f.why.value.trim()){ err.textContent = "Give a reason."; return; }
       if (em===myEmail()){ err.textContent = "You cannot change your own access."; return; }
-      if (!isChange && admMembers().some(x=>x.id===em && x.role!=="customer") && !confirm("This login already exists. Continue to change its role or scope?")) return;
+      if (!isChange && admMembers().some(x=>x.id===em && x.role!=="customer") && !(await dlAsk("This login already exists.\n\nContinue to change its role or scope?",{ok:"Continue"}))) return;
       try { const id = await put("accessRequests", null, {email:em, name:f.name.value.trim(), role:f.role.value, scope:f.scope.value.trim(), reason:f.why.value.trim(), effective:f.eff.value, status:"pending", change:isChange||admMembers().some(x=>x.id===em)});
         close(); toast("Request Saved"); setTimeout(()=>{ const r = (S.accessRequests||[]).find(x=>x.id===id) || {id, email:em, name:f.name.value.trim(), role:f.role.value, scope:f.scope.value.trim(), reason:f.why.value.trim(), effective:f.eff.value, status:"pending"}; openAdmRequest(r); }, 500); } catch(ex){ err.textContent = writeErr(ex); } });
     const close = sheet(isChange?"Change Role Or Scope":"Request Access", form);
@@ -9360,6 +9389,24 @@ body.inPers main{padding-bottom:24px}
     draw();
     setTimeout(()=>{ const c = list.querySelector('[aria-checked="true"]'); if (c && !input.value) c.scrollIntoView({block:"center"}); }, 30);
   }
+  // In-app yes/no box. Replaces the phone's own "The page at ... says" pop-up. Resolves true for OK, false for Cancel.
+  function dlAsk(msg, o){
+    o = o || {};
+    return new Promise(res => {
+      const prevFocus = document.activeElement;
+      let done = false;
+      const fin = v => { if (done) return; done = true; document.removeEventListener("keydown", onKey, true); wrap.remove(); try{ prevFocus && prevFocus.focus && prevFocus.focus(); }catch(_){} res(v); };
+      const onKey = e => { if (e.key==="Escape"){ e.stopPropagation(); fin(false); } };
+      const parts = String(msg).split(/\n\s*\n/);
+      const ttl = o.title || parts[0], rest = o.title ? parts : parts.slice(1);
+      const ok = el("button",{type:"button",class:"btn "+(o.danger?"danger":"primary"),text:o.ok||"OK",onclick:()=>fin(true)});
+      const no = el("button",{type:"button",class:"btn",text:o.cancel||"Cancel",onclick:()=>fin(false)});
+      const wrap = el("div",{class:"dlask",role:"alertdialog","aria-modal":"true","aria-label":ttl,onclick:e=>{ if (e.target===wrap) fin(false); }},
+        el("div",{class:"dlask-box"}, el("h3",{text:ttl}), ...rest.map(t=>el("p",{text:t})), el("div",{class:"dlask-act"}, no, ok)));
+      document.body.append(wrap); document.addEventListener("keydown", onKey, true);
+      setTimeout(()=>ok.focus(),30);
+    });
+  }
   function sheet(title, body, onClose){
     const host = $("#sheetHost");
     if (curSheet) curSheet.drop();
@@ -11603,7 +11650,7 @@ function followupTransition(status,action){
       await joUpd(o, data); toast("Job Started"); } catch(ex){ toast(writeErr(ex)); }
   }
   async function joStop(o){
-    if (!confirm("Stop this job now?")) return;
+    if (!(await dlAsk("Stop this job now?",{ok:"Stop Job"}))) return;
     try {
       const data = {status:"stopped", stoppedAt:joIso()};
       if (JO_V2){ const here = await joHere(); if (here){ data.stopLoc = here; const n = joNear(here, o); if (n!==null) data.stopNear = n; } }
@@ -12426,6 +12473,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   // SERVICE: repair requests, work orders, forklift bookings, customer portal
   // =====================================================================
   const ROLE = () => window.DL_ROLE || "owner";
+  // The + button opens a floating circle menu. Only these roles get it for now; add "supervisor" or "operator" here later to give it to them.
+  const PLUS_RING_ROLES = ["owner"];
   const isStaffR = () => ["owner","operator","supervisor"].includes(ROLE());
   const isTechR = () => ROLE()==="technician";
   const isCustR = () => ROLE()==="customer";
@@ -12465,6 +12514,10 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     pin:'<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    doc:'<path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h4"/>',
+    cash:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/>',
+    users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.2 5 2.5 5 5.8"/>',
+    check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/>',
     gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
   function ico(k, cls){ const s = el("span",{class:cls||"oi"}); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`; return s; }
@@ -13854,7 +13907,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       field("Offer Name", title), field("WhatsApp Message", text), field("Button For Clients", cta), field("Show Until", until),
       el("label",{class:"check"}, active, el("span",{text:"Show on clients' home screen in the app"})),
       el("div",{class:"actions"}, el("button",{type:"submit",class:"btn primary",text: isNew ? "Save & Send" : "Save"}),
-        isNew ? null : el("button",{type:"button",class:"btn danger",text:"Delete Offer",onclick:async()=>{ if (!confirm("Delete This Offer?")) return; await remove("offers", o.id); close(); toast("Offer Deleted"); }})));
+        isNew ? null : el("button",{type:"button",class:"btn danger",text:"Delete Offer",onclick:async()=>{ if (!(await dlAsk("Delete This Offer?",{ok:"Delete",danger:1}))) return; await remove("offers", o.id); close(); toast("Offer Deleted"); }})));
     form.addEventListener("submit", async e => {
       e.preventDefault(); if (!lastData){ toast(useOwn ? "Choose a poster image first" : "Poster is still drawing"); return; }
       const d = {title:title.value.trim()||p.headline||"Offer", text:text.value, image:lastData, cta:cta.value, until:until.value||"", active:active.checked,
@@ -14678,8 +14731,38 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   $("#addInsp").addEventListener("click", ()=>openInspForm(""));
   $("#addExp").addEventListener("click", ()=>openExp());
   $("#addMachine").addEventListener("click", ()=>openMachine());
-  $("#fab").addEventListener("click", ()=> S.view==="expenses" ? openExp() : newJob());
+  $("#fab").addEventListener("click", ()=> plusAction());
   $("#navPlus").addEventListener("click", plusAction);
+  function openPlusRing(){
+    const items = [
+      {k:"doc",   t:"Log Job",     a:-90, fn:()=>newJob()},
+      {k:"cash",  t:"Log Expense", a:0,   fn:()=>openExp()},
+      {k:"users", t:"Add Client",  a:90,  fn:()=>openCustomer("")},
+      {k:"check", t:"Add Task",    a:180, fn:()=>openTask(null)}];
+    const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+    const disc = el("div",{class:"pld"});
+    disc.innerHTML = '<svg class="plt" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="20" fill="none" stroke="rgba(255,255,255,.18)" stroke-width=".6"/><g stroke="rgba(255,255,255,.2)" stroke-width=".6" stroke-linecap="round"><path d="M64 36l16-16M36 36L20 20M36 64L20 80M64 64l16 16"/></g></svg>';
+    const x = el("button",{type:"button",class:"plx","aria-label":"Close",onclick:()=>close()});
+    x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    disc.append(x);
+    const bubs = items.map((it,i)=>{
+      const f = el("span",{class:"plf",style:`animation-delay:${-i*.85}s`});
+      f.innerHTML = svg(it.k) + `<b>${it.t}</b>`;
+      const b = el("button",{type:"button",class:"plb","aria-label":it.t,style:`--i:${i}`}, f);
+      b.addEventListener("click",()=>{
+        if (wrap.classList.contains("go")) return; wrap.classList.add("go"); b.classList.add("sel");
+        setTimeout(()=>{ close(); it.fn(); }, 260);
+      });
+      disc.append(b); return b;
+    });
+    const wrap = el("div",{class:"plwrap"}, disc);
+    wrap.addEventListener("click", e=>{ if (e.target===wrap) close(); });
+    const close = sheet("Add", wrap);
+    const sc = document.querySelector("#sheetHost .scrim"); if (sc) sc.classList.add("pr");
+    const place = () => { const d = disc.offsetWidth, R = d*.32;
+      bubs.forEach((b,i)=>{ const r = items[i].a*Math.PI/180; b.style.setProperty("--x", (Math.cos(r)*R).toFixed(1)+"px"); b.style.setProperty("--y", (Math.sin(r)*R).toFixed(1)+"px"); }); };
+    place(); requestAnimationFrame(()=>requestAnimationFrame(()=>wrap.classList.add("on")));
+  }
   function plusAction(){
     const r = window.DL_ROLE;
     if (r==="customer"){
@@ -14692,6 +14775,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     }
     if (r==="technician") return S.view==="machines" ? toast("Customers or the office add machines") : openOrder(null,"repair");
     if (S.view==="service") return openOrder(null,"repair");
+    if (isStaffR() && PLUS_RING_ROLES.includes(ROLE())) return openPlusRing();
     return S.view==="expenses" ? openExp() : newJob();
   }
   $("#csvJobs").addEventListener("click", ()=>exportCSV("jobs"));
