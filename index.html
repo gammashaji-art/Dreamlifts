@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798627500">
-<meta name="dl-version" content="1.74.6">
-<script>window.DL_VERSION="1.74.6";window.DL_BUILT="30 Dec 2026, 14:45";</script>
+<meta name="dl-build" content="1798632900">
+<meta name="dl-version" content="1.74.7">
+<script>window.DL_VERSION="1.74.7";window.DL_BUILT="30 Dec 2026, 16:15";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -66,6 +66,8 @@ body.nl .hdrme{background:var(--surface);color:var(--fg);border-color:var(--line
 @media (max-width:430px){
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .bar{align-items:flex-start}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand{flex-direction:column;align-items:center;gap:3px}
+body:not([data-role="customer"]):not([data-role="technician"]) header.top .hdrback:not([hidden]) + .brand>div:not(.mark){display:none}
+body:not([data-role="customer"]):not([data-role="technician"]) header.top .bar:has(.hdrback:not([hidden])){align-items:center}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand small,body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand #updAt{display:none}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand h1::before{background:linear-gradient(90deg,var(--hdr-fg) 0 56%,#74ad00 56%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:-.01em}
 }
