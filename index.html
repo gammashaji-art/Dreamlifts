@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798636800">
-<meta name="dl-version" content="1.74.9">
-<script>window.DL_VERSION="1.74.9";window.DL_BUILT="30 Dec 2026, 17:20";</script>
+<meta name="dl-build" content="1798637700">
+<meta name="dl-version" content="1.74.10">
+<script>window.DL_VERSION="1.74.10";window.DL_BUILT="30 Dec 2026, 17:35";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -65,6 +65,7 @@ body.nl .hdrme{background:var(--surface);color:var(--fg);border-color:var(--line
 .pf-ver{text-align:center;color:var(--muted);font-size:11.5px;margin-top:10px}
 @media (max-width:430px){
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .bar{align-items:flex-start}
+@media (max-width:899px){body:not([data-role="customer"]):not([data-role="technician"]) header.top .hdrme{margin-top:2.5px}}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand{flex-direction:column;align-items:center;gap:3px}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .hdrback:not([hidden]) + .brand>div:not(.mark){display:none}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .bar:has(.hdrback:not([hidden])){align-items:center}
@@ -1495,6 +1496,9 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 .refdot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e8a02e;border:2px solid var(--hdr)}
 .refdot[hidden]{display:none}
 #refBtn.spin svg{animation:refspin .8s linear infinite}
+#refBtn{display:inline-grid;place-items:center;padding:0;width:32px;height:32px;border:2px solid var(--hl,#c6f135);color:var(--hl,#c6f135)}
+#refBtn svg{display:block;width:18px;height:18px}
+@media (max-width:899px){#refBtn{width:30px;height:30px}#refBtn svg{width:17px;height:17px}}
 @keyframes refspin{to{transform:rotate(360deg)}}
 .updat{display:block;font-size:11px;line-height:1.2;color:var(--hdr-muted);font-family:var(--f-body);margin-top:2px;white-space:nowrap}
 @media (max-width:350px){header.top .brand h1,header.top .brand #updAt,header.top .brand small{display:none}}
