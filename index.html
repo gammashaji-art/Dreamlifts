@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798657500">
-<meta name="dl-version" content="1.74.15">
-<script>window.DL_VERSION="1.74.15";window.DL_BUILT="30 Dec 2026, 23:05";</script>
+<meta name="dl-build" content="1798659000">
+<meta name="dl-version" content="1.74.16">
+<script>window.DL_VERSION="1.74.16";window.DL_BUILT="30 Dec 2026, 23:30";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -6658,7 +6658,7 @@ body.inPers main{padding-bottom:24px}
     // New customers of the selected month: first job ever falls in this month
     const nm = newCustMonth(S.month);
     const newTile = () => { const b = el("button",{type:"button",class:"sg-t newc",onclick:()=>openNewCustMonth(S.month),"aria-label":`New Customers In ${monthName(S.month)}: ${nm.list.length}. Open List`});
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.300 9.300l6.100-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7.500-6 0 4-3 6-7.500 6z"/><path d="M12 15.500c0-3-2.500-5-6.500-5 0 3.500 2.500 5 6.500 5z"/></g></svg>';
       b.append(el("b",{class:"num",text:String(nm.list.length)}), el("span",{text:"New"}), el("em",{class:"sg-r num",text:nm.rev>0 ? aed(nm.rev) : "AED 0"}), el("small",{class:"sg-s",text:(totRev>0 ? Math.round(nm.rev/totRev*100) : 0)+"% Share"})); return b; };
     const tiles = vis.map(tile); if (nm) tiles.push(newTile());
     const seg = (items, key, fn) => el("div",{class:"dt-seg sgc-seg",role:"group"}, ...items.map(([k,l])=>el("button",{type:"button","aria-pressed":String((S[key]||items[0][0])===k),text:l,onclick:()=>{ S[key] = k; fn ? fn() : paint(); }})));
