@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798672800">
-<meta name="dl-version" content="1.74.25">
-<script>window.DL_VERSION="1.74.25";window.DL_BUILT="31 Dec 2026, 03:25";</script>
+<meta name="dl-build" content="1798674600">
+<meta name="dl-version" content="1.74.26">
+<script>window.DL_VERSION="1.74.26";window.DL_BUILT="31 Dec 2026, 03:50";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1889,6 +1889,9 @@ body.lh{--nl-hero:var(--hdr)}
 html[data-theme="light"] body.lh[data-view="dashboard"] header.top{--hdr:#f5f7f8;--hdr-fg:#0f2a2e;--hdr-muted:#64748b;--hdr-line:#e5eaed;background:#f5f7f8;border-radius:0;box-shadow:none}
 html[data-theme="light"] body.lh[data-view="dashboard"] header.top::before{display:none}
 @media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .greet{color:#5f7f00}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw{background:#e6ecea}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button{color:#64748b}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button.on,html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-sw button[aria-pressed="true"]{background:#093b40;color:#fff}html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .nbell{background:#fff;border:1px solid #d5dedc;color:#093b40}}
+/* Name and day line on the owner Home: always black on a light screen, whatever the colour theme */
+@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-hrow .greet,html:not([data-theme="dark"]) body.lh[data-view="dashboard"] .hero .oh-hrow .hl,html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .oh-hrow .greet,html:not([data-theme="dark"]) body.nl[data-view="dashboard"] .hero .oh-hrow .hl{color:#0b0b0b!important}}
+html[data-theme="light"] body.lh[data-view="dashboard"] .hero .oh-hrow .greet,html[data-theme="light"] body.lh[data-view="dashboard"] .hero .oh-hrow .hl,html[data-theme="light"] body.nl[data-view="dashboard"] .hero .oh-hrow .greet,html[data-theme="light"] body.nl[data-view="dashboard"] .hero .oh-hrow .hl{color:#0b0b0b!important}
 body.lh[data-view="dashboard"] .oh-hcard .oh-rv{background:var(--nl-hero);border-radius:20px;color:#fff}
 body.lh .shhd{background:var(--surface);color:var(--fg);border-radius:0;margin:-18px -18px 6px;padding:14px 18px 10px 8px}body.lh .sheet .shhd h2,body.lh .shhd .shback{color:var(--fg)}
 .pn-two{display:grid;justify-items:end;text-align:right;line-height:1.25}.pn-two b{font-size:13px}.pn-two small{font-size:11.5px;color:var(--muted);font-weight:600}
