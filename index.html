@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798667000">
-<meta name="dl-version" content="1.74.22">
-<script>window.DL_VERSION="1.74.22";window.DL_BUILT="31 Dec 2026, 02:30";</script>
+<meta name="dl-build" content="1798668900">
+<meta name="dl-version" content="1.74.23">
+<script>window.DL_VERSION="1.74.23";window.DL_BUILT="31 Dec 2026, 03:00";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1457,6 +1457,12 @@ html body #v-dashboard.ownhome [data-rep]{margin-inline:0!important;width:100%}
 .mod-row .mod-ic{width:38px;height:38px;border-radius:12px}.mod-row .t{flex:1;display:flex;flex-direction:column;min-width:0}.mod-row b{font-size:14px;color:var(--fg)}.mod-row small{font-size:11.5px;color:var(--muted);margin-top:1px}.mod-row i{display:grid;color:var(--muted)}.mod-row.hot small{color:var(--accent-strong);font-weight:600}
 #v-dashboard.ownhome [data-acc]{display:none!important}
 .reppage .acc.inrep{background:transparent;border:0;border-radius:0;overflow:visible}.reppage .acc.inrep>.acchd{display:none}.reppage .acc.inrep>.accbody{display:block;border:0;padding:0}
+.pfe-per{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:10px 0 8px}.pfe-per small{display:block;font-size:11px;font-weight:600;color:var(--muted)}.pfe-per b{font-size:15px;font-weight:700}.pfe-per i{font-style:normal;font-size:14px;color:var(--muted)}
+.pfe-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:999px;padding:3px;margin:0 0 10px}.pfe-seg button{all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted)}.pfe-seg button[aria-pressed="true"]{background:#0d3b44;color:#c6f135}
+.pfe-c{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;display:grid;gap:8px}.pfe-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pfe-t b{display:block;font-size:15px;font-weight:700}.pfe-t small,.pfe-n small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}.pfe-n{text-align:right}.pfe-n b{font-size:18px;font-weight:800}.pfe-n.good b,.pfe-n.good small{color:var(--good)}.pfe-n.bad b,.pfe-n.bad small{color:var(--bad)}
+.pfe-bar{position:relative;height:8px;border-radius:8px;background:var(--sunk)}.pfe-bar i{position:absolute;top:0;bottom:0;border-radius:8px}.pfe-bar i.good{background:var(--good)}.pfe-bar i.bad{background:var(--bad)}.pfe-bar u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--muted);opacity:.6}
+.pfe-chips{display:flex;gap:6px;flex-wrap:wrap}.pfe-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}.pfe-chip.good{background:var(--good-soft);color:var(--good)}.pfe-chip.bad{background:var(--bad-soft);color:var(--bad)}.pfe-chip.warn{background:var(--warn-soft);color:var(--warn)}
+.pfe-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pfe-st small{display:block;font-size:11px;color:var(--muted)}.pfe-st b{font-size:13.5px;font-weight:700}.oh-row.pfe-on{background:var(--sunk)}
 .fin-mb{display:flex;align-items:center;justify-content:space-between;background:var(--surface,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:6px 10px}.fin-mb b{font-size:14px}.fin-mb button{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 12px;color:var(--accent-strong)}.fin-mb button:disabled{opacity:.3;cursor:default}
 .fin-acc{display:block;text-align:left;width:100%;box-sizing:border-box;padding:14px;font:inherit;color:inherit}.fin-acc .h,.fin-acc .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}.fin-acc .r input{width:46%;text-align:right;font:inherit;padding:8px 10px;border:1px solid var(--line,#d6dae1);border-radius:10px;background:transparent;color:inherit}.fin-acc .sub{font-size:12px;color:var(--muted);margin-top:4px}
 button.oh-pill{border:1.5px solid transparent;cursor:pointer;font-family:inherit}button.oh-pill.av{background:transparent;border-color:var(--line,#d6dae1);color:var(--muted)}button.oh-pill.wk{border-color:var(--good)}
@@ -3921,12 +3927,103 @@ body.inPers main{padding-bottom:24px}
   };
   FIN_SUBS.reports = () => [finHead("Finance","Reports","Control, Profitability, Planning"),
     el("div",{class:"oh-card"},
-      ohRow("coin","Profit And Loss","Revenue, Costs, Net Profit", finDash("pl")), ohRow("tgt","Profit Target Planner","Required Revenue And Daily Pace", finDash("plan")), ohRow("coin","Calculator","Revenue By Operator, GP And NP", finGo("calc")),
+      ohRow("coin","Profit And Loss","Revenue, Costs, Net Profit", finDash("pl")), ROLE()==="owner" ? ohRow("fork","Profit By Fleet And Employee","Fleet Wise, Employee Wise", finRep("pfe")) : null, ohRow("tgt","Profit Target Planner","Required Revenue And Daily Pace", finDash("plan")), ohRow("coin","Calculator","Revenue By Operator, GP And NP", finGo("calc")),
       ohRow("bars","Cash Flow","In, Out And Reserve", finRep("flow")), ohRow("doc","Costs By Category","Fixed, Operational, Admin", finRep("costs")),
       ohRow("warn","Money Owed","Overdue By Customer", finDash("recv")),
       ohRow("tgt","Budget","Budget Against Actual", finRep("budget")), ohRow("pulse","13-Week Cash Forecast","Weekly Cash Outlook", finRep("fcast")),
       ohRow("fork","Fixed Assets","Forklift Cost And Depreciation", finRep("assets")), ohRow("bars","Investment","Capital Recovery And Payback", finRep("invest")),
       ohRow("pulse","Financial Health","Score And What Drives It", ()=>finHealthSheet()))];
+  // ---------- Profit By Fleet And Employee (owner): Fleet Wise and Employee Wise, for a month, a run of months or a year ----------
+  const pfeRange = (a,b) => { const r = []; for (let m=a; m<=b; m=shiftMonth(m,1)) r.push(m); return r; };
+  function pfePeriod(){
+    const p = S.pfeP || {k:"cur"}, t = thisMonth(), ty = Number(t.slice(0,4)); let months, label;
+    if (p.k==="last"){ months = [shiftMonth(t,-1)]; label = "Last Month"; }
+    else if (p.k==="n"){ const n = Math.max(1, Math.min(36, Math.round(num(p.n))||1)); months = pfeRange(shiftMonth(t,-(n-1)), t); label = `Last ${n} Months`; }
+    else if (p.k==="year"){ const y = p.y; months = pfeRange(`${y}-01`, y===ty ? t : `${y}-12`); label = y===ty ? `This Year (${y})` : String(y); }
+    else { months = [t]; label = "Current Month"; }
+    const a = months[0], b = months[months.length-1];
+    return {months, label, sub: months.length===1 ? monthName(a) : `${monthName(a,true)} ${a.slice(0,4)} – ${monthName(b,true)} ${b.slice(0,4)}`};
+  }
+  function pfeData(months){
+    const mach = new Map(), emp = new Map(); let rev = 0, cost = 0, np = 0;
+    const eget = n => { let e = emp.get(n); if (!e){ e = {n, rev:0, jobs:0, pay:0, inc:0, run:0}; emp.set(n,e); } return e; };
+    for (const m of months){
+      const X = monthStats(m); rev += X.rev; cost += X.cost; np += X.np;
+      const nA = X.active.length || 1;
+      for (const q of X.per){
+        let a = mach.get(q.mc.id); if (!a){ a = {mc:q.mc, rev:0, dCost:0, oCost:0, gp:0, np:0, jobs:0, uD:0, den:0}; mach.set(q.mc.id, a); }
+        a.rev += q.rev; a.dCost += q.dCost; a.oCost += q.oCost; a.gp += q.gp; a.np += q.np; a.jobs += q.jobs; a.uD += q.util*(q.denom||1); a.den += (q.denom||1);
+        const incM = X.exps.filter(e=>e.incAuto && e.machineId===q.mc.id).reduce((s,e)=>s+num(e.amount),0);
+        const run = q.dCost - incM - (q.mc.active!==false ? X.salaries/nA : 0);   // running cost of the forklift, without pay and incentive
+        if (q.rev>0 && run){
+          const byOp = new Map(); for (const j of X.jobs) if (j.machineId===q.mc.id && j.operator) byOp.set(j.operator, (byOp.get(j.operator)||0) + jobAmount(j));
+          for (const [n,r] of byOp) eget(n).run += run * r / q.rev;
+        }
+      }
+      for (const j of X.jobs) if (j.operator){ const e = eget(j.operator); e.rev += jobAmount(j); e.jobs++; }
+      for (const e of X.exps){ if (!e.operator) continue; if (e.opAuto) eget(e.operator).pay += num(e.amount); else if (e.incAuto) eget(e.operator).inc += num(e.amount); }
+    }
+    const machs = [...mach.values()].map(a=>Object.assign(a, {util: a.den ? Math.min(1, a.uD/a.den) : 0}));
+    const emps = [...emp.values()].filter(e=>e.rev||e.pay||e.inc).map(e=>Object.assign(e, {net: e.rev - e.pay - e.inc - e.run}));
+    return {machs, emps, rev, cost, np};
+  }
+  function pfeCard(title, sub, net, rev, chips, stats){
+    const pct = rev>0 ? Math.round(net/rev*100) : (net<0 ? -100 : 0), tone = net<0 ? "bad" : "good", w = Math.min(Math.abs(pct),60)/60*50;
+    return el("div",{class:"pfe-c"},
+      el("div",{class:"pfe-h"}, el("span",{class:"pfe-t"}, el("b",{text:title}), el("small",{text:sub})), el("span",{class:"pfe-n "+tone}, el("b",{text:(net>0?"+":net<0?"−":"")+aed(Math.abs(net),{bare:true})}), rev!==null?el("small",{text:`${pct>0?"+":pct<0?"−":""}${Math.abs(pct)}% Margin`}):null)),
+      rev!==null ? el("div",{class:"pfe-bar"}, el("i",{class:tone,style:net<0?`right:50%;width:${w}%`:`left:50%;width:${w}%`}), el("u")) : null,
+      chips.length ? el("div",{class:"pfe-chips"}, ...chips.map(([t,k])=>el("span",{class:"pfe-chip "+k,text:t}))) : null,
+      stats.length ? el("div",{class:"pfe-st"}, ...stats.map(([l,v])=>el("span",{}, el("small",{text:l}), el("b",{text:v})))) : null);
+  }
+  function openPfePeriod(){
+    const t = thisMonth(), ty = Number(t.slice(0,4)), cur = S.pfeP || {k:"cur"}; let close;
+    const pick = p => { S.pfeP = p; close(); render(); };
+    const opt = (title, sub, p, on) => el("button",{type:"button",class:"oh-row"+(on?" pfe-on":""),onclick:()=>pick(p)}, el("span",{class:"t"}, el("b",{text:title}), el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), on?el("b",{text:"✓"}):null);
+    const years = S.jobs.map(j=>Number((j.date||"").slice(0,4))).filter(y=>y>2000 && y<ty); const y0 = years.length ? Math.min(...years) : ty-1;
+    const yrs = []; for (let y=ty-1; y>=y0 && yrs.length<6; y--) yrs.push(y);
+    const nIn = el("input",{type:"number",min:"1",max:"36",step:"1",inputmode:"numeric",placeholder:"Months",value:cur.k==="n"?cur.n:"",style:"width:96px;text-align:center;font-weight:700"});
+    const go = el("button",{type:"button",class:"btn lime small",text:"Show",onclick:()=>{ const n = Math.round(num(nIn.value)); if (!(n>=1 && n<=36)){ nIn.focus(); toast("Enter 1 to 36 months"); return; } pick({k:"n",n}); }});
+    const body = el("div",{class:"sheetbody"},
+      el("div",{class:"oh-card"},
+        opt("Current Month", monthName(t), {k:"cur"}, cur.k==="cur"), opt("Last Month", monthName(shiftMonth(t,-1)), {k:"last"}, cur.k==="last"),
+        opt("Last 3 Months", "Up To And Including This Month", {k:"n",n:3}, cur.k==="n" && cur.n===3), opt("Last 6 Months", "Up To And Including This Month", {k:"n",n:6}, cur.k==="n" && cur.n===6),
+        opt("Last 12 Months", "Up To And Including This Month", {k:"n",n:12}, cur.k==="n" && cur.n===12),
+        el("div",{class:"oh-row",style:"cursor:default"}, el("span",{class:"t"}, el("b",{text:"Any Number Of Months"}), el("small",{text:"Counts Back From This Month",style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), nIn, go),
+        opt(`This Year (${ty})`, `Jan ${ty} To ${monthName(t,true)}`, {k:"year",y:ty}, cur.k==="year" && cur.y===ty),
+        ...yrs.map(y=>opt(String(y), `Jan To Dec ${y}`, {k:"year",y}, cur.k==="year" && cur.y===y))));
+    close = sheet("Choose Period", body);
+  }
+  FIN_SUBS.pfe = () => {
+    if (ROLE()!=="owner") return [finHead("Finance","Profit By Fleet And Employee","Owner Only")];
+    const P = pfePeriod(), D = pfeData(P.months), tab = S.pfeTab==="emp" ? "emp" : "fleet", multi = P.months.length>1;
+    const perBtn = el("button",{type:"button",class:"pfe-per",onclick:openPfePeriod}, el("span",{}, el("small",{text:"Period"}), el("b",{text:P.label})), el("i",{text:"▾"}));
+    const seg = el("div",{class:"pfe-seg",role:"group","aria-label":"View"}, ...[["fleet","Fleet Wise"],["emp","Employee Wise"]].map(([k,t])=>el("button",{type:"button","aria-pressed":String(tab===k),text:t,onclick:()=>{ S.pfeTab = k; render(); }})));
+    const out = [finHead("Finance","Profit By Fleet And Employee","Which Forklift And Person Earns Most"), perBtn, seg];
+    if (tab==="fleet"){
+      const ms = D.machs.slice().sort((a,b)=>b.np-a.np), best = ms.length>1 && ms[0].np>0 ? ms[0] : null, sumNp = ms.reduce((s,x)=>s+x.np,0), diff = D.np - sumNp;
+      out.push(ohHero(`Net Profit · Whole Fleet · ${P.sub}`, aed(D.np), `Revenue ${aed(D.rev)} · Costs ${aed(D.cost)}`, null));
+      for (const a of ms){
+        const chips = []; if (a===best) chips.push(["Best "+(multi?"Period":"This Month"),"good"]); if (a.np<0) chips.push(["Needs Attention","bad"]); if (a.rev>0 && a.util<0.3) chips.push(["Low Use","warn"]);
+        const code = mCode(a.mc);
+        out.push(pfeCard(`${a.mc.name} ${a.mc.capacity||""}`.trim(), `${code?code+" · ":""}${a.jobs} Jobs · ${Math.round(a.util*100)}% Used`, a.np, a.rev, chips,
+          [["Revenue",aed(a.rev,{bare:true})],["Direct Cost",aed(a.dCost,{bare:true})],["Overheads",aed(a.oCost,{bare:true})],["Per Job",a.jobs?aed(a.rev/a.jobs,{bare:true}):"–"]]));
+      }
+      if (Math.abs(diff)>=1) out.push(pfeCard("Not On A Forklift","Repair Work, Jobs With No Forklift, Other Costs", diff, null, [], []));
+      if (!ms.some(a=>a.rev||a.dCost)) out.push(el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text:"No Jobs Or Costs In This Period"})));
+    } else {
+      const es = D.emps.slice().sort((a,b)=>b.net-a.net), top = es.length>1 && es[0].net>0 ? es[0] : null, sum = es.reduce((s,x)=>s+x.net,0), diff = D.np - sum;
+      out.push(ohHero(`Net Contribution · Employees · ${P.sub}`, aed(sum), diff<=0 ? `Before shared costs of ${aed(-diff)}` : `Plus ${aed(diff)} not tied to a person`, null));
+      for (const e of es){
+        const chips = []; if (e===top) chips.push(["Top Earner","good"]); if (!e.rev && e.pay) chips.push(["No Jobs","bad"]);
+        out.push(pfeCard(e.n, e.rev ? `${e.jobs} Jobs · ${aed(e.rev)} Billed` : "No Jobs Logged In This Period", e.net, e.rev, chips,
+          [["Revenue",aed(e.rev,{bare:true})],["Pay",aed(e.pay,{bare:true})],["Incentive",aed(e.inc,{bare:true})],["Fleet Cost",aed(e.run,{bare:true})]]));
+      }
+      if (Math.abs(diff)>=1) out.push(pfeCard("Shared And Unassigned","Overheads, Idle Forklift Cost, Jobs With No Operator", diff, null, [], []));
+      if (!es.length) out.push(el("div",{class:"oh-card"}, el("div",{class:"oh-empty",text:"No Jobs Or Pay In This Period"})));
+    }
+    out.push(el("p",{class:"note",style:"margin:6px 4px 0",text: tab==="emp" ? "Fleet Cost is the forklift running cost (fuel, parts, repairs and fixed costs) shared by revenue on each forklift. Add the shared costs line to get the company net profit." : "Direct cost includes pay and incentive. Overheads are office and shared costs."}));
+    return out;
+  };
   // ---------- People module (owner): employees are the team records you already keep, plus a few new records ----------
   const empLabel = o => o.name || "Unnamed";
   const empStatus = o => (o.status==="pending" || !o.fromMonth) ? "pending" : ((o.leftDate && o.leftDate<=todayISO()) || (o.toMonth && o.toMonth<thisMonth())) ? "left" : opActive(o, thisMonth()) ? "active" : "pending";
