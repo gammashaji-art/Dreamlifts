@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798632900">
-<meta name="dl-version" content="1.74.7">
-<script>window.DL_VERSION="1.74.7";window.DL_BUILT="30 Dec 2026, 16:15";</script>
+<meta name="dl-build" content="1798636800">
+<meta name="dl-version" content="1.74.9">
+<script>window.DL_VERSION="1.74.9";window.DL_BUILT="30 Dec 2026, 17:20";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -50,16 +50,16 @@
 .hdrme{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--hl,#c6f135);background:var(--hdr,#093b40);color:var(--hl,#c6f135);font-weight:700;font-size:12px;line-height:1;font-family:inherit;display:grid;place-items:center;cursor:pointer;padding:0;letter-spacing:.02em}
 body.nl .hdrme{background:var(--surface);color:var(--fg);border-color:var(--line)}
 @media (max-width:899px){.hdrme{width:30px;height:30px;font-size:11px}.bar{gap:6px}}
-.pf-card{background:linear-gradient(160deg,#0d4a50,#093b40);color:#fff;border-radius:22px;padding:18px 16px 16px;margin-bottom:14px}
+.pf-card{background:linear-gradient(160deg,color-mix(in srgb,var(--hdr,#093b40) 90%,var(--hl,#c6f135)),var(--hdr,#093b40));color:var(--hdr-fg,#fff);border-radius:22px;padding:18px 16px 16px;margin-bottom:14px}
 .pf-top{display:flex;gap:14px;align-items:center}
-.pf-av{flex:none;width:64px;height:64px;border-radius:50%;background:#c6f135;color:#093b40;font-weight:700;font-size:22px;display:grid;place-items:center}
+.pf-av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--hl,#c6f135);color:var(--hdr,#093b40);font-weight:700;font-size:22px;display:grid;place-items:center}
 .pf-nm{font-size:19px;font-weight:700;line-height:1.2;display:block;overflow-wrap:anywhere}
-.pf-sub{display:block;color:#a9c7c9;font-size:12.5px;margin-top:2px}
-.pf-role{display:inline-block;margin-top:7px;background:rgba(198,241,53,.16);color:#c6f135;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
-.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:16px;margin-top:14px;padding:12px 4px}
-.pf-stats>div{text-align:center;color:#093b40;min-width:0;padding:0 2px}
+.pf-sub{display:block;color:var(--hdr-muted,#a9c7c9);font-size:12.5px;margin-top:2px}
+.pf-role{display:inline-block;margin-top:7px;background:color-mix(in srgb,var(--hl,#c6f135) 18%,transparent);color:var(--hl,#c6f135);font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface,#fff);border-radius:16px;margin-top:14px;padding:12px 4px}
+.pf-stats>div{text-align:center;color:var(--fg,#093b40);min-width:0;padding:0 2px}
 .pf-stats b{display:block;font-size:15px;white-space:nowrap}
-.pf-stats small{display:block;font-size:10.5px;color:#64748b;margin-top:2px}
+.pf-stats small{display:block;font-size:10.5px;color:var(--muted,#64748b);margin-top:2px}
 .pf-out .oh-ic{background:#fde9e7!important;color:#b42318!important;box-shadow:none!important}
 .pf-out .t b{color:#d92d20}
 .pf-ver{text-align:center;color:var(--muted);font-size:11.5px;margin-top:10px}
@@ -5535,8 +5535,8 @@ body.inPers main{padding-bottom:24px}
     const lk = lockActive() ? lockRead() : null, lkOn = !!(lk && lk.on && lk.h);
     const items = [];
     if (role==="owner"){
-      { const r = row("look","Colours And Font","Look Of The App",()=>{ S.adminSec = "look"; goView("fleet"); }); { const m = modIc("look",18); m.style.cssText = "width:36px;height:36px;flex:none"; r.firstChild.replaceWith(m); } items.push(r); }
-      items.push(row("shield","App Lock", lkOn ? "PIN On This Phone" : "PIN Off · Tap To Set", ()=>{ S.adminSec = null; S.modFrom = null; S.rep = null; S.admSub = null; S.dept = "adm"; goView("modules"); }));
+      { const r = row("look","Colours And Font","Look Of The App",()=>{ S.fromProfile = null; S.modFrom = "profile"; S.adminSec = "look"; goView("fleet"); }); { const m = modIc("look",18); m.style.cssText = "width:36px;height:36px;flex:none"; r.firstChild.replaceWith(m); } items.push(r); }
+      items.push(row("shield","App Lock", lkOn ? "PIN On This Phone" : "PIN Off · Tap To Set", ()=>{ S.adminSec = null; S.modFrom = null; S.rep = null; S.admSub = null; S.dept = "adm"; S.fromProfile = true; goView("modules"); setTimeout(()=>{ const h = [...document.querySelectorAll(".oh-sec")].find(x=>x.textContent==="App Lock"); if (h){ h.style.scrollMarginTop = "90px"; h.scrollIntoView({block:"start"}); } }, 350); }));
     }
     items.push(row("pulse","Check For Updates",`${(($("#updAt")||{}).textContent||"").trim() || "Version"} · v${window.DL_VERSION||""}`,()=>{ const r = $("#refBtn"); if (r) r.click(); }));
     const ph = bizPhone();
@@ -13853,10 +13853,12 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   });
   document.querySelectorAll("nav.tabs a[data-v]").forEach(a=>a.addEventListener("click", e=>{
     if (e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
-    e.preventDefault(); S.modFrom = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.biSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
+    e.preventDefault(); S.modFrom = null; S.fromProfile = null; if (a.dataset.v==="modules"){ S.dept = null; S.salesSub = null; S.finSub = null; S.pplSub = null; S.opsSub = null; S.mktSub = null; S.admSub = null; S.biSub = null; S.rep = null; } if (a.dataset.v==="modules" && S.view==="modules") { render(); return; } goView(a.dataset.v);
   }));
   $("#hdrBack").addEventListener("click", ()=>{
+    if (S.fromProfile && S.view==="modules" && S.dept==="adm" && !S.admSub && !S.rep){ S.fromProfile = null; S.dept = null; goView("profile"); return; }   // App Lock opened from My Profile: back to My Profile
     if (S.view==="modules" && S.dept){ if (S.rep){ const f = S.repFrom; S.rep = null; S.repFrom = null; if (f==="home"){ S.dept = null; S.salesSub = null; S.finSub = null; goView(homeView()); return; } render(); window.scrollTo(0,0); return; } if (S.dept==="pers" && S.persSub){ S.persSub = S.persSub==="friend" ? "friends" : null; render(); window.scrollTo(0,0); return; } if (S.salesSub){ S.salesSub = null; render(); return; } if (S.dept==="ops" && S.opsSub){ S.opsSub = S.opsSub==="m360" ? "fleet" : null; S.opsMonth = null; render(); window.scrollTo(0,0); return; } if (S.dept==="bi" && S.biSub){ S.biSub = BI_BACK[S.biSub] || null; render(); window.scrollTo(0,0); return; } if (S.dept==="adm" && S.admSub){ S.admSub = ADM_BACK[S.admSub] || null; render(); window.scrollTo(0,0); return; } if (S.dept==="mkt" && S.mktSub){ S.mktSub = S.mktSub==="p360" ? (S.mktPrev||"dir") : ["funnel","demand","comp","size"].includes(S.mktSub) ? "reports" : null; S.mktSel = null; render(); window.scrollTo(0,0); return; } if (S.dept==="ppl" && S.pplSub){ S.pplSub = S.pplSub==="emp" ? "dir" : null; render(); window.scrollTo(0,0); return; } if (S.dept==="fin" && S.finSub){ S.finSub = (S.finSub==="recon" || (S.finSub==="flow" && !S.finFromRep)) ? "cash" : (S.finFromRep && S.finSub!=="reports") ? "reports" : null; S.finFromRep = false; render(); window.scrollTo(0,0); return; } S.dept = null; render(); return; }                       // inside a department: back to the Modules list
+    if (S.modFrom==="profile" && S.view!=="modules"){ S.modFrom = null; S.adminSec = null; goView("profile"); return; }   // Colours And Font opened from My Profile: back to My Profile
     if (S.modFrom!=null && S.view!=="modules"){ const d = S.modFrom; S.modFrom = null; S.dept = d==="_root" ? null : d; goView("modules"); return; }   // opened from Modules: back to where you came from
     if (S.view==="jobs" && S.jobsFrom) history.back(); else goView(homeView()); });
   { const h=(location.hash||"").slice(1);   // opened straight onto a screen: put Home underneath it
