@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798668900">
-<meta name="dl-version" content="1.74.23">
-<script>window.DL_VERSION="1.74.23";window.DL_BUILT="31 Dec 2026, 03:00";</script>
+<meta name="dl-build" content="1798671000">
+<meta name="dl-version" content="1.74.24">
+<script>window.DL_VERSION="1.74.24";window.DL_BUILT="31 Dec 2026, 03:35";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -3927,7 +3927,7 @@ body.inPers main{padding-bottom:24px}
   };
   FIN_SUBS.reports = () => [finHead("Finance","Reports","Control, Profitability, Planning"),
     el("div",{class:"oh-card"},
-      ohRow("coin","Profit And Loss","Revenue, Costs, Net Profit", finDash("pl")), ROLE()==="owner" ? ohRow("fork","Profit By Fleet And Employee","Fleet Wise, Employee Wise", finRep("pfe")) : null, ohRow("tgt","Profit Target Planner","Required Revenue And Daily Pace", finDash("plan")), ohRow("coin","Calculator","Revenue By Operator, GP And NP", finGo("calc")),
+      ohRow("coin","Profit And Loss","Revenue, Costs, Net Profit", finDash("pl")), ROLE()==="owner" ? ohRow("fork","Profit By Fleet And Employee","Fleet Wise, Employee Wise", finRep("pfe")) : null, ROLE()==="owner" ? ohRow("doc","Cashflow & PL","Profit, Loss And Cash, With PDF", finRep("cfpl")) : null, ohRow("tgt","Profit Target Planner","Required Revenue And Daily Pace", finDash("plan")), ohRow("coin","Calculator","Revenue By Operator, GP And NP", finGo("calc")),
       ohRow("bars","Cash Flow","In, Out And Reserve", finRep("flow")), ohRow("doc","Costs By Category","Fixed, Operational, Admin", finRep("costs")),
       ohRow("warn","Money Owed","Overdue By Customer", finDash("recv")),
       ohRow("tgt","Budget","Budget Against Actual", finRep("budget")), ohRow("pulse","13-Week Cash Forecast","Weekly Cash Outlook", finRep("fcast")),
@@ -3935,8 +3935,8 @@ body.inPers main{padding-bottom:24px}
       ohRow("pulse","Financial Health","Score And What Drives It", ()=>finHealthSheet()))];
   // ---------- Profit By Fleet And Employee (owner): Fleet Wise and Employee Wise, for a month, a run of months or a year ----------
   const pfeRange = (a,b) => { const r = []; for (let m=a; m<=b; m=shiftMonth(m,1)) r.push(m); return r; };
-  function pfePeriod(){
-    const p = S.pfeP || {k:"cur"}, t = thisMonth(), ty = Number(t.slice(0,4)); let months, label;
+  function pfePeriod(key){
+    const p = S[key||"pfeP"] || {k:"cur"}, t = thisMonth(), ty = Number(t.slice(0,4)); let months, label;
     if (p.k==="last"){ months = [shiftMonth(t,-1)]; label = "Last Month"; }
     else if (p.k==="n"){ const n = Math.max(1, Math.min(36, Math.round(num(p.n))||1)); months = pfeRange(shiftMonth(t,-(n-1)), t); label = `Last ${n} Months`; }
     else if (p.k==="year"){ const y = p.y; months = pfeRange(`${y}-01`, y===ty ? t : `${y}-12`); label = y===ty ? `This Year (${y})` : String(y); }
@@ -3975,9 +3975,9 @@ body.inPers main{padding-bottom:24px}
       chips.length ? el("div",{class:"pfe-chips"}, ...chips.map(([t,k])=>el("span",{class:"pfe-chip "+k,text:t}))) : null,
       stats.length ? el("div",{class:"pfe-st"}, ...stats.map(([l,v])=>el("span",{}, el("small",{text:l}), el("b",{text:v})))) : null);
   }
-  function openPfePeriod(){
-    const t = thisMonth(), ty = Number(t.slice(0,4)), cur = S.pfeP || {k:"cur"}; let close;
-    const pick = p => { S.pfeP = p; close(); render(); };
+  function openPfePeriod(key){
+    key = key || "pfeP"; const t = thisMonth(), ty = Number(t.slice(0,4)), cur = S[key] || {k:"cur"}; let close;
+    const pick = p => { S[key] = p; close(); render(); };
     const opt = (title, sub, p, on) => el("button",{type:"button",class:"oh-row"+(on?" pfe-on":""),onclick:()=>pick(p)}, el("span",{class:"t"}, el("b",{text:title}), el("small",{text:sub,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), on?el("b",{text:"✓"}):null);
     const years = S.jobs.map(j=>Number((j.date||"").slice(0,4))).filter(y=>y>2000 && y<ty); const y0 = years.length ? Math.min(...years) : ty-1;
     const yrs = []; for (let y=ty-1; y>=y0 && yrs.length<6; y--) yrs.push(y);
@@ -3996,7 +3996,7 @@ body.inPers main{padding-bottom:24px}
   FIN_SUBS.pfe = () => {
     if (ROLE()!=="owner") return [finHead("Finance","Profit By Fleet And Employee","Owner Only")];
     const P = pfePeriod(), D = pfeData(P.months), tab = S.pfeTab==="emp" ? "emp" : "fleet", multi = P.months.length>1;
-    const perBtn = el("button",{type:"button",class:"pfe-per",onclick:openPfePeriod}, el("span",{}, el("small",{text:"Period"}), el("b",{text:P.label})), el("i",{text:"▾"}));
+    const perBtn = el("button",{type:"button",class:"pfe-per",onclick:()=>openPfePeriod()}, el("span",{}, el("small",{text:"Period"}), el("b",{text:P.label})), el("i",{text:"▾"}));
     const seg = el("div",{class:"pfe-seg",role:"group","aria-label":"View"}, ...[["fleet","Fleet Wise"],["emp","Employee Wise"]].map(([k,t])=>el("button",{type:"button","aria-pressed":String(tab===k),text:t,onclick:()=>{ S.pfeTab = k; render(); }})));
     const out = [finHead("Finance","Profit By Fleet And Employee","Which Forklift And Person Earns Most"), perBtn, seg];
     if (tab==="fleet"){
@@ -4023,6 +4023,27 @@ body.inPers main{padding-bottom:24px}
     }
     out.push(el("p",{class:"note",style:"margin:6px 4px 0",text: tab==="emp" ? "Fleet Cost is the forklift running cost (fuel, parts, repairs and fixed costs) shared by revenue on each forklift. Add the shared costs line to get the company net profit." : "Direct cost includes pay and incentive. Overheads are office and shared costs."}));
     return out;
+  };
+  // ---------- Cashflow & PL (owner): one professional report with profit and loss, forklift profit and cash flow ----------
+  function cfplCash(months){
+    const su = cashSetup(); if (!su.ok) return null;
+    const evs = cashEvents(), a = months[0]+"-01", b = shiftMonth(months[months.length-1],1)+"-01";
+    const op = cashAt(evs,su,a), cl = cashAt(evs,su,b), mk = () => ({in:new Map(), out:new Map()}), G = {operating:mk(), financing:mk(), investing:mk()}; let tin = 0, tout = 0;
+    for (const x of evs){ if (x.date<a || x.date>=b || !x.dir) continue; const g = G[x.bucket] || G.operating, mp = x.dir>0 ? g.in : g.out, c = x.cat || "Other"; mp.set(c, (mp.get(c)||0)+x.f); if (x.dir>0) tin += x.f; else tout += x.f; }
+    return {su, op, cl, G, tin, tout, net:tin-tout};
+  }
+  FIN_SUBS.cfpl = () => {
+    if (ROLE()!=="owner") return [finHead("Finance","Cashflow & PL","Owner Only")];
+    const P = pfePeriod("cfplP"), D = pfeData(P.months), K = cfplCash(P.months);
+    const perBtn = el("button",{type:"button",class:"pfe-per",onclick:()=>openPfePeriod("cfplP")}, el("span",{}, el("small",{text:"Period"}), el("b",{text:P.label})), el("i",{text:"▾"}));
+    const open = () => window.dlOpenReportView({title:"Cashflow & PL", month:P.label, sub:P.sub+" · Owner copy", load:()=>window.dlCfplPreview(P),
+      confirm:()=>"Profit and loss, profit by forklift and cash flow for "+P.sub+". Create the PDF now?", create:()=>window.dlCfplMake(P)});
+    return [finHead("Finance","Cashflow & PL","Profit, Loss And Cash In One Report"), perBtn,
+      ohHero(`Net Profit · ${P.sub}`, aed(D.np), `Revenue ${aed(D.rev)} · Costs ${aed(D.cost)}`, null),
+      el("div",{class:"oh-g"}, ohTile("cash","Net Cash Movement", K ? fmtFils(K.net) : "Not Set Up"), ohTile("coin","Closing Cash", K ? fmtFils(K.cl.cash) : "Not Set Up")),
+      K ? null : el("p",{class:"note",style:"margin:6px 4px",text:"Cash flow needs Cash And Bank to be set up. The profit and loss pages work without it."}),
+      el("button",{type:"button",class:"btn primary",style:"width:100%;margin-top:10px",text:"View Report And Create PDF",onclick:open}),
+      el("p",{class:"note",style:"margin:10px 4px 0",text:"Page 1 is the profit and loss with profit by forklift. Page 2 is the cash flow with profit against cash and where you stand today."})];
   };
   // ---------- People module (owner): employees are the team records you already keep, plus a few new records ----------
   const empLabel = o => o.name || "Unnamed";
@@ -7023,6 +7044,8 @@ body.inPers main{padding-bottom:24px}
     const jobsIn = cu ? S.jobs.filter(j=>j.date>=cu.from && j.date<=cu.to) : ms.jobs;
     const paidIn = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j)*vat, 0), paidEx = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j), 0);
     const owed = recv.reduce((a,r)=>a+r.amt,0), rev = X.rev, np = X.np;
+    const inSet = new Set(jobsIn), owedM = recv.filter(r=>inSet.has(r.j)).reduce((a,r)=>a+r.amt,0);   // unpaid from the jobs of this month (or range); owed = unpaid from all months
+    const rcvSub = owed>0 ? `All Months · ${aed(owed)}` : "All Paid";
     const toJobsList = f => () => { S.jobFilter = f; S.jobTab = f==="unpaid" ? "unpaid" : f==="paid" ? "paid" : "all"; S.jobOp = null; S.jobQ = ""; S.dayOnly = null; S.dayKind = null; goView("jobs"); };
     const unpaid = toJobsList("unpaid");
     const toCust = f => () => cmpOpenWith(f);
@@ -7080,7 +7103,7 @@ body.inPers main{padding-bottom:24px}
     const kpis = el("div",{class:"oh-g"},
       tile("coin","Net Profit", aed(np), pl, np<0?"bad":null),
       tile("cash","Collections", aed(paidIn), toJobsList("paid")),
-      tile("doc","Receivables", aed(owed), openRecvCust, owed>0?null:"good", owed>0?null:"All Paid"),
+      tile("doc","Receivables", aed(owedM), openRecvCust, owed>0?null:"good", rcvSub),
       tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else repAt("fin","cash","home"); }),
       tile("task","Completed Jobs", String(jobsIn.length), toJobsList("all")),
       tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), toCust("with")),
@@ -7396,7 +7419,7 @@ body.inPers main{padding-bottom:24px}
         kpis.replaceChildren(
           tile("coin","Net Profit", aed(np), pl, np<0?"bad":null, rt ? (npOk?"On Target":"Below Target") : null, npOk?"":"dn"),
           tile("cash","Collections", aed(paidIn), toJobsList("paid"), null, `${paidN} ${paidN===1?"Job":"Jobs"} Paid`, ""),
-          tile("doc","Receivables", aed(owed), openRecvCust, owed>0?null:"good", owed>0 ? `${recv.length} Unpaid` : "All Paid", owed>0?"dn":""),
+          tile("doc","Receivables", aed(owedM), openRecvCust, owed>0?null:"good", rcvSub, owed>0?"dn":""),
           tile("task","Completed Jobs", String(jobsIn.length), toJobsList("all"), null, pace?pace[0]:null, pace?pace[1]:""),
           ...(reserve ? [reserve] : []), ...rest);
       }
@@ -14536,6 +14559,89 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     };
     window.dlExpMake = async function(m){
       try { const logo = await loadLogo(), blob = buildExpReport(m, logo).save(); await saveFile("DreamLifts-Expenses-"+monthName(m).replace(/\s+/g,"-")+".pdf", blob, "Report"); }
+      catch(ex){ console.error(ex); toast("Report could not be created."); }
+    };
+
+    // ---- Cashflow & PL (PDF): profit and loss, profit by forklift and cash flow for a month, several months or a year ----
+    function buildCfplReport(P, logo){
+      const pal = palColors(), st = settings();
+      C = Object.assign({}, C, {dark:pal.hdr||"#0d3b44", lime:pal.hl||"#c6f135", limeSoft:mix(pal.hl||"#c6f135",0.8), grey:mix(pal.hdr||"#0d3b44",0.94)});
+      const ms = P.months, n = ms.length, pms = ms.map(m=>shiftMonth(m,-n)), tm = thisMonth(), incl = ms.includes(tm);
+      const plab = n===1 ? monthName(pms[0]) : "the previous "+n+" months";
+      const days = ms.reduce((s,m)=>s + (m===tm ? Number(todayISO().slice(8)) : daysIn(m)), 0);
+      const agg = list => { const mach = new Map(), dir = new Map(), ovh = new Map(); let rev = 0, other = 0, cost = 0, jobs = 0;
+        for (const m of list){ const X = monthStats(m); rev += X.rev; cost += X.cost; jobs += X.jobs.length; other += X.svcRev + X.otherRev;
+          for (const q of X.per){ const a = mach.get(q.mc.id) || {mc:q.mc, v:0}; a.v += q.rev; mach.set(q.mc.id, a); }
+          for (const e of X.exps){ const c = e.category||"Other", mp = isDirect(e) ? dir : ovh; mp.set(c, (mp.get(c)||0) + num(e.amount)); } }
+        const dT = [...dir.values()].reduce((a,b)=>a+b,0), oT = [...ovh.values()].reduce((a,b)=>a+b,0);
+        return {mach, dir, ovh, rev, other, cost, jobs, dT, oT, gp:rev-dT, np:rev-dT-oT}; };
+      const A = agg(ms), B = agg(pms);
+      const N = v => { const r = Math.round(v); return r===0 ? "-" : r<0 ? "("+f0(-r)+")" : f0(r); }, pc = (v,r) => r ? (v/r*100).toFixed(1)+"%" : "-";
+      const d = new Doc("Cashflow & PL - "+(n===1?P.sub:P.label), logo, st.name||"DreamLifts");
+      d.rect(MG,d.y,CW,92,{fill:C.dark}); d.rect(MG,d.y+92,CW,4,{fill:C.lime});
+      if (logo){ d.rect(MG+12,d.y+10,72,72,{fill:"#ffffff"}); d.img(MG+14,d.y+12,68,68); }
+      const tx = MG+(logo?100:18);
+      d.text(tx,d.y+24,(st.name||"DreamLifts").toUpperCase(),{size:10,bold:1,color:C.lime}); d.text(tx,d.y+50,"Cashflow & PL",{size:21,bold:1,color:"#ffffff"});
+      d.text(tx,d.y+70,n===1?P.sub:P.label,{size:14,bold:1,color:C.lime}); d.text(tx,d.y+84,(n===1?P.label:P.sub)+"  |  Owner copy",{size:8.5,color:"#cfe0e3"}); d.y += 108;
+      d.text(MG,d.y+4,"Prepared on "+fmtDate(todayISO())+". Amounts in AED.",{size:8.5,color:C.muted}); d.y += 14;
+      if (incl) box(d,"Please Note",["The current month is not finished yet. Fixed monthly costs such as salaries and rent are counted for the full month, so profit will look lower until the month ends."]);
+      head(d,1,"Profit And Loss");
+      tiles(d,[{l:"Revenue",v:money(A.rev),s:chgTxt(A.rev,B.rev,plab)},{l:"Gross Profit",v:money(A.gp),s:pc(A.gp,A.rev)+" of revenue",c:A.gp<0?C.bad:C.dark},{l:"Net Profit",v:money(A.np),s:pc(A.np,A.rev)+" net margin",c:A.np<0?C.bad:C.good},
+        {l:"Total Costs",v:money(A.cost),s:"Revenue needed to break even"},{l:"Jobs Billed",v:String(A.jobs),s:A.jobs?"AED "+f0(A.rev/A.jobs)+" per job":""},{l:"Revenue Per Day",v:money(days?A.rev/days:0),s:days+" day"+(days===1?"":"s")}]);
+      const cell = (v,o) => ({t:v, b:o.b?1:0, c:o.pos ? (Math.round(o.n)<0?C.bad:C.good) : (o.n<0?C.bad:undefined)});
+      const line = (label, a, b, o) => { o = o||{}; return [{t:(o.ind?"    ":"")+label, b:o.b?1:0}, cell(N(a),Object.assign({n:a},o)), {t:pc(Math.abs(a),A.rev), b:o.b?1:0, c:C.muted}, cell(N(b),Object.assign({n:b},o))]; };
+      const sect = t => [{t:t,b:1,c:C.muted},"","",""];
+      const catRows = (mp, mpB, sign) => [...new Set([...mp.keys(), ...mpB.keys()])].sort((x,y)=>(mp.get(y)||0)-(mp.get(x)||0) || (mpB.get(y)||0)-(mpB.get(x)||0)).map(c=>line(c, sign*(mp.get(c)||0), sign*(mpB.get(c)||0), {ind:1}));
+      const rows = [line("Revenue", A.rev, B.rev, {b:1})];
+      for (const mc of machines()){ const a = (A.mach.get(mc.id)||{}).v||0, b = (B.mach.get(mc.id)||{}).v||0; if (a||b) rows.push(line(`${mc.name} ${mc.capacity||""}`.trim(), a, b, {ind:1})); }
+      if (A.other || B.other) rows.push(line("Repair And Other Jobs", A.other, B.other, {ind:1}));
+      rows.push(sect("Direct Costs"), ...catRows(A.dir, B.dir, -1), line("Total Direct Costs", -A.dT, -B.dT, {b:1}), line("Gross Profit", A.gp, B.gp, {b:1, pos:1}),
+        sect("Overheads"), ...catRows(A.ovh, B.ovh, -1), line("Total Overheads", -A.oT, -B.oT, {b:1}), line("Net Profit", A.np, B.np, {b:1, pos:1}));
+      table(d,[{h:"",w:0.46},{h:"This Period",w:0.18,a:"r"},{h:"% Of Revenue",w:0.16,a:"r"},{h:"Previous Period",w:0.20,a:"r"}],rows);
+      d.text(MG,d.y+8,"Direct costs include salaries, fuel, incentive and fixed forklift costs. Previous period is the same number of months just before.",{size:8,color:C.muted}); d.y += 18;
+      head(d,2,"Profit By Forklift");
+      { const D = pfeData(ms).machs, fr = [];
+        for (const a of D.slice().sort((x,y)=>y.np-x.np)){ fr.push([`${a.mc.name} ${a.mc.capacity||""}`.trim(), N(a.rev), N(-a.dCost), N(-a.oCost), {t:N(a.np),b:1,c:a.np<0?C.bad:C.good}, pc(a.np,a.rev)]); }
+        if (fr.length) table(d,[{h:"Forklift",w:0.28},{h:"Revenue",w:0.15,a:"r"},{h:"Direct Cost",w:0.17,a:"r"},{h:"Overheads",w:0.14,a:"r"},{h:"Net Profit",w:0.14,a:"r"},{h:"Margin",w:0.12,a:"r"}],fr); }
+
+      // ---- cash flow on its own page ----
+      if (d.y > PH-330) d.newPage(); head(d,3,"Cash Flow");
+      const K = cfplCash(ms), KP = cfplCash(pms);
+      if (!K){ box(d,"Cash Tracking Is Not Set Up",["Cash flow needs your opening cash and bank balance. Set it up in Finance, then Cash And Bank, and this page will fill in by itself."]); }
+      else {
+        const cf = v => v/100;
+        tiles(d,[{l:"Opening Cash And Bank",v:money(cf(K.op.cash)),s:"Start of "+(n===1?P.label:P.sub)},{l:"Money In",v:money(cf(K.tin)),c:C.good,s:"Received in this period"},{l:"Money Out",v:money(-cf(K.tout)),c:C.bad,s:"Paid in this period"},
+          {l:"Net Cash Movement",v:money(cf(K.net)),c:K.net<0?C.bad:C.good,s:K.net<0?"Cash went down":"Cash went up"},{l:"Closing Cash And Bank",v:money(cf(K.cl.cash)),s:"End of this period"},{l:"Reserve",v:money(cf(K.cl.res)),s:"Held apart from cash"}]);
+        const cr = [], crow = (label,a,b,o) => { o = o||{}; return [{t:(o.ind?"    ":"")+label,b:o.b?1:0}, {t:N(a),b:o.b?1:0,c:a<0?C.bad:undefined}, {t:N(b),b:o.b?1:0,c:b<0?C.bad:undefined}]; };
+        cr.push(crow("Opening Cash And Bank", cf(K.op.cash), cf(KP.op.cash), {b:1}));
+        for (const [key,title] of [["operating","Operating Activities"],["financing","Financing"],["investing","Investing"]]){
+          const g = K.G[key], gp = KP.G[key]; if (key!=="operating" && ![g.in,g.out,gp.in,gp.out].some(m=>m.size)) continue;
+          cr.push([{t:title,b:1,c:C.muted},"",""]); let tc = 0, tp = 0;
+          for (const dr of ["in","out"]){ const sg = dr==="in"?1:-1, cats = [...new Set([...g[dr].keys(), ...gp[dr].keys()])].sort((x,y)=>(g[dr].get(y)||0)-(g[dr].get(x)||0) || (gp[dr].get(y)||0)-(gp[dr].get(x)||0));
+            for (const c of cats){ const a = sg*(g[dr].get(c)||0), b = sg*(gp[dr].get(c)||0); tc += a; tp += b; cr.push(crow(c, cf(a), cf(b), {ind:1})); } }
+          cr.push(crow("Net Cash From "+title, cf(tc), cf(tp), {b:1}));
+        }
+        cr.push(crow("Net Cash Movement", cf(K.net), cf(KP.net), {b:1}), crow("Closing Cash And Bank", cf(K.cl.cash), cf(KP.cl.cash), {b:1}));
+        table(d,[{h:"",w:0.52},{h:"This Period",w:0.24,a:"r"},{h:"Previous Period",w:0.24,a:"r"}],cr);
+        if (ms[0]+"-01" < K.su.openDate) d.text(MG,d.y+4,"Cash tracking started on "+fmtDate(K.su.openDate)+". Earlier months show no cash movement.",{size:8,color:C.muted}), d.y += 14;
+        d.need(150); head(d,4,"Profit Versus Cash");
+        table(d,[{h:"",w:0.52},{h:"This Period",w:0.24,a:"r"},{h:"Previous Period",w:0.24,a:"r"}],[crow("Net Profit (From The Profit And Loss)",A.np,B.np),crow("Net Cash Movement",cf(K.net),cf(KP.net)),crow("Difference",cf(K.net)-A.np,cf(KP.net)-B.np,{b:1})]);
+        box(d,"Why They Differ",["Profit counts a job on the day it is billed and a cost in the month it belongs to. Cash counts money on the day it moves. Customers who pay later, and costs paid earlier or later than the month they belong to, make the two figures different."]);
+      }
+      d.need(150); head(d,K?5:4,"Position Today");
+      { const recv = receivables(), owedAll = recv.reduce((s,r)=>s+r.amt,0), owedP = recv.filter(r=>ms.some(m=>(r.j.date||"").startsWith(m))).reduce((s,r)=>s+r.amt,0), bills = openBills(), due = bills.reduce((a,p)=>a+payBal(p),0)/100;
+        const per = days ? A.cost/days : 0, cover = K && per>0 ? Math.round(K.cl.cash/100/per) : null;
+        tiles(d,[{l:"Unpaid From This Period",v:money(owedP),s:"Jobs billed, not yet collected"},{l:"Money Owed To You",v:money(owedAll),s:recv.length+" unpaid job"+(recv.length===1?"":"s")+", all months"},{l:"Bills Due",v:money(due),s:bills.length+" open bill"+(bills.length===1?"":"s")},
+          {l:"Cash Cover",v:cover==null?"-":cover+" day"+(cover===1?"":"s"),s:cover==null?"Needs cash tracking":"Closing cash at this period's daily cost",c:cover!=null&&cover<15?C.bad:C.dark}]); }
+      d.y += 4; d.text(MG,PH-34,"Generated by "+(st.name||"DreamLifts")+". Figures are taken from the jobs, expenses and cash entries recorded in the app.",{size:8,color:C.muted});
+      return d;
+    }
+    window.dlCfplPreview = async function(P){
+      try { const logo = await loadLogo(); return await pagesToUrls(buildCfplReport(P, logo)); }
+      catch(ex){ console.error(ex); return []; }
+    };
+    window.dlCfplMake = async function(P){
+      try { const logo = await loadLogo(), blob = buildCfplReport(P, logo).save(); await saveFile("DreamLifts-Cashflow-And-PL-"+P.label.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".pdf", blob, "Report"); }
       catch(ex){ console.error(ex); toast("Report could not be created."); }
     };
 
