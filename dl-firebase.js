@@ -53,7 +53,6 @@
     "#dlAcct .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}",
     "#dlAcct .note{font-size:13px;color:var(--muted,#5b6775);margin:6px 0 0}",
     "#dlToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:120;background:#0d1b2a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}",
-    ".brand{cursor:pointer}",
   ].join("\n");
 
   function toast(msg){
@@ -242,22 +241,14 @@
   // ---------- account sheet (tap the logo / name in the header) ----------
   function closeAcct(){ var s = document.getElementById("dlAcct"); if (s) s.remove(); }
   function openAcct(){
-    if (!me) return;
+    if (!me || me.role!=="owner") return;   // Account, sign out, password and visiting card now live on the Profile page; this sheet is Team Logins And Backup (owner only)
     closeAcct();
-    var card = el("div", {"class":"card", role:"dialog", "aria-modal":"true", "aria-label":"Account"});
+    var card = el("div", {"class":"card", role:"dialog", "aria-modal":"true", "aria-label":"Team Logins And Backup"});
     var sheet = el("div", {id:"dlAcct", onclick:function(e){ if (e.target===sheet) closeAcct(); }}, [card]);
-    card.appendChild(el("h3", {text:"Account"}));
-    card.appendChild(el("div", {"class":"who", text: (me.name ? me.name + " · " : "") + me.email + " · " + ROLES[me.role] + (me.customer ? " · " + me.customer : "")}));
-    if (verText()) card.appendChild(el("div", {"class":"note", style:"margin:6px 0 10px;font-size:12.5px", text:"DreamLifts · " + verText()}));
-    var mine = (window.dlMyCard && window.dlMyCard.available()) ? el("button", {type:"button", text:"My Visiting Card", onclick:function(){ closeAcct(); window.dlMyCard.open(); }}) : null;
-    card.appendChild(el("div", {"class":"btns"}, [
-      mine,
-      el("button", {type:"button", text:"Sign out", onclick:function(){ auth.signOut().then(function(){ location.reload(); }); }}),
-      el("button", {type:"button", text:"Change password", onclick:function(){ auth.sendPasswordResetEmail(me.email).then(function(){ toast("Password link sent to " + me.email); }, function(e){ toast(authErr(e)); }); }}),
-      el("button", {type:"button", text:"Close", onclick:closeAcct})
-    ]));
+    card.appendChild(el("h3", {text:"Team Logins And Backup"}));
+    card.appendChild(el("div", {"class":"btns", style:"margin-top:8px"}, [el("button", {type:"button", text:"Close", onclick:closeAcct})]));
     if (me.role==="owner"){
-      card.appendChild(el("h4", {text:"Team logins"}));
+      card.appendChild(el("h4", {text:"Team Logins"}));
       card.appendChild(el("p", {"class":"note", text:"Add each person's name, email and role here (the name is what shows when you assign jobs). Tap Edit to change someone. Then they tap “New here? Set up login” on the sign-in screen. Operators see their own jobs and leads. Supervisors also handle service requests and assign technicians. Technicians see the service jobs. Customers see only their own company: requests, bookings, machines and invoices."}));
       var list = el("div"); card.appendChild(list);
       var unsub = fs.collection("members").onSnapshot(function(s){
@@ -330,8 +321,8 @@
       imp.addEventListener("change", function(){ if (imp.files && imp.files[0]) importFile(imp.files[0]); imp.value=""; });
       card.appendChild(imp);
       card.appendChild(el("div", {"class":"btns"}, [
-        el("button", {"class":"pri", type:"button", text:"Download backup", onclick:backup}),
-        el("button", {type:"button", text:"Load data file", onclick:function(){ imp.click(); }})
+        el("button", {"class":"pri", type:"button", text:"Download Backup", onclick:backup}),
+        el("button", {type:"button", text:"Load Data File", onclick:function(){ imp.click(); }})
       ]));
       var obs = new MutationObserver(function(){ if (!document.body.contains(sheet)){ unsub(); obs.disconnect(); } });
       obs.observe(document.body, {childList:true});
@@ -394,10 +385,8 @@
         window.DL_ROLE = role;
         window.DL_CUSTOMER = me.customer;
         window.DL_NAME = me.name;
-        window.DL_AUTH = {email:me.email, role:role, customer:me.customer, name:me.name, open:openAcct, signOut:function(){ return auth.signOut(); }};
+        window.DL_AUTH = {email:me.email, role:role, customer:me.customer, name:me.name, open:openAcct, signOut:function(){ return auth.signOut(); }, changePassword:function(){ return auth.sendPasswordResetEmail(me.email).then(function(){ toast("Password link sent to " + me.email); }, function(e){ toast(authErr(e)); }); }};
         hideScreen();
-        var b = document.querySelector(".brand");
-        if (b){ b.setAttribute("role","button"); b.setAttribute("tabindex","0"); b.setAttribute("title","Account: " + me.email); b.addEventListener("click", openAcct); b.addEventListener("keydown", function(e){ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); openAcct(); } }); }
         resolveReady();
       }).catch(function(){ problem("Can't reach the database", "Check your internet connection and try again.", true); });
     });

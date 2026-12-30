@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798639500">
-<meta name="dl-version" content="1.74.12">
-<script>window.DL_VERSION="1.74.12";window.DL_BUILT="30 Dec 2026, 18:05";</script>
+<meta name="dl-build" content="1798657500">
+<meta name="dl-version" content="1.74.15">
+<script>window.DL_VERSION="1.74.15";window.DL_BUILT="30 Dec 2026, 23:05";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1473,6 +1473,9 @@ body[data-sec]:not([data-sec=""]):not([data-sec="fleet"]) #mPrev,body[data-sec]:
 #v-dashboard.ownhome .repcard .repgo.ar{padding:0;width:34px;height:34px}
 .hero .oh-hrow .r{display:flex;align-items:center;gap:8px}
 .nbell{position:relative;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ncclr{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:inline-grid;place-items:center;background:var(--hl,#c6f135);color:var(--hdr,#093b40);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.ncclr:active{transform:scale(.94)}
+.ncclr[hidden]{display:none}
 .nbell i{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#e5484d;color:#fff;font-weight:700;font-size:11px;line-height:15px;font-family:inherit;font-style:normal;text-align:center;box-sizing:border-box;border:2px solid var(--hdr)}
 .ncrow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(13,59,68,.08);font-family:inherit;color:var(--ink,#0d3b44);cursor:pointer}
 .ncrow.fresh{box-shadow:0 0 0 2px var(--hl),0 2px 8px rgba(13,59,68,.08)}
@@ -5542,6 +5545,9 @@ body.inPers main{padding-bottom:24px}
       { const r = row("look","Colours And Font","Look Of The App",()=>{ S.fromProfile = null; S.modFrom = "profile"; S.adminSec = "look"; goView("fleet"); }); { const m = modIc("look",18); m.style.cssText = "width:36px;height:36px;flex:none"; r.firstChild.replaceWith(m); } items.push(r); }
       items.push(row("shield","App Lock", lkOn ? "PIN On This Phone" : "PIN Off · Tap To Set", ()=>{ S.adminSec = null; S.modFrom = null; S.rep = null; S.admSub = null; S.dept = "adm"; S.fromProfile = true; goView("modules"); setTimeout(()=>{ const h = [...document.querySelectorAll(".oh-sec")].find(x=>x.textContent==="App Lock"); if (h){ h.style.scrollMarginTop = "90px"; h.scrollIntoView({block:"start"}); } }, 350); }));
     }
+    if (role==="owner" && window.DL_AUTH && typeof window.DL_AUTH.open==="function" && typeof window.DL_AUTH.changePassword==="function") items.push(row("user","Team Logins And Backup","Add People, Roles, Data Backup",()=>{ window.DL_AUTH.open(); }));
+    try { if (window.dlMyCard && window.dlMyCard.available()) items.push(row("user","My Visiting Card","Share Or Save Your Card",()=>{ window.dlMyCard.open(); })); } catch(_){}
+    if (window.DL_AUTH && typeof window.DL_AUTH.changePassword==="function") items.push(row("shield","Change Password","Link Sent To Your Email",()=>{ if (!confirm("Send a password link to your email?")) return; window.DL_AUTH.changePassword(); }));
     items.push(row("pulse","Check For Updates",`${(($("#updAt")||{}).textContent||"").trim() || "Version"} · v${window.DL_VERSION||""}`,()=>{ const r = $("#refBtn"); if (r) r.click(); }));
     const ph = bizPhone();
     if (role!=="owner" && ph) items.push(row("user","Contact Owner","WhatsApp",()=>{ window.open(`https://wa.me/${ph}`,"_blank","noopener"); }));
@@ -8935,17 +8941,20 @@ body.inPers main{padding-bottom:24px}
   const NC_KEY = "dl_nc_seen";
   const ncSeen = () => { try { const v = Number(localStorage.getItem(NC_KEY)); return v>0 ? v : 0; } catch(e){ return 0; } };
   const ncMark = () => { try { localStorage.setItem(NC_KEY, String(Date.now())); } catch(e){} };
+  const NC_CLR = "dl_nc_clear";   // Clear All: alerts up to this moment are hidden on this phone; newer ones still appear
+  const ncCleared = () => { try { const v = Number(localStorage.getItem(NC_CLR)); return v>0 ? v : 0; } catch(e){ return 0; } };
   function newCustomerAlerts(){
-    if (!S.loaded || !S.loaded.jobs) return null;
-    const first = new Map();
-    for (const j of S.jobs||[]){
-      const n = String(j.customer||"").trim(); if (!n || !j.date) continue;
-      const k = n.toLowerCase(), ms = jobMs(j) || new Date(j.date+"T12:00:00").getTime(), cur = first.get(k);
-      if (!cur || j.date < cur.j.date || (j.date===cur.j.date && ms && ms < cur.ms)) first.set(k,{name:n, j, ms});
-    }
-    const from = new Date(Date.now()-30*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Dubai"});
+    // A new customer is one whose company record was newly created (Customers list), in the last 30 days
+    if (!S._custLoaded) return null;
+    const from = Date.now()-30*864e5, clr = ncCleared();
     let seen = ncSeen(); if (!seen){ ncMark(); seen = Date.now(); }
-    return [...first.values()].filter(x=>x.j.date>=from).sort((a,b)=>b.ms-a.ms).map(x=>({...x, fresh:x.ms>seen}));
+    const out = [];
+    for (const c of S.customers||[]){
+      const ms = c.createdAt ? Date.parse(c.createdAt) : 0;
+      if (!ms || ms<from || ms<=clr || !String(c.name||"").trim()) continue;
+      out.push({name:c.name, c, ms, fresh:ms>seen});
+    }
+    return out.sort((a,b)=>b.ms-a.ms);
   }
   // Customers whose very first job is in month m (needs all jobs loaded, so owner only)
   function newCustMonth(m){
@@ -8973,17 +8982,23 @@ body.inPers main{padding-bottom:24px}
   }
   function openNewCustAlerts(){
     const L = newCustomerAlerts() || [];
-    const mach = id => { const m=(S.machines||[]).find(q=>q.id===id); return m ? (m.name||id) : ""; };
     const rowFor = x => {
-      const j = x.j, d = x.ms ? new Date(x.ms) : null;
-      const when = d ? d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}) + (jobMs(j) ? ", " + d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true}).toLowerCase() : "") : "";
-      const by = j.operator ? `First job logged by ${j.operator}` : "First job logged", det = [mach(j.machineId), aed(jobAmount(j))].filter(Boolean).join(", ");
+      const d = new Date(x.ms), c = x.c;
+      const when = d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}) + ", " + d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true}).toLowerCase();
+      const by = c.createdByName ? `Added by ${c.createdByName}` : "Newly added", det = [c.code, c.phone].filter(Boolean).join(" · ");
       return el("button",{type:"button",class:"ncrow"+(x.fresh?" fresh":""),onclick:()=>{ close(); openCustomer(x.name); }},
         el("i",{class:"ncic",text:"★"}),
-        el("span",{class:"nctx"}, el("b",{text:"New Customer: "+x.name}), el("span",{text:det ? `${by}, ${det}` : by}), el("small",{text:when})));
+        el("span",{class:"nctx"}, el("b",{text:"New Customer: "+x.name}), el("span",{text:det ? `${by} · ${det}` : by}), el("small",{text:when})));
     };
-    const body = el("div",{}, el("p",{class:"note",style:"margin:0 0 8px",text:"New customers in the last 30 days. A customer is new when their name appears on a job for the first time. Alerts show when you open the app."}),
-      ...(L.length ? L.map(rowFor) : [el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text:"No New Customers In The Last 30 Days"}))]));
+    const emptyBox = () => el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text:"No New Customers In The Last 30 Days"}));
+    const listBox = el("div",{}, ...(L.length ? L.map(rowFor) : [emptyBox()]));
+    const clr = el("button",{type:"button",class:"ncclr","aria-label":"Clear All",title:"Clear All",onclick:()=>{
+      try { localStorage.setItem(NC_CLR, String(Date.now())); } catch(e){}
+      listBox.replaceChildren(el("div",{class:"empty",style:"padding:16px 8px"}, el("strong",{text:"All Cleared"}), el("div",{text:"New customers will appear here when they come."})));
+      clr.hidden = true; toast("Cleared"); try { render(); } catch(e){} } });
+    clr.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
+    clr.hidden = !L.length;
+    const body = el("div",{}, el("div",{style:"display:flex;gap:10px;align-items:flex-start;margin:0 0 10px"}, el("p",{class:"note",style:"margin:0;flex:1",text:"New customers added in the last 30 days. Alerts show when you open the app. Tap the sparkle to clear them from this phone."}), clr), listBox);
     const close = sheet("Notifications", body);
     ncMark(); try { render(); } catch(e){}
   }
@@ -10090,7 +10105,7 @@ body.inPers main{padding-bottom:24px}
       logins.length ? `Tap "New here? Set up login" and use this email: ${logins[0]}` : `Tap "New Here? Set Up Login" with the email we have for you${c.email ? ` (${c.email})` : ""}.`,
       "", "Then add it to your home screen:", "Android: ⋮ menu → Add to Home screen", "iPhone: Share → Add to Home Screen", "", "Thank you!"].join("\n");
     const send = () => { window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, "_blank"); try { S.db.collection("customers").doc(c.id).update({invitedAt:new Date().toISOString()}); } catch(e){} };
-    if (ROLE()==="owner" && !logins.length) toastAction(`${c.name} has no app login yet. Add one in Team logins (tap the logo) so they can sign up.`, "Send Anyway", send);
+    if (ROLE()==="owner" && !logins.length) toastAction(`${c.name} has no app login yet. Add one in Profile › Team Logins And Backup so they can sign up.`, "Send Anyway", send);
     else send();
   }
   function siteRow(x){
@@ -11488,7 +11503,7 @@ function followupTransition(status,action){
       }
       const cust = f.customer.getValue(), op = f.operator.getValue();
       if (!cust){ err.textContent="Choose a customer, or add a new one."; return; }
-      if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
+      if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team Logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
       { const lim = jobDateLimits(), dv = f.date.value; if (!dv){ err.textContent="Pick the job date."; return; }
         if ((isNew || dv!==j.date) && ((lim.min && dv<lim.min) || (lim.max && dv>lim.max))){ err.textContent="Only yesterday and today can be used. Ask the owner to add older jobs."; return; } }
       if (isNew && !f.machine.value){ err.textContent="Select the forklift used for this job."; f.machine.focus(); return; }
@@ -11602,7 +11617,7 @@ function followupTransition(status,action){
       if ((lim.min && dv<lim.min) || (lim.max && dv>lim.max)){ err.textContent = "Only yesterday and today can be used. Ask the owner for older jobs."; return; }
       if (!cust){ err.textContent = "Choose a customer, or add a new one."; return; }
       if (!f.machine.value){ err.textContent = "Select the forklift for this job."; f.machine.focus(); return; }
-      if (!op){ err.textContent = "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team logins."; return; }
+      if (!op){ err.textContent = "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team Logins."; return; }
       save.disabled = true;
       try {
         if (f.customer.isNew()) await addName("customers", cust);
@@ -12824,7 +12839,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
             el("button",{type:"button",class:"btn small",text:"WhatsApp",onclick:async()=>{ if (!pe.phone && pe.key!==myEmail()){ toast("Add their phone first"); openCardPerson(pe, repaint); return; } try { await shareCard(fin, pe, pe.phone); } catch(ex){ toast("Couldn't share the card"); } }})));
       });
       kids.push(el("h4",{text:"Send To Team"}), el("div",{class:"vcppl"}, ...rows),
-        el("p",{class:"note",style:"margin:0",text:"In App puts the card under Account › My Visiting Card on that person's phone. WhatsApp shares the card picture with their own name on it."}));
+        el("p",{class:"note",style:"margin:0",text:"In App puts the card under Profile › My Visiting Card on that person's phone. WhatsApp shares the card picture with their own name on it."}));
     }
     host.replaceChildren(el("div",{class:"vcbox"}, ...kids));
   }
@@ -12987,7 +13002,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
         as.addEventListener("click", async ()=>{ if (!sel.value){ toast("Choose A Technician"); return; } await setStatus(o, o.status==="requested"?"assigned":o.status, {tech:sel.value, techName: sel.value===myEmail() ? myName() : techName(sel.value)}); repaint();
           const t = techList().find(x=>x.id===sel.value); if (t && t.phone) window.open(`https://wa.me/${t.phone.replace(/\D/g,"")}?text=${encodeURIComponent(`New job ${o.no}: ${orderTitle(o)} at ${o.customer}${o.site?", "+o.site:""}. Open DreamLifts to see it.`)}`,"_blank"); });
         out.push(el("div",{class:"assign"}, field("Technician", sel), as));
-        if (!techList().length) out.push(el("p",{class:"note",text:"No technicians yet. Add one under Account (tap the logo) › Team logins: their name, email and the role Technician."}));
+        if (!techList().length) out.push(el("p",{class:"note",text:"No technicians yet. Add one in Profile › Team Logins And Backup: their name, email and the role Technician."}));
       }
       if (o.type==="hire" && o.status==="requested" && !isOpR()){
         const mach = machineSelect("o_mach", null), rate = el("input",{type:"number",min:"0",step:"1",inputmode:"decimal",placeholder:"AED"});
@@ -13565,7 +13580,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       el("div",{}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`My Work · ${monthName(S.month)}`}), el("div",{class:"hv hvname",text:me||"Operator"})),
       el("div",{class:"side"}, el("div",{}, "Jobs", el("b",{text:String(month.length)})), el("div",{}, "Job Value", el("b",{text:aed(value,{bare:true})})), el("div",{}, "To Collect", el("b",{text:aed(due,{bare:true})}))));
     $("#mNoName").hidden = !!me;
-    if (!me) $("#mNoName").replaceChildren(el("div",{class:"banner"}, el("strong",{text:"Your name isn't linked yet. "}), "Ask DreamLifts to add your name under Account › Team logins, spelled the same as in the Team list. Then your jobs show here."));
+    if (!me) $("#mNoName").replaceChildren(el("div",{class:"banner"}, el("strong",{text:"Your name isn't linked yet. "}), "Ask DreamLifts to add your name under Team Logins, spelled the same as in the Team list. Then your jobs show here."));
     // today
     const td = todayISO(), vatOf = j => jobAmount(j);
     const todayJobs = mineAll.filter(j=>j.date===td);
