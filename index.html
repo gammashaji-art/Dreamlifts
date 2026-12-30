@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798671000">
-<meta name="dl-version" content="1.74.24">
-<script>window.DL_VERSION="1.74.24";window.DL_BUILT="31 Dec 2026, 03:35";</script>
+<meta name="dl-build" content="1798672800">
+<meta name="dl-version" content="1.74.25">
+<script>window.DL_VERSION="1.74.25";window.DL_BUILT="31 Dec 2026, 03:25";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1345,7 +1345,7 @@ img.poster{width:100%;max-width:420px;justify-self:center;border-radius:16px;dis
 .oh-bar{grid-column:1/-1;height:9px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;display:block}.oh-bar i{display:block;height:100%;border-radius:9px;background:var(--hl)}.oh-bar.dark{background:var(--sunk);grid-column:auto}.oh-bar.dark i{background:var(--accent)}
 .oh-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.oh-g>.oh-k:last-child:nth-child(odd){grid-column:1/-1}
 .oh-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:18px;padding:11px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(14,42,71,.05),0 8px 20px -10px rgba(14,42,71,.14);min-width:0}
-.oh-kt{min-width:0}.oh-kt small{display:block;font-size:11px;color:var(--muted)}.oh-kt b{font-size:15px;color:var(--fg);display:block}.oh-kt em{display:block;font-style:normal;font-size:10.5px;color:var(--good);font-weight:600}.oh-kt em.dn{color:var(--bad)}.oh-kt em.fl{color:var(--muted)}.oh-k.bad b{color:var(--bad)}.oh-k.good b{color:var(--fg)}
+.oh-kt{min-width:0}.oh-kt small{display:block;font-size:11px;color:var(--muted)}.oh-kt b{font-size:15px;color:var(--fg);display:block}.oh-kt em{display:block;font-style:normal;font-size:10.5px;color:var(--good);font-weight:600}.oh-kt em.dn{color:var(--bad)}.oh-kt em.dn,.oh-kt em.rcv{white-space:nowrap}.oh-kt em.fl{color:var(--muted)}.oh-k.bad b{color:var(--bad)}.oh-k.good b{color:var(--fg)}
 .tiersheet,.tm-body,.tm-c,.tm-r,.tm-n{min-width:0;max-width:100%}.tiersheet{width:100%;box-sizing:border-box}.tm-seg{display:flex;background:var(--sunk);border-radius:99px;padding:3px;margin:0 0 10px}.tm-seg button{all:unset;box-sizing:border-box;flex:1;text-align:center;font-size:12px;font-weight:800;padding:8px;border-radius:99px;cursor:pointer;color:var(--muted)}.tm-seg button.on{background:var(--accent);color:#0d3b44}
 .tm-c{padding:12px;margin:0 0 10px;background:var(--surface);border-radius:18px;border:1px solid var(--line)}.tm-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tm-h b{font-size:14px;color:var(--fg)}.tm-h em{font-style:normal;font-size:10.5px;color:var(--muted)}
 .tm-pies{display:flex;justify-content:space-around;align-items:flex-start;color:var(--fg)}.tm-pie{text-align:center}.tm-pie small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}.tm-svg{display:block;line-height:0}
@@ -7045,7 +7045,7 @@ body.inPers main{padding-bottom:24px}
     const paidIn = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j)*vat, 0), paidEx = jobsIn.filter(j=>j.paid).reduce((a,j)=>a+jobAmount(j), 0);
     const owed = recv.reduce((a,r)=>a+r.amt,0), rev = X.rev, np = X.np;
     const inSet = new Set(jobsIn), owedM = recv.filter(r=>inSet.has(r.j)).reduce((a,r)=>a+r.amt,0);   // unpaid from the jobs of this month (or range); owed = unpaid from all months
-    const rcvSub = owed>0 ? `All Months · ${aed(owed)}` : "All Paid";
+    const rcvSub = owed>0 ? `Total ${aed(owed)}` : "All Paid";
     const toJobsList = f => () => { S.jobFilter = f; S.jobTab = f==="unpaid" ? "unpaid" : f==="paid" ? "paid" : "all"; S.jobOp = null; S.jobQ = ""; S.dayOnly = null; S.dayKind = null; goView("jobs"); };
     const unpaid = toJobsList("unpaid");
     const toCust = f => () => cmpOpenWith(f);
@@ -7103,7 +7103,7 @@ body.inPers main{padding-bottom:24px}
     const kpis = el("div",{class:"oh-g"},
       tile("coin","Net Profit", aed(np), pl, np<0?"bad":null),
       tile("cash","Collections", aed(paidIn), toJobsList("paid")),
-      tile("doc","Receivables", aed(owedM), openRecvCust, owed>0?null:"good", rcvSub),
+      tile("doc","Receivables", aed(owedM), openRecvCust, owed>0?null:"good", rcvSub, "rcv"),
       tile("shield","Business Reserve", resv==null ? "Set Up" : aed(resv), ()=>{ if (resv==null) openCashSetup(); else repAt("fin","cash","home"); }),
       tile("task","Completed Jobs", String(jobsIn.length), toJobsList("all")),
       tile("ppl","Active Customers", String(new Set(jobsIn.map(j=>(j.customer||"").trim()).filter(Boolean)).size), toCust("with")),
@@ -7419,7 +7419,7 @@ body.inPers main{padding-bottom:24px}
         kpis.replaceChildren(
           tile("coin","Net Profit", aed(np), pl, np<0?"bad":null, rt ? (npOk?"On Target":"Below Target") : null, npOk?"":"dn"),
           tile("cash","Collections", aed(paidIn), toJobsList("paid"), null, `${paidN} ${paidN===1?"Job":"Jobs"} Paid`, ""),
-          tile("doc","Receivables", aed(owedM), openRecvCust, owed>0?null:"good", rcvSub, owed>0?"dn":""),
+          tile("doc","Receivables", aed(owedM), openRecvCust, owed>0?null:"good", rcvSub, owed>0?"dn":"rcv"),
           tile("task","Completed Jobs", String(jobsIn.length), toJobsList("all"), null, pace?pace[0]:null, pace?pace[1]:""),
           ...(reserve ? [reserve] : []), ...rest);
       }
