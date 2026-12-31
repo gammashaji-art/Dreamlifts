@@ -202,10 +202,20 @@ public class MainActivity extends Activity {
         /** Opens WhatsApp (or WhatsApp Business) with the invoice image attached and the message filled in. */
         @JavascriptInterface
         public void shareImage(String b64, String filename, String phoneDigits, String text) {
+            shareFile("image/png", "Image", b64, filename, phoneDigits, text);
+        }
+
+        /** Same, for a PDF (customer statements). */
+        @JavascriptInterface
+        public void sharePdf(String b64, String filename, String phoneDigits, String text) {
+            shareFile("application/pdf", "PDF", b64, filename, phoneDigits, text);
+        }
+
+        private void shareFile(String mime, String what, String b64, String filename, String phoneDigits, String text) {
             Uri uri = write(filename, Base64.decode(b64, Base64.DEFAULT), false);
-            if (uri == null) { toast("Image saved. Open WhatsApp and attach it from Downloads/DreamLifts."); return; }
+            if (uri == null) { toast(what + " saved. Open WhatsApp and attach it from Downloads/DreamLifts."); return; }
             Intent i = new Intent(Intent.ACTION_SEND);
-            i.setType("image/png");
+            i.setType(mime);
             i.putExtra(Intent.EXTRA_STREAM, uri);
             i.putExtra(Intent.EXTRA_TEXT, text);
             if (phoneDigits != null && !phoneDigits.isEmpty()) i.putExtra("jid", phoneDigits + "@s.whatsapp.net");
@@ -214,9 +224,9 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     if (wa ^ biz) { i.setPackage(wa ? "com.whatsapp" : "com.whatsapp.w4b"); startActivity(i); }
-                    else startActivity(Intent.createChooser(i, "Send invoice"));
+                    else startActivity(Intent.createChooser(i, "Send"));
                 } catch (Exception e) {
-                    startActivity(Intent.createChooser(i, "Send invoice"));
+                    startActivity(Intent.createChooser(i, "Send"));
                 }
             });
         }
