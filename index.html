@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798719000">
-<meta name="dl-version" content="1.74.38">
-<script>window.DL_VERSION="1.74.38";window.DL_BUILT="31 Dec 2026, 14:10";</script>
+<meta name="dl-build" content="1798721000">
+<meta name="dl-version" content="1.74.39">
+<script>window.DL_VERSION="1.74.39";window.DL_BUILT="31 Dec 2026, 14:45";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2321,7 +2321,7 @@ body.inPers main{padding-bottom:24px}
   const MG_RE = {direct:/fuel|diesel|petrol|repair|maint|spare|tyre|tire|battery|\boil\b|transport|recover|\btow|crane|truck|hire/i,
     staff:/wage|salar|payroll|incentive|bonus|overtime|accommod|food|medical|air ?ticket|flight|\bticket|uniform|\bppe\b/i,
     gov:/visa|labou?r|licen|\bfines?\b|municipal|permit|emirates|legal|court|notary/i,
-    prem:/park|yard|insur|regist|electric|water|\brent\b|inspection|certificate|gps|tracking|service contract|security|storage/i,
+    prem:/park|yard|depreci|insur|regist|electric|water|\brent\b|inspection|certificate|gps|tracking|service contract|security|storage/i,
     office:/phone|\bsim\b|mobile|recharge|telecom|internet|software|market|stationer|office|account|subscription|print|advert|gift/i,
     fin:/loan|instal|\bemi\b|lease|financ|bank|interest|\bpos\b|card fee|cheque/i};
   function mainGroupKey(cat){
@@ -2451,10 +2451,10 @@ body.inPers main{padding-bottom:24px}
   // ---------- computations ----------
   // Gross vs net: direct costs (cost of doing the work) come off revenue for gross profit; overheads then give net profit.
   const DIRECT_DEFAULT = ["Incentive","Fuel","Repairs & maintenance","Spare parts, tyres & battery","Wages","Salaries (basic)","Transport / recovery","Accommodation","Food allowance","Visa & labour","Medical insurance","Air ticket"];
-  function typeClass(cat){ const o = (settings().typeClass||{})[cat]; return o==="direct"||o==="overhead" ? o : (DIRECT_DEFAULT.includes(cat) ? "direct" : "overhead"); }
+  function typeClass(cat){ const o = (settings().typeClass||{})[cat]; return o==="direct"||o==="overhead" ? o : (DIRECT_DEFAULT.includes(cat) || /tyre|tire|punct|puncht|spare|battery|repair|commission/i.test(String(cat||"")) ? "direct" : "overhead"); }
   // How a cost category is charged: "split" = shared across the fleet, "individual" = one forklift
   const INDIV_RE = /fuel|diesel|repair|maint|tyre|tire|battery|regist|licen|transport|recover|\btow|park|yard/i;
-  function catMode(cat){ const o = (settings().catMode||{})[cat]; return o==="split"||o==="individual" ? o : (INDIV_RE.test(String(cat||"")) && !/trade licen/i.test(String(cat||"")) ? "individual" : "split"); }
+  function catMode(cat){ const o = (settings().catMode||{})[cat]; return o==="split"||o==="individual" ? o : (INDIV_RE.test(String(cat||"")) && !/trade licen|driving licen|parking & yard|yard rent/i.test(String(cat||"")) ? "individual" : "split"); }
   const MODE_IC = {
     split:'<circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4M11 12c3 0 3-7 6-7M11 12h6M11 12c3 0 3 7 6 7"/>',
     individual:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'};
@@ -2467,7 +2467,7 @@ body.inPers main{padding-bottom:24px}
     admin:'<rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M3.5 11h17M10 6.5V5h4v1.5"/>'};
   const OPER_RE = /fuel|diesel|repair|maint|tyre|tire|battery|transport|recover|\btow|crane|park|yard|incentive|spare|\boil\b/i;
   const FIXED_RE = /salar|wage|accommod|depreci|visa|labou?r|insur|regist|licen|medical|\brent\b|lease|\bemi\b|loan|instal/i;
-  function catGroup(cat){ const o = (settings().catGroup||{})[cat]; if (o==="fixed"||o==="oper"||o==="admin") return o; const t = String(cat||""); return OPER_RE.test(t) ? "oper" : FIXED_RE.test(t) ? "fixed" : "admin"; }
+  function catGroup(cat){ const o = (settings().catGroup||{})[cat]; if (o==="fixed"||o==="oper"||o==="admin") return o; const t = String(cat||""); if (/parking & yard|yard rent|air ?ticket/i.test(t)) return "fixed"; return OPER_RE.test(t) ? "oper" : FIXED_RE.test(t) ? "fixed" : "admin"; }
   const grpIcon = (g, px) => { const n = el("span",{class:`gic ${g}`,"aria-hidden":"true"}); n.innerHTML = `<svg viewBox="0 0 24 24" width="${px||16}" height="${px||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GRP_IC[g]}</svg>`; return n; };
   // Incentive rule for one operator: their own slabs if set on their profile, otherwise the company rule in Settings.
   // Slabs are step rates: each rate applies only to the part of revenue inside its slab.
