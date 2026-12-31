@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798691400">
-<meta name="dl-version" content="1.74.36">
-<script>window.DL_VERSION="1.74.36";window.DL_BUILT="31 Dec 2026, 08:10";</script>
+<meta name="dl-build" content="1798719000">
+<meta name="dl-version" content="1.74.38">
+<script>window.DL_VERSION="1.74.38";window.DL_BUILT="31 Dec 2026, 14:10";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -633,6 +633,7 @@ main section,main section>div,main section>div>div{min-width:0}
 .ghbtn{width:100%;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer;padding:12px 0 8px;border-bottom:1px solid var(--line)}.ghbtn .gt{margin-left:auto}.ghbtn .gch{width:26px;height:26px;margin-left:8px}.ghbtn.shut .gch svg{transform:rotate(-90deg)}.gbody[hidden]{display:none}
 .catbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;display:grid;gap:4px}
 .catbox .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mgchips{display:flex;flex-wrap:wrap;gap:8px}.mgchip{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:600 13px/1 Poppins,system-ui,sans-serif;cursor:pointer}.mgchip.on{background:var(--hdr);color:var(--hl);border-color:var(--hdr)}.mgchip:disabled{opacity:.6;cursor:default}
 .catrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid transparent;background:none;border-radius:var(--r);padding:6px 6px;cursor:pointer;text-align:left;width:100%}
 .catrow:hover{background:var(--sunk)}
 .catrow[aria-pressed="true"]{border-color:var(--fg);background:var(--sunk)}
@@ -2308,7 +2309,30 @@ body.inPers main{padding-bottom:24px}
   ];
   const DEFAULT_SETTINGS = {name:"DreamLifts", phone:"", address:"Sajaa Industrial Area, Sharjah, UAE", trn:"", vat:0, target:3000, prefix:"DL", bank:"", incBase:3000, incRate:10};
   const UNITS = ["Trip","Hour","Day","Week","Month"];
-  const EXP_CATS = ["Fuel","Repairs & maintenance","Wages","Accommodation","Medical insurance","Air ticket","Insurance & registration","Transport / recovery","Parking & yard","Visa & labour","Other"];
+  // Main groups for expenses. The stored value stays the sub category (expense.category); the group is worked out from it.
+  const MAIN_GROUPS = [
+    {k:"direct", t:"Direct Costs", subs:["Fuel","Repairs & maintenance","Spare parts, tyres & battery","Transport / recovery"], col:"#0d3b44"},
+    {k:"staff", t:"Staff Costs", subs:["Wages","Accommodation","Medical insurance","Air ticket"], col:"#176878"},
+    {k:"prem", t:"Premises & Vehicle", subs:["Parking & yard","Insurance & registration","Electricity & water"], col:"#468259"},
+    {k:"gov", t:"Government & Legal", subs:["Visa & labour","Trade licence","Fines"], col:"#967828"},
+    {k:"office", t:"Office & Admin", subs:["Phone & internet","Software","Marketing"], col:"#785a96"},
+    {k:"fin", t:"Finance", subs:["Loan instalment","Bank charges"], col:"#aa5046"},
+    {k:"other", t:"Other", subs:["Other"], col:"#6e787d"}];
+  const MG_RE = {direct:/fuel|diesel|petrol|repair|maint|spare|tyre|tire|battery|\boil\b|transport|recover|\btow|crane|truck|hire/i,
+    staff:/wage|salar|payroll|incentive|bonus|overtime|accommod|food|medical|air ?ticket|flight|\bticket|uniform|\bppe\b/i,
+    gov:/visa|labou?r|licen|\bfines?\b|municipal|permit|emirates|legal|court|notary/i,
+    prem:/park|yard|insur|regist|electric|water|\brent\b|inspection|certificate|gps|tracking|service contract|security|storage/i,
+    office:/phone|\bsim\b|mobile|recharge|telecom|internet|software|market|stationer|office|account|subscription|print|advert|gift/i,
+    fin:/loan|instal|\bemi\b|lease|financ|bank|interest|\bpos\b|card fee|cheque/i};
+  function mainGroupKey(cat){
+    const c = String(cat||"Other"), l = c.toLowerCase(), o = (settings().expGroup||{})[c];
+    if (o && MAIN_GROUPS.some(g=>g.k===o)) return o;
+    for (const g of MAIN_GROUPS) if (g.subs.some(x=>x.toLowerCase()===l)) return g.k;
+    for (const g of MAIN_GROUPS) if (MG_RE[g.k] && MG_RE[g.k].test(c)) return g.k;
+    return "other";
+  }
+  const mainGroupOf = cat => MAIN_GROUPS.find(g=>g.k===mainGroupKey(cat)) || MAIN_GROUPS[MAIN_GROUPS.length-1];
+  const EXP_CATS = MAIN_GROUPS.flatMap(g=>g.subs);
 
   // ---------- state ----------
   const S = {tasks:[], leads:[], orders:[], equipment:[], members:[], offers:[], jobs:[], expenses:[], customers:[], operators:[], expenseTypes:[], machines:null, settings:null, loaded:{jobs:false,expenses:false}, cash:[], cashSetup:null, enquiries:[], canWrite:true, db:null, downloads:null,
@@ -2426,11 +2450,11 @@ body.inPers main{padding-bottom:24px}
 
   // ---------- computations ----------
   // Gross vs net: direct costs (cost of doing the work) come off revenue for gross profit; overheads then give net profit.
-  const DIRECT_DEFAULT = ["Incentive","Fuel","Repairs & maintenance","Wages","Salaries (basic)","Transport / recovery","Accommodation","Food allowance","Visa & labour","Medical insurance","Air ticket"];
+  const DIRECT_DEFAULT = ["Incentive","Fuel","Repairs & maintenance","Spare parts, tyres & battery","Wages","Salaries (basic)","Transport / recovery","Accommodation","Food allowance","Visa & labour","Medical insurance","Air ticket"];
   function typeClass(cat){ const o = (settings().typeClass||{})[cat]; return o==="direct"||o==="overhead" ? o : (DIRECT_DEFAULT.includes(cat) ? "direct" : "overhead"); }
   // How a cost category is charged: "split" = shared across the fleet, "individual" = one forklift
   const INDIV_RE = /fuel|diesel|repair|maint|tyre|tire|battery|regist|licen|transport|recover|\btow|park|yard/i;
-  function catMode(cat){ const o = (settings().catMode||{})[cat]; return o==="split"||o==="individual" ? o : (INDIV_RE.test(String(cat||"")) ? "individual" : "split"); }
+  function catMode(cat){ const o = (settings().catMode||{})[cat]; return o==="split"||o==="individual" ? o : (INDIV_RE.test(String(cat||"")) && !/trade licen/i.test(String(cat||"")) ? "individual" : "split"); }
   const MODE_IC = {
     split:'<circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4M11 12c3 0 3-7 6-7M11 12h6M11 12c3 0 3 7 6 7"/>',
     individual:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'};
@@ -2442,7 +2466,7 @@ body.inPers main{padding-bottom:24px}
     oper:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/>',
     admin:'<rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M3.5 11h17M10 6.5V5h4v1.5"/>'};
   const OPER_RE = /fuel|diesel|repair|maint|tyre|tire|battery|transport|recover|\btow|crane|park|yard|incentive|spare|\boil\b/i;
-  const FIXED_RE = /salar|wage|accommod|depreci|visa|labou?r|insur|regist|licen|medical|\brent\b|lease|\bemi\b/i;
+  const FIXED_RE = /salar|wage|accommod|depreci|visa|labou?r|insur|regist|licen|medical|\brent\b|lease|\bemi\b|loan|instal/i;
   function catGroup(cat){ const o = (settings().catGroup||{})[cat]; if (o==="fixed"||o==="oper"||o==="admin") return o; const t = String(cat||""); return OPER_RE.test(t) ? "oper" : FIXED_RE.test(t) ? "fixed" : "admin"; }
   const grpIcon = (g, px) => { const n = el("span",{class:`gic ${g}`,"aria-hidden":"true"}); n.innerHTML = `<svg viewBox="0 0 24 24" width="${px||16}" height="${px||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GRP_IC[g]}</svg>`; return n; };
   // Incentive rule for one operator: their own slabs if set on their profile, otherwise the company rule in Settings.
@@ -2611,6 +2635,9 @@ body.inPers main{padding-bottom:24px}
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", (isStaffR() && PLUS_RING_ROLES.includes(ROLE())) ? "Add" : (S.view==="expenses" ? "Log An Expense" : "Log A Job")); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
+    { const dv = document.querySelector("h2.divider"); if (dv){ dv.style.display = ""; let any = false;
+        for (let n = dv.nextElementSibling; n && !any; n = n.nextElementSibling){ if (!n.hidden && getComputedStyle(n).display !== "none") any = true; }
+        if (!any) dv.style.display = "none"; } }
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !dockViews().includes(a.dataset.v); if (a.dataset.v===S.view || (a.dataset.v==="modules" && !dockViews().includes(S.view) && dockViews()!==views())) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
     { const w = $("#monthWrap"), on = !!(S.custom && ROLE()==="owner" && S.view==="dashboard"); let r = $("#rngTxt");
@@ -6642,7 +6669,7 @@ body.inPers main{padding-bottom:24px}
       el("div",{class:"oh-card"}, ohRow("doc","SOA","Statement Of Account · Ledger Or Summary", ()=>{ S.anSub = "soa"; render(); window.scrollTo(0,0); })),
       ohSec("Money And Team"),
       el("div",{class:"oh-card"},
-        ohRow("doc","Expenses Report",`${mn} · View And PDF`, ()=>window.dlOpenReportView({title:"Expenses Report", month:mn, sub:mn+" · Owner copy · By category, forklift and day", load:()=>window.dlExpPreview(m), confirm:()=>"Expenses for "+mn+" by category, forklift and day. Create the PDF now?", create:()=>window.dlExpMake(m)})),
+        ohRow("doc","Expenses Report",`${mn} · View And PDF`, ()=>window.dlOpenReportView({title:"Expenses Report", month:mn, sub:mn+" · Owner copy · By group, category, forklift and day", load:()=>window.dlExpPreview(m), confirm:()=>"Expenses for "+mn+" by group, category, forklift and day. Create the PDF now?", create:()=>window.dlExpMake(m)})),
         ohRow("doc","Cashflow & PL","Profit, Loss And Cash, With PDF", fin("cfpl")),
         ohRow("fork","Profit By Fleet And Employee","Fleet Wise, Employee Wise", fin("pfe")),
         ohRow("doc","Monthly Management Report","Owner Review Packet", ()=>{ S.fromAn = true; S.dept = "bi"; S.biSub = "report"; render(); window.scrollTo(0,0); })),
@@ -9322,7 +9349,7 @@ body.inPers main{padding-bottom:24px}
     }
     // Expenses Report card (PDF): sits under the calculated incentive lines
     if (!dayX && typeof window.dlOpenReportView === "function"){
-      const mm = S.month, rb = el("button",{type:"button",class:"repcard exprep",onclick:()=>window.dlOpenReportView({title:"Expenses Report", month:monthName(mm), sub:monthName(mm)+" · "+(isSupR()?"Supervisor copy":"Owner copy")+" · By category, forklift and day", load:()=>window.dlExpPreview(mm),
+      const mm = S.month, rb = el("button",{type:"button",class:"repcard exprep",onclick:()=>window.dlOpenReportView({title:"Expenses Report", month:monthName(mm), sub:monthName(mm)+" · "+(isSupR()?"Supervisor copy":"Owner copy")+" · By group, category, forklift and day", load:()=>window.dlExpPreview(mm),
         confirm:()=>"Expenses for "+monthName(mm)+" by category, forklift and day. Create the PDF now?", create:()=>window.dlExpMake(mm)})},
         el("span",{class:"repic"}), el("span",{class:"rept"}, el("b",{text:"Expenses Report"}), el("small",{text:monthName(mm)+" · View And PDF"})), el("span",{class:"repgo ar","aria-hidden":"true"}));
       rb.querySelector(".repic").innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
@@ -9663,10 +9690,10 @@ body.inPers main{padding-bottom:24px}
     for (const n of [...base, ...own, ...used, ...rec]) { const k=n.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(n); } }
     return out;
   }
-  function typeSelect(id, base, value){
+  function typeSelect(id, base, value, filter){
     const sel = el("select",{id,"data-ic":"exp"});
     const input = el("input",{id:id+"_new",class:"newname",placeholder:"New Expense Type",hidden:true});
-    const opts = allTypes(base); if (value && !opts.includes(value)) opts.push(value);
+    const opts = allTypes(base).filter(n=>!filter || filter(n)); if (value && !opts.includes(value)) opts.push(value);
     opts.forEach(n=>sel.append(el("option",{value:n,text:n})));
     sel.append(el("option",{value:"__new",text:"+ Add New Type…"}));
     sel.value = value || opts[0];
@@ -10148,6 +10175,13 @@ body.inPers main{padding-bottom:24px}
           try { await put("config","settings", Object.assign({}, st, {catGroup:map})); close(); toast(`${n}: ${name}`); } catch(ex){ toast(writeErr(ex)); } }},
           grpIcon(k,18), el("span",{class:"t"}, el("b",{text:name}), el("small",{text:sub})), k===cur ? el("em",{text:"✓"}) : null));
       }
+      box.append(el("div",{class:"sub",style:"margin-top:14px",text:"Main Group In Expense Reports"}));
+      { const mg = el("div",{class:"mgchips",style:"margin-top:6px"});
+        for (const g of MAIN_GROUPS){ const on = mainGroupKey(n)===g.k;
+          mg.append(el("button",{type:"button",class:"mgchip"+(on?" on":""),"aria-pressed":String(on),text:g.t,disabled:!S.canWrite,onclick: async ()=>{
+            const st = settings(); const map = Object.assign({}, st.expGroup||{}); map[n] = g.k;
+            try { await put("config","settings", Object.assign({}, st, {expGroup:map})); close(); toast(`${n}: ${g.t}`); } catch(ex){ toast(writeErr(ex)); } }})); }
+        box.append(mg); }
       if (x){ const del = el("button",{class:"btn danger small",type:"button",text:"Remove This Type",style:"margin-top:12px",disabled:!S.canWrite});
         armDelete(del, async()=>{ await remove("expenseTypes", x.id); close(); toast("Removed"); }); box.append(del); }
       close = sheet("Move Type", box);
@@ -12093,13 +12127,25 @@ function followupTransition(status,action){
     const f = {
       date: el("input",{id:"e_date",type:"date",value:e.date||todayISO()}),
       machine: machineSelect("e_mach", e.machineId, true),
-      category: typeSelect("e_cat", EXP_CATS, e.category||"Fuel"),
+      category: typeSelect("e_cat", EXP_CATS, e.category||"Fuel", n=>mainGroupKey(n)===mainGroupKey(e.category||"Fuel")),
       amount: el("input",{id:"e_amt",type:"number",min:"0",step:"0.01",value:e.amount??"",placeholder:"AED",inputmode:"decimal"}),
       note: el("input",{id:"e_note",value:e.note||"",placeholder:"e.g. Hydraulic hose, ADNOC Sajaa"}),
       operator: pickList("e_op","operators", e.operator, "New Operator Name"),
       spread: el("select",{id:"e_spread"}, [[1,"This Month Only"],[3,"3 months"],[6,"6 months"],[12,"12 months (yearly)"],[24,"24 months (2 years)"],[36,"36 months (3 years)"]].map(([v,t])=>el("option",{value:v,text:t}))),
     };
     f.spread.value = String(spreadOf(e));
+    // Main group chips: pick the group, the sub category list then shows only that group's items
+    let curG = mainGroupKey(e.category||"Fuel"), spreadTouched = false;
+    f.spread.addEventListener("change", ()=>{ spreadTouched = true; });
+    const gChips = MAIN_GROUPS.map(g=>el("button",{type:"button",class:"mgchip"+(g.k===curG?" on":""),"aria-pressed":String(g.k===curG),text:g.t,
+      onclick:()=>{ if (curG===g.k) return; curG = g.k; gChips.forEach((b,i)=>{ const on = MAIN_GROUPS[i].k===g.k; b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); }); refillSubs(); }}));
+    f.group = el("div",{class:"mgchips",role:"group","aria-label":"Main Group"}, ...gChips);
+    const refillSubs = () => {
+      const sel = f.category.sel, keep = sel.value, opts = allTypes(EXP_CATS).filter(n=>mainGroupKey(n)===curG);
+      sel.replaceChildren(...opts.map(n=>el("option",{value:n,text:n})), el("option",{value:"__new",text:"+ Add New Type…"}));
+      sel.value = opts.includes(keep) ? keep : (opts[0]||"__new");
+      sel.dispatchEvent(new Event("change"));
+    };
     const perMonth = el("div",{class:"sub"});
     const updSpread = () => { const n=num(f.spread.value); perMonth.textContent = n>1 && num(f.amount.value) ? `${aed(num(f.amount.value)/n)} counted each month for ${n} months, starting with the month paid.` : ""; };
     f.spread.addEventListener("change", updSpread); f.amount.addEventListener("input", updSpread);
@@ -12116,7 +12162,7 @@ function followupTransition(status,action){
       m._pkDraw && m._pkDraw();
     };
     f.category.sel.addEventListener("change", applyMode);
-    if (isNew && ROLE()==="owner") f.category.sel.addEventListener("change", () => { const c=f.category.getValue(); if (c==="Visa & labour") { f.spread.value="24"; updSpread(); } else if (["Insurance & registration","Medical insurance","Air ticket"].includes(c)) { f.spread.value="12"; updSpread(); } });
+    if (isNew && ROLE()==="owner") f.category.sel.addEventListener("change", () => { if (spreadTouched) return; const c=f.category.getValue(); if (c==="Visa & labour") { f.spread.value="24"; updSpread(); } else if (["Insurance & registration","Medical insurance","Air ticket"].includes(c)) { f.spread.value="12"; updSpread(); } else if (f.spread.value!=="1") { f.spread.value="1"; updSpread(); } });
     updSpread();
     setTimeout(applyMode, 0);
     const opField = isSupR() ? null : field("For Operator (Optional)", f.operator);
@@ -12124,11 +12170,12 @@ function followupTransition(status,action){
     const err = el("div",{class:"err",role:"alert"});
     const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save Expense":"Save Changes",disabled:!S.canWrite});
     const actions = el("div",{class:"actions"}, save);
-    if (expRO){ save.hidden = true; for (const k of Object.keys(f)){ const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea").forEach(x=>x.disabled=true); } }
+    if (expRO){ save.hidden = true; for (const k of Object.keys(f)){ const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea,button").forEach(x=>x.disabled=true); } }
     if (!isNew && S.canWrite && !expRO){ const del=el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("expenses", e.id); close(); toast("Expense Deleted"); }); actions.append(del); }
     const form = el("form",{style:"display:grid;gap:12px"},
       el("div",{class:"grid2"}, field("Date", f.date), field("Amount (AED)", f.amount)),
-      el("div",{class:"grid2"}, field("Category", f.category), field("Charge To", f.machine)), modeNote,
+      field("Main Group", f.group),
+      el("div",{class:"grid2"}, field("Sub Category", f.category), field("Charge To", f.machine)), modeNote,
       opField, ...(ROLE()==="owner" ? [el("div",{class:"field"}, el("span",{class:"label",text:"Counts Over"}), f.spread, perMonth)] : []),
       field("Note", f.note), err, actions);
     form.addEventListener("submit", async ev => {
@@ -12147,7 +12194,7 @@ function followupTransition(status,action){
       try {
         if (f.operator.isNew()) await addName("operators", data.operator);
         if (f.category.isNew() && !isSupR()){ await addName("expenseTypes", catName);
-          try { const st = settings(); await put("config","settings", Object.assign({}, st, {catMode:Object.assign({}, st.catMode||{}, {[catName]: data.machineId==="shared" ? "split" : "individual"})})); } catch(_){} }
+          try { const st = settings(); await put("config","settings", Object.assign({}, st, {catMode:Object.assign({}, st.catMode||{}, {[catName]: data.machineId==="shared" ? "split" : "individual"}), expGroup:Object.assign({}, st.expGroup||{}, {[catName]: curG})})); } catch(_){} }
         await put("expenses", isNew?null:e.id, data); close(); toast(isNew?"Expense Saved":"Expense Updated"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
     });
@@ -14706,15 +14753,21 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       { const top = cats.find(c=>(cat[c]||0)>0), g = []; if (!L.length && !incTot) g.push("No expenses were logged for "+name+"."); else {
           g.push(name+": "+L.length+" expense"+(L.length===1?"":"s")+" were logged, AED "+f0(totL)+" in all"+(totLP?", "+chgTxt(totL,totLP,pname):"")+".");
           if (top) g.push("The biggest cost is "+top+" at AED "+f0(cat[top])+" ("+pctOf(cat[top],sup?totL:grand)+"%).");
+          { const gt = {}; for (const c of cats) gt[mainGroupKey(c)] = (gt[mainGroupKey(c)]||0)+(cat[c]||0); const tk = Object.keys(gt).sort((x,y)=>gt[y]-gt[x])[0]; if (tk && gt[tk]>0 && Object.keys(gt).length>1) g.push("The biggest group is "+mainGroupOf(MAIN_GROUPS.find(x=>x.k===tk).subs[0]).t+" at AED "+f0(gt[tk])+" ("+pctOf(gt[tk],sup?totL:grand)+"%)."); }
           if (!sup && incTot) g.push("Incentive of AED "+f0(incTot)+" is calculated from the jobs billed and is already counted in the total."); }
         box(d,"What This Shows",g); }
 
-      head(d,2,"By Category");
-      { const mx = Math.max(1,...cats.map(c=>cat[c]||0)), lw = 120, bx = MG+lw, bw = CW-lw-150;
-        d.need(cats.length*18+22); d.text(bx+bw+6,d.y+8,"This Month",{size:8,color:C.muted}); d.text(PW-MG,d.y+8,"Last Month",{size:8,color:C.muted,align:"r"}); d.y+=12;
-        cats.forEach(c=>{ d.need(18); d.text(MG,d.y+11,c,{size:9}); d.rect(bx,d.y+3,bw,9,{fill:C.grey}); d.rect(bx,d.y+3,Math.max((cat[c]||0)>0?1:0,bw*(cat[c]||0)/mx),9,{fill:C.dark});
-          d.text(bx+bw+6,d.y+11,f0(cat[c]||0),{size:9,bold:1}); d.text(PW-MG,d.y+11,f0(catP[c]||0),{size:9,color:C.muted,align:"r"}); d.y+=18; });
-        d.y+=4; d.line(MG,d.y,MG+CW,d.y,C.line,0.4); d.y+=4; d.text(MG,d.y+11,"Total",{size:9,bold:1}); d.text(bx+bw+6,d.y+11,f0(sup?totL:grand),{size:9,bold:1}); d.text(PW-MG,d.y+11,f0(sup?totLP:grandP),{size:9,bold:1,color:C.muted,align:"r"}); d.y+=24; }
+      head(d,2,"By Group And Category");
+      { const G = new Map(), gTot = sup ? totL : grand;
+        for (const c of cats){ const k = mainGroupKey(c), g = G.get(k) || {k, cur:0, prev:0, cs:[]}; g.cur += cat[c]||0; g.prev += catP[c]||0; g.cs.push(c); G.set(k,g); }
+        const gs = [...G.values()].sort((x,y)=>y.cur-x.cur || y.prev-x.prev), mx = Math.max(1,...gs.map(g=>g.cur)), lw = 150, bx = MG+lw, bw = CW-lw-150;
+        d.need(40); d.text(bx+bw+6,d.y+8,"This Month",{size:8,color:C.muted}); d.text(PW-MG,d.y+8,"Last Month",{size:8,color:C.muted,align:"r"}); d.y+=12;
+        gs.forEach(g=>{ const def = MAIN_GROUPS.find(x=>x.k===g.k) || MAIN_GROUPS[MAIN_GROUPS.length-1]; d.need(20+Math.min(g.cs.length,2)*15);
+          d.text(MG,d.y+11,def.t+"  "+pctOf(g.cur,gTot)+"%",{size:9.5,bold:1}); d.rect(bx,d.y+3,bw,9,{fill:C.grey}); d.rect(bx,d.y+3,Math.max(g.cur>0?1:0,bw*g.cur/mx),9,{fill:C.dark});
+          d.text(bx+bw+6,d.y+11,f0(g.cur),{size:9.5,bold:1}); d.text(PW-MG,d.y+11,f0(g.prev),{size:9,bold:1,color:C.muted,align:"r"}); d.y+=19;
+          g.cs.forEach(c=>{ d.need(15); d.text(MG+14,d.y+10,c,{size:8.5,color:C.muted}); d.text(bx+bw+6,d.y+10,f0(cat[c]||0),{size:8.5}); d.text(PW-MG,d.y+10,f0(catP[c]||0),{size:8.5,color:C.muted,align:"r"}); d.y+=15; });
+          d.y+=5; });
+        d.y+=2; d.line(MG,d.y,MG+CW,d.y,C.line,0.4); d.y+=4; d.text(MG,d.y+11,"Total",{size:9,bold:1}); d.text(bx+bw+6,d.y+11,f0(gTot),{size:9,bold:1}); d.text(PW-MG,d.y+11,f0(sup?totLP:grandP),{size:9,bold:1,color:C.muted,align:"r"}); d.y+=24; }
 
       head(d,3,"By Forklift");
       { const ids = [...new Set(L.map(e=>e.machineId||"shared"))].sort((a,b)=>mName(a).localeCompare(mName(b))), rows = []; let tf = 0, to = 0;
