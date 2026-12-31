@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798682400">
-<meta name="dl-version" content="1.74.34">
-<script>window.DL_VERSION="1.74.34";window.DL_BUILT="31 Dec 2026, 05:40";</script>
+<meta name="dl-build" content="1798687800">
+<meta name="dl-version" content="1.74.35">
+<script>window.DL_VERSION="1.74.35";window.DL_BUILT="31 Dec 2026, 07:10";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2330,6 +2330,10 @@ body.inPers main{padding-bottom:24px}
   function esc(s){return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function pad(n){return String(n).padStart(2,"0");}
   function todayISO(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+  // Stored timestamps are UTC ISO strings. Show them in the phone's own time (Dubai), never as the raw UTC text.
+  function lDay(v){ if (!v) return ""; v = String(v); if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; const d = new Date(v); return isNaN(d) ? v.slice(0,10) : `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+  function lHM(v){ if (!v) return ""; const d = new Date(v); return isNaN(d) ? String(v).slice(11,16) : `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+  function lDT(v){ return v ? (lDay(v)+" "+lHM(v)).trim() : ""; }
   function thisMonth(){return todayISO().slice(0,7);}
   // Owner Home, Day view: the chosen day (null = today). The header arrows and date button pick it.
   const homeDayISO = () => (ROLE()==="owner" && S.homeDay && S.homeDay < todayISO()) ? S.homeDay : todayISO();
@@ -2574,7 +2578,7 @@ body.inPers main{padding-bottom:24px}
   function itemReplaced(list, it){ return (list||[]).some(x=>x.id!==it.id && x.category===it.category && (x.label||"")===(it.label||"") && x.from && it.from && x.from > it.from); }
   function opMonthly(o, m){ let t = (opActive(o,m) ? salaryAt(o,m) : 0); for (const it of (o.recurring||[])) if (itemActive(o,it,m)) t += itemMonthly(it); return t; }
   function receivables(){
-    return S.jobs.filter(j=>!j.paid).map(j=>({j, amt:jobAmount(j)*(1+num(settings().vat)/100), age:daysBetween(j.date||todayISO(), todayISO())}))
+    return S.jobs.filter(j=>!j.paid).map(j=>({j, amt:jobAmount(j)*(1+num(settings().vat)/100), age:Math.max(0, daysBetween(j.date||todayISO(), todayISO()))}))
       .sort((a,b)=>b.age-a.age);
   }
 
@@ -2615,27 +2619,29 @@ body.inPers main{padding-bottom:24px}
     document.querySelectorAll(".writer").forEach(b=>b.disabled=!S.canWrite);
     const fab=$("#fab"); fab.hidden = !isStaffR() || !(S.view==="dashboard"||S.view==="jobs"||S.view==="expenses");
     fab.textContent = S.view==="expenses" ? "+ Log Expense" : "+ Log Job";
-    if (S.view==="dashboard") renderDash();
+    // One screen failing to draw must never stop the rest of the app from drawing.
+    const G = (name, fn) => { try { fn(); } catch (ex) { console.error(name, ex); try { admNoteFail("render", "", name+": "+(ex && ex.message)); } catch(_){} } };
+    if (S.view==="dashboard") G("dashboard", renderDash);
     if (S.modFrom==null || (S.view!=="fleet" && S.view!=="operators")) S.adminSec = null;
     document.body.dataset.sec = S.view==="fleet" ? (S.adminSec || "fleet") : (S.view==="operators" && S.adminSec==="vcard" ? "vcard" : "");
     if (S.view==="fleet" || (S.view==="operators" && S.adminSec==="vcard")) document.querySelectorAll('[data-sec="'+document.body.dataset.sec+'"].acc, [data-sec="'+document.body.dataset.sec+'"] .acc').forEach(b=>{ b.classList.add("open"); b.querySelector(":scope > .acchd")?.setAttribute("aria-expanded","true"); });
     { const d = $("#v-dashboard"); if (d && ROLE()!=="owner"){ d.classList.remove("ownhome"); const h = $("#ownHome"); if (h && h.firstChild) h.replaceChildren(); } }
-    if (S.view==="modules") renderModules();
-    if (S.view==="jobs") renderJobs();
-    if (S.view==="expenses") renderExp();
-    if (S.view==="fleet") renderFleet();
-    if (S.view==="operators"){ renderOperators(); if (ROLE()==="owner") renderCardPanel(); }
-    if (S.view==="customers") renderCustList();
-    if (S.view==="service") renderService();
-    if (S.view==="machines") renderMachines();
-    if (S.view==="invoices") renderInvoices();
-    if (S.view==="portal") renderPortal();
-    if (S.view==="mine") renderMine();
-    paintMe();
-    if (S.view==="profile") renderProfile();
-    if (JOB_ORDERS) renderJO();
-    if (S.view==="leads") renderLeads();
-    renderTasks();
+    if (S.view==="modules") G("modules", renderModules);
+    if (S.view==="jobs") G("jobs", renderJobs);
+    if (S.view==="expenses") G("expenses", renderExp);
+    if (S.view==="fleet") G("fleet", renderFleet);
+    if (S.view==="operators") G("team", ()=>{ renderOperators(); if (ROLE()==="owner") renderCardPanel(); });
+    if (S.view==="customers") G("clients", renderCustList);
+    if (S.view==="service") G("service", renderService);
+    if (S.view==="machines") G("machines", renderMachines);
+    if (S.view==="invoices") G("invoices", renderInvoices);
+    if (S.view==="portal") G("portal", renderPortal);
+    if (S.view==="mine") G("mine", renderMine);
+    G("header", paintMe);
+    if (S.view==="profile") G("profile", renderProfile);
+    if (JOB_ORDERS) G("jobOrders", renderJO);
+    if (S.view==="leads") G("leads", renderLeads);
+    G("tasks", renderTasks);
   }
   // Put the round + button in the middle of whichever menu items this login sees
   function placePlus(){
@@ -4321,7 +4327,7 @@ body.inPers main{padding-bottom:24px}
       ohHero(`Employer Cost · ${monthName(m)}`, aed(total), `Fixed ${aed(fx)} + Incentive ${aed(inc)}`, null),
       el("div",{class:"oh-card"}, ...(rows.length ? rows.map(r=>el("div",{class:"oh-row",style:"display:block"}, el("div",{style:"display:flex;justify-content:space-between"}, el("b",{text:empLabel(r.o)}), el("b",{text:aed(r.total)})), el("small",{style:"display:block;color:var(--muted);font-weight:500",text:`Salary + Costs ${aed(r.fixed)} · Incentive ${aed(r.inc)}`}))) : [el("div",{class:"oh-empty",text:"No Working Employees This Month"})])),
       ohSec("Payroll Register"),
-      el("div",{class:"oh-card"}, ohRow("task", `${monthName(m)} Payroll`, reg ? `Approved ${aed((reg.totalFils|0)/100)}` : "Not Approved Yet", ()=>{ if (reg || !rows.length){ if (reg) sheet("Payroll Register", el("div",{class:"dinfo"}, ...(reg.lines||[]).map(l=>el("p",{text:`${l.name}: ${aed((l.totalFils|0)/100)}`})), el("p",{text:`Approved ${reg.approvedAt?fmtDate(reg.approvedAt.slice(0,10)):""}.`}))); return; }
+      el("div",{class:"oh-card"}, ohRow("task", `${monthName(m)} Payroll`, reg ? `Approved ${aed((reg.totalFils|0)/100)}` : "Not Approved Yet", ()=>{ if (reg || !rows.length){ if (reg) sheet("Payroll Register", el("div",{class:"dinfo"}, ...(reg.lines||[]).map(l=>el("p",{text:`${l.name}: ${aed((l.totalFils|0)/100)}`})), el("p",{text:`Approved ${reg.approvedAt?fmtDate(lDay(reg.approvedAt)):""}.`}))); return; }
           askReason("Approve Payroll", `This records ${aed(total)} as the approved payroll for ${monthName(m)}: salary and costs ${aed(fx)} and incentive ${aed(inc)}. It does not move any cash.`, async r => { await put("payroll", null, {month:m, totalFils:Math.round(total*100), lines:rows.map(x=>({empId:x.o.id, name:x.o.name, fixedFils:Math.round(x.fixed*100), incFils:Math.round(x.inc*100), totalFils:Math.round(x.total*100)})), note:r, approvedAt:new Date().toISOString(), approvedBy:myEmail(), voided:false}); }); }),
         ohRow("cash","Actual Payment", paid>0 ? `Salaries Paid ${aed(paid)} In Finance` : "Not Recorded In Finance", ()=>{ if (S.canWrite) openCashEntry("out"); })),
       ohNote("Cost allocated is not cash paid. Record the actual salary payment once, in Finance, as Money Out with the category Salaries Paid.")];
@@ -4946,7 +4952,7 @@ body.inPers main{padding-bottom:24px}
     const c = mktClient(p); if (!p || !c) return null;
     const js = (S.jobs||[]).filter(j=>(j.customerId && j.customerId===c.id) || (j.customer||"").toLowerCase()===(c.name||"").toLowerCase()).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     if (!js.length) return {first:null, repeat:null, existing:false};
-    const f = js[0], found = (p.createdAt||"").slice(0,10), rep = js.find(j=>j.date>f.date);
+    const f = js[0], found = lDay((p.createdAt||"")), rep = js.find(j=>j.date>f.date);
     return {first:f.date, jobId:f.id, repeat: rep?rep.date:null, existing: !!found && f.date<found, n:js.length};
   }
   const mktAcquired = p => { const a = mktAcq(p); return !!(a && a.first && !a.existing); };
@@ -5009,11 +5015,11 @@ body.inPers main{padding-bottom:24px}
   function openMktLead(l){
     const wa = phoneDigits(l.phone||"");
     const body = el("div",{style:"display:grid;gap:12px"},
-      el("dl",{class:"facts"}, [["Company", l.company], ["Contact Person", l.contact], ["WhatsApp", l.phone], ["Added", `${fmtDate((l.createdAt||"").slice(0,10))}${l.byName?` by ${l.byName}`:""}`], ["Notes", l.notes]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      el("dl",{class:"facts"}, [["Company", l.company], ["Contact Person", l.contact], ["WhatsApp", l.phone], ["Added", `${fmtDate(lDay((l.createdAt||"")))}${l.byName?` by ${l.byName}`:""}`], ["Notes", l.notes]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
       el("p",{class:"note",style:"margin:0",text:"This is an operator lead. Make it a prospect to check the business details and record the rental need."}),
       el("div",{class:"actions"}, wa ? el("a",{class:"btn",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
         mktMe() ? el("button",{type:"button",class:"btn primary",text:"Make Prospect",disabled:!S.canWrite,onclick:async()=>{ try {
-          const id = await put("prospects", null, {name:l.company||"", sector:"", zone:"", sites:[], phone:l.phone||"", email:"", contactName:l.contact||"", contactRole:"", source:"Operator Lead", sourceNote:`Lead added by ${l.byName||"a team member"}`, sourceDate:(l.createdAt||"").slice(0,10)||todayISO(), loc:l.loc||null, fromLead:l.id,
+          const id = await put("prospects", null, {name:l.company||"", sector:"", zone:"", sites:[], phone:l.phone||"", email:"", contactName:l.contact||"", contactRole:"", source:"Operator Lead", sourceNote:`Lead added by ${l.byName||"a team member"}`, sourceDate:lDay((l.createdAt||""))||todayISO(), loc:l.loc||null, fromLead:l.id,
             review:{status:"draft"}, trail:[{at:nowISO(), by:myEmail(), byName:myName(), t:"Created", text:"From operator lead"}], createdBy:myEmail()});
           close(); mktGoto(id); } catch(ex){ toast(writeErr(ex)); } }}) : null));
     const close = sheet(l.company||"Lead", body);
@@ -5161,7 +5167,7 @@ body.inPers main{padding-bottom:24px}
       declined ? el("p",{class:"note",style:"margin:0;color:var(--bad,#a13020)",text:"This company asked not to be contacted. No new follow-ups can be added."}) : null,
       open.length ? el("div",{class:"oh-card"}, ...open.map(f=>el("div",{style:"padding:10px 14px;border-bottom:1px solid var(--line)"}, el("b",{text:f.note||"Follow-Up"}), el("small",{style:"display:block;color:var(--muted)",text:`${fmtDate(f.due)}${f.due<todayISO()?" · Overdue":""} · ${f.ownerName||"Owner"}`}),
         el("div",{class:"actions",style:"margin-top:8px"}, el("button",{type:"button",class:"btn small",text:"Reached",onclick:()=>outcome(f,"reached")}), el("button",{type:"button",class:"btn small",text:"No Answer",onclick:()=>outcome(f,"noanswer")}), el("button",{type:"button",class:"btn small danger",text:"Declined",onclick:()=>outcome(f,"declined")}))))) : w1Empty("No Open Follow-Ups","Add one below when there is a real reason to call."),
-      done.length ? el("div",{class:"oh-card"}, ...done.map(f=>ohRow("task",f.note||"Follow-Up",`${fmtDate((f.doneAt||"").slice(0,10))} · ${f.outcome==="reached"?"Reached":f.outcome==="noanswer"?"No Answer":"Declined"}`))) : null,
+      done.length ? el("div",{class:"oh-card"}, ...done.map(f=>ohRow("task",f.note||"Follow-Up",`${fmtDate(lDay((f.doneAt||"")))} · ${f.outcome==="reached"?"Reached":f.outcome==="noanswer"?"No Answer":"Declined"}`))) : null,
       declined ? null : el("form",{style:"display:grid;gap:10px",onsubmit:async ev=>{ ev.preventDefault(); if (!note.value.trim()){ err.textContent = "Say what the follow-up is for."; return; }
         const nm = (staffList().find(x=>x.id===who.value)||{}).name||"Owner";
         try { await mktSave(p, {fups:(p.fups||[]).concat([{id:"f"+Date.now().toString(36), due:due.value, note:note.value.trim(), owner:who.value, ownerName:nm.replace(/^Me \((.*)\)$/,"$1"), done:false}]), trail:mktTrail(p,"Follow-Up Set",note.value.trim())}); close(); toast("Follow-Up Added"); setTimeout(()=>{ const np = (S.prospects||[]).find(x=>x.id===p.id); if (np) openMktFups(np, again); },60); } catch(ex){ err.textContent = writeErr(ex); } }},
@@ -5186,7 +5192,7 @@ body.inPers main{padding-bottom:24px}
       el("div",{class:"oh-card"},
         step("task","Qualified Requirement","Verified on-demand need", q?"Done":"Not Yet", q?"ok":"un"),
         step("ppl","Company Master", c?`Linked: ${c.name}`:"No client record yet", c?"Linked":"Missing", c?"ok":"wa", c?null:makeClient),
-        step("jobs","Sales Enquiry", p.handover?`Created ${fmtDate((p.handover.at||"").slice(0,10))}`:"A genuine request only", p.handover?"Open":"Waiting", p.handover?"ok":"un", p.handover?null:makeEnq),
+        step("jobs","Sales Enquiry", p.handover?`Created ${fmtDate(lDay((p.handover.at||"")))}`:"A genuine request only", p.handover?"Open":"Waiting", p.handover?"ok":"un", p.handover?null:makeEnq),
         step("fork","First Completed Rental", acq && acq.first ? (acq.existing ? `Client since ${fmtDate(acq.first)}, before Marketing found it` : `Completed ${fmtDate(acq.first)}`) : "Counted only when a job is completed", acq && acq.first ? (acq.existing?"Existing":"Acquired") : "Waiting", acq && acq.first && !acq.existing ? "ok" : "un"),
         step("tgt","Acquisition Source", p.source||"Not Set", acq && acq.first && !acq.existing ? "Locked" : "Open", acq && acq.first && !acq.existing ? "ok" : "un", srcFix)),
       el("p",{class:"note",style:"margin:0",text:"A quote or an accepted booking does not make a client. Only the first completed rental in Jobs does. The source stays locked after that unless the owner corrects it with a reason."}));
@@ -5286,7 +5292,7 @@ body.inPers main{padding-bottom:24px}
   }
   function openMktTrail(p){
     const t = (p.trail||[]).slice().reverse();
-    const close = sheet("Evidence Timeline", el("div",{class:"oh-card"}, ...(t.length ? t.map(x=>ohRow("doc", x.t, `${fmtDate((x.at||"").slice(0,10))} · ${x.byName||x.by||""}${x.text?" · "+x.text:""}`)) : [w1Empty("Nothing Yet","")])));
+    const close = sheet("Evidence Timeline", el("div",{class:"oh-card"}, ...(t.length ? t.map(x=>ohRow("doc", x.t, `${fmtDate(lDay((x.at||"")))} · ${x.byName||x.by||""}${x.text?" · "+x.text:""}`)) : [w1Empty("Nothing Yet","")])));
   }
   // --- Home
   MKT_SUBS[""] = () => {
@@ -5516,7 +5522,7 @@ body.inPers main{padding-bottom:24px}
   const MKT_COH = [["all","All Time"],["365","This Year"],["90","Last 90 Days"],["30","Last 30 Days"]];
   MKT_SUBS.funnel = () => {
     S.mktCoh = S.mktCoh || "all"; const s = mktStats(), cut = S.mktCoh==="all" ? "" : addDaysISO(todayISO(), -Number(S.mktCoh)), WIN = 60;
-    const P = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected" && (!cut || (p.createdAt||"").slice(0,10)>=cut));
+    const P = (S.prospects||[]).filter(p=>mktRev(p)!=="rejected" && (!cut || lDay((p.createdAt||""))>=cut));
     const ver = P.filter(mktVerified), qual = P.filter(mktQualified), first = P.filter(mktAcquired), seasoned = first.filter(p=>mktAcq(p).first <= addDaysISO(todayISO(), -WIN)), rep = seasoned.filter(p=>mktAcq(p).repeat);
     const list = (title, arr) => () => { const b = el("div",{class:"oh-card"}, ...(arr.length ? arr.map(p=>mktRow({kind:"prospect",id:p.id,p,c:mktClient(p),name:p.name}, ()=>{ cl(); setTimeout(()=>{ S.mktSub="p360"; S.mktSel=p.id; render(); },30); })) : [w1Empty("None","")])); const cl = sheet(title, b); };
     const bar = (l, n, base, on) => el("button",{type:"button",class:"oh-gl",style:"display:block;width:100%;text-align:left;background:none;border:0;padding:8px 14px",onclick:on}, el("div",{class:"gh"}, el("span",{text:l}), el("b",{text:String(n)})), el("span",{class:"oh-bar dark"}, el("i",{style:`width:${base?Math.min(100,n/base*100):0}%`})));
@@ -5533,7 +5539,7 @@ body.inPers main{padding-bottom:24px}
     const nameMap = new Map(); for (const p of (S.prospects||[])) nameMap.set(mktNorm(p.name), p); const m = S.mktMonth || thisMonth();
     const note = e => /^Booking .* returned by Operations/.test(e.note||"");
     const reqs = [];
-    for (const o of (S.orders||[]).filter(o=>o.type==="hire")){ const d = (o.date||o.createdAt||o.updatedAt||"").slice(0,10); if (!d.startsWith(m) || o.status==="cancelled") continue;
+    for (const o of (S.orders||[]).filter(o=>o.type==="hire")){ const d = lDay(o.date||o.createdAt||o.updatedAt||""); if (!d.startsWith(m) || o.status==="cancelled") continue;
       reqs.push({cap:/7/.test(o.size||"")?"7T":/3/.test(o.size||"")?"3T":"Other", cust:o.customer, st: ["declined"].includes(o.status)?"unserved":o.status==="requested"?"open":"done", reason:"Not Recorded", val:null}); }
     for (const e of (S.enquiries||[])){ if (!(e.date||"").startsWith(m) || note(e)) continue; reqs.push({cap:/7/.test(e.capacity||"")?"7T":/3/.test(e.capacity||"")?"3T":"Other", cust:e.customer, st:e.status==="lost"?"unserved":e.status==="pending"?"open":"done", reason:e.reason||"Not Recorded", val:e.value===""||e.value==null?null:num(e.value), lost:e.status==="lost"}); }
     return {m, reqs, nameMap};
@@ -5777,7 +5783,7 @@ body.inPers main{padding-bottom:24px}
     const attn = pend + (dups?1:0) + (dq.exceptions?1:0) + inc;
     const adm = modDepts().find(d=>d.k==="adm"), items = adm ? adm.items : [];
     return [ohHero("System Governance","Owner Workspace","Access, data and release controls", null),
-      el("div",{class:"oh-g"}, ohTile("user","Active Logins", String(active), admSub("users")), ohTile("warn","Needs Attention", String(attn)), ohTile("doc","Open Incidents", String(inc), admSub("incidents")), ohTile("shield","Last Backup", lastB ? (lastB.at.slice(0,10)===todayISO()?"Today":fmtDate(lastB.at.slice(0,10))) : "None Yet", admSub("backup"))),
+      el("div",{class:"oh-g"}, ohTile("user","Active Logins", String(active), admSub("users")), ohTile("warn","Needs Attention", String(attn)), ohTile("doc","Open Incidents", String(inc), admSub("incidents")), ohTile("shield","Last Backup", lastB ? (lDay(lastB.at)===todayISO()?"Today":fmtDate(lDay(lastB.at))) : "None Yet", admSub("backup"))),
       ohSec("Administration"),
       el("div",{class:"oh-card"}, ohRow("user","Users And Access","Logins, Requests, History", admSub("users"), pend||null, "warn"), ohRow("shield","Role Templates","What Each Role Can Do", admSub("roles")), ohRow("doc","Master Data","Companies, Fleet, Team, Lists", admSub("master"), dups||null, "warn"),
         ohRow("shield","Configuration","Policies, Targets, Version History", admSub("config")), ohRow("task","Data Quality","Exceptions To Review", admSub("dq"), dq.exceptions||null, "warn"), ohRow("doc","Audit Trail","Who Changed What", admSub("audit")),
@@ -5808,7 +5814,7 @@ body.inPers main{padding-bottom:24px}
     const emp = admEmp(m), st = admStatus(m), r = ADM_ROLES[m.role]||{t:m.role||"Member", allow:[], deny:[]};
     const openTasks = (S.tasks||[]).filter(t=>t.assignee===m.id && t.status!=="done").length, openRes = (S.researchTasks||[]).filter(t=>t.assignee===m.id && t.status!=="closed").length;
     const body = el("div",{style:"display:grid;gap:12px"},
-      el("dl",{class:"facts"}, [["Login", m.id], ["Name", m.name||""], ["Role", r.t], ["Scope", m.scope||"Standard For The Role"], ["Team Record", emp ? `${emp.name} · linked by name` : "None Linked"], ["Status", st==="active"?"Active":`Suspended${m.suspendedAt?" · "+fmtDate(m.suspendedAt.slice(0,10)):""}`], ["Reason", m.suspendReason||""], ["Open Tasks", String(openTasks)], ["Open Research Tasks", String(openRes)]].filter(x=>x[1]!=="").flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
+      el("dl",{class:"facts"}, [["Login", m.id], ["Name", m.name||""], ["Role", r.t], ["Scope", m.scope||"Standard For The Role"], ["Team Record", emp ? `${emp.name} · linked by name` : "None Linked"], ["Status", st==="active"?"Active":`Suspended${m.suspendedAt?" · "+fmtDate(lDay(m.suspendedAt)):""}`], ["Reason", m.suspendReason||""], ["Open Tasks", String(openTasks)], ["Open Research Tasks", String(openRes)]].filter(x=>x[1]!=="").flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
       el("div",{class:"oh-card"}, ...r.allow.map(t=>ohRow("shield","Allowed",t)), ...r.deny.map(t=>ohRow("warn","Not Allowed",t))),
       el("div",{class:"actions"}, st==="active"
         ? el("button",{type:"button",class:"btn danger",text:"Suspend Login",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>openAdmSuspend(m),30); }})
@@ -5869,7 +5875,7 @@ body.inPers main{padding-bottom:24px}
       el("div",{class:"oh-card",style:"padding:4px 0"}, el("div",{style:grid+"font-size:10.5px;color:var(--muted);font-weight:800"}, el("span"), ...cols.map(c=>el("span",{style:"text-align:center",text:c}))),
         ...Object.keys(ADM_ROLES).map(k=>el("button",{type:"button",style:grid+"width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:inherit",onclick:()=>openAdmRole(k)}, el("b",{style:"font-size:12.5px",text:ADM_ROLES[k].t}), ...ADM_CAPS[k].map(cell)))),
       ohNote("Full, Own Or Limited Scope, None. This matches your published Firebase rules, so this page cannot grant anything by itself. Tap a role to read what it can and cannot do."),
-      el("div",{class:"oh-card"}, ohRow("shield","Customer Role","Cannot Inherit Any Team Permission"), ohRow("doc","Rules Version", rc && rc.version ? `Confirmed ${rc.version} on ${fmtDate((rc.at||"").slice(0,10))}` : `Version ${ADM_RULES_VERSION} · Not Confirmed Yet`, admSub("release"))),
+      el("div",{class:"oh-card"}, ohRow("shield","Customer Role","Cannot Inherit Any Team Permission"), ohRow("doc","Rules Version", rc && rc.version ? `Confirmed ${rc.version} on ${fmtDate(lDay((rc.at||"")))}` : `Version ${ADM_RULES_VERSION} · Not Confirmed Yet`, admSub("release"))),
       ohNote("Only the owner login can change roles. An administrator role is not a business-owner role, and Administration never includes pay or bank access unless the rules give it.")];
   };
   function openAdmRole(k){
@@ -6033,7 +6039,7 @@ body.inPers main{padding-bottom:24px}
   ADM_SUBS.audit = () => {
     S.admA = S.admA || "all"; const all = admEvents(), L = all.filter(e=>S.admA==="all" || e.cat===S.admA).slice(0,100);
     return [finHead("Administration","Audit Trail","Events And Approvals"), w1Chips([["all","All"],["access","Access"],["records","Records"],["policy","Policy"],["system","System"]], S.admA, v=>{ S.admA = v; render(); }),
-      el("div",{class:"oh-card"}, ...(L.length ? L.map(e=>ohRow("doc", e.title, `${fmtDate(e.at.slice(0,10))} ${e.at.slice(11,16)} · ${e.by||"System"}${e.text?" · "+e.text:""}`.slice(0,150), ()=>{ const c = el("dl",{class:"facts"}, ...[["Event",e.title],["When",e.at.replace("T"," ").slice(0,16)],["By",e.by||""],["Detail",e.text||""],["Reference",e.ref||""]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])); const cl = sheet("Event", c); })) : [w1Empty("No Events","Nothing matches this filter yet.")])),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(e=>ohRow("doc", e.title, `${fmtDate(lDay(e.at))} ${lHM(e.at)} · ${e.by||"System"}${e.text?" · "+e.text:""}`.slice(0,150), ()=>{ const c = el("dl",{class:"facts"}, ...[["Event",e.title],["When",lDT(e.at)],["By",e.by||""],["Detail",e.text||""],["Reference",e.ref||""]].filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])); const cl = sheet("Event", c); })) : [w1Empty("No Events","Nothing matches this filter yet.")])),
       el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"Export Filtered Log (CSV)",onclick:()=>{ const rows = [["When","Category","Event","Detail","By","Reference"]].concat(all.filter(e=>S.admA==="all"||e.cat===S.admA).map(e=>[e.at,e.cat,e.title,e.text||"",e.by||"",e.ref||""])); saveFile(`DreamLifts-audit-${todayISO()}.csv`, new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")],{type:"text/csv"}), "Audit Log"); }})),
       ohNote("Shows who, what, when and why. It does not show pay, bank numbers or full records. Administration entries are add-only and cannot be edited from the app. The latest 100 are shown.")];
   };
@@ -6055,7 +6061,7 @@ body.inPers main{padding-bottom:24px}
       try { const file = JSON.parse(await f.text()); if (file.app!=="DreamLifts" || !file.data) throw new Error("not a backup");
         const fp = await admSha(JSON.stringify(file.data)), intact = fp && fp===file.fingerprint, live = await admReadAll(), rows = [], diff = [];
         for (const c of ADM_COLLS){ const b = file.counts && file.counts[c] != null ? file.counts[c] : Object.keys(file.data[c]||{}).length, l = live.counts[c]; if (l==null) continue; if (b!==l) diff.push([c,b,l]); }
-        out.replaceChildren(el("div",{class:"oh-card"}, ohRow("shield","File Intact", intact?"Fingerprint matches the data in the file":"Fingerprint does not match. Do not rely on this file.", null, intact?"Yes":"No"), ohRow("doc","Backup Date", (file.at||"").replace("T"," ").slice(0,16)+" · "+(file.appVersion||"")), ohRow("task","Compared With Live", diff.length?`${diff.length} collection${diff.length===1?"":"s"} differ`:"Same record counts everywhere", null, diff.length?"Differs":"Same")),
+        out.replaceChildren(el("div",{class:"oh-card"}, ohRow("shield","File Intact", intact?"Fingerprint matches the data in the file":"Fingerprint does not match. Do not rely on this file.", null, intact?"Yes":"No"), ohRow("doc","Backup Date", lDT((file.at||""))+" · "+(file.appVersion||"")), ohRow("task","Compared With Live", diff.length?`${diff.length} collection${diff.length===1?"":"s"} differ`:"Same record counts everywhere", null, diff.length?"Differs":"Same")),
           diff.length ? el("div",{class:"oh-card"}, ...diff.map(([c,b,l])=>ohRow("doc",c,`Backup ${b} · Live ${l}`))) : null,
           el("p",{class:"note",style:"margin:0",text:"Differences are normal if records were added or removed after the backup. This check never changes live data."}));
         await admLog("backup","Backup File Checked", `${f.name} · ${intact?"intact":"NOT intact"} · ${diff.length} differences`, ""); } catch(ex){ out.replaceChildren(el("p",{class:"note",style:"color:var(--bad,#a13020)",text:"This is not a DreamLifts backup file, or it could not be read."})); } });
@@ -6064,17 +6070,17 @@ body.inPers main{padding-bottom:24px}
   ADM_SUBS.backup = () => {
     const bs = (S.adminEvents||[]).filter(e=>e.kind==="backup" && /Downloaded/.test(e.title)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     return [finHead("Administration","Backup And Restore","Protect Data Before Changes"),
-      ohHero("Last Backup Downloaded", bs[0] ? (bs[0].at.slice(0,10)===todayISO()?"Today "+bs[0].at.slice(11,16):fmtDate(bs[0].at.slice(0,10))) : "None Yet", bs[0] ? bs[0].text : "Download one before any release", null),
+      ohHero("Last Backup Downloaded", bs[0] ? (lDay(bs[0].at)===todayISO()?"Today "+lHM(bs[0].at):fmtDate(lDay(bs[0].at))) : "None Yet", bs[0] ? bs[0].text : "Download one before any release", null),
       el("div",{class:"oh-card"}, ohRow("bars","Download Full Backup","Saves A File To Your Phone", ()=>admBackup()), ohRow("shield","Check A Backup File","Compare It With Live Data", ()=>openAdmCheck()),
         ohRow("flag","Release And Migration","Checklist And Sign-Off", admSub("release")),
-        ohRow("doc","Backup History", `${bs.length} Downloaded`, ()=>{ const c = el("div",{class:"oh-card"}, ...(bs.length ? bs.map(e=>ohRow("doc", `${fmtDate(e.at.slice(0,10))} ${e.at.slice(11,16)}`, e.text)) : [w1Empty("None Yet","")])); const cl = sheet("Backup History", c); }),
+        ohRow("doc","Backup History", `${bs.length} Downloaded`, ()=>{ const c = el("div",{class:"oh-card"}, ...(bs.length ? bs.map(e=>ohRow("doc", `${fmtDate(lDay(e.at))} ${lHM(e.at)}`, e.text)) : [w1Empty("None Yet","")])); const cl = sheet("Backup History", c); }),
         ohRow("warn","Restore","Only With Your Written Approval", ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("p",{class:"note",style:"margin:0",text:"Restoring replaces records, so the app never does it by itself. The safe steps are: 1) download a backup now, 2) check the backup file here, 3) tell Claude the cut-off date and what must come back, 4) approve the exact list before anything is written. Changes made after the backup would be lost, so they are listed first."})); const cl = sheet("Restore", c); })),
       ohNote("Firebase Spark has no automatic backups, so this is a backup you take. It covers the main records. Photos and attached document files are not included. Never overwrite production without a fresh backup first.")];
   };
   // --- Release and migration
   ADM_SUBS.release = () => {
     const ver = window.DL_VERSION||"", built = window.DL_BUILT||"", rc = S.settings && S.settings.rulesConfirmed, rk = S.settings && S.settings.releaseCheck;
-    const bk = (S.adminEvents||[]).some(e=>e.kind==="backup" && /Downloaded/.test(e.title) && e.at.slice(0,10)===todayISO()), rulesOk = !!(rc && rc.version===ADM_RULES_VERSION), repOk = !!(rk && rk.version===ver && rk.reports), signed = (S.adminEvents||[]).find(e=>e.kind==="release" && e.title==="Release Signed Off" && e.ref===ver);
+    const bk = (S.adminEvents||[]).some(e=>e.kind==="backup" && /Downloaded/.test(e.title) && lDay(e.at)===todayISO()), rulesOk = !!(rc && rc.version===ADM_RULES_VERSION), repOk = !!(rk && rk.version===ver && rk.reports), signed = (S.adminEvents||[]).find(e=>e.kind==="release" && e.title==="Release Signed Off" && e.ref===ver);
     const hist = (S.adminEvents||[]).filter(e=>e.kind==="release").sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     const ck = (t, on, act) => el(act?"button":"div",{type:act?"button":null,class:"oh-row",onclick:act||null,style:"cursor:"+(act?"pointer":"default")}, hIc(on?"task":"warn",18,"sm"), el("span",{class:"t"}, el("b",{text:t})), stPill(on?"ok":"wa", on?"Done":"Open"), act?hChev():null);
     const save = async patch => { try { const st = Object.assign({}, S.settings||{}, patch); await put("config","settings",st); S.settings = st; render(); } catch(ex){ toast(writeErr(ex)); } };
@@ -6084,13 +6090,17 @@ body.inPers main{padding-bottom:24px}
       el("div",{class:"oh-card"}, ck("Backup Taken Today", bk, bk?null:admSub("backup")), ck(`Firebase Rules ${ADM_RULES_VERSION} Published`, rulesOk, rulesOk?null:()=>askReason("Confirm Rules Published",`Only confirm this after you pasted the rules and pressed Publish in the Firebase console.`, async reason=>{ await save({rulesConfirmed:{version:ADM_RULES_VERSION, at:nowISO(), by:myEmail()}}); await admLog("release","Rules Confirmed",`Version ${ADM_RULES_VERSION} · ${reason}`, ADM_RULES_VERSION); })),
         ck("Old Reports Still Match", repOk, repOk?null:()=>askReason("Reports Checked","Open a few old months and compare totals with before. Confirm only if they match.", async reason=>{ await save({releaseCheck:{version:ver, reports:true, at:nowISO(), by:myEmail()}}); await admLog("release","Reports Checked",`${ver} · ${reason}`, ver); })),
         ck("Owner Sign-Off", !!signed, null)),
-      !signed ? el("button",{type:"button",class:"sl-cta writer",onclick:async()=>{ if (!(bk&&rulesOk&&repOk)){ toast("Finish the three checks first."); return; } await admLog("release","Release Signed Off", `${ver}`, ver); toast("Release Signed Off"); }}, "Sign Off Release") : ohNote(`Signed off ${fmtDate(signed.at.slice(0,10))}.`),
-      ohSec("Release History"), el("div",{class:"oh-card"}, ...(hist.length ? hist.slice(0,15).map(e=>ohRow("doc",e.title,`${fmtDate(e.at.slice(0,10))} · ${e.text}`)) : [w1Empty("No Releases Recorded","Sign-offs appear here.")])),
+      !signed ? el("button",{type:"button",class:"sl-cta writer",onclick:async()=>{ if (!(bk&&rulesOk&&repOk)){ toast("Finish the three checks first."); return; } await admLog("release","Release Signed Off", `${ver}`, ver); toast("Release Signed Off"); }}, "Sign Off Release") : ohNote(`Signed off ${fmtDate(lDay(signed.at))}.`),
+      ohSec("Release History"), el("div",{class:"oh-card"}, ...(hist.length ? hist.slice(0,15).map(e=>ohRow("doc",e.title,`${fmtDate(lDay(e.at))} · ${e.text}`)) : [w1Empty("No Releases Recorded","Sign-offs appear here.")])),
       ohNote("Upload one file, run the workflow once, then reopen the app. Nothing is migrated automatically. New fields are added, existing records are never rewritten.")];
   };
   // --- System health: failures noticed on this phone, integrity checks, incidents
   function admNoteFail(kind, code, msg){ try { const a = JSON.parse(localStorage.getItem("dl_health")||"[]"); a.push({at:nowISO(), kind, code:code||"", msg:String(msg||"").slice(0,120), where:S.view||""}); localStorage.setItem("dl_health", JSON.stringify(a.slice(-50))); } catch(_){} }
   try { window.addEventListener("error", e=>admNoteFail("script", "", e && e.message)); window.addEventListener("unhandledrejection", e=>admNoteFail("promise", e && e.reason && e.reason.code, e && e.reason && (e.reason.message||e.reason))); } catch(_){}
+  // A save that fails with nobody waiting on it (for example a button that does not show errors) still tells the person.
+  try { window.addEventListener("unhandledrejection", e => { const r = e && e.reason, c = r && typeof r.code==="string" ? r.code : ""; if (!/permission-denied|unavailable|resource-exhausted|unauthenticated|deadline-exceeded|aborted|quota/.test(c)) return;
+    const now = Date.now(); if (now - (window.__rejToast||0) < 4000) return; window.__rejToast = now;
+    toast(c==="permission-denied" ? "A change was refused: your login isn't allowed to make it." : c==="unauthenticated" ? "Your sign-in has ended. Reload the app and sign in again." : "A change could not be saved. Check your connection and try again."); }); } catch(_){}
   const admFails = () => { try { return JSON.parse(localStorage.getItem("dl_health")||"[]").slice().reverse(); } catch(_){ return []; } };
   function admIntegrity(){
     const C = S.customers||[], names = new Set(C.map(c=>(c.name||"").toLowerCase())), ids = new Set(C.map(c=>c.id)), mids = new Set(machines().map(m=>m.id)), J = S.jobs||[], inv = {}; const out = [];
@@ -6107,7 +6117,7 @@ body.inPers main{padding-bottom:24px}
     const f = admFails(), wk = f.filter(x=>x.at>=addDaysISO(todayISO(),-7)), perm = wk.filter(x=>x.code==="permission-denied").length, integ = admIntegrity(), bad = integ.reduce((a,x)=>a+x[1],0), inc = (S.incidents||[]).filter(i=>i.status!=="resolved").length;
     return [finHead("Administration","System Health","Failures, Integrity, Incidents"),
       el("div",{class:"oh-g"}, ohTile("warn","Failed Saves (7 Days)", String(wk.length)), ohTile("pulse","Connection", navigator.onLine?"Online":"Offline"), ohTile("shield","Permission Errors", String(perm)), ohTile("doc","Open Incidents", String(inc), admSub("incidents"))),
-      el("div",{class:"oh-card"}, ohRow("warn","Failed Saves On This Phone",`Last ${f.length} Remembered`, ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("div",{class:"oh-card"}, ...(f.length ? f.slice(0,30).map(x=>ohRow("warn",`${x.kind}${x.code?" · "+x.code:""}`,`${fmtDate(x.at.slice(0,10))} ${x.at.slice(11,16)} · ${x.where||""} · ${x.msg||""}`.slice(0,140))) : [w1Empty("None","No failures remembered on this phone.")])), f.length ? el("button",{type:"button",class:"btn",text:"Clear This Phone's List",onclick:()=>{ try { localStorage.removeItem("dl_health"); } catch(_){} cl(); render(); }}) : null); const cl = sheet("Failed Saves", c); }, wk.length||null, "warn"),
+      el("div",{class:"oh-card"}, ohRow("warn","Failed Saves On This Phone",`Last ${f.length} Remembered`, ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("div",{class:"oh-card"}, ...(f.length ? f.slice(0,30).map(x=>ohRow("warn",`${x.kind}${x.code?" · "+x.code:""}`,`${fmtDate(lDay(x.at))} ${lHM(x.at)} · ${x.where||""} · ${x.msg||""}`.slice(0,140))) : [w1Empty("None","No failures remembered on this phone.")])), f.length ? el("button",{type:"button",class:"btn",text:"Clear This Phone's List",onclick:()=>{ try { localStorage.removeItem("dl_health"); } catch(_){} cl(); render(); }}) : null); const cl = sheet("Failed Saves", c); }, wk.length||null, "warn"),
         ohRow("ppl","Integrity Checks","Missing Links, Repeats", ()=>{ const c = el("div",{class:"oh-card"}, ...integ.map(([t,n,ex])=>ohRow(n?"warn":"shield", t, n ? ex.join(" · ") : "None Found", null, n)) ); const cl = sheet("Integrity Checks", c); }, bad||null, "warn"),
         ohRow("pulse","Sync",`${navigator.onLine?"Online":"Offline"} · Checked ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`),
         ohRow("doc","Incident History","Priority, Owner, Status", admSub("incidents"), inc||null, "warn")),
@@ -6117,7 +6127,7 @@ body.inPers main{padding-bottom:24px}
   ADM_SUBS.incidents = () => {
     const L = (S.incidents||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
     return [finHead("System Health","Incidents","Log, Triage, Resolve"),
-      el("div",{class:"oh-card"}, ...(L.length ? L.map(i=>el("button",{type:"button",class:"oh-row",onclick:()=>openAdmIncident(i)}, hIc("warn",18,"sm"), el("span",{class:"t"}, el("b",{text:i.title}), el("small",{text:`${i.priority||"Normal"} · ${fmtDate((i.createdAt||"").slice(0,10))}${i.ref?" · "+i.ref:""}`,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(i.status==="resolved"?"ok":"no", i.status==="resolved"?"Resolved":"Open"), hChev())) : [w1Empty("No Incidents","Log one when something goes wrong.")])),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(i=>el("button",{type:"button",class:"oh-row",onclick:()=>openAdmIncident(i)}, hIc("warn",18,"sm"), el("span",{class:"t"}, el("b",{text:i.title}), el("small",{text:`${i.priority||"Normal"} · ${fmtDate(lDay((i.createdAt||"")))}${i.ref?" · "+i.ref:""}`,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(i.status==="resolved"?"ok":"no", i.status==="resolved"?"Resolved":"Open"), hChev())) : [w1Empty("No Incidents","Log one when something goes wrong.")])),
       el("button",{type:"button",class:"sl-cta writer",onclick:()=>openAdmIncident(null)}, "+ Log Incident"),
       ohNote("Write what happened and where. Do not paste passwords or customer bank details.")];
   };
@@ -6138,7 +6148,7 @@ body.inPers main{padding-bottom:24px}
       el("div",{class:"oh-card"}, ohRow("cal","Period And Time Zone","Asia/Dubai · Calendar Months · AED", ()=>{ const c = el("div",{class:"oh-card"}, ohRow("cal","Time Zone","Asia/Dubai (UTC+4)"), ohRow("cal","Periods","Calendar months"), ohRow("coin","Currency","AED, amounts before VAT unless marked")); const cl = sheet("Period And Time Zone", c); }),
         ohRow("doc","Calculation Versions","Formula Registry", ()=>{ const c = el("div",{class:"oh-card"}, ...ADM_FORMULAS.map(([t,d])=>ohRow("doc",t,d))); const cl = sheet("Formula Registry · Version 1", c); }, ADM_FORMULAS.length),
         ohRow("shield","Evidence Coverage","Missing And N/A Rules", ()=>{ const c = el("div",{style:"display:grid;gap:10px"}, el("p",{class:"note",style:"margin:0",text:"Every report shows if a figure is Actual, Estimate or Target. Missing data shows as Unknown or N/A with how much is covered, never as zero. Data Quality shows how many fields were checked."}), el("div",{class:"oh-card"}, ohRow("task","Data Quality Now", (()=>{ const d = admDQ(); return d.total ? `${d.ok} Of ${d.total} Fields Complete` : "Nothing To Check"; })()))); const cl = sheet("Evidence Coverage", c); }),
-        ohRow("bars","Export History","Date, File, Who", ()=>{ const c = el("div",{class:"oh-card"}, ...(ex.length ? ex.slice(0,40).map(e=>ohRow("doc",e.title,`${fmtDate(e.at.slice(0,10))} ${e.at.slice(11,16)} · ${e.byName||""}`)) : [w1Empty("No Exports Yet","Each file you export from now on is logged.")])); const cl = sheet("Export History", c); }, ex.length||null),
+        ohRow("bars","Export History","Date, File, Who", ()=>{ const c = el("div",{class:"oh-card"}, ...(ex.length ? ex.slice(0,40).map(e=>ohRow("doc",e.title,`${fmtDate(lDay(e.at))} ${lHM(e.at)} · ${e.byName||""}`)) : [w1Empty("No Exports Yet","Each file you export from now on is logged.")])); const cl = sheet("Export History", c); }, ex.length||null),
         ohRow("doc","Closed Periods", closed.length?closed.slice(0,3).map(m=>monthName(m,true)).join(", "):"None Closed", ()=>{ const c = el("div",{class:"oh-card"}, ...(closed.length ? closed.map(m=>ohRow("doc",monthName(m),"Closed In Finance")) : [w1Empty("None","")])); const cl = sheet("Closed Periods", c); })),
       ohNote("An export can only contain what your login is allowed to read, and each export is logged. Sharing a file is your own action.")];
   };
@@ -6440,13 +6450,13 @@ body.inPers main{padding-bottom:24px}
       try { const patch = {title:f.title.value.trim(), area:f.area.value, owner:f.owner.value, ownerName:nm, due:f.due.value, priority:f.pri.value, issue:f.why.value.trim(), key:a.key||("manual:"+Date.now()), source:a.source||"Manual", status:a.status||"open"};
         if (isNew) patch.history = biPush(a, "Created", `${a.source||"Manual"}`); else patch.history = biPush(a, "Edited", "Details updated");
         const id = await biSaveAct(isNew?{}:a, patch); if (isNew) await admLog("record","Action Created", `${patch.title} · ${patch.ownerName}`, id); close(); toast("Saved"); } catch(ex){ err.textContent = writeErr(ex); } };
-    const body = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ohRow("link","Source", a.source||"Manual"), ...(a.status==="closed" ? [ohRow("task","Closed", `${fmtDate((a.closedAt||"").slice(0,10))} by ${a.closedByName||""}`)] : [])),
+    const body = el("div",{style:"display:grid;gap:12px"}, el("div",{class:"oh-card"}, ohRow("link","Source", a.source||"Manual"), ...(a.status==="closed" ? [ohRow("task","Closed", `${fmtDate(lDay((a.closedAt||"")))} by ${a.closedByName||""}`)] : [])),
       field("Action *", f.title), el("div",{class:"grid2"}, field("Area", f.area.node), field("Priority", f.pri.node)), field("Owner", f.owner.node), dueBlock, field("Issue", f.why),
       !isNew ? el("div",{style:"display:grid;gap:12px"}, field("Outcome", f.out), field("Evidence", f.evi)) : null, err,
       el("div",{class:"actions na-actions"}, closed ? el("button",{type:"button",class:"btn",text:"Reopen",disabled:!S.canWrite,onclick:()=>{ close(); setTimeout(()=>askReason("Reopen Action","Say why it needs more work.", async reason=>{ await biSaveAct(a, {status:"open", closedAt:null, history:biPush(a,"Reopened",reason)}); await admLog("record","Action Reopened", `${a.title} · ${reason}`, a.id); toast("Reopened"); }),30); }}) : el("button",{type:"button",class:"btn primary",text:isNew?"Save Action":"Save Changes",disabled:!S.canWrite,onclick:save}),
         !isNew && !closed ? el("button",{type:"button",class:"btn",text:"Close With Outcome",disabled:!S.canWrite,onclick:async()=>{ if (!f.out.value.trim()){ err.textContent = "Write the outcome before closing."; f.out.focus(); return; }
           try { await biSaveAct(a, {status:"closed", outcome:f.out.value.trim(), evidence:f.evi.value.trim(), closedAt:nowISO(), closedBy:myEmail(), closedByName:myName(), history:biPush(a,"Closed",f.out.value.trim())}); await admLog("record","Action Closed", `${a.title} · ${f.out.value.trim()}`, a.id); close(); toast("Closed"); } catch(ex){ err.textContent = writeErr(ex); } }}) : null),
-      !isNew ? el("div",{class:"oh-card"}, ...(a.history||[]).slice().reverse().slice(0,8).map(h=>ohRow("doc", h.t, `${fmtDate((h.at||"").slice(0,10))} · ${h.byName||""}${h.text?" · "+h.text:""}`.slice(0,120)))) : null);
+      !isNew ? el("div",{class:"oh-card"}, ...(a.history||[]).slice().reverse().slice(0,8).map(h=>ohRow("doc", h.t, `${fmtDate(lDay((h.at||"")))} · ${h.byName||""}${h.text?" · "+h.text:""}`.slice(0,120)))) : null);
     // While the keyboard is open the Save bar steps out of the way (it sat over the Owner and Issue fields)
     body.addEventListener("focusin", e=>{ if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) body.classList.add("na-kb"); });
     body.addEventListener("focusout", ()=>setTimeout(()=>{ if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")) body.classList.remove("na-kb"); }, 150));
@@ -6493,7 +6503,7 @@ body.inPers main{padding-bottom:24px}
     return [finHead("Strategic","Expansion Readiness","All Gates Required"),
       ohHero("Expansion Decision", G.state, "2027 Is Data Gathering · Earliest Q1 2028", null),
       el("div",{class:"oh-card"}, ...G.gs.map((g,i)=>el("button",{type:"button",class:"oh-row",onclick:()=>openBiExp()}, hIc(ics[i],18,"sm"), el("span",{class:"t"}, el("b",{text:names[i]}), el("small",{text:g.t,style:"display:block;font-weight:500;color:var(--muted);font-size:11.5px"})), stPill(...pill(g)), hChev())),
-        ohRow("shield","Owner Approval", dec ? `Recorded ${fmtDate(dec.at.slice(0,10))}: ${dec.note}` : "Only After Every Gate, Earliest Q1 2028", null, null)),
+        ohRow("shield","Owner Approval", dec ? `Recorded ${fmtDate(lDay(dec.at))}: ${dec.note}` : "Only After Every Gate, Earliest Q1 2028", null, null)),
       el("div",{class:"oh-card"}, ohRow("tgt","Planning Inputs","Purchase Cost, Obligations, Confirmations", ()=>openBiExp())),
       (G.allPass && !G.early && !dec) ? el("button",{type:"button",class:"sl-cta writer",onclick:()=>askReason("Record Owner Decision","Write your decision. This records it only. Nothing is bought.", async note=>{ const st = Object.assign({}, S.settings||{}, {biExp:Object.assign({}, G.ex, {decision:{at:nowISO(), by:myEmail(), note}})}); await put("config","settings",st); S.settings = st; await admLog("policy","Expansion Decision Recorded", note, "biExp"); toast("Decision Recorded"); })}, "Record Owner Decision") : null,
       ohNote("A missing gate means Not Ready. A good score or reserve cannot override a gate. The app never buys, reserves or moves money. The operator and maintenance gates are your own confirmation with a note, because the app cannot know them.")].filter(Boolean);
@@ -6526,7 +6536,7 @@ body.inPers main{padding-bottom:24px}
       out,
       el("button",{type:"button",class:"sl-cta writer",onclick:()=>askReason("Save Scenario","Name this what-if. It is saved apart from your real records.", async name=>{ await put("bizScenarios", null, {name, inputs:JSON.parse(JSON.stringify(s)), result:biSimCalc(s), by:myEmail()}); toast("Scenario Saved"); })}, "Save Scenario"),
       saved.length ? ohSec("Saved Scenarios") : null,
-      saved.length ? el("div",{class:"oh-card"}, ...saved.slice(0,10).map(x=>ohRow("pulse", x.name, `${fmtDate((x.createdAt||"").slice(0,10))} · Revenue ${aed(x.inputs.rev)} · Surplus ${aed(x.result.surplus)}`, ()=>{ S.biSim = JSON.parse(JSON.stringify(x.inputs)); render(); window.scrollTo(0,0); }))) : null,
+      saved.length ? el("div",{class:"oh-card"}, ...saved.slice(0,10).map(x=>ohRow("pulse", x.name, `${fmtDate(lDay((x.createdAt||"")))} · Revenue ${aed(x.inputs.rev)} · Surplus ${aed(x.result.surplus)}`, ()=>{ S.biSim = JSON.parse(JSON.stringify(x.inputs)); render(); window.scrollTo(0,0); }))) : null,
       ohNote("A sandbox. Defaults come from your last completed month, then you change them. It never changes plans, targets, cash or reserve. Not all billing is collected, so set the collected share. Nothing is bought or moved from here.")].filter(Boolean);
   };
   // ---- Monthly management report: built from the same functions as every other page
@@ -6547,7 +6557,7 @@ body.inPers main{padding-bottom:24px}
   }
   const biEsc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function biReportHtml(rp){
-    return `<!doctype html><html><head><meta charset="utf-8"><title>DreamLifts Management Report ${rp.m}</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#10292c}h1{font-size:22px}h2{font-size:16px;margin:22px 0 4px;border-bottom:2px solid #c6f135;padding-bottom:4px}small{color:#5d7477}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #e3ecea;font-size:14px}td:last-child{text-align:right;font-weight:700}</style></head><body><h1>DreamLifts Management Report</h1><p><b>${biEsc(monthName(rp.m))}</b> · ${biEsc(rp.fin)}<br><small>As of ${biEsc(rp.asOf.replace("T"," ").slice(0,16))} · Prepared by ${biEsc(myName()||myEmail())} · Management report, not audited accounts</small></p>`
+    return `<!doctype html><html><head><meta charset="utf-8"><title>DreamLifts Management Report ${rp.m}</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#10292c}h1{font-size:22px}h2{font-size:16px;margin:22px 0 4px;border-bottom:2px solid #c6f135;padding-bottom:4px}small{color:#5d7477}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #e3ecea;font-size:14px}td:last-child{text-align:right;font-weight:700}</style></head><body><h1>DreamLifts Management Report</h1><p><b>${biEsc(monthName(rp.m))}</b> · ${biEsc(rp.fin)}<br><small>As of ${biEsc(lDT(rp.asOf))} · Prepared by ${biEsc(myName()||myEmail())} · Management report, not audited accounts</small></p>`
       + rp.sec.map(s=>`<h2>${biEsc(s.t)}</h2><small>${biEsc(s.cover)}</small><table>${s.L.map(l=>`<tr><td>${biEsc(l[0])}</td><td>${biEsc(l[1])}</td></tr>`).join("")}</table>`).join("") + `</body></html>`;
   }
   BI_SUBS.report = () => {
@@ -6555,7 +6565,7 @@ body.inPers main{padding-bottom:24px}
     const rp = biReport(m), open = i => { const s = rp.sec[i]; const c = el("dl",{class:"facts"}, ...s.L.flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])); const cl = sheet(s.t, el("div",{style:"display:grid;gap:10px"}, el("p",{class:"note",style:"margin:0",text:s.cover}), c)); };
     const ics = ["cash","coin","ppl","fork","user","tgt","task"];
     return [finHead("Intelligence","Monthly Management Report","Owner Review Packet"), biMonthSel("biRP"),
-      ohHero(`Report For ${monthName(m)}`, "Completed Month", `${rp.fin} · As Of ${rp.asOf.slice(11,16)}`, null),
+      ohHero(`Report For ${monthName(m)}`, "Completed Month", `${rp.fin} · As Of ${lHM(rp.asOf)}`, null),
       el("div",{class:"oh-card"}, ...rp.sec.map((s,i)=>ohRow(ics[i], s.t, s.cover, ()=>open(i)))),
       el("div",{class:"actions"}, el("button",{type:"button",class:"btn primary",text:"Preview Full Report",onclick:()=>{ const c = el("div",{style:"display:grid;gap:12px"}, ...rp.sec.map(s=>el("div",{}, el("div",{class:"oh-sec",text:s.t}), el("small",{style:"color:var(--muted)",text:s.cover}), el("dl",{class:"facts"}, ...s.L.flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})]))))); const cl = sheet("Management Report", c); }}),
         el("button",{type:"button",class:"btn",text:"Export Report File",onclick:()=>saveFile(`DreamLifts-management-report-${m}.html`, new Blob([biReportHtml(rp)],{type:"text/html"}), "Management Report")})),
@@ -6596,7 +6606,7 @@ body.inPers main{padding-bottom:24px}
   BI_SUBS.snaps = () => {
     const L = (S.bizSnapshots||[]).slice().sort((a,b)=>String(b.month).localeCompare(String(a.month)) || (b.version||0)-(a.version||0)), m = biLastDone(), has = L.filter(x=>x.month===m), can = biHasJobs() && (S.jobs||[]).some(j=>(j.date||"").startsWith(m));
     return [finHead("Intelligence","Month-End Snapshots","Saved Closed Months"),
-      el("div",{class:"oh-card"}, ...(L.length ? L.map(x=>ohRow("doc", `${monthName(x.month)} · Version ${x.version}`, `Saved ${fmtDate((x.at||"").slice(0,10))} · ${x.byName||""}${x.note?" · "+x.note:""}`.slice(0,110), ()=>{ const f = x.figures||{}; const c = el("div",{style:"display:grid;gap:10px"}, el("dl",{class:"facts"}, ...[["Revenue",aed(f.revenue)],["Costs",aed(f.costs)],["Operating Surplus",aed(f.surplus)],["Jobs",f.jobs],["Gross Retention",f.grr==null?"N/A":f.grr+"%"],["Net Retention",f.nrr==null?"N/A":f.nrr+"%"],["Revenue Erosion",aed(f.erosion)],["Cash At Save",f.cashNow==null?"N/A":aed(f.cashNow)],["Reserve At Save",f.reserveNow==null?"N/A":aed(f.reserveNow)],["Customers Needing Attention",f.attention],["Plan Version",f.planVersion==null?"None":f.planVersion],["Tier Rules",f.tiers?`${f.tiers.diamond} / ${f.tiers.gold} / ${f.tiers.silver}`:""],["Rules Version",f.rulesVersion],["App Version",f.appVersion],["Data Cut-Off",(x.at||"").replace("T"," ").slice(0,16)],["Decision Note",x.note||""]].filter(r=>r[1]!==""&&r[1]!=null).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:String(v)})]))); const cl = sheet("Snapshot", c); })) : [w1Empty("No Snapshots Yet","Save one after each completed month.")])),
+      el("div",{class:"oh-card"}, ...(L.length ? L.map(x=>ohRow("doc", `${monthName(x.month)} · Version ${x.version}`, `Saved ${fmtDate(lDay((x.at||"")))} · ${x.byName||""}${x.note?" · "+x.note:""}`.slice(0,110), ()=>{ const f = x.figures||{}; const c = el("div",{style:"display:grid;gap:10px"}, el("dl",{class:"facts"}, ...[["Revenue",aed(f.revenue)],["Costs",aed(f.costs)],["Operating Surplus",aed(f.surplus)],["Jobs",f.jobs],["Gross Retention",f.grr==null?"N/A":f.grr+"%"],["Net Retention",f.nrr==null?"N/A":f.nrr+"%"],["Revenue Erosion",aed(f.erosion)],["Cash At Save",f.cashNow==null?"N/A":aed(f.cashNow)],["Reserve At Save",f.reserveNow==null?"N/A":aed(f.reserveNow)],["Customers Needing Attention",f.attention],["Plan Version",f.planVersion==null?"None":f.planVersion],["Tier Rules",f.tiers?`${f.tiers.diamond} / ${f.tiers.gold} / ${f.tiers.silver}`:""],["Rules Version",f.rulesVersion],["App Version",f.appVersion],["Data Cut-Off",lDT((x.at||""))],["Decision Note",x.note||""]].filter(r=>r[1]!==""&&r[1]!=null).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:String(v)})]))); const cl = sheet("Snapshot", c); })) : [w1Empty("No Snapshots Yet","Save one after each completed month.")])),
       can ? el("button",{type:"button",class:"sl-cta writer",onclick:()=>{ const note = el("input",{placeholder:has.length?"Reason for a corrected version (Required)":"Your decision or note (optional)"}), err = el("div",{class:"err",role:"alert"});
         const form = el("form",{style:"display:grid;gap:12px"}, el("p",{class:"note",style:"margin:0",text:`Saves the figures for ${monthName(m)} as they are now, with today's rules and plan versions. A saved snapshot cannot be edited.`}), field(has.length?"Reason *":"Note", note), err, el("div",{class:"actions"}, el("button",{class:"btn primary",type:"submit",text:has.length?`Save Version ${has.length+1}`:"Save Snapshot",disabled:!S.canWrite})));
         form.addEventListener("submit", async ev => { ev.preventDefault(); if (has.length && !note.value.trim()){ err.textContent = "A corrected version needs a reason."; return; }
@@ -7658,7 +7668,7 @@ body.inPers main{padding-bottom:24px}
     const dt = dueText(t); if (dt) meta.push(el("span",{class:isLate(t)?"late":null,text: isLate(t) ? `Overdue · ${dt}` : `Due ${dt}`}));
     if (showWho) meta.push(`For ${whoName(t.assignee)}`);
     else if (t.by && t.by!==me) meta.push(`From ${t.byName || whoName(t.by)}`);
-    if (done && t.doneAt) meta.push(`Done ${fmtDate(t.doneAt.slice(0,10))}`);
+    if (done && t.doneAt) meta.push(`Done ${fmtDate(lDay(t.doneAt))}`);
     const parts = meta.flatMap((m,i)=> i ? [" · ", m] : [m]);
     const ck = el("button",{type:"button",class:"ck","aria-label":done?"Mark Not Done":"Mark Done",text:done?"✓":"",onclick:e=>{ e.stopPropagation(); setTaskDone(t, !done); }});
     if (t.assignee!==me && t.by!==me && ROLE()!=="owner") ck.disabled = true;
@@ -7710,7 +7720,7 @@ body.inPers main{padding-bottom:24px}
       el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"}, field("Due Date", f.date), field("Time (Optional)", f.time)),
       el("div",{}, el("div",{class:"lbl",style:"font-size:13px;font-weight:600;margin-bottom:6px",text:"Priority"}), pri),
       mineToEdit || t.notes ? field("Notes", f.notes) : null,
-      !isNew ? el("p",{class:"note",text:[t.by ? `Given by ${t.by===me?"you":(t.byName||whoName(t.by))}` : null, t.createdAt ? fmtDate(t.createdAt.slice(0,10)) : null, t.status==="done" && t.doneAt ? `done ${fmtDate(t.doneAt.slice(0,10))}` : null].filter(Boolean).join(" · ")}) : null,
+      !isNew ? el("p",{class:"note",text:[t.by ? `Given by ${t.by===me?"you":(t.byName||whoName(t.by))}` : null, t.createdAt ? fmtDate(lDay(t.createdAt)) : null, t.status==="done" && t.doneAt ? `done ${fmtDate(lDay(t.doneAt))}` : null].filter(Boolean).join(" · ")}) : null,
       el("div",{class:"actions"}, mineToEdit ? save : null,
         !isNew && (t.assignee===me || mineToEdit) ? el("button",{type:"button",class:"btn",text:t.status==="done"?"Reopen":"✓ Mark Done",onclick:async()=>{ await setTaskDone(t, t.status!=="done"); close(); }}) : null,
         !isNew && mineToEdit ? (()=>{ const d = el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(d, async()=>{ await remove("tasks", t.id); close(); toast("Task Deleted"); }); return d; })() : null));
@@ -10167,6 +10177,12 @@ body.inPers main{padding-bottom:24px}
       _custAdding.add(k); put("customers", null, {name:n}).catch(()=>_custAdding.delete(k));
     }
   }
+  // A name typed by hand is matched to the one already saved (any capital letters, extra spaces), so one company or operator never splits into two.
+  function canonName(kind, name){
+    const n = String(name||"").trim().replace(/\s+/g," "); if (!n) return "";
+    const hit = names(kind).find(x => String(x).trim().replace(/\s+/g," ").toLowerCase()===n.toLowerCase());
+    return hit || n;
+  }
   async function addName(kind, name){
     name = (name||"").trim(); if (!name) return;
     if (S[kind].some(x=>x.name.toLowerCase()===name.toLowerCase())) return;
@@ -10403,6 +10419,8 @@ function followupTransition(status,action){
   const ciSum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   const ciId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const ciFils = j => Math.round(jobAmount(j) * 100);
+  // What a customer actually owes for a job: the job value plus VAT when VAT is switched on (the same total the cash memo shows).
+  const stmFils = j => Math.round(jobAmount(j) * (1 + num(settings().vat)/100) * 100);
   const ciInit = n => { const w = String(n||"").replace(/[^A-Za-z0-9 ]/g," ").trim().split(/\s+/).filter(Boolean); return ((w[0]||"?")[0] + (w.length>1 ? w[1][0] : (w[0]||"")[1]||"")).toUpperCase(); };
   const tsDate = v => { if (!v) return null; if (v.toDate) return v.toDate(); if (v.seconds!=null) return new Date(v.seconds*1000); const d = new Date(v); return isNaN(d) ? null : d; };
   const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -10581,7 +10599,7 @@ function followupTransition(status,action){
     if (!dis || dis.title !== na.title || dis.day !== todayISO()){
       pane.append(el("section",{class:`ci-nba ${na.tone}`}, el("div",{class:"ci-nbat",text:"Next Best Action"}), el("b",{text:na.title}), el("ul",{}, ...na.why.map(w=>el("li",{text:w}))),
         el("button",{type:"button",class:"btn small",text:"Dismiss",onclick:()=>{ ci.dismiss[ciCustId(rec,name)] = {title:na.title, at:new Date().toISOString(), day:todayISO()}; try { localStorage.setItem("dl_ci_dismiss", JSON.stringify(ci.dismiss)); } catch(_){} pane.replaceChildren(); ciOverview(pane,name,rec,st,h); }})));
-    } else pane.append(el("p",{class:"note",text:`Suggestion “${na.title}” dismissed on ${fmtDate(dis.at.slice(0,10))}.`}));
+    } else pane.append(el("p",{class:"note",text:`Suggestion “${na.title}” dismissed on ${fmtDate(lDay(dis.at))}.`}));
     // contacts
     const list = ciContacts(rec), cbox = el("div",{class:"ci-contacts"});
     if (!list.length) cbox.append(el("p",{class:"note",text:"Primary Contact: Not Provided. Mobile: Not Provided."}));
@@ -10678,7 +10696,7 @@ function followupTransition(status,action){
   const stmtFd = d => fmtDate(d) + " " + d.slice(0,4);
   function ciStmtData(name, o){
     const today = todayISO(), valid = d => /^\d{4}-\d{2}-\d{2}$/.test(d||""), jobs = ciJobs(name).filter(j => valid(j.date)), ev = [];
-    for (const j of jobs){ const amt = ciFils(j), ref = j.invoiceNo || "Job";
+    for (const j of jobs){ const amt = stmFils(j), ref = j.invoiceNo || "Job";
       ev.push({d:j.date, k:0, ref, det:mName(j.machineId), bill:amt, rec:0, j});
       if (j.paid){ let pd = valid(j.paidDate) ? j.paidDate : j.date; if (pd < j.date) pd = j.date; if (pd > today) pd = today;
         ev.push({d:pd, k:1, ref:"Receipt", det:"Paid for " + (j.invoiceNo || (fmtDate(j.date)+" job")) + (valid(j.paidDate) ? "" : " (paid date not recorded)"), bill:0, rec:amt, j}); } }
@@ -10691,13 +10709,13 @@ function followupTransition(status,action){
     else { from = ev.length ? ev[0].d : today; to = today; label = "As of "+stmtFd(today); }
     if (per==="today") sub = "As Of Today"; else sub = stmtFd(from)+" to "+stmtFd(to);
     const ledger = o.layout==="ledger", scope = per==="today" ? jobs : jobs.filter(j => j.date>=from && j.date<=to);
-    const billed = ciSum(scope, ciFils), paid = ciSum(scope.filter(j=>j.paid), ciFils), unp = scope.filter(j=>!j.paid).sort((a,b)=>a.date.localeCompare(b.date)||String(a.invoiceNo||"").localeCompare(String(b.invoiceNo||"")));
-    const unpRows = unp.map(j => ({d:j.date, ref:j.invoiceNo||"Job", det:mName(j.machineId), age:Math.max(0, daysBetween(j.date, to)), amt:ciFils(j)}));
+    const billed = ciSum(scope, stmFils), paid = ciSum(scope.filter(j=>j.paid), stmFils), unp = scope.filter(j=>!j.paid).sort((a,b)=>a.date.localeCompare(b.date)||String(a.invoiceNo||"").localeCompare(String(b.invoiceNo||"")));
+    const unpRows = unp.map(j => ({d:j.date, ref:j.invoiceNo||"Job", det:mName(j.machineId), age:Math.max(0, daysBetween(j.date, to)), amt:stmFils(j)}));
     const bk = [["0 - 30 Days",0,30],["31 - 60 Days",31,60],["61 - 90 Days",61,90],["Over 90 Days",91,1e9]].map(([l,a,b]) => ({l, v:unpRows.filter(r=>r.age>=a && r.age<=b).reduce((s,r)=>s+r.amt,0)}));
     let opening = 0; for (const e of ev) if (e.d < from) opening += e.bill - e.rec;
     const rows = ev.filter(e => e.d>=from && e.d<=to); let bal = opening, tb = 0, tr = 0;
     const led = rows.map(e => { bal += e.bill - e.rec; tb += e.bill; tr += e.rec; return {d:e.d, ref:e.ref, det:e.det, bill:e.bill, rec:e.rec, bal}; });
-    return {name, layout:ledger?"ledger":"summary", per, from, to, label, sub, today, billed, paid, due:billed-paid, unp:unpRows, ageing:bk, opening, led, tb, tr, closing:bal, years:from.slice(0,4)!==to.slice(0,4)};
+    return {vat:num(settings().vat), name, layout:ledger?"ledger":"summary", per, from, to, label, sub, today, billed, paid, due:billed-paid, unp:unpRows, ageing:bk, opening, led, tb, tr, closing:bal, years:from.slice(0,4)!==to.slice(0,4)};
   }
   function ciRelationship(pane, name, rec, h, cid){
     pane.append(ciCard2("Relationship Health", el("div",{class:"ci-hl"}, healthPill(h), el("small",{text:` Preview · ${h.version} · as of ${fmtDate(h.asOf)}`})), el("button",{type:"button",class:"btn small",text:"See How It Is Calculated",onclick:()=>openCIHealth(name)})));
@@ -10946,7 +10964,7 @@ function followupTransition(status,action){
   function cmpOpenWith(f){ cmp.period="this"; cmp.filter=f; cmp.q=""; cmp.open=null; if (cmp.search) cmp.search.value=""; cmp.keep=true; S.dayOnly=null; S.dayKind=null; goView("customers"); }
   function cmpReset(){ cmp.period="this"; cmp.filter="all"; cmp.sort="revenue"; cmp.q=""; cmp.open=null; if (cmp.search) cmp.search.value=""; }
   // Asia/Dubai business date, independent of the phone's own time zone.
-  const cmpToday = () => new Date(Date.now() + 4*3600*1000).toISOString().slice(0,10);
+  const cmpToday = () => todayISO();
   function cmpRange(p){
     // Everything is measured from the month picked in the top bar (this month, until another is chosen), so the list and the tiers always agree
     const t0 = cmpToday(), first = m => m + "-01";
@@ -11282,7 +11300,7 @@ function followupTransition(status,action){
   }
   // ---------- Statement tab on the Clients page (owner): Ledger or Summary, company, period, Create PDF ----------
   const stm = {layout:"ledger", co:"", per:"today", built:false};
-  function stmDue(name){ return ciSum(ciJobs(name).filter(j=>!j.paid), ciFils); }
+  function stmDue(name){ return ciSum(ciJobs(name).filter(j=>!j.paid), stmFils); }
   function stmCoDrop(onPick){
     let isOpen = false;
     const f = el("button",{type:"button",class:"dd-f","aria-haspopup":"listbox","aria-expanded":"false"}, el("b",{}), el("i",{})),
@@ -11797,7 +11815,7 @@ function followupTransition(status,action){
         catch(ex){ err.textContent = writeErr(ex); save.disabled = false; }
         return;
       }
-      const cust = f.customer.getValue(), op = f.operator.getValue();
+      const cust = canonName("customers", f.customer.getValue()), op = canonName("operators", f.operator.getValue());
       if (!cust){ err.textContent="Choose a customer, or add a new one."; return; }
       if (!op){ err.textContent = isOpR() ? "Your name isn't linked to your login yet. Ask DreamLifts to add it under Team Logins." : "Choose the operator who did this job."; (f.operator.sel||f.operator).focus?.(); return; }
       { const lim = jobDateLimits(), dv = f.date.value; if (!dv){ err.textContent="Pick the job date."; return; }
@@ -11805,6 +11823,8 @@ function followupTransition(status,action){
       if (isNew && !f.machine.value){ err.textContent="Select the forklift used for this job."; f.machine.focus(); return; }
       if ((durReq() || num(j.durMin)>0) && !(dur>0)){ durBox.classList.add("bad"); durMsg.textContent = "Please Enter The Time Taken Before Saving."; err.textContent = "Please enter the time taken before saving."; try { durBox.scrollIntoView({block:"center",behavior:"smooth"}); } catch(_){} return; }
       if (!(num(f.qty.value)>0) || !(num(f.rate.value)>0)){ err.textContent="Quantity and rate must both be more than zero."; return; }
+      if (num(f.qty.value)>10000 || num(f.rate.value)>1000000){ err.textContent="Quantity or rate looks too large. Check the number."; return; }
+      if (num(f.qty.value)*num(f.rate.value)>=20000 && !(j.id && jobAmount(j)>=20000)){ if (!(await dlAsk(`This job is worth ${aed(num(f.qty.value)*num(f.rate.value))}.\n\nIs that correct?`, {ok:"Yes, Save It", cancel:"Check Again"}))){ return; } }
       const data = Object.assign({}, isNew?{}:j, {
         date:f.date.value, customer:cust, machineId:f.machine.value, operator:op, site:f.site.value.trim(),
         unit:f.unit.value, qty:num(f.qty.value), rate:num(f.rate.value), paid:f.paid.checked, notes:f.notes.value.trim(), updatedAt:new Date().toISOString()
@@ -12092,7 +12112,9 @@ function followupTransition(status,action){
       ev.preventDefault();
       if (expRO) return;
       if (!(num(f.amount.value)>0)){ err.textContent="Enter an amount above zero."; return; }
-      const opName = f.operator.getValue();
+      if (num(f.amount.value)>10000000){ err.textContent="That amount looks too large. Check the number."; return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date.value||"")){ err.textContent="Pick the expense date."; return; }
+      const opName = canonName("operators", f.operator.getValue());
       const catName = f.category.getValue();
       if (!catName){ err.textContent="Type a name for the new expense type."; return; }
       const data = {date:f.date.value, machineId:f.machine.value, category:catName, amount:num(f.amount.value), note:f.note.value.trim(),
@@ -12450,6 +12472,29 @@ function followupTransition(status,action){
     return el("div",{class:"createdby",text:["Created By " + (nm || "Unknown"), when].filter(Boolean).join(" · ")});
   }
   const addCreated = (box, r) => { const c = createdLine(r); if (c) box.append(c); };
+  // A save never leaves a form hanging. The phone keeps the change and sends it when the connection is back;
+  // if the server has not answered in 12 seconds the person is told so, and a later refusal is shown too.
+  function safeDb(db){
+    if (!db || db.__safe) return db;
+    const race = (p, ms, onSlow) => { if (!p || typeof p.then !== "function") return p;
+      return new Promise((res, rej) => { let done = false;
+        const t = setTimeout(() => { if (done) return; done = true; try { onSlow(res, rej, p); } catch(_){ res(); } }, ms);
+        p.then(v => { if (done) return; done = true; clearTimeout(t); res(v); }, e => { if (done) return; done = true; clearTimeout(t); rej(e); }); }); };
+    const slowWrite = (res, rej, p) => { try { toast("Still sending. It is kept on this phone and goes through when the connection is back."); } catch(_){}
+      p.catch(e => { try { toast(e && e.code==="permission-denied" ? "A change was refused: your login isn't allowed to make it." : "A change couldn't be saved. Check it and try again."); } catch(_){} }); res(); };
+    const wref = r => (r && typeof r.set === "function") ? Object.assign({}, r, {
+      set: d => race(r.set(d), 12000, slowWrite), update: d => race(r.update(d), 12000, slowWrite), "delete": () => race(r["delete"](), 12000, slowWrite)}) : r;
+    const wcol = c => { if (!c) return c; const w = Object.assign({}, c);
+      if (typeof c.doc === "function") w.doc = (...a) => wref(c.doc(...a));
+      if (typeof c.where === "function") w.where = (...a) => wcol(c.where(...a));
+      if (typeof c.add === "function") w.add = d => race(c.add(d), 12000, slowWrite);
+      return w; };
+    const out = Object.assign({}, db, {__safe:true});
+    if (typeof db.collection === "function") out.collection = (...a) => wcol(db.collection(...a));
+    if (typeof db.doc === "function") out.doc = (...a) => wref(db.doc(...a));
+    if (typeof db.nextCounter === "function") out.nextCounter = (...a) => race(db.nextCounter(...a), 15000, (res, rej) => rej(new Error("slow")));
+    return out;
+  }
   async function put(coll, id, data){
     if (!S.db) throw {code:"none"};
     // Every company gets one permanent ID (C-0001…). An existing company keeps the ID it already has.
@@ -13208,7 +13253,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     const cfg = cardCfg(), fin = cardFinal(), draft = cfg.draft || cfg.final ? cardDraft() : null, shown = fin || draft;
     const key = JSON.stringify([cfg, (S.members||[]).map(m=>m.id+m.name+m.role), (S.operators||[]).map(o=>o.name)]);
     if (!force && key===cardPanelKey && host.firstChild) return; cardPanelKey = key;
-    const note = $("#vcNote"); if (note) note.textContent = fin ? `Finalised ${fmtDate(cfg.finalAt ? cfg.finalAt.slice(0,10) : "")}` : (draft ? "Draft, Not Finalised" : "Not Designed Yet");
+    const note = $("#vcNote"); if (note) note.textContent = fin ? `Finalised ${fmtDate(cfg.finalAt ? lDay(cfg.finalAt) : "")}` : (draft ? "Draft, Not Finalised" : "Not Designed Yet");
     const kids = [];
     if (shown){ const cv = el("canvas",{class:"vcprev vcthumb",width:CARD_W,height:CARD_H,role:"img","aria-label":"Card Preview"}); paintCard(cv,"front",shown,{name:myName()||"Akash",title:"Owner"}); kids.push(cv); }
     const differs = fin && draft && JSON.stringify(Object.assign({},fin)) !== JSON.stringify(Object.assign({},draft));
@@ -13217,7 +13262,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     if (differs) kids.push(el("p",{class:"note",style:"margin:0",text:"You have changes that are not finalised. Your team still gets the finalised card."}));
     if (fin){
       const rows = cardPeople().map(pe=>{
-        const info = pe.sentAt ? `Sent In App · ${fmtDate(pe.sentAt.slice(0,10))}` : (pe.login ? "Not Sent Yet" : "No App Login · WhatsApp Only");
+        const info = pe.sentAt ? `Sent In App · ${fmtDate(lDay(pe.sentAt))}` : (pe.login ? "Not Sent Yet" : "No App Login · WhatsApp Only");
         const repaint = () => renderCardPanel(true);
         return el("div",{class:"vcperson"},
           el("div",{}, el("div",{class:"nm",text:pe.name}), el("div",{class:"note",text:[pe.title || "No Title Set", pe.phone, info].filter(Boolean).join(" · ")})),
@@ -13687,7 +13732,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   function leadCard(l, owner){
     const wa = phoneDigits(l.phone||"");
     return el("div",{class:"lead",role:"button",tabindex:"0",onclick:e=>{ if (!e.target.closest("a,button")) openLead(l); },onkeydown:e=>{ if (e.key==="Enter") openLead(l); }},
-      el("div",{class:"top"}, el("div",{}, el("b",{text:l.company||"Lead"}), el("small",{style:"display:block",text:[l.contact, fmtDate((l.createdAt||"").slice(0,10)), owner && l.byName ? `by ${l.byName}` : null].filter(Boolean).join(" · ")})),
+      el("div",{class:"top"}, el("div",{}, el("b",{text:l.company||"Lead"}), el("small",{style:"display:block",text:[l.contact, fmtDate(lDay((l.createdAt||""))), owner && l.byName ? `by ${l.byName}` : null].filter(Boolean).join(" · ")})),
         el("span",{class:`pill ${l.status==="customer"?"good":"warn"}`,text:l.status==="customer"?"Customer":"New"})),
       el("div",{class:"acts"},
         wa ? el("a",{class:"btn small",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
@@ -13715,7 +13760,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       // view (operators: read only; owner: add as customer / delete)
       const wa = phoneDigits(l.phone||"");
       const body = el("div",{style:"display:grid;gap:12px"},
-        el("dl",{class:"facts"}, [["Company", l.company], ["Contact Person", l.contact], ["WhatsApp", l.phone], ["Added", `${fmtDate((l.createdAt||"").slice(0,10))}${l.byName?` by ${l.byName}`:""}`], ["Location", hasPin(l.loc) ? pinText(l.loc) : "Not Pinned"], ["Notes", l.notes]]
+        el("dl",{class:"facts"}, [["Company", l.company], ["Contact Person", l.contact], ["WhatsApp", l.phone], ["Added", `${fmtDate(lDay((l.createdAt||"")))}${l.byName?` by ${l.byName}`:""}`], ["Location", hasPin(l.loc) ? pinText(l.loc) : "Not Pinned"], ["Notes", l.notes]]
           .filter(x=>x[1]).flatMap(([k,v])=>[el("dt",{text:k}), el("dd",{text:v})])),
         el("div",{class:"actions"},
           wa ? el("a",{class:"btn",href:`https://wa.me/${wa}`,target:"_blank",rel:"noopener",text:"WhatsApp"}) : null,
@@ -14772,7 +14817,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
       if (logo){ d.rect(MG+12,d.y+10,72,72,{fill:"#ffffff"}); d.img(MG+14,d.y+12,68,68); }
       const tx = MG+(logo?100:18);
       d.text(tx,d.y+24,(st.name||"DreamLifts").toUpperCase(),{size:10,bold:1,color:C.lime}); d.text(tx,d.y+50,led?"Customer Ledger":"Customer Statement",{size:21,bold:1,color:"#ffffff"});
-      d.text(tx,d.y+70,D.per==="today"?"As of "+stmtFd(D.today):D.label,{size:14,bold:1,color:C.lime}); d.text(tx,d.y+84,"Prepared on "+stmtFd(D.today)+"  |  Amounts in AED",{size:8.5,color:"#cfe0e3"}); d.y += 108;
+      d.text(tx,d.y+70,D.per==="today"?"As of "+stmtFd(D.today):D.label,{size:14,bold:1,color:C.lime}); d.text(tx,d.y+84,"Prepared on "+stmtFd(D.today)+"  |  Amounts in AED"+(D.vat>0?" (including "+D.vat+"% VAT)":""),{size:8.5,color:"#cfe0e3"}); d.y += 108;
       d.text(MG,d.y+14,D.name,{size:17,bold:1,color:C.dark}); d.y += 30;
       const tilesN = arr => { const n = arr.length, w = (CW-(n-1)*8)/n, h = 46; d.need(h+8); arr.forEach((t,j)=>{ const x = MG+j*(w+8); d.rect(x,d.y,w,h,{fill:C.grey}); d.text(x+9,d.y+14,t.l,{size:8,color:C.muted}); d.text(x+9,d.y+35,t.v,{size:13,bold:1,color:t.c||C.dark}); }); d.y += h+10; };
       const h2 = t => { d.need(60); d.y += 6; d.rect(MG,d.y,5,18,{fill:C.lime}); d.text(MG+12,d.y+14,t,{size:13,bold:1,color:C.dark}); d.y += 28; };
@@ -15203,7 +15248,7 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     S.downloads = downloads;
     lockGate();
     if (!db){ status("Sign in to claude.ai to load and save your records."); S.canWrite=false; render(); return; }
-    S.db = db;
+    S.db = safeDb(db);
     if (window.DL_ROLE) route();
     if (user){ try { const w = await user.can("data.write"); if (w===false) S.canWrite=false; } catch(_){} }
     const timer = setTimeout(()=>status("Your records can't be reached yet. Check your connection; this page keeps trying."), 10000);
