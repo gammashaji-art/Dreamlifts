@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798674600">
-<meta name="dl-version" content="1.74.26">
-<script>window.DL_VERSION="1.74.26";window.DL_BUILT="31 Dec 2026, 03:50";</script>
+<meta name="dl-build" content="1798677800">
+<meta name="dl-version" content="1.74.29">
+<script>window.DL_VERSION="1.74.29";window.DL_BUILT="31 Dec 2026, 04:50";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1037,22 +1037,22 @@ nav.tabs a[data-badge]::after{content:attr(data-badge);position:absolute;top:0;r
 .oi.eq{background:var(--sunk);color:var(--fg)}
 .oi.xp,.oi.cl,.oi.tk{background:color-mix(in srgb,currentColor 16%,var(--surface))}.oi.xp{color:#c97a00}.oi.cl{color:#1f7ccf}.oi.tk{color:#23923f}
 /* ---- Circle menu opened by the + button ---- */
-.scrim.pr{background:rgba(4,24,28,.58);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);align-items:stretch}
+.scrim.pr{background:rgba(4,24,28,.58);background:color-mix(in srgb,color-mix(in srgb,var(--hdr) 72%,#000) 60%,transparent);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);align-items:stretch}
 .scrim.pr .sheet{background:transparent;box-shadow:none;max-width:none;width:100%;max-height:none;height:100%;padding:0;overflow:visible;border-radius:0}
 .scrim.pr .shhd{display:none}
 .plwrap{position:absolute;inset:0;--d:min(86vw,334px)}
-.pld{position:absolute;left:50%;top:62%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:rgba(14,52,60,.88);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 50px rgba(0,0,0,.45);transform:scale(.15);opacity:0;transition:transform .45s cubic-bezier(.34,1.45,.55,1),opacity .2s ease-out}
+.pld{position:absolute;left:50%;top:62%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:rgba(14,52,60,.88);background:color-mix(in srgb,var(--hdr) 90%,transparent);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 50px rgba(0,0,0,.45);transform:scale(.15);opacity:0;transition:transform .45s cubic-bezier(.34,1.45,.55,1),opacity .2s ease-out}
 .plwrap.on .pld{transform:none;opacity:1}
 .plt{position:absolute;inset:0;width:100%;height:100%}
-.plx{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:calc(var(--d)*.2);height:calc(var(--d)*.2);margin:calc(var(--d)*-.1) 0 0 calc(var(--d)*-.1);border-radius:50%;background:#c6f135;color:#0d3b44;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 6px rgba(198,241,53,.16)}
+.plx{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:calc(var(--d)*.2);height:calc(var(--d)*.2);margin:calc(var(--d)*-.1) 0 0 calc(var(--d)*-.1);border-radius:50%;background:#c6f135;background:var(--hl);color:#0d3b44;color:var(--hdr);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 6px rgba(198,241,53,.16);box-shadow:0 0 0 6px color-mix(in srgb,var(--hl) 18%,transparent)}
 .plx svg{width:46%;height:46%}
 .plb{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:calc(var(--d)*.293);height:calc(var(--d)*.293);margin:calc(var(--d)*-.1465) 0 0 calc(var(--d)*-.1465);cursor:pointer;transform:translate(0,0) scale(.2);opacity:0;-webkit-tap-highlight-color:transparent}
 .plwrap.on .plb{transform:translate(var(--x),var(--y)) scale(1);opacity:1;transition:transform .55s cubic-bezier(.34,1.7,.5,1) calc(var(--i)*70ms + 140ms),opacity .2s ease-out calc(var(--i)*70ms + 140ms)}
-.plf{position:absolute;inset:0;border-radius:50%;background:rgba(22,70,78,.94);border:2px solid rgba(255,255,255,.2);box-shadow:0 0 0 7px rgba(198,241,53,.1),0 10px 24px rgba(0,0,0,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;animation:plFloat 3.4s ease-in-out infinite;transition:background .2s,color .2s,transform .25s}
+.plf{position:absolute;inset:0;border-radius:50%;background:rgba(22,70,78,.94);background:color-mix(in srgb,var(--hdr) 84%,#fff);border:2px solid rgba(255,255,255,.2);box-shadow:0 0 0 7px rgba(198,241,53,.1),0 10px 24px rgba(0,0,0,.35);box-shadow:0 0 0 7px color-mix(in srgb,var(--hl) 12%,transparent),0 10px 24px rgba(0,0,0,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;animation:plFloat 3.4s ease-in-out infinite;transition:background .2s,color .2s,transform .25s}
 .plf svg{width:46%;height:46%}
 .plf b{font-size:10.5px;line-height:1.1;font-weight:700;letter-spacing:.01em;white-space:nowrap}
 .plwrap.go .plb:not(.sel){opacity:.35;transition:opacity .2s}
-.plb.sel .plf{background:#c6f135;color:#0d3b44;transform:scale(1.16);border-color:transparent}
+.plb.sel .plf{background:#c6f135;background:var(--hl);color:#0d3b44;color:var(--hdr);transform:scale(1.16);border-color:transparent}
 @keyframes plFloat{0%,100%{translate:0 0}25%{translate:4px -7px}50%{translate:-3px -2px}75%{translate:-4px 6px}}
 @media (prefers-reduced-motion:reduce){.plf{animation:none}.pld,.plwrap.on .plb{transition-duration:.01s;transition-delay:0s}}
 /* ---- In-app confirm box ---- */
@@ -1388,7 +1388,7 @@ html body #v-dashboard.ownhome #ownHome>.dayrow.bleed.fd{margin-inline:0!importa
 .oh-sec.mvh{display:flex;align-items:center;justify-content:space-between}.mvt{display:inline-flex;background:var(--accent-soft);border:1px solid var(--line);border-radius:99px;padding:2px}.mvt button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;color:var(--muted)}.mvt button.on{background:var(--hdr);color:#fff}.dh .mvt{margin-left:auto}
 .dlist.mv .dl-h,.dlist.mv .dl-r{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.7fr)}
 .oh-dt.sg{margin-top:14px}.sg-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.sg-t{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px 12px;border-radius:18px;background:rgba(255,255,255,.07);text-align:center}.sg-t svg{width:26px;height:26px}.sg-t b{font-size:26px;line-height:1.1}.sg-t span{font-size:12.5px;font-weight:600}.sg-t.diamond{color:#c8f23a}.sg-t.gold{color:#e8c76a}.sg-t.silver{color:#bcd0dc}.sg-t em{font-style:normal;font-size:12px;font-weight:700;opacity:.95;margin-top:2px;white-space:nowrap}.sg-t .sg-s{font-size:10.5px;font-weight:600;opacity:.7;white-space:nowrap}.sg-t.bronze{color:#cf9b7f}.sg-t.copper{color:#f08a6a}.sg-t.royal{color:#ffb02e}.sg-t.sapphire{color:#6fa0ff}.sg-t.nojob{color:#9db8be}
-.cl-hero{background:#0d3b44;color:#fff;border-radius:22px;padding:14px 16px;margin:0 0 4px;display:grid;gap:2px}.cl-hero small{font-size:10.5px;letter-spacing:2px;color:#c6f135;font-weight:700}.cl-hero b{font-size:28px}.cl-hero small:last-child{letter-spacing:0;color:#9db8be;font-weight:500;font-size:11.5px}
+.cl-hero{background:var(--hdr);color:var(--hdr-fg);border-radius:22px;padding:14px 16px;margin:0 0 4px;display:grid;gap:2px}body.nl .cl-hero{background:var(--nl-hero)}.cl-hero small{font-size:10.5px;letter-spacing:2px;color:var(--hl);font-weight:700}.cl-hero b{font-size:28px}.cl-hero small:last-child{letter-spacing:0;color:var(--hdr-muted);font-weight:500;font-size:11.5px}
 .cl-in{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}.cl-in .t b{display:block;font-size:14px}.cl-in input{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font-size:15px;background:var(--surface);color:var(--fg);width:100%;box-sizing:border-box}.cl-sub{display:block;font-size:11px;color:var(--muted);font-weight:500}
 .cl-tot{display:flex;justify-content:space-between;background:var(--accent-soft,#eaf7c8);border-radius:14px;padding:10px 12px;margin:8px;font-weight:800}
 .cl-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13.5px}.cl-row:last-child{border:0}.cl-row small{display:block;font-size:11px;color:var(--muted)}.cl-row .neg{color:var(--bad,#b8302a)}
@@ -1457,6 +1457,7 @@ html body #v-dashboard.ownhome [data-rep]{margin-inline:0!important;width:100%}
 .mod-row .mod-ic{width:38px;height:38px;border-radius:12px}.mod-row .t{flex:1;display:flex;flex-direction:column;min-width:0}.mod-row b{font-size:14px;color:var(--fg)}.mod-row small{font-size:11.5px;color:var(--muted);margin-top:1px}.mod-row i{display:grid;color:var(--muted)}.mod-row.hot small{color:var(--accent-strong);font-weight:600}
 #v-dashboard.ownhome [data-acc]{display:none!important}
 .reppage .acc.inrep{background:transparent;border:0;border-radius:0;overflow:visible}.reppage .acc.inrep>.acchd{display:none}.reppage .acc.inrep>.accbody{display:block;border:0;padding:0}
+.ci-stm{display:grid;gap:8px}.dd-lab{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}.dd-f{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--surface);color:var(--fg);border:2px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px}.dd-f b{font-weight:700}.dd-f.on{border-color:var(--fg)}.dd-f i{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid currentColor;transition:transform .15s}.dd-f.on i{transform:rotate(180deg)}.dd-f:focus-visible,.dd-o:focus-visible{outline:2px solid var(--hl);outline-offset:2px}.dd-l{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:6px;gap:2px}.dd-o{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;color:var(--fg);font-size:14.5px}.dd-o b{font-weight:700}.dd-o small{display:block;color:var(--muted);font-size:11.5px;font-weight:500}.dd-o.sel{background:color-mix(in srgb,var(--good) 14%,transparent)}.dd-o.sel::after{content:"";width:6px;height:12px;border:solid var(--good);border-width:0 3px 3px 0;transform:rotate(45deg);margin-right:6px;flex:none}.dd-dates{grid-template-columns:1fr 1fr;gap:10px}.dd-dates label{display:grid;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.dd-dates input{box-sizing:border-box;width:100%;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:700;padding:8px 12px;color-scheme:light dark}.dd-q{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.dd-q .chip{all:unset;cursor:pointer;box-sizing:border-box;padding:8px 14px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:13px;font-weight:700}
 .pfe-per{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:10px 0 8px}.pfe-per small{display:block;font-size:11px;font-weight:600;color:var(--muted)}.pfe-per b{font-size:15px;font-weight:700}.pfe-per i{font-style:normal;font-size:14px;color:var(--muted)}
 .pfe-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:999px;padding:3px;margin:0 0 10px}.pfe-seg button{all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted)}.pfe-seg button[aria-pressed="true"]{background:#0d3b44;color:#c6f135}
 .pfe-c{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;display:grid;gap:8px}.pfe-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pfe-t b{display:block;font-size:15px;font-weight:700}.pfe-t small,.pfe-n small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}.pfe-n{text-align:right}.pfe-n b{font-size:18px;font-weight:800}.pfe-n.good b,.pfe-n.good small{color:var(--good)}.pfe-n.bad b,.pfe-n.bad small{color:var(--bad)}
@@ -10661,7 +10662,61 @@ function followupTransition(status,action){
     const rows = (invs.length ? invs : []).map(j => { const age = j.paid ? null : daysBetween(j.invoiceDate||j.date||todayISO(), todayISO());
       return el("div",{class:"ci-job static"}, el("span",{class:"l"}, el("b",{text:j.invoiceNo}), el("small",{text:`${fmtDate(j.invoiceDate||j.date)} · Due Date: Not Recorded${age!=null?` · ${age} Day${age===1?"":"s"} Old`:""}`})), el("span",{class:"r"}, el("b",{text:aed(jobAmount(j))}), el("span",{class:`pill ${j.paid?"paid":"warn"}`,text:j.paid?"Paid":"Unpaid"}))); });
     pane.append(ciCard2(`Invoices · ${invs.length}`, ...(rows.length ? rows : [el("p",{class:"note",text:"No Invoices Made Yet. Jobs without a memo have no invoice record."})])));
+    pane.append(el("button",{type:"button",class:"btn lime",text:"Statement PDF",onclick:()=>openCIStatement(name)}));
     pane.append(el("button",{type:"button",class:"btn",text:"Export Statement (CSV)",onclick:()=>{ const lines = [["Date","Invoice","Machine","Qty","Unit","Amount AED","Paid","Paid Date"].join(",")].concat(st.all.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(j=>[j.date, j.invoiceNo||"", mName(j.machineId), num(j.qty), j.unit||"", jobAmount(j).toFixed(2), j.paid?"Yes":"No", j.paidDate||""].map(csvCell).join(","))); saveFile(`Statement-${name.replace(/[^A-Za-z0-9]+/g,"-")}-${todayISO()}.csv`, new Blob([lines.join("\n")],{type:"text/csv"}), "Statement"); }}));
+  }
+  // ---------- Customer Statement PDF: Summary (what is unpaid, with ageing) or Ledger (every bill and payment, running balance) ----------
+  function dlDrop(opts, val, onPick){
+    let cur = val, isOpen = false;
+    const f = el("button",{type:"button",class:"dd-f","aria-haspopup":"listbox","aria-expanded":"false"}, el("b",{}), el("i",{})), list = el("div",{class:"dd-l",role:"listbox",style:"display:none"}), wrap = el("div",{class:"dd"}, f, list);
+    const paint = () => { f.firstChild.textContent = (opts.find(o=>o[0]===cur)||opts[0])[1]; f.classList.toggle("on", isOpen); f.setAttribute("aria-expanded", String(isOpen)); list.style.display = isOpen ? "grid" : "none";
+      list.replaceChildren(...opts.map(([k,t,sub])=>el("button",{type:"button",role:"option","aria-selected":String(k===cur),class:"dd-o"+(k===cur?" sel":""),onclick:()=>{ cur = k; isOpen = false; paint(); onPick(k); }}, el("span",{}, el("b",{text:t}), sub?el("small",{text:sub}):null)))); };
+    f.addEventListener("click", () => { isOpen = !isOpen; paint(); }); paint();
+    wrap.set = k => { cur = k; isOpen = false; paint(); }; return wrap;
+  }
+  const stmtFx = f => { const a = Math.abs(f); return (f<0?"-":"") + (a/100).toLocaleString("en-US",{minimumFractionDigits:a%100?2:0, maximumFractionDigits:2}); };
+  const stmtFd = d => fmtDate(d) + " " + d.slice(0,4);
+  function ciStmtData(name, o){
+    const today = todayISO(), valid = d => /^\d{4}-\d{2}-\d{2}$/.test(d||""), jobs = ciJobs(name).filter(j => valid(j.date)), ev = [];
+    for (const j of jobs){ const amt = ciFils(j), ref = j.invoiceNo || "Job";
+      ev.push({d:j.date, k:0, ref, det:mName(j.machineId), bill:amt, rec:0, j});
+      if (j.paid){ let pd = valid(j.paidDate) ? j.paidDate : j.date; if (pd < j.date) pd = j.date; if (pd > today) pd = today;
+        ev.push({d:pd, k:1, ref:"Receipt", det:"Paid for " + (j.invoiceNo || (fmtDate(j.date)+" job")) + (valid(j.paidDate) ? "" : " (paid date not recorded)"), bill:0, rec:amt, j}); } }
+    ev.sort((a,b) => a.d.localeCompare(b.d) || a.k-b.k || String(a.ref).localeCompare(String(b.ref)));
+    const per = o.per || "today", tm = thisMonth(), lm = shiftMonth(tm,-1);
+    let from, to, label, sub;
+    if (per==="month"){ from = tm+"-01"; to = today; label = monthName(tm); }
+    else if (per==="last"){ from = lm+"-01"; to = lm+"-"+pad(daysIn(lm)); label = monthName(lm); }
+    else if (per==="dates"){ from = o.from; to = o.to; label = stmtFd(from)+" to "+stmtFd(to); }
+    else { from = ev.length ? ev[0].d : today; to = today; label = "As of "+stmtFd(today); }
+    if (per==="today") sub = "As Of Today"; else sub = stmtFd(from)+" to "+stmtFd(to);
+    const ledger = o.layout==="ledger", scope = per==="today" ? jobs : jobs.filter(j => j.date>=from && j.date<=to);
+    const billed = ciSum(scope, ciFils), paid = ciSum(scope.filter(j=>j.paid), ciFils), unp = scope.filter(j=>!j.paid).sort((a,b)=>a.date.localeCompare(b.date)||String(a.invoiceNo||"").localeCompare(String(b.invoiceNo||"")));
+    const unpRows = unp.map(j => ({d:j.date, ref:j.invoiceNo||"Job", det:mName(j.machineId), age:Math.max(0, daysBetween(j.date, to)), amt:ciFils(j)}));
+    const bk = [["0 - 30 Days",0,30],["31 - 60 Days",31,60],["61 - 90 Days",61,90],["Over 90 Days",91,1e9]].map(([l,a,b]) => ({l, v:unpRows.filter(r=>r.age>=a && r.age<=b).reduce((s,r)=>s+r.amt,0)}));
+    let opening = 0; for (const e of ev) if (e.d < from) opening += e.bill - e.rec;
+    const rows = ev.filter(e => e.d>=from && e.d<=to); let bal = opening, tb = 0, tr = 0;
+    const led = rows.map(e => { bal += e.bill - e.rec; tb += e.bill; tr += e.rec; return {d:e.d, ref:e.ref, det:e.det, bill:e.bill, rec:e.rec, bal}; });
+    return {name, layout:ledger?"ledger":"summary", per, from, to, label, sub, today, billed, paid, due:billed-paid, unp:unpRows, ageing:bk, opening, led, tb, tr, closing:bal, years:from.slice(0,4)!==to.slice(0,4)};
+  }
+  function openCIStatement(name){
+    const today = todayISO(), o = {layout:"summary", per:"today", from:today.slice(0,7)+"-01", to:today};
+    const fromIn = el("input",{type:"date",max:today,value:o.from,"aria-label":"From Date"}), toIn = el("input",{type:"date",max:today,value:o.to,"aria-label":"To Date"});
+    const dates = el("div",{class:"dd-dates",style:"display:none"}, el("label",{}, el("span",{text:"From"}), fromIn), el("label",{}, el("span",{text:"To"}), toIn));
+    const quick = el("div",{class:"dd-q"}, ...[["Last 7 Days",6],["Last 30 Days",29],["This Year",-1]].map(([t,n])=>el("button",{type:"button",class:"chip",text:t,onclick:()=>{ const d = new Date(); if (n<0) fromIn.value = d.getFullYear()+"-01-01"; else { d.setDate(d.getDate()-n); fromIn.value = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); } toIn.value = today; sync(); }})));
+    const hint = el("p",{class:"note"}), err = el("p",{class:"note",style:"color:var(--bad);margin:0"});
+    const sync = () => { o.from = fromIn.value; o.to = toIn.value; };
+    [fromIn,toIn].forEach(i => i.addEventListener("change", sync));
+    dates.append(quick);
+    const lay = dlDrop([["summary","Summary","Unpaid invoices with ageing"],["ledger","Ledger","Every bill and payment, running balance"]], o.layout, k => { o.layout = k; note(); });
+    const per = dlDrop([["today","As Of Today",""],["month","This Month",""],["last","Last Month",""],["dates","Choose Dates","Pick start and end date"]], o.per, k => { o.per = k; dates.style.display = k==="dates" ? "grid" : "none"; note(); });
+    const note = () => { hint.textContent = o.layout==="ledger" ? "Ledger shows every bill and every payment with a running balance. The balance before the first date is brought forward." : "Summary shows what is still unpaid, with how old each invoice is."; err.textContent = ""; };
+    note();
+    const go = el("button",{type:"button",class:"btn lime",style:"width:100%;margin-top:8px",text:"Create PDF",onclick:async()=>{
+      if (o.per==="dates"){ sync(); if (!o.from || !o.to){ err.textContent = "Pick both dates."; return; } if (o.from > o.to){ err.textContent = "The From date must be on or before the To date."; return; } if (o.to > today){ err.textContent = "The To date cannot be after today."; return; } }
+      go.disabled = true; const old = go.textContent; go.textContent = "Creating..."; try { await window.dlStmtMake({name, data:ciStmtData(name, o)}); } finally { go.disabled = false; go.textContent = old; } }});
+    sheet("Customer Statement", el("div",{class:"sheetbody ci-stm"}, el("p",{class:"note",style:"margin:0",text:name}),
+      el("div",{class:"dd-lab",text:"Layout"}), lay, hint, el("div",{class:"dd-lab",text:"Period"}), per, dates, err, go));
   }
   function ciRelationship(pane, name, rec, h, cid){
     pane.append(ciCard2("Relationship Health", el("div",{class:"ci-hl"}, healthPill(h), el("small",{text:` Preview · ${h.version} · as of ${fmtDate(h.asOf)}`})), el("button",{type:"button",class:"btn small",text:"See How It Is Calculated",onclick:()=>openCIHealth(name)})));
@@ -14646,6 +14701,51 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
     window.dlCfplMake = async function(P){
       try { const logo = await loadLogo(), blob = buildCfplReport(P, logo).save(); await saveFile("DreamLifts-Cashflow-And-PL-"+P.label.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".pdf", blob, "Report"); }
       catch(ex){ console.error(ex); toast("Report could not be created."); }
+    };
+
+    function buildStmtReport(P, logo){
+      const pal = palColors(), st = settings(), D = P.data, led = D.layout==="ledger";
+      C = Object.assign({}, C, {dark:pal.hdr||"#0d3b44", lime:pal.hl||"#c6f135", limeSoft:mix(pal.hl||"#c6f135",0.8), grey:mix(pal.hdr||"#0d3b44",0.94)});
+      const cf = v => v/100, m0 = v => "AED " + f0(cf(v)), fx = v => stmtFx(v), dt = x => D.years ? fmtDate(x)+" "+x.slice(2,4) : fmtDate(x);
+      const d = new Doc((led?"Customer Ledger - ":"Customer Statement - ")+D.name, logo, st.name||"DreamLifts");
+      d.rect(MG,d.y,CW,92,{fill:C.dark}); d.rect(MG,d.y+92,CW,4,{fill:C.lime});
+      if (logo){ d.rect(MG+12,d.y+10,72,72,{fill:"#ffffff"}); d.img(MG+14,d.y+12,68,68); }
+      const tx = MG+(logo?100:18);
+      d.text(tx,d.y+24,(st.name||"DreamLifts").toUpperCase(),{size:10,bold:1,color:C.lime}); d.text(tx,d.y+50,led?"Customer Ledger":"Customer Statement",{size:21,bold:1,color:"#ffffff"});
+      d.text(tx,d.y+70,D.per==="today"?"As of "+stmtFd(D.today):D.label,{size:14,bold:1,color:C.lime}); d.text(tx,d.y+84,"Prepared on "+stmtFd(D.today)+"  |  Amounts in AED",{size:8.5,color:"#cfe0e3"}); d.y += 108;
+      d.text(MG,d.y+14,D.name,{size:17,bold:1,color:C.dark}); d.y += 30;
+      const tilesN = arr => { const n = arr.length, w = (CW-(n-1)*8)/n, h = 46; d.need(h+8); arr.forEach((t,j)=>{ const x = MG+j*(w+8); d.rect(x,d.y,w,h,{fill:C.grey}); d.text(x+9,d.y+14,t.l,{size:8,color:C.muted}); d.text(x+9,d.y+35,t.v,{size:13,bold:1,color:t.c||C.dark}); }); d.y += h+10; };
+      const h2 = t => { d.need(60); d.y += 6; d.rect(MG,d.y,5,18,{fill:C.lime}); d.text(MG+12,d.y+14,t,{size:13,bold:1,color:C.dark}); d.y += 28; };
+      if (led){
+        tilesN([{l:"Opening Balance",v:m0(D.opening)},{l:"Billed",v:m0(D.tb)},{l:"Received",v:m0(D.tr),c:C.good},{l:"Closing Balance",v:m0(D.closing),c:D.closing>0?C.bad:C.good}]);
+        const rows = [["","",{t:"Balance Brought Forward",b:1},"","",{t:fx(D.opening),b:1}]];
+        for (const r of D.led){ const rc = r.rec>0; rows.push([dt(r.d), {t:r.ref,c:rc?C.good:undefined,b:rc?1:0}, r.det, r.bill?fx(r.bill):"", r.rec?{t:fx(r.rec),c:C.good}:"", {t:fx(r.bal),b:1}]); }
+        rows.push(["","",{t:"Totals",b:1},{t:fx(D.tb),b:1},{t:fx(D.tr),b:1,c:C.good},{t:fx(D.closing),b:1,c:D.closing>0?C.bad:C.good}]);
+        if (!D.led.length) rows.splice(1,0,["","",{t:"No bills or payments",c:C.muted},"","",""]);
+        table(d,[{h:"Date",w:0.11},{h:"Ref",w:0.14},{h:"Details",w:0.33},{h:"Billed",w:0.13,a:"r"},{h:"Received",w:0.14,a:"r"},{h:"Balance",w:0.15,a:"r"}],rows);
+        d.text(MG,d.y+4,"Each payment is shown on the date the job was marked paid. Balance is what the customer owes after that line.",{size:8,color:C.muted}); d.y += 14;
+      } else {
+        tilesN([{l:"Total Billed",v:m0(D.billed)},{l:"Paid",v:m0(D.paid),c:C.good},{l:"Balance Due",v:m0(D.due),c:D.due>0?C.bad:C.good}]);
+        h2("Ageing"); tilesN(D.ageing.map(a=>({l:a.l,v:m0(a.v),c:a.v>0&&a.l!=="0 - 30 Days"?C.bad:C.dark})));
+        h2(D.per==="today"?"Unpaid Invoices":"Unpaid Invoices In This Period");
+        const rows = D.unp.map(r => [dt(r.d), r.ref, r.det, {t:String(r.age)}, fx(r.amt)]);
+        if (!rows.length) rows.push(["","",{t:"Nothing is unpaid. Thank you.",c:C.good,b:1},"",""]);
+        else rows.push(["","",{t:"Total Due",b:1},"",{t:fx(D.due),b:1,c:C.bad}]);
+        table(d,[{h:"Date",w:0.14},{h:"Invoice",w:0.20},{h:"Forklift",w:0.38},{h:"Days Old",w:0.12,a:"r"},{h:"Amount",w:0.16,a:"r"}],rows);
+        d.text(MG,d.y+4,"Days Old is counted from the job date to "+(D.per==="today"?"today":stmtFd(D.to))+". Payment terms are not recorded, so no invoice is called overdue.",{size:8,color:C.muted}); d.y += 14;
+        if (D.due>0){ d.need(30); d.text(MG,d.y+12,"Please settle the balance due. Thank you for your business.",{size:9.5,color:C.text}); d.y += 22; }
+      }
+      d.text(MG,PH-34,"Generated by "+(st.name||"DreamLifts")+". Figures are taken from the jobs and payments recorded in the app.",{size:8,color:C.muted});
+      return d;
+    }
+    window.dlStmtPreview = async function(P){
+      try { const logo = await loadLogo(); return await pagesToUrls(buildStmtReport(P, logo)); }
+      catch(ex){ console.error(ex); return []; }
+    };
+    window.dlStmtMake = async function(P){
+      try { const logo = await loadLogo(), blob = buildStmtReport(P, logo).save(), D = P.data;
+        await saveFile("DreamLifts-"+(D.layout==="ledger"?"Ledger-":"Statement-")+P.name.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+todayISO()+".pdf", blob, "Statement"); }
+      catch(ex){ console.error(ex); toast("Statement could not be created."); }
     };
 
     window.dlReportPreview = async function(m){
