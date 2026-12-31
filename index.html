@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798677800">
-<meta name="dl-version" content="1.74.29">
-<script>window.DL_VERSION="1.74.29";window.DL_BUILT="31 Dec 2026, 04:50";</script>
+<meta name="dl-build" content="1798678700">
+<meta name="dl-version" content="1.74.30">
+<script>window.DL_VERSION="1.74.30";window.DL_BUILT="31 Dec 2026, 05:05";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11288,6 +11288,7 @@ function followupTransition(status,action){
       el("div",{class:"cmp-sec"}, el("h4",{text:`Account Summary · ${per}`})),
       el("div",{class:"cmp-tiles"}, tile("n","Jobs",String(c.jobs)), tile("g","Billed · AED",aed(c.billed,{bare:1})), tile("a","Due · AED",aed(c.due,{bare:1}))),
       el("button",{type:"button",class:"cmp-hist",onclick:()=>cmpHistory(c)}, cIc("hist",18), el("span",{text:"View job history"}), cIc("right",16)),
+      ROLE()==="owner" ? el("button",{type:"button",class:"cmp-hist",onclick:()=>openCIStatement(c.name)}, cIc("doc",18), el("span",{text:"Statement PDF"}), cIc("right",16)) : null,
       el("button",{type:"button",class:"cmp-full",onclick:()=>openCustomer(c.name, c.rec && c.rec.id),text:"View full company profile"}));
   }
   // Opens the Jobs screen narrowed to this company. The Jobs screen works by calendar month, so a one-month period sets that month.
