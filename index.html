@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798680700">
-<meta name="dl-version" content="1.74.32">
-<script>window.DL_VERSION="1.74.32";window.DL_BUILT="31 Dec 2026, 05:12";</script>
+<meta name="dl-build" content="1798681200">
+<meta name="dl-version" content="1.74.33">
+<script>window.DL_VERSION="1.74.33";window.DL_BUILT="31 Dec 2026, 05:20";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11293,7 +11293,7 @@ function followupTransition(status,action){
       rows.replaceChildren(...(hit.length ? hit.map(c => el("button",{type:"button",role:"option","aria-selected":String(c.name===stm.co),class:"dd-o"+(c.name===stm.co?" sel":""),onclick:()=>{ stm.co = c.name; isOpen = false; paint(); onPick(c.name); }},
         el("span",{}, el("b",{text:c.name})), el("em",{class:c.due>0?"due":"",text:"Due "+aed(c.due/100)}))) : [el("p",{class:"note",style:"margin:8px 10px",text:"No matching companies"})])); };
     const paint = () => { f.firstChild.textContent = stm.co || "Choose A Company"; f.firstChild.classList.toggle("ph", !stm.co); f.classList.toggle("on", isOpen); f.setAttribute("aria-expanded", String(isOpen)); list.style.display = isOpen ? "grid" : "none"; };
-    f.addEventListener("click", () => { isOpen = !isOpen; if (isOpen){ const seen = new Set(); all = cmpData().filter(c => { const k = cmpKey(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).map(c => ({name:c.name, due:stmDue(c.name)})).sort((a,b)=>(b.due>0)-(a.due>0) || (a.due>0 ? a.due-b.due : 0) || a.name.localeCompare(b.name)); search.value = ""; fill(); } paint(); if (isOpen) setTimeout(()=>{ try{ search.focus({preventScroll:true}); }catch(_){} }, 50); });
+    f.addEventListener("click", () => { isOpen = !isOpen; if (isOpen){ const seen = new Set(); all = cmpData().filter(c => { const k = cmpKey(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).map(c => ({name:c.name, due:stmDue(c.name)})).sort((a,b)=>(b.due>0)-(a.due>0) || (a.due>0 ? b.due-a.due : 0) || a.name.localeCompare(b.name)); search.value = ""; fill(); } paint(); if (isOpen) setTimeout(()=>{ try{ search.focus({preventScroll:true}); }catch(_){} rows.scrollTop = 0; }, 80); });
     search.addEventListener("input", fill); paint(); return wrap;
   }
   function stmBuild(pane){
