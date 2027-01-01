@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798721000">
-<meta name="dl-version" content="1.74.39">
-<script>window.DL_VERSION="1.74.39";window.DL_BUILT="31 Dec 2026, 14:45";</script>
+<meta name="dl-build" content="1798810943">
+<meta name="dl-version" content="1.74.41">
+<script>window.DL_VERSION="1.74.41";window.DL_BUILT="1 Jan 2027, 17:50";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -71,7 +71,7 @@ body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .hdrback:not([hidden]) + .brand>div:not(.mark){display:none}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .bar:has(.hdrback:not([hidden])){align-items:center}
 body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand small,body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand #updAt{display:none}
-body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand h1::before{background:linear-gradient(90deg,var(--hdr-fg) 0 56%,#74ad00 56%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:-.01em}
+body:not([data-role="customer"]):not([data-role="technician"]) header.top .brand h1::before{background:linear-gradient(90deg,var(--wm-a,var(--hdr-fg)) 0 56%,var(--wm-b,#74ad00) 56%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:-.01em}
 }
 body[data-view="profile"] #mPrev,body[data-view="profile"] #mNext,body[data-view="profile"] #monthWrap,body[data-view="profile"] #periodSel,body[data-view="profile"] .nlbs{display:none!important}
 body[data-view="profile"] .month{margin-left:auto}
@@ -1196,6 +1196,18 @@ body:is([data-role="customer"],[data-role="technician"]) .month{display:none}
 body[data-role="supervisor"] .month :is(#mPrev,#mNext,#monthWrap){display:none}
 body[data-role="supervisor"] #periodSel{display:block}
 body[data-role="supervisor"] .owner-only{display:none !important}
+body[data-role="supervisor"] .sup-no{display:none !important}
+body[data-role="supervisor"] :is(.cmp-tinfo,.tpill,.tpg,.tbd,.tierchips,.nl-tier){display:none !important}
+body[data-role="supervisor"] #v-dashboard:not(.more-open) [data-acc]{display:none !important}
+h2.divider.sup-more{cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin:6px 0 0;font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--fg);box-shadow:var(--shadow)}
+h2.divider.sup-more::after{content:"▾";width:30px;height:30px;border-radius:50%;background:var(--hl);color:var(--hdr);display:grid;place-items:center;font-size:15px;flex:none;transition:transform .2s}
+h2.divider.sup-more[aria-expanded="true"]::after{transform:rotate(180deg)}
+.opt-card{background:var(--surface);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);display:grid;gap:8px}
+.opt-card .oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.opt-card h3{margin:0;font-size:18px;font-weight:800}
+.opt-card .pc{font-size:26px;font-weight:800;color:var(--good);font-variant-numeric:tabular-nums}.opt-card .pc.lo{color:var(--warn)}
+.opt-card .sm{font-size:13px;color:var(--muted)}.opt-card .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.opt-card .bar i{display:block;height:100%;border-radius:99px;background:var(--hdr)}
+.opt-card .inc{font-size:14px;font-weight:700}
+
 body:not([data-role="supervisor"]) .sup-only{display:none !important}
 .kpi.click{cursor:pointer}.kpi.click:hover{transform:translateY(-2px)}
 .kpi.click .s::after{content:" ›";font-weight:700}
@@ -1920,7 +1932,7 @@ body.inPers main{padding-bottom:24px}
   <div class="wrap">
     <div class="bar">
       <button type="button" class="hdrback" id="hdrBack" aria-label="Back To Home" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="brand"><div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-petrol" viewBox="0 0 108 108"><defs><linearGradient id="lgpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E6267"/><stop offset="1" stop-color="#05292C"/></linearGradient></defs><rect x="2" y="2" width="104" height="104" rx="27" fill="url(#lgpg)" stroke="#ffffff" stroke-opacity=".28" stroke-width="4"/><g transform="translate(54 54) scale(.92) translate(-54 -54)"><g transform="translate(-0.5 0)"><path d="M30 28 h18 a26 26 0 0 1 0 52 h-18z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/><path d="M44 42 V66 H62" fill="none" stroke="#C6F135" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 50 l12 -14 M70 35 h9 v9" fill="none" stroke="#C6F135" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></div><div><h1>DreamLifts</h1><small>Sajaa · Forklift rental</small><span class="updat" id="updAt"></span></div></div>
+      <div class="brand"><div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="lg lg-petrol" viewBox="0 0 108 108"><defs><linearGradient id="lgpg" x1="0" y1="0" x2="1" y2="1"><stop id="lgs0" offset="0" stop-color="#0E6267"/><stop id="lgs1" offset="1" stop-color="#05292C"/></linearGradient></defs><rect x="2" y="2" width="104" height="104" rx="27" fill="url(#lgpg)" stroke="#ffffff" stroke-opacity=".28" stroke-width="4"/><g transform="translate(54 54) scale(.92) translate(-54 -54)"><g transform="translate(-0.5 0)"><path d="M30 28 h18 a26 26 0 0 1 0 52 h-18z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/><path class="lgh" d="M44 42 V66 H62" fill="none" stroke="#C6F135" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path class="lgh" d="M66 50 l12 -14 M70 35 h9 v9" fill="none" stroke="#C6F135" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></div><div><h1>DreamLifts</h1><small>Sajaa · Forklift rental</small><span class="updat" id="updAt"></span></div></div>
       <div class="nl-ttl" id="nlTtl" hidden><b></b><small></small></div>
       <div class="month">
         <span id="nlBellSlot" class="nlbs"></span>
@@ -1972,8 +1984,8 @@ body.inPers main{padding-bottom:24px}
         </div>
         <div class="ceo2">
           <div class="panel owner-only" style="display:none"><div class="sechead"><h2>Year Goal</h2><span class="note" id="goalNote"></span></div><div id="yearGoal"></div></div>
-          <div class="panel gone-owner"><div class="sechead"><h2>Top Customers</h2><span class="note" id="topNote"></span></div><div id="topCust"></div></div>
-          <div class="panel sup-only"><div class="sechead"><h2>Expenses By Category</h2><span class="note" id="expCatNote"></span></div><div id="expCat"></div></div>
+          <div class="panel gone-owner sup-no"><div class="sechead"><h2>Top Customers</h2><span class="note" id="topNote"></span></div><div id="topCust"></div></div>
+          <div class="panel sup-only sup-no"><div class="sechead"><h2>Expenses By Category</h2><span class="note" id="expCatNote"></span></div><div id="expCat"></div></div>
         </div>
         <h2 class="divider">Detailed Reports</h2>
         <div class="owner-only" data-acc="plan" style="order:0">
@@ -1990,7 +2002,7 @@ body.inPers main{padding-bottom:24px}
           <div class="fleet" id="fleetCards"></div>
           <p class="note" id="sharedNote" style="margin:8px 0 0"></p>
         </div>
-        <div class="gone-owner" data-acc="trend">
+        <div class="gone-owner sup-no" data-acc="trend">
           <div class="sechead"><h2>Month By Month</h2>
             <div class="seg" role="group" aria-label="Months Shown"><button id="r6" aria-pressed="true">6 months</button><button id="r12" aria-pressed="false">12 months</button></div>
           </div>
@@ -2020,7 +2032,7 @@ body.inPers main{padding-bottom:24px}
           <div class="drvchips" id="drvChips"></div>
           <div class="chartbox"><div id="drv"></div><div class="legend" id="drvLegend"></div></div>
         </div>
-        <div data-acc="cust" style="order:2">
+        <div data-acc="cust" class="sup-no" style="order:2">
           <div class="sechead"><h2>Customers</h2><span class="note" id="custNote"></span></div>
           <div class="tierbox" id="tierBox"></div>
           <div class="tbl" id="custStats"></div>
@@ -2074,12 +2086,13 @@ body.inPers main{padding-bottom:24px}
         <div id="mNoName" hidden></div>
         <div id="mDuty"></div>
         <div id="joHostMine"></div>
-        <div class="qa today3" id="mqa" aria-label="Today"></div>
-        <div class="tasksHost"></div>
         <div id="mChart"></div>
+        <div class="qa today3" id="mqa" aria-label="Today"></div>
+        <div id="mFuel"></div>
+        <div class="tasksHost"></div>
         <div id="mAttn" style="display:grid;gap:14px"></div>
         <div>
-          <div class="sechead"><h2>Today</h2></div>
+          <div class="sechead"><h2 id="mLastH">My Last Jobs</h2></div>
           <div id="mToday"></div>
         </div>
       </div>
@@ -2635,9 +2648,14 @@ body.inPers main{padding-bottom:24px}
       const np = $("#navPlus"); if (np) np.setAttribute("aria-label", (isStaffR() && PLUS_RING_ROLES.includes(ROLE())) ? "Add" : (S.view==="expenses" ? "Log An Expense" : "Log A Job")); }
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==S.view);
     $("#hero").hidden = !(S.view==="dashboard" || S.view==="portal" || S.view==="mine");
-    { const dv = document.querySelector("h2.divider"); if (dv){ dv.style.display = ""; let any = false;
-        for (let n = dv.nextElementSibling; n && !any; n = n.nextElementSibling){ if (!n.hidden && getComputedStyle(n).display !== "none") any = true; }
-        if (!any) dv.style.display = "none"; } }
+    { const dv = document.querySelector("h2.divider"); if (dv){ dv.style.display = "";
+        if (ROLE()==="supervisor"){
+          if (!dv.dataset.sup){ dv.dataset.sup = "1"; dv.classList.add("sup-more"); dv.textContent = "More Reports"; dv.setAttribute("role","button"); dv.tabIndex = 0; dv.setAttribute("aria-expanded","false");
+            const tg = () => { const v = document.querySelector("#v-dashboard"), o = v.classList.toggle("more-open"); dv.setAttribute("aria-expanded", String(o)); };
+            dv.addEventListener("click", tg); dv.addEventListener("keydown", e=>{ if (e.key==="Enter" || e.key===" "){ e.preventDefault(); tg(); } }); }
+        } else { let any = false;
+          for (let n = dv.nextElementSibling; n && !any; n = n.nextElementSibling){ if (!n.hidden && getComputedStyle(n).display !== "none") any = true; }
+          if (!any) dv.style.display = "none"; } } }
     document.querySelectorAll("nav.tabs a").forEach(a=>{ a.hidden = !dockViews().includes(a.dataset.v); if (a.dataset.v===S.view || (a.dataset.v==="modules" && !dockViews().includes(S.view) && dockViews()!==views())) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     $("#monthSel").value = S.month;
     { const w = $("#monthWrap"), on = !!(S.custom && ROLE()==="owner" && S.view==="dashboard"); let r = $("#rngTxt");
@@ -7855,12 +7873,8 @@ body.inPers main{padding-bottom:24px}
       kpi("Today Jobs", String(tJ.length), dl(tJ.length, pJ.length, String), `${pl}: ${pJ.length}`),
       kpi("Today Revenue", aed(sum(tJ)), dl(sum(tJ), sum(pJ), v=>aed(v)), `${pl}: ${aed(sum(pJ))}`),
       kpi("Today Paid", aed(sum(tP)), dl(sum(tP), sum(pP), v=>aed(v)), `${pl}: ${aed(sum(pP))}`),
-      kpi("Fleet Utilisation", `${Math.round(fleetUtil(ms))}%`, deltaOf(fleetUtil(ms), fleetUtil(pms), "pt"), `Days on hire, active forklifts · ${monthName(thisMonth(),true)}`),
       overdueKpi(rules().overdue1, kpi(`Overdue ${rules().overdue1}+ Days`, aed(overAmt), null, over.length ? `${over.length} invoice${over.length===1?"":"s"} · oldest ${recv[0].age} days` : "Nothing Overdue", null, over.length?(recv[0].age>rules().overdue2?"bad":"warn"):"good")),
-      kpi("Revenue Per Trip", rpt(ms)==null ? "–" : aed(rpt(ms)), rpt(ms)!=null && rpt(pms)!=null ? deltaOf(rpt(ms), rpt(pms)) : null, ms.jobs.length ? "Total Revenue ÷ Total Trips" : `No Trips Yet In ${monthName(thisMonth(),true)}`),
-      lostKpi(),
-      kpi("Today Expense", aed(expSum(expOn(td))), (x=>x && Object.assign(x,{dir:x.dir==="up"?"down":x.dir==="down"?"up":x.dir}))(dl(expSum(expOn(td)), expSum(expOn(prev)), v=>aed(v))), `${pl}: ${aed(expSum(expOn(prev)))}`),
-      kpi("Total Expense", aed(expSum(pe)), null, `${pe.length} entr${pe.length===1?"y":"ies"} · ${lbl}`));
+      lostKpi());
     renderDayRow();
     renderLeaderboard(pj, lbl);
     renderExpCat(pe, lbl);
@@ -9287,7 +9301,7 @@ body.inPers main{padding-bottom:24px}
       try { await S.db.collection("jobs").doc(j.id).update({paid:true, paidDate:todayISO(), updatedAt:new Date().toISOString()}); toast("Payment Saved. Invoice Locked."); logJobEdit(j, Object.assign({}, j, {paid:true})); }
       catch(ex){ toast(writeErr(ex)); btn.disabled = false; }
     };
-    const canPay = j => S.canWrite && !j.paid && !(isSupR() && j.operator!==opName());
+    const canPay = j => S.canWrite && !j.paid;
     const kids = [];
     for (const g of groups){
       kids.push(el("div",{class:"jgrp"}, el("span",{text:dayLbl(g.d)}), el("b",{class:"num",text:`${g.l.length} Job${g.l.length===1?"":"s"} · ${aed(sum(g.l))}`})));
@@ -11738,7 +11752,7 @@ function followupTransition(status,action){
       date: dateField("j_date", j.date||todayISO(), jobDateLimits()),
       customer: pickList("j_cust","customers", j.customer, "New Company Name"),
       machine: machineSelect("j_mach", j.machineId, false, isNew),
-      operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:(!isNew && j.operator) || opName() || "(name not linked)",disabled:true}), {getValue:()=>opName(), isNew:()=>false})
+      operator: isOpR() ? Object.assign(el("input",{id:"j_op",value:(!isNew && j.operator) || opName() || "(name not linked)",disabled:true}), {getValue:()=>(isSupR() && !isNew && j.operator) ? j.operator : opName(), isNew:()=>false})
         : pickList("j_op","operators", j.operator, "New Operator Name"),
       site: el("input",{id:"j_site",value:j.site||"",placeholder:"e.g. Sajaa Ind. Area 3",list:"j_sitelist",autocomplete:"off"}),
       unit: el("select",{id:"j_unit"}, UNITS.map(u=>el("option",{value:u,text:u}))),
@@ -11820,10 +11834,12 @@ function followupTransition(status,action){
     // Operators: a saved job (invoice) is locked. Only "Customer Has Paid" can change, and once paid nothing can.
     // A supervisor sees every job: their own stay editable, other operators' jobs are view only
     const ownJob = !isNew && j.operator===opName();
-    const viewOnly = isSupR() && !isNew && !ownJob;
+    // Same-day window: the person who logged a job (or a supervisor) can fix it the same day while it is unpaid and not invoiced. After that only the Owner can change it.
+    const sameDay = !isNew && !j.paid && !j.invoiceSentAt && (j.date===todayISO() || (typeof j.createdAt==="string" && lDay(j.createdAt)===todayISO()));
+    const viewOnly = false;   // supervisors can still collect payment on any job
     // The owner sees a saved job as a locked invoice too. Tap Edit Job to change anything; marking it paid needs no edit.
     const adminLocked = ROLE()==="owner" && !isNew && !editing;
-    const locked = (isOpR() && !isNew && !(isSupR() && ownJob)) || adminLocked;
+    const locked = (isOpR() && !isNew && !(sameDay && (ownJob || isSupR()))) || adminLocked;
     let lockMsg = null;
     if (locked){
       for (const k of Object.keys(f)){ if (k==="paid") continue; const n = f[k].sel || f[k]; n.disabled = true; n.querySelectorAll?.("input,select,textarea,button").forEach(x=>x.disabled=true); }
@@ -11834,7 +11850,7 @@ function followupTransition(status,action){
         lockMsg = el("div",{class:"lockmsg paid"}, adminLocked ? "🔒 Paid. This invoice is locked. Tap Edit Job if something must change." : "🔒 Paid. This invoice is locked."); }
       else { save.disabled = true; save.textContent = "Save Payment";
         f.paid.addEventListener("change", ()=>{ save.disabled = !f.paid.checked || !S.canWrite; });
-        lockMsg = el("div",{class:"lockmsg"}, adminLocked ? "🔒 Saved invoice. Tap Edit Job to change anything. You can still tick “Customer has paid” and Save Payment." : "🔒 Saved invoice. Only the payment can be updated: tick “Customer has paid”, then Save."); }
+        lockMsg = el("div",{class:"lockmsg"}, adminLocked ? "🔒 Saved invoice. Tap Edit Job to change anything. You can still tick “Customer has paid” and Save Payment." : "🔒 Saved invoice. Jobs can be corrected on the day they are logged. Now only the payment can be updated: tick “Customer has paid”, then Save. Ask the owner for other changes."); }
     }
     if (adminLocked) actions.prepend(el("button",{class:"btn primary",type:"button",text:"✎ Edit Job",onclick:()=>{ close(); openJob(j, true); }}));
     if (!isNew){
@@ -12124,6 +12140,8 @@ function followupTransition(status,action){
   const newJob = () => joUser() ? openJobOrder() : openJob();
   function openExp(e){
     const isNew = !e || !e.id; e = Object.assign({date:todayISO(), category:"Fuel", machineId:machines().find(m=>m.active!==false)?.id}, e||{});
+    const fuelOnly = ROLE()==="operator", selfName = String(window.DL_NAME||"").trim();
+    if (fuelOnly) e.category = "Fuel";
     const f = {
       date: el("input",{id:"e_date",type:"date",value:e.date||todayISO()}),
       machine: machineSelect("e_mach", e.machineId, true),
@@ -12165,8 +12183,8 @@ function followupTransition(status,action){
     if (isNew && ROLE()==="owner") f.category.sel.addEventListener("change", () => { if (spreadTouched) return; const c=f.category.getValue(); if (c==="Visa & labour") { f.spread.value="24"; updSpread(); } else if (["Insurance & registration","Medical insurance","Air ticket"].includes(c)) { f.spread.value="12"; updSpread(); } else if (f.spread.value!=="1") { f.spread.value="1"; updSpread(); } });
     updSpread();
     setTimeout(applyMode, 0);
-    const opField = isSupR() ? null : field("For Operator (Optional)", f.operator);
-    const expRO = isSupR() && !isNew && e.createdBy!==myEmail();
+    const opField = (isSupR() || fuelOnly) ? null : field("For Operator (Optional)", f.operator);
+    const expRO = (isSupR() || fuelOnly) && !isNew && e.createdBy!==myEmail();
     const err = el("div",{class:"err",role:"alert"});
     const save = el("button",{class:"btn primary",type:"submit",text:isNew?"Save Expense":"Save Changes",disabled:!S.canWrite});
     const actions = el("div",{class:"actions"}, save);
@@ -12174,8 +12192,8 @@ function followupTransition(status,action){
     if (!isNew && S.canWrite && !expRO){ const del=el("button",{class:"btn danger",type:"button",text:"Delete"}); armDelete(del, async()=>{ await remove("expenses", e.id); close(); toast("Expense Deleted"); }); actions.append(del); }
     const form = el("form",{style:"display:grid;gap:12px"},
       el("div",{class:"grid2"}, field("Date", f.date), field("Amount (AED)", f.amount)),
-      field("Main Group", f.group),
-      el("div",{class:"grid2"}, field("Sub Category", f.category), field("Charge To", f.machine)), modeNote,
+      fuelOnly ? null : field("Main Group", f.group),
+      el("div",{class:"grid2"}, fuelOnly ? null : field("Sub Category", f.category), field("Charge To", f.machine)), modeNote,
       opField, ...(ROLE()==="owner" ? [el("div",{class:"field"}, el("span",{class:"label",text:"Counts Over"}), f.spread, perMonth)] : []),
       field("Note", f.note), err, actions);
     form.addEventListener("submit", async ev => {
@@ -12185,15 +12203,15 @@ function followupTransition(status,action){
       if (num(f.amount.value)>10000000){ err.textContent="That amount looks too large. Check the number."; return; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date.value||"")){ err.textContent="Pick the expense date."; return; }
       const opName = canonName("operators", f.operator.getValue());
-      const catName = f.category.getValue();
+      const catName = fuelOnly ? "Fuel" : f.category.getValue();
       if (!catName){ err.textContent="Type a name for the new expense type."; return; }
       const data = {date:f.date.value, machineId:f.machine.value, category:catName, amount:num(f.amount.value), note:f.note.value.trim(),
-        operator: isSupR() ? (e.operator||"") : opName, spread: num(f.spread.value)||1, updatedAt:new Date().toISOString()};
+        operator: fuelOnly ? selfName : isSupR() ? (e.operator||"") : opName, spread: num(f.spread.value)||1, updatedAt:new Date().toISOString()};
       if (isNew) data.createdBy = myEmail(); else if (e.createdBy) data.createdBy = e.createdBy;
       save.disabled = true;
       try {
-        if (f.operator.isNew()) await addName("operators", data.operator);
-        if (f.category.isNew() && !isSupR()){ await addName("expenseTypes", catName);
+        if (!fuelOnly && f.operator.isNew()) await addName("operators", data.operator);
+        if (!fuelOnly && f.category.isNew() && !isSupR()){ await addName("expenseTypes", catName);
           try { const st = settings(); await put("config","settings", Object.assign({}, st, {catMode:Object.assign({}, st.catMode||{}, {[catName]: data.machineId==="shared" ? "split" : "individual"}), expGroup:Object.assign({}, st.expGroup||{}, {[catName]: curG})})); } catch(_){} }
         await put("expenses", isNew?null:e.id, data); close(); toast(isNew?"Expense Saved":"Expense Updated"); }
       catch(ex){ err.textContent = writeErr(ex); save.disabled=false; }
@@ -14069,60 +14087,92 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   function liveRefresh(){ if (lvClose && lvBody.host && lvBody.host.isConnected) lvBody.host.replaceChildren(...lvBody()); }
 
   function renderMine(){
-    const me = opName(), vat = num(settings().vat), st = settings();
+    const me = opName(), st = settings();
     const mineAll = S.jobs.filter(j=>!me || j.operator===me);
     dutyPaint(); dutyResume();
     const month = mineAll.filter(j=>(j.date||"").startsWith(S.month));
-    const withVat = j => jobAmount(j)*(1+vat/100);
     const value = month.reduce((s,j)=>s+jobAmount(j),0);
-    const unpaid = mineAll.filter(j=>!j.paid).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-    const due = unpaid.reduce((s,j)=>s+withVat(j),0);
-    const units = {}; for (const j of month){ const u = j.unit||"Day"; units[u] = (units[u]||0) + num(j.qty); }
-    const worked = Object.entries(units).map(([u,q])=>`${q} ${u.toLowerCase()}${q===1?"":"s"}`).join(" · ") || "Nothing Yet";
+    // rank among operators this month (only shown when at least two operators have jobs)
+    const byOp = {}; for (const j of S.jobs){ if (!(j.date||"").startsWith(S.month) || !j.operator) continue; byOp[j.operator] = (byOp[j.operator]||0) + jobAmount(j); }
+    const ranked = Object.entries(byOp).sort((a,b)=>b[1]-a[1]), rIdx = ranked.findIndex(x=>x[0]===me);
+    const rankTxt = (me && rIdx>=0 && ranked.length>1) ? `${rIdx+1} Of ${ranked.length}` : "–";
     $("#hero").replaceChildren(
       el("div",{}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`My Work · ${monthName(S.month)}`}), el("div",{class:"hv hvname",text:me||"Operator"})),
-      el("div",{class:"side"}, el("div",{}, "Jobs", el("b",{text:String(month.length)})), el("div",{}, "Job Value", el("b",{text:aed(value,{bare:true})})), el("div",{}, "To Collect", el("b",{text:aed(due,{bare:true})}))));
+      el("div",{class:"side"}, el("div",{}, "Jobs", el("b",{text:String(month.length)})), el("div",{}, "Job Value", el("b",{text:aed(value,{bare:true})})), el("div",{}, "Rank", el("b",{text:rankTxt}))));
     $("#mNoName").hidden = !!me;
     if (!me) $("#mNoName").replaceChildren(el("div",{class:"banner"}, el("strong",{text:"Your name isn't linked yet. "}), "Ask DreamLifts to add your name under Team Logins, spelled the same as in the Team list. Then your jobs show here."));
-    // today
-    const td = todayISO(), vatOf = j => jobAmount(j);
-    const todayJobs = mineAll.filter(j=>j.date===td);
-    const todayVal = todayJobs.reduce((s,j)=>s+jobAmount(j),0);
-    const paidToday = mineAll.filter(j=>j.paid && j.paidDate===td);
-    const todayPaid = paidToday.reduce((s,j)=>s+withVat(j),0);
-    // the same day last month (28 Nov -> 28 Oct; 31 Mar -> 28/29 Feb)
+    // my month target and incentive
+    { const tgt = me ? opTargetFor(me, S.month) : null, rule = me ? incRule(me) : null, basis = me ? incBasisFor(me) : "revenue";
+      const incBase = month.filter(j=>basis!=="paid" || j.paid).reduce((s,j)=>s+jobAmount(j),0);
+      const inc = rule && !rule.none ? incCalc(rule.slabs, incBase).total : 0, hasInc = !!(rule && !rule.none);
+      const kids = [];
+      if (tgt){ const pc = Math.round(value/tgt*100);
+        kids.push(el("div",{class:"oh"}, el("h3",{text:"My Month Target"}), el("span",{class:"pc"+(pc<50?" lo":""),text:pc+"%"})),
+          el("div",{class:"sm",text:`${aed(value)} of ${aed(tgt)}`}), el("div",{class:"bar",role:"progressbar","aria-valuenow":String(Math.min(100,pc)),"aria-valuemin":"0","aria-valuemax":"100","aria-label":"My Month Target"}, el("i",{style:`width:${Math.max(0,Math.min(100,pc))}%`}))); }
+      else if (hasInc) kids.push(el("div",{class:"oh"}, el("h3",{text:"My Month"}), el("span",{class:"sm",text:aed(value)})));
+      if (hasInc) kids.push(el("div",{class:"inc",text:`Incentive Earned So Far  ${aed(inc)}`}));
+      $("#mChart").replaceChildren(...(kids.length ? [el("div",{class:"opt-card"}, ...kids)] : [])); }
+    // today (jobs, trips, value) against the same day last month
+    const td = todayISO();
+    const todayJobs = mineAll.filter(j=>j.date===td), todayVal = todayJobs.reduce((s,j)=>s+jobAmount(j),0);
+    const trips = xs => xs.filter(j=>/trip/i.test(j.unit||"")).reduce((s,j)=>s+num(j.qty),0);
     const [ty,tm,tdd] = td.split("-").map(Number), pm = new Date(ty, tm-2, 1), pDays = new Date(pm.getFullYear(), pm.getMonth()+1, 0).getDate();
     const prev = `${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,"0")}-${String(Math.min(tdd,pDays)).padStart(2,"0")}`;
-    const pJobs = mineAll.filter(j=>j.date===prev), pVal = pJobs.reduce((s,j)=>s+jobAmount(j),0);
-    const pPaid = mineAll.filter(j=>j.paid && j.paidDate===prev).reduce((s,j)=>s+withVat(j),0);
-    const pLbl = fmtDate(prev);
+    const pJobs = mineAll.filter(j=>j.date===prev), pVal = pJobs.reduce((s,j)=>s+jobAmount(j),0), pLbl = fmtDate(prev);
     const cmp = (now, then, fmt) => { const d = now-then; return el("span",{class:"c "+(d>0?"up":d<0?"dn":""),text: d===0 ? "same" : `${d>0?"▲":"▼"} ${fmt(Math.abs(d))}`}); };
     const tile = (l,v,thenTxt,c) => el("div",{class:"ttile"}, el("span",{class:"l",text:l}), el("span",{class:"v",text:v}), el("span",{class:"s"}, `${pLbl}: ${thenTxt} `, c));
     const n0 = x => aed(x,{bare:true});
     $("#mqa").replaceChildren(
       tile("Today Jobs", String(todayJobs.length), String(pJobs.length), cmp(todayJobs.length, pJobs.length, String)),
-      tile("Today Value", n0(todayVal), n0(pVal), cmp(todayVal, pVal, n0)),
-      tile("Today Paid", n0(todayPaid), n0(pPaid), cmp(todayPaid, pPaid, n0)));
-    // day by day job value for the month on screen
-    $("#mChart").replaceChildren(dayChart(month, S.month));
-    // needs attention
-    const missing = month.filter(j=>!num(j.rate) || !j.customer);
-    const row = (j, right, note) => el("div",{class:"row",role:"button",tabindex:"0",onclick:()=>openJob(j),onkeydown:e=>{ if(e.key==="Enter") openJob(j); }},
-      el("div",{class:"t"}, el("b",{text:j.customer||"No customer"}), el("small",{text:[fmtDate(j.date), mName(j.machineId), note].filter(Boolean).join(" · ")})), right);
-    const cards = [];
-    // Needs attention: customers with a job unpaid for more than 15 days (names only)
-    const overdue = [...new Set(unpaid.filter(j=>daysBetween(j.date||td, td)>rules().overdue1).map(j=>j.customer||"No customer"))];
-    if (overdue.length) cards.push(el("div",{class:"card attn"},
-      el("div",{class:"sechead"}, el("h3",{text:"Needs Attention"}), el("span",{class:"pill bad",text:"Overdue"})),
-      el("p",{class:"note",style:"margin:0 0 4px",text:`Payment overdue more than ${rules().overdue1} days. Please remind them.`}),
-      ...overdue.map(n=>el("div",{class:"cust",text:n}))));
-    $("#mAttn").replaceChildren(...cards);
-    // today
-    const today = mineAll.filter(j=>j.date===todayISO());
-    $("#mToday").replaceChildren(today.length ? el("div",{class:"card attn"}, ...today.map(j=>row(j, el("span",{class:"amt",text:aed(jobAmount(j),{bare:true})}), `${num(j.qty)} ${j.unit||""}`)))
-      : el("div",{class:"empty"}, el("strong",{text:"No jobs logged today"}), el("div",{}, el("button",{type:"button",class:"btn primary",text:joUser()?"+ New Job Order":"+ Log A Job",onclick:()=>newJob()}))));
+      tile("Today Trips", String(trips(todayJobs)), String(trips(pJobs)), cmp(trips(todayJobs), trips(pJobs), String)),
+      tile("Today Value", n0(todayVal), n0(pVal), cmp(todayVal, pVal, n0)));
+    // log fuel for my machine
+    $("#mFuel").replaceChildren(S.canWrite && me ? el("div",{class:"actions"}, el("button",{type:"button",class:"btn",text:"+ Log Fuel",onclick:()=>openExp()})) : null);
+    // my last jobs
+    const row = j => el("div",{class:"row",role:"button",tabindex:"0",onclick:()=>openJob(j),onkeydown:e=>{ if(e.key==="Enter") openJob(j); }},
+      el("div",{class:"t"}, el("b",{text:j.customer||"No customer"}), el("small",{text:[fmtDate(j.date), `${num(j.qty)} ${j.unit||""}`.trim(), j.createdAt ? lHM(j.createdAt) : ""].filter(Boolean).join(" · ")})), el("span",{class:"amt",text:aed(jobAmount(j),{bare:true})}));
+    const last = mineAll.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")) || String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,5);
+    $("#mAttn").replaceChildren();
+    $("#mToday").replaceChildren(last.length ? el("div",{class:"card attn"}, ...last.map(row))
+      : el("div",{class:"empty"}, el("strong",{text:"No jobs logged yet"}), el("div",{}, el("button",{type:"button",class:"btn primary",text:joUser()?"+ New Job Order":"+ Log A Job",onclick:()=>newJob()}))));
   }
 
+
+  // ---------- logo tile and DreamLifts name follow the selected theme ----------
+  (function(){
+    const hex2rgb = h => { h=String(h||"").trim(); const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(h); if(!m) return null; let x=m[1]; if(x.length===3) x=x.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(x.substr(i,2),16)); };
+    const css2rgb = c => { const m=/rgba?\(([^)]+)\)/.exec(c||""); if(!m) return hex2rgb(c); const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return a.length>=3?a.slice(0,3):null; };
+    const toHex = r => "#"+r.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+    const mix = (a,b,t) => a.map((v,i)=>v*(1-t)+b[i]*t);
+    const lum = r => { const f=v=>{v/=255; return v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4);}; return .2126*f(r[0])+.7152*f(r[1])+.0722*f(r[2]); };
+    const cr = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+    let busy=false;
+    function paint(){
+      busy=false;
+      try{
+        const root=document.documentElement, hd=document.querySelector("header.top"), cs=getComputedStyle(hd||root), g=n=>cs.getPropertyValue(n).trim();
+        const PL = (PALETTES[root.dataset.pal]||PALETTES[currentPal()]||PALETTES.petrol).L, pc = {accent:PL[0], hdr:PL[4], hl:PL[6], fg:PL[7]}, hdr=hex2rgb(pc.hdr)||hex2rgb(g("--hdr")), hl=hex2rgb(pc.hl)||hex2rgb(g("--hl")), acc=hex2rgb(pc.accent)||hl, fgHdr=hex2rgb(pc.fg)||hdr, fgNow=css2rgb(cs.color);
+        let bg=hd?css2rgb(cs.backgroundColor):null;
+        if(!hdr||!hl) return;
+        const petrol = root.dataset.pal==="petrol";
+        const top = petrol? "#0E6267" : toHex(mix(hdr,[255,255,255],.14)), bot = petrol? "#05292C" : toHex(mix(hdr,[0,0,0],.35));
+        const s0=document.getElementById("lgs0"), s1=document.getElementById("lgs1");
+        if(s0) s0.setAttribute("stop-color",top); if(s1) s1.setAttribute("stop-color",bot);
+        document.querySelectorAll(".mark .lgh").forEach(e=>e.setAttribute("stroke",toHex(hl)));
+        // name: "Dream" = header text colour, "Lifts" = theme highlight made readable on the header background
+        if(!bg||!(bg.length===3)) bg=[245,247,250];
+        const light = lum(bg)>.5, towards = light ? [0,0,0] : [255,255,255], base = light ? acc : hl;
+        let c=base.slice(), t=0; while(cr(c,bg)<3 && t<1){ t+=.04; c=mix(base,towards,t); }
+        root.style.setProperty("--wm-a", light ? toHex(fgHdr) : (fgNow?toHex(fgNow):"#e8eef4"));
+        root.style.setProperty("--wm-b", toHex(c));
+      }catch(e){}
+    }
+    function soon(){ if(busy) return; busy=true; (window.requestAnimationFrame||setTimeout)(paint,0); }
+    window.dlBrandPaint=paint;
+    new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:["data-pal","data-theme","data-look","class"]});
+    try{ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",soon); }catch(e){}
+    document.addEventListener("DOMContentLoaded",soon); window.addEventListener("load",soon); soon();
+  })();
   // ---------- offers & posters ----------
   // offers/{id}: {title, text, image (JPEG data URL), cta: "hire"|"repair"|"chat", until: "YYYY-MM-DD", active, createdAt, sentTo:{customerName: iso}}
   const CTA = {hire:"Book Forklift", repair:"Request Repair", chat:"Ask On WhatsApp"};
@@ -14134,7 +14184,8 @@ ${st.bank?`<div class="box"><b>Payment Details</b>\n${esc(st.bank)}</div>`:""}
   // --- poster maker: draws a ready-to-send 1080x1350 poster in the app's look
   const POSTER_W = 1080, POSTER_H = 1350;
   function posterLogo(){
-    const svg = document.querySelector(".mark .lg-petrol");
+    const live = document.querySelector(".mark .lg-petrol"), svg = live ? live.cloneNode(true) : null;
+    if (svg){ const q=(id)=>svg.querySelector("#"+id); if (q("lgs0")) q("lgs0").setAttribute("stop-color","#0E6267"); if (q("lgs1")) q("lgs1").setAttribute("stop-color","#05292C"); svg.querySelectorAll(".lgh").forEach(e=>e.setAttribute("stroke","#C6F135")); }
     return new Promise(res => { if (!svg){ res(null); return; } const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>res(null);
       i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
   }
