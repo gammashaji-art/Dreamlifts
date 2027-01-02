@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798810943">
-<meta name="dl-version" content="1.74.41">
-<script>window.DL_VERSION="1.74.41";window.DL_BUILT="1 Jan 2027, 17:50";</script>
+<meta name="dl-build" content="1798870808">
+<meta name="dl-version" content="1.74.43">
+<script>window.DL_VERSION="1.74.43";window.DL_BUILT="2 Jan 2027, 10:25";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1197,6 +1197,8 @@ body[data-role="supervisor"] .month :is(#mPrev,#mNext,#monthWrap){display:none}
 body[data-role="supervisor"] #periodSel{display:block}
 body[data-role="supervisor"] .owner-only{display:none !important}
 body[data-role="supervisor"] .sup-no{display:none !important}
+@media (max-width:899px){body[data-role="supervisor"] header.top .month{gap:6px!important}body[data-role="supervisor"] header.top #refBtn{margin-right:0!important;order:2}body[data-role="supervisor"] header.top .month .pkhold{order:1}body[data-role="supervisor"] header.top #periodBtn{height:30px!important;min-height:0!important;box-sizing:border-box!important;padding:0 12px!important}}
+body[data-role="supervisor"] #hero{display:block;padding-bottom:6px}body[data-role="supervisor"] #hero .oh-hcard{margin-top:10px;width:100%}body[data-role="supervisor"] #hero .oh-hcard .oh-rv{width:100%;box-sizing:border-box}
 body[data-role="supervisor"] :is(.cmp-tinfo,.tpill,.tpg,.tbd,.tierchips,.nl-tier){display:none !important}
 body[data-role="supervisor"] #v-dashboard:not(.more-open) [data-acc]{display:none !important}
 h2.divider.sup-more{cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin:6px 0 0;font-size:17px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--fg);box-shadow:var(--shadow)}
@@ -7855,9 +7857,27 @@ body.inPers main{padding-bottom:24px}
     const sum = xs => xs.reduce((s,j)=>s+jobAmount(j),0);
     const rev = sum(pj), paid = sum(pj.filter(j=>j.paid)), due = rev - paid;
     const recv = receivables();
-    $("#hero").replaceChildren(
-      el("div",{}, el("div",{class:"greet",text:greeting()}), el("div",{class:"hl",text:`Total Revenue · ${lbl}`}), el("div",{class:"hv"}, countUp(rev))),
-      el("div",{class:"side"}, el("div",{}, "Paid", el("b",{text:aed(paid,{bare:1})})), el("div",{}, "To Collect", el("b",{text:aed(due,{bare:1})})), el("div",{}, "Jobs", el("b",{text:String(pj.length)}))));
+    // Home top: greeting + date, then Today's Revenue and Monthly Revenue (% against target)
+    {
+      const td0 = todayISO(), dd0 = new Date(), mth = S.month || thisMonth(), isNowM = mth===thisMonth();
+      const revToday = S.jobs.filter(j=>j.date===td0).reduce((x,j)=>x+jobAmount(j),0);
+      const revMonth = S.jobs.filter(j=>j.date && j.date.slice(0,7)===mth).reduce((x,j)=>x+jobAmount(j),0);
+      const rtM = revTargetFor(mth), sunOff0 = new Date(td0+"T12:00:00").getDay()===0;
+      const dTgt = (rtM && !sunOff0 && isNowM) ? rtM.R/(workDaysIn(mth)||1) : 0;
+      const card = (lab, big, line, pc, gap, ok, on) => el("button",{type:"button",class:"oh-rv",onclick:on},
+        el("span",{class:"a"}, el("small",{class:"lb",text:lab}), pc==null ? null : el("b",{text:`${Math.round(pc)}%`})),
+        el("span",{class:"b"}, el("strong",{text:big}), el("span",{text:line})),
+        pc==null ? null : el("span",{class:"pb"}, el("i",{style:`width:${Math.max(0,Math.min(100,pc))}%`})),
+        gap ? el("span",{class:"gp"+(ok?" ok":""),text:gap}) : null);
+      const goJobs = () => { S.jobFilter = null; S.jobTab = "all"; S.jobOp = null; S.jobQ = ""; S.dayOnly = null; S.dayKind = null; goView("jobs"); };
+      const dayC = card("Today's Revenue", aed(revToday), dTgt>0 ? `Target ${aed(dTgt)}` : (sunOff0 ? "Sunday · Holiday" : "No Target Set"),
+        dTgt>0 ? revToday/dTgt*100 : null, dTgt>0 ? (revToday>=dTgt ? "Target Met" : `Revenue Gap · ${aed(dTgt-revToday)}`) : (sunOff0 && revToday>0 ? "Bonus Revenue On A Holiday" : ""), dTgt>0 && revToday>=dTgt, goJobs);
+      const monC = card(isNowM ? "Monthly Revenue" : `Revenue · ${monthName(mth)}`, aed(revMonth), rtM ? `Target ${aed(rtM.R)}` : "No Target Set",
+        rtM ? revMonth/rtM.R*100 : null, rtM ? (revMonth>=rtM.R ? "Target Met" : `Revenue Gap · ${aed(rtM.R-revMonth)}`) : "", rtM && revMonth>=rtM.R, goJobs);
+      $("#hero").replaceChildren(
+        el("div",{class:"oh-hrow"}, el("span",{class:"l"}, el("div",{class:"greet",text:greeting(true)}), el("div",{class:"hl",text:dd0.toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+dd0.toLocaleDateString("en-GB",{weekday:"long"})})), el("span",{class:"r"})),
+        el("div",{class:"oh-hcard",style:"display:grid;gap:10px"}, dayC, monC));
+    }
     renderQA(recv);
     // Today vs the same day last month
     const td = todayISO(), [ty,tm,tdd] = td.split("-").map(Number), pmd = new Date(ty, tm-2, 1), pDays = new Date(pmd.getFullYear(), pmd.getMonth()+1, 0).getDate();
@@ -9859,7 +9879,7 @@ body.inPers main{padding-bottom:24px}
   function themeSaveLocal(t){ try { t.v = 3; localStorage.setItem("dl_theme", JSON.stringify(t)); } catch(_){} }
   // New Look: shown on the owner login only (supervisors, operators and customers always keep the current look). The owner can switch back to the Old Look on this phone.
   function nlOn(){ return false; }   // the New Look is switched off for everyone; the old look is the only look
-  function applyNL(){ try { document.body.classList.toggle("nl", nlOn()); document.body.classList.toggle("lh", ROLE()==="owner"); nlHdr(); } catch(_){} }
+  function applyNL(){ try { document.body.classList.toggle("nl", nlOn()); document.body.classList.toggle("lh", ROLE()==="owner"||ROLE()==="supervisor"); nlHdr(); } catch(_){} }
   // New Look header: a title and a short line under it on every screen, like the Final UI preview
   function nlHdr(){
     const t = $("#nlTtl"); if (!t) return;
