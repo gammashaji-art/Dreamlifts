@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dl-build" content="1798870808">
-<meta name="dl-version" content="1.74.43">
-<script>window.DL_VERSION="1.74.43";window.DL_BUILT="2 Jan 2027, 10:25";</script>
+<meta name="dl-build" content="1798873628">
+<meta name="dl-version" content="1.74.44">
+<script>window.DL_VERSION="1.74.44";window.DL_BUILT="2 Jan 2027, 11:15";</script>
 <meta name="theme-color" content="#073b3f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -6825,8 +6825,8 @@ body.inPers main{padding-bottom:24px}
   const DAY_DRILL = true;
   const dayDrillOn = kind => DAY_DRILL && S.dayOnly && S.dayKind===kind ? S.dayOnly : null;
   const TREND_DAILY = true;
-  function dailyTrendNode(){
-    const m = thisMonth(), dim = daysIn(m), td = todayISO(), last = Number(td.slice(8)), wd = workDaysIn(m);
+  function dailyTrendNode(m0){
+    const m = m0 || thisMonth(), dim = daysIn(m), td = todayISO(), last = m===thisMonth() ? Number(td.slice(8)) : dim, wd = workDaysIn(m);
     const rev = new Array(dim+1).fill(0), cnt = new Array(dim+1).fill(0);
     for (const j of S.jobs){ const d = j.date||""; if (d.startsWith(m)){ const n = Number(d.slice(8,10)); rev[n] += jobAmount(j); cnt[n]++; } }
     const R0 = revTargetFor(m), tgt = R0 && wd ? R0.R/wd : 0;
@@ -6840,7 +6840,7 @@ body.inPers main{padding-bottom:24px}
       let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tab==="jobs"?"Jobs":"Revenue"} each day of ${esc(monthName(m))}">`;
       for (const tv of ticks){ g += `<line x1="${L}" x2="${W-R}" y1="${y(tv)}" y2="${y(tv)}" class="gl"/><text x="${L-5}" y="${y(tv)+3.5}" text-anchor="end" class="ax">${tab==="rev"&&tv>=1000?(tv/1000)+"k":tv}</text>`; }
       for (let d=1; d<=dim; d++){
-        const v = vals[d], x = X(d), sun = new Date(m+"-"+pad(d)+"T12:00:00").getDay()===0, fut = d>last, isT = d===last;
+        const v = vals[d], x = X(d), sun = new Date(m+"-"+pad(d)+"T12:00:00").getDay()===0, fut = d>last, isT = d===last && m===thisMonth();
         if (fut) continue;
         if (v>0){
           const cls = isT ? "tdy" : (tab==="rev" && tgt>0 && v>=tgt) ? "met" : (tab==="rev" ? "low" : "jb");
@@ -6849,7 +6849,7 @@ body.inPers main{padding-bottom:24px}
       }
       if (tab==="rev" && tgt>0) g += `<line x1="${L}" x2="${W-R}" y1="${y(tgt)}" y2="${y(tgt)}" class="tl"/>`;
       g += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" class="bl"/>`;
-      const lab = new Set([1,7,14,21,28].filter(d=>d<=dim && Math.abs(d-last)>=3)); lab.add(last);
+      const lab = new Set([1,7,14,21,28].filter(d=>d<=dim && Math.abs(d-last)>=4)); lab.add(last);
       for (const d of lab) g += `<text x="${Math.min(W-R-10,Math.max(L,X(d)))}" y="${H-B+16}" text-anchor="middle" class="ax${d===last?" b":""}">${d===1||d===last?d+" "+esc(monthName(m,true).slice(0,3)):d}</text>`;
       g += `</svg>`;
       const leg = tab==="rev"
@@ -6861,8 +6861,8 @@ body.inPers main{padding-bottom:24px}
       card.replaceChildren(
         el("div",{class:"dt-h"}, el("b",{text:"Daily Trend"}), DAILY_TABLE ? el("button",{type:"button",class:"dt-more",onclick:()=>openDailyAnalysis(m),text:"Day By Day ›"}) : el("span",{}, hIc("bars",18))),
         el("div",{class:"dt-seg",role:"group","aria-label":"Daily Trend View"},
-          el("button",{type:"button","aria-pressed":String(tab==="rev"),text:"Revenue",onclick:()=>{S.dtab="rev"; card.replaceWith(dailyTrendNode());}}),
-          el("button",{type:"button","aria-pressed":String(tab==="jobs"),text:"Jobs",onclick:()=>{S.dtab="jobs"; card.replaceWith(dailyTrendNode());}})),
+          el("button",{type:"button","aria-pressed":String(tab==="rev"),text:"Revenue",onclick:()=>{S.dtab="rev"; card.replaceWith(dailyTrendNode(m0));}}),
+          el("button",{type:"button","aria-pressed":String(tab==="jobs"),text:"Jobs",onclick:()=>{S.dtab="jobs"; card.replaceWith(dailyTrendNode(m0));}})),
         el("div",{class:"dt-c"}), el("div",{class:"dt-l"}), el("div",{class:"dt-f",text:foot}));
       card.querySelector(".dt-c").innerHTML = g; card.querySelector(".dt-l").innerHTML = leg;
     };
@@ -7873,7 +7873,7 @@ body.inPers main{padding-bottom:24px}
       const dayC = card("Today's Revenue", aed(revToday), dTgt>0 ? `Target ${aed(dTgt)}` : (sunOff0 ? "Sunday · Holiday" : "No Target Set"),
         dTgt>0 ? revToday/dTgt*100 : null, dTgt>0 ? (revToday>=dTgt ? "Target Met" : `Revenue Gap · ${aed(dTgt-revToday)}`) : (sunOff0 && revToday>0 ? "Bonus Revenue On A Holiday" : ""), dTgt>0 && revToday>=dTgt, goJobs);
       const monC = card(isNowM ? "Monthly Revenue" : `Revenue · ${monthName(mth)}`, aed(revMonth), rtM ? `Target ${aed(rtM.R)}` : "No Target Set",
-        rtM ? revMonth/rtM.R*100 : null, rtM ? (revMonth>=rtM.R ? "Target Met" : `Revenue Gap · ${aed(rtM.R-revMonth)}`) : "", rtM && revMonth>=rtM.R, goJobs);
+        rtM ? revMonth/rtM.R*100 : null, rtM ? (revMonth>=rtM.R ? "Target Met" : `Revenue Gap · ${aed(rtM.R-revMonth)}`) : "", rtM && revMonth>=rtM.R, () => openDailyAnalysis(mth));
       $("#hero").replaceChildren(
         el("div",{class:"oh-hrow"}, el("span",{class:"l"}, el("div",{class:"greet",text:greeting(true)}), el("div",{class:"hl",text:dd0.toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", "+dd0.toLocaleDateString("en-GB",{weekday:"long"})})), el("span",{class:"r"})),
         el("div",{class:"oh-hcard",style:"display:grid;gap:10px"}, dayC, monC));
